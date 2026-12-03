@@ -1,0 +1,58 @@
+# Database security (SQL Server)
+
+APEC Shield protects data in three layers. Each one alone would stop most mistakes; together they
+make a cross-tenant leak require three independent bugs.
+
+| Layer | Where | What it guarantees |
+|---|---|---|
+| 1. Authorization policies + ownership checks | API / application | Every request is checked against the role and the resource owner. |
+| 2. Row-level security (RLS) | SQL Server `Security.ApecShieldAccessPolicy` | Even a query without a `WHERE` clause (or raw SQL) only returns rows the caller may see; writes into foreign rows fail. |
+| 3. Least-privilege logins | `deploy/sql/*.sql` | The API login cannot change the schema, disable RLS or rewrite the audit log. |
+
+## How RLS knows the caller
+`SessionContextConnectionInterceptor` runs on every opened connection:
+
+```sql
+EXEC sp_set_session_context @key = N'UserId', @value = @userId, @read_only = 1;
+EXEC sp_set_session_context @key = N'Role',   @value = @role,   @read_only = 1;
+```
+
+- Values come from the authenticated user (`ICurrentUser`). Anonymous requests set nothing and
+  therefore see **no** protected rows.
+- Background services and start-up tasks call `SystemSessionScope.Activate()` → role `System`.
+- `@read_only = 1`: nothing later on the same connection can change the identity.
+- Pooled connections are reset by `sp_reset_connection` on reuse, which clears the session context.
+  `RowLevelSecurityTests.SessionContext_DoesNotLeakBetweenPooledConnections` proves it with a
+  one-connection pool.
+
+## Policy (RowLevelSecurityV1)
+| Table | Admin / System | Teacher | Student |
+|---|---|---|---|
+| Modules | all (Admin may transfer ownership) | own (`OwnerTeacherId`) | assigned (`ModuleStudents`) |
+| Tests, Questions, QuestionOptions | read all; write: System only | own modules (read/write) | read in assigned modules; **no writes** |
+| Attempts | all | attempts of tests in own modules | own only |
+| AttemptQuestions, QuestionVisits, ViolationEvents, AccessRestorations | all | via the attempt | own attempts |
+| IntegrityReports | all | tests in own modules | **never** |
+
+Block predicates (`AFTER INSERT/UPDATE`, `BEFORE UPDATE/DELETE`) stop writes into rows the caller
+does not own, e.g. a teacher inserting a test into another teacher's module fails with error 33504.
+Attempts and violation events can be deleted only by `System`.
+
+`ModuleStudents` has no policy: it contains identifiers only and is read by the predicates.
+Identity tables (`AspNet*`), `RefreshTokens` and `AuditLogs` are not under RLS because login and
+token refresh happen before the user is known; they are protected by layer 1 and layer 3.
+
+## Answer keys are never sent to students
+RLS filters **rows**, not columns. Answer secrecy (`Questions.AnswerKeyJson`,
+`QuestionOptions.IsCorrect`) is enforced by the student API, which projects dedicated DTOs that do
+not contain those columns (backend prompt 05, covered by tests). Column-level `DENY` is not used
+because a single application login serves all roles; a separate student login would double the
+connection pools for little gain.
+
+## Changing the policy
+`RowLevelSecurityV1` is **frozen** — the `InitialCreate` migration depends on its exact text. Add
+`RowLevelSecurityV2` and a new migration that drops the V1 objects and creates V2.
+
+## Raw SQL
+Only `FromSql`, `SqlQuery` and `ExecuteSql` with interpolated parameters are allowed.
+`RawSqlUsageTests` fails the build if `FromSqlRaw`, `SqlQueryRaw` or `ExecuteSqlRaw` appears in `src/`.

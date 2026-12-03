@@ -60,6 +60,12 @@ dotnet_diagnostic.CA1716.severity = none
 # CA1000: static factories on Result<T> (Success/Failure) are an intentional, idiomatic API.
 dotnet_diagnostic.CA1000.severity = none
 
+[src/ApecShield.Domain/**.cs]
+# Private setters are written by EF Core through reflection when materializing entities.
+dotnet_diagnostic.S1144.severity = none
+# Abstract records are the base of System.Text.Json polymorphic hierarchies (answers, answer keys).
+dotnet_diagnostic.S1694.severity = none
+
 [**/Migrations/*.cs]
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none

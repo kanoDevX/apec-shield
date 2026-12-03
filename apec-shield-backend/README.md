@@ -28,21 +28,33 @@ dotnet run --launch-profile https
 - API: `https://localhost:7266` (http `5204`) · health: `/health/live`
 - API reference (Development only): `/scalar` · OpenAPI document: `/openapi/v1.json`
 
-The app **refuses to start** when a required secret is missing or too short.
+The app **refuses to start** when a required secret or the connection string is missing.
+
+In Development the database is migrated on start-up (`Seed:MigrateOnStartup`). To create demo
+accounts set `Seed:DemoData` to `true` (e.g. `dotnet user-secrets set "Seed:DemoData" "true"`):
+two teachers, five students, a group and a module are created, and their **random** passwords are
+printed once to the console. No user is ever seeded with a fixed password; the single Admin is
+created by the bootstrap flow (backend prompt 03).
 
 ## Tests
 ```powershell
 dotnet test --solution apec-shield-backend.slnx
 ```
-Tests run on Microsoft.Testing.Platform (xUnit v3).
+Tests run on Microsoft.Testing.Platform (xUnit v3). Integration tests create a throw-away
+database per test class on LocalDB (or on the server in `APECSHIELD_TEST_SQL`, e.g. a Docker
+container in CI) and drop it afterwards.
 
 ## Conventions
 See `../ENGINEERING_STANDARDS.md`. Highlights: warnings are errors, analyzers (NetAnalyzers,
 Meziantou, Sonar), central package versions in `Directory.Packages.props`, lock files committed,
 one type per file, `Result<T>` for expected failures, stable error codes in problem details.
 
-## Migrations (from backend prompt 02)
+## Database
 ```powershell
-dotnet ef migrations add <Name> --project src/ApecShield.Infrastructure --startup-project src/ApecShield.Api
+dotnet ef migrations add <Name> --project src/ApecShield.Infrastructure --startup-project src/ApecShield.Api --output-dir Persistence/Migrations
 dotnet ef database update --project src/ApecShield.Infrastructure --startup-project src/ApecShield.Api
 ```
+- Row-level security, session context and least-privilege logins: [docs/database-security.md](docs/database-security.md).
+- Production setup: `../deploy/sql/01_logins_and_roles.sql` → migrations as `apec_migrator` →
+  `../deploy/sql/02_post_migration_permissions.sql`. The API connects as `apec_app` (never `db_owner`).
+- Only `FromSql` / `SqlQuery` / `ExecuteSql` with interpolated parameters; `*Raw` APIs fail a test.

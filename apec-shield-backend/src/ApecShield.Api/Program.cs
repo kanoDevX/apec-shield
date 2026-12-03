@@ -7,6 +7,8 @@ using ApecShield.Api.Security;
 using ApecShield.Application;
 using ApecShield.Application.Common.Abstractions;
 using ApecShield.Infrastructure;
+using ApecShield.Infrastructure.Persistence;
+using ApecShield.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
 
@@ -38,7 +40,8 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("sqlserver", tags: [HealthEndpoints.ReadyTag]);
 builder.Services.AddOpenApi();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -89,6 +92,9 @@ if (File.Exists(Path.Combine(app.Environment.WebRootPath ?? "wwwroot", "index.ht
 {
     app.MapFallbackToFile("index.html");
 }
+
+// Development only (Seed:MigrateOnStartup / Seed:DemoData); a no-op in every other environment.
+await app.Services.InitializeDatabaseAsync();
 
 await app.RunAsync();
 

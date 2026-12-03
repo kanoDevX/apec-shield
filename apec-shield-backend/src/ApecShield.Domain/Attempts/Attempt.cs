@@ -1,0 +1,290 @@
+using ApecShield.Domain.Common;
+
+namespace ApecShield.Domain.Attempts;
+
+/// <summary>
+/// One student's attempt at a test. All transitions of the state machine in PROJECT_SPEC §6.4 are
+/// explicit methods; an illegal transition throws <see cref="DomainException"/> with code
+/// <c>ATTEMPT_INVALID_TRANSITION</c>.
+/// </summary>
+public sealed class Attempt : Entity, IAuditable
+{
+    public const string InvalidTransitionCode = "ATTEMPT_INVALID_TRANSITION";
+
+    private readonly List<AttemptQuestion> _questions = [];
+
+    private Attempt()
+    {
+        ExamSessionTokenHash = string.Empty;
+    }
+
+    public Guid TestId { get; private set; }
+
+    public Guid StudentId { get; private set; }
+
+    public int AttemptNumber { get; private set; }
+
+    public AttemptStatus Status { get; private set; }
+
+    public DateTimeOffset StartedAt { get; private set; }
+
+    public DateTimeOffset DeadlineAt { get; private set; }
+
+    public DateTimeOffset? SubmittedAt { get; private set; }
+
+    /// <summary>When the attempt left <see cref="AttemptStatus.InProgress"/> for a final or terminated status.</summary>
+    public DateTimeOffset? EndedAt { get; private set; }
+
+    /// <summary>Machine-readable reason, e.g. the violation type that terminated the attempt.</summary>
+    public string? EndedReason { get; private set; }
+
+    public decimal? Score { get; private set; }
+
+    public decimal? MaxScore { get; private set; }
+
+    public decimal? Percent { get; private set; }
+
+    public GradingStatus GradingStatus { get; private set; }
+
+    public string ExamSessionTokenHash { get; private set; }
+
+    public string? StartIpHash { get; private set; }
+
+    public string? StartUserAgent { get; private set; }
+
+    public DateTimeOffset? LastHeartbeatAt { get; private set; }
+
+    public int ViolationCount { get; private set; }
+
+    public int WarningCount { get; private set; }
+
+    /// <summary>Seconds left on the clock when the attempt stopped (termination or pause).</summary>
+    public int? RemainingSecondsAtEnd { get; private set; }
+
+    /// <summary>Extra minutes granted by the last restore, applied when the student resumes.</summary>
+    public int PendingExtraMinutes { get; private set; }
+
+    public int RestoreCount { get; private set; }
+
+    /// <summary>Set when a terminating violation ended the attempt; survives later restores (red badge).</summary>
+    public bool CheatingSuspected { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset? UpdatedAt { get; set; }
+
+    public byte[] RowVersion { get; private set; } = [];
+
+    public IReadOnlyList<AttemptQuestion> Questions => _questions.AsReadOnly();
+
+    public static Attempt Start(AttemptStart start)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        Guard.That(start.AttemptNumber >= 1, "ATTEMPT_NUMBER_INVALID");
+        Guard.That(start.DeadlineAt > start.Now, "ATTEMPT_DEADLINE_INVALID");
+        Guard.That(start.Questions.Count > 0, "ATTEMPT_HAS_NO_QUESTIONS");
+
+        var attempt = new Attempt
+        {
+            TestId = Guard.NotEmpty(start.TestId, "TEST_ID_REQUIRED"),
+            StudentId = Guard.NotEmpty(start.StudentId, "STUDENT_ID_REQUIRED"),
+            AttemptNumber = start.AttemptNumber,
+            Status = AttemptStatus.InProgress,
+            StartedAt = start.Now,
+            DeadlineAt = start.DeadlineAt,
+            LastHeartbeatAt = start.Now,
+            ExamSessionTokenHash = Guard.NotBlank(start.SessionTokenHash, "ATTEMPT_TOKEN_REQUIRED", DomainLimits.HashHex),
+            StartIpHash = Guard.Optional(start.IpHash, "ATTEMPT_IP_HASH_INVALID", DomainLimits.HashHex),
+            StartUserAgent = Truncate(start.UserAgent, DomainLimits.UserAgent),
+            GradingStatus = GradingStatus.NotGraded,
+        };
+
+        for (var i = 0; i < start.Questions.Count; i++)
+        {
+            var q = start.Questions[i];
+            attempt._questions.Add(new AttemptQuestion(q.QuestionId, i + 1, q.OptionOrderJson));
+        }
+
+        return attempt;
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // Transitions out of InProgress
+    // ----------------------------------------------------------------------------------------
+
+    public void Submit(DateTimeOffset now)
+    {
+        EnsureStatus(AttemptStatus.InProgress);
+        Finish(AttemptStatus.Submitted, now, reason: null);
+        SubmittedAt = now;
+    }
+
+    public void AutoSubmit(DateTimeOffset now)
+    {
+        EnsureStatus(AttemptStatus.InProgress);
+        Finish(AttemptStatus.AutoSubmittedTimeout, now, "Timeout");
+        SubmittedAt = now;
+        RemainingSecondsAtEnd = 0;
+    }
+
+    public void TerminateForViolation(DateTimeOffset now, string violationType)
+    {
+        EnsureStatus(AttemptStatus.InProgress);
+        ViolationCount++;
+        CheatingSuspected = true;
+        Finish(AttemptStatus.TerminatedViolation, now, violationType);
+    }
+
+    public void TerminateConnectionLost(DateTimeOffset now)
+    {
+        EnsureStatus(AttemptStatus.InProgress);
+        Finish(AttemptStatus.TerminatedConnectionLost, now, "HeartbeatLost");
+    }
+
+    /// <summary>Teacher ends the attempt. Allowed while in progress, paused or waiting for resume.</summary>
+    public void ForceEnd(DateTimeOffset now)
+    {
+        EnsureStatus(AttemptStatus.InProgress, AttemptStatus.Paused, AttemptStatus.ResumeAllowed);
+        if (Status == AttemptStatus.InProgress)
+        {
+            RemainingSecondsAtEnd = SecondsLeft(now);
+        }
+
+        Status = AttemptStatus.TerminatedByTeacher;
+        EndedAt = now;
+        EndedReason = "ForceEnd";
+        PendingExtraMinutes = 0;
+    }
+
+    /// <summary>Records a non-terminating violation in WarnThenTerminate mode.</summary>
+    public void RecordWarning()
+    {
+        EnsureStatus(AttemptStatus.InProgress);
+        WarningCount++;
+        ViolationCount++;
+    }
+
+    public void RecordHeartbeat(DateTimeOffset now)
+    {
+        EnsureStatus(AttemptStatus.InProgress, AttemptStatus.Paused);
+        LastHeartbeatAt = now;
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // Pause (Phase 2, F07): timer frozen, no violations while paused
+    // ----------------------------------------------------------------------------------------
+
+    public void Pause(DateTimeOffset now)
+    {
+        EnsureStatus(AttemptStatus.InProgress);
+        RemainingSecondsAtEnd = SecondsLeft(now);
+        Status = AttemptStatus.Paused;
+    }
+
+    public void Unpause(DateTimeOffset now)
+    {
+        EnsureStatus(AttemptStatus.Paused);
+        DeadlineAt = now.AddSeconds(RemainingSecondsAtEnd ?? 0);
+        RemainingSecondsAtEnd = null;
+        LastHeartbeatAt = now;
+        Status = AttemptStatus.InProgress;
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // Restore flow
+    // ----------------------------------------------------------------------------------------
+
+    /// <summary>Teacher restore (ResumeSameAttempt): a terminated attempt may be re-entered by the student.</summary>
+    public void AllowResume(int extraMinutes)
+    {
+        EnsureTerminated();
+        Guard.That(extraMinutes is >= 0 and <= 240, "RESTORE_EXTRA_MINUTES_INVALID");
+        Guard.That(extraMinutes > 0 || RemainingSecondsAtEnd > 0, "RESTORE_NO_TIME_LEFT",
+            "No time is left; grant extra minutes.");
+        PendingExtraMinutes = extraMinutes;
+        RestoreCount++;
+        Status = AttemptStatus.ResumeAllowed;
+    }
+
+    /// <summary>The student re-enters a restored attempt with a new exam session token.</summary>
+    public void Resume(DateTimeOffset now, string newSessionTokenHash)
+    {
+        EnsureStatus(AttemptStatus.ResumeAllowed);
+        ExamSessionTokenHash = Guard.NotBlank(newSessionTokenHash, "ATTEMPT_TOKEN_REQUIRED", DomainLimits.HashHex);
+        DeadlineAt = now.AddSeconds((RemainingSecondsAtEnd ?? 0) + (PendingExtraMinutes * 60));
+        RemainingSecondsAtEnd = null;
+        PendingExtraMinutes = 0;
+        EndedAt = null;
+        EndedReason = null;
+        LastHeartbeatAt = now;
+        Status = AttemptStatus.InProgress;
+    }
+
+    /// <summary>Teacher restore (GrantNewAttempt): the terminated attempt no longer counts.</summary>
+    public void Void()
+    {
+        EnsureTerminated();
+        Status = AttemptStatus.Voided;
+    }
+
+    // ----------------------------------------------------------------------------------------
+    // Grading
+    // ----------------------------------------------------------------------------------------
+
+    public void ApplyGrade(decimal score, decimal maxScore, bool pendingManual)
+    {
+        Guard.That(Status.IsFinished(), "ATTEMPT_NOT_FINISHED", kind: DomainErrorKind.Conflict);
+        Guard.That(maxScore >= 0 && score >= 0 && score <= maxScore, "ATTEMPT_SCORE_INVALID");
+        Score = score;
+        MaxScore = maxScore;
+        Percent = maxScore == 0 ? 0 : Math.Round(score / maxScore * 100, 2, MidpointRounding.AwayFromZero);
+        GradingStatus = pendingManual ? GradingStatus.PendingManual : GradingStatus.Auto;
+    }
+
+    public void MarkManuallyGraded() => GradingStatus = GradingStatus.Graded;
+
+    public bool IsPastDeadline(DateTimeOffset now, TimeSpan grace) => now > DeadlineAt + grace;
+
+    public bool IsHeartbeatStale(DateTimeOffset now, TimeSpan timeout) =>
+        Status == AttemptStatus.InProgress && LastHeartbeatAt is { } last && now - last > timeout;
+
+    public AttemptQuestion QuestionAt(int position) =>
+        _questions.Find(q => q.Position == position)
+        ?? throw new DomainException("ATTEMPT_POSITION_INVALID", "No question at this position.", DomainErrorKind.Validation);
+
+    private int SecondsLeft(DateTimeOffset now) => Math.Max(0, (int)Math.Ceiling((DeadlineAt - now).TotalSeconds));
+
+    private void Finish(AttemptStatus status, DateTimeOffset now, string? reason)
+    {
+        RemainingSecondsAtEnd = SecondsLeft(now);
+        Status = status;
+        EndedAt = now;
+        EndedReason = Truncate(reason, DomainLimits.EndedReason);
+    }
+
+    private void EnsureStatus(params AttemptStatus[] allowed)
+    {
+        if (!allowed.Contains(Status))
+        {
+            throw new DomainException(InvalidTransitionCode, $"Not allowed while the attempt is {Status}.");
+        }
+    }
+
+    private void EnsureTerminated()
+    {
+        if (!Status.IsTerminated())
+        {
+            throw new DomainException(InvalidTransitionCode, $"Only a terminated attempt can be restored (is {Status}).");
+        }
+    }
+
+    private static string? Truncate(string? value, int max)
+    {
+        if (value is null || value.Length <= max)
+        {
+            return value;
+        }
+
+        return value[..max];
+    }
+}

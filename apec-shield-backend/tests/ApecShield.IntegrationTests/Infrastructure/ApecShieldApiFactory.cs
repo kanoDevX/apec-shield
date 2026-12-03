@@ -14,6 +14,8 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
     {
         ["Jwt:SigningKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
         ["AllowedHosts"] = "*",
+        // The host never opens this database unless a test touches persistence.
+        ["ConnectionStrings:ApecShield"] = TestDatabase.ConnectionStringFor("ApecShield_ApiHost"),
     };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

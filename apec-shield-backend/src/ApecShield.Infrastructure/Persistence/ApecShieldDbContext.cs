@@ -1,0 +1,72 @@
+using ApecShield.Domain.Ai;
+using ApecShield.Domain.Attempts;
+using ApecShield.Domain.Files;
+using ApecShield.Domain.Groups;
+using ApecShield.Domain.Integrity;
+using ApecShield.Domain.Modules;
+using ApecShield.Domain.Questions;
+using ApecShield.Domain.Security;
+using ApecShield.Domain.Tests;
+using ApecShield.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace ApecShield.Infrastructure.Persistence;
+
+/// <summary>
+/// The single EF Core context. Row-level security in SQL Server filters every query by the session
+/// context set by <see cref="Interceptors.SessionContextConnectionInterceptor"/>.
+/// </summary>
+public sealed class ApecShieldDbContext(DbContextOptions<ApecShieldDbContext> options)
+    : IdentityDbContext<AppUser, AppRole, Guid>(options)
+{
+    public DbSet<StudentGroup> StudentGroups => Set<StudentGroup>();
+
+    public DbSet<Module> Modules => Set<Module>();
+
+    public DbSet<ModuleStudent> ModuleStudents => Set<ModuleStudent>();
+
+    public DbSet<Test> Tests => Set<Test>();
+
+    public DbSet<Question> Questions => Set<Question>();
+
+    public DbSet<QuestionOption> QuestionOptions => Set<QuestionOption>();
+
+    public DbSet<Attempt> Attempts => Set<Attempt>();
+
+    public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
+
+    public DbSet<QuestionVisit> QuestionVisits => Set<QuestionVisit>();
+
+    public DbSet<ViolationEvent> ViolationEvents => Set<ViolationEvent>();
+
+    public DbSet<AccessRestoration> AccessRestorations => Set<AccessRestoration>();
+
+    public DbSet<IntegrityReport> IntegrityReports => Set<IntegrityReport>();
+
+    public DbSet<AiJob> AiJobs => Set<AiJob>();
+
+    public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(ApecShieldDbContext).Assembly);
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(configurationBuilder);
+
+        // Enums are stored as readable strings; renaming an enum member therefore needs a data migration.
+        configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(32).AreUnicode(false);
+
+        // datetimeoffset(3): millisecond precision is enough and keeps rows small. Values are always UTC.
+        configurationBuilder.Properties<DateTimeOffset>().HavePrecision(3);
+        configurationBuilder.Properties<decimal>().HavePrecision(18, 4);
+    }
+}

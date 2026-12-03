@@ -62,19 +62,29 @@ public sealed class PlatformTests(ApecShieldApiFactory factory) : IClassFixture<
         Should.Throw<OptionsValidationException>(() => broken.CreateClient());
     }
 
-    private sealed class FactoryWithoutJwtKey : ApecShieldApiFactory
+    [Fact]
+    public void Startup_FailsWhenConnectionStringIsMissing()
     {
-        protected override IDictionary<string, string?> TestSettings => new Dictionary<string, string?>(StringComparer.Ordinal)
-        {
-            ["Jwt:SigningKey"] = string.Empty,
-        };
+        using var broken = new FactoryWith("ConnectionStrings:ApecShield", string.Empty);
+
+        Should.Throw<InvalidOperationException>(() => broken.CreateClient()).Message.ShouldContain("ConnectionStrings:ApecShield");
     }
 
-    private sealed class FactoryWithShortJwtKey : ApecShieldApiFactory
+    private sealed class FactoryWithoutJwtKey() : FactoryWith("Jwt:SigningKey", string.Empty);
+
+    private sealed class FactoryWithShortJwtKey() : FactoryWith("Jwt:SigningKey", Convert.ToBase64String(new byte[8]));
+
+    /// <summary>Valid test settings with one value replaced.</summary>
+    private class FactoryWith(string key, string? value) : ApecShieldApiFactory
     {
-        protected override IDictionary<string, string?> TestSettings => new Dictionary<string, string?>(StringComparer.Ordinal)
+        protected override IDictionary<string, string?> TestSettings
         {
-            ["Jwt:SigningKey"] = Convert.ToBase64String(new byte[8]),
-        };
+            get
+            {
+                var settings = base.TestSettings;
+                settings[key] = value;
+                return settings;
+            }
+        }
     }
 }
