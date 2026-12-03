@@ -8,6 +8,9 @@ namespace ApecShield.Infrastructure.Persistence.Configurations;
 
 internal sealed class ModuleConfiguration : IEntityTypeConfiguration<Module>
 {
+    /// <summary>A module code is unique per teacher (including archived modules).</summary>
+    public const string UniqueCodeIndex = "UX_Modules_OwnerTeacherId_Code";
+
     public void Configure(EntityTypeBuilder<Module> builder)
     {
         builder.ToTable("Modules");
@@ -19,6 +22,7 @@ internal sealed class ModuleConfiguration : IEntityTypeConfiguration<Module>
 
         builder.HasOne<AppUser>().WithMany().HasForeignKey(m => m.OwnerTeacherId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(m => new { m.OwnerTeacherId, m.IsArchived });
+        builder.HasIndex(m => new { m.OwnerTeacherId, m.Code }).IsUnique().HasDatabaseName(UniqueCodeIndex);
 
         builder.HasMany(m => m.Students).WithOne().HasForeignKey(s => s.ModuleId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(m => m.Students).UsePropertyAccessMode(PropertyAccessMode.Field);

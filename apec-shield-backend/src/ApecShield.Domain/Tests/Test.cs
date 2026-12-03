@@ -159,6 +159,18 @@ public sealed class Test : Entity, IAuditable
         Status = TestStatus.Closed;
     }
 
+    /// <summary>Allows new attempts again after <see cref="Close"/> (the time window still applies).</summary>
+    public void Reopen()
+    {
+        Guard.That(Status == TestStatus.Closed, "TEST_NOT_CLOSED", kind: DomainErrorKind.Conflict);
+        Status = TestStatus.Published;
+    }
+
+    /// <summary>The current settings, e.g. as the starting point of a copy.</summary>
+    public TestSettings CurrentSettings() => new(
+        Title, Language, DurationMinutes, AvailableFrom, AvailableUntil, Description, Instructions, MaxAttempts,
+        ShuffleQuestions, ShuffleOptions, QuestionsPerAttempt, NavigationMode, ResultVisibility, PassingPercent, AntiCheat);
+
     public void Archive()
     {
         Status = TestStatus.Archived;

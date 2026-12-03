@@ -26,4 +26,22 @@ public static class AuditActions
     public const string GroupArchived = "GROUP_ARCHIVED";
     public const string GroupMembersChanged = "GROUP_MEMBERS_CHANGED";
     public const string ModuleOwnershipTransferred = "MODULE_OWNERSHIP_TRANSFERRED";
+
+    // Content (teacher)
+    public const string ModuleCreated = "MODULE_CREATED";
+    public const string ModuleArchived = "MODULE_ARCHIVED";
+    public const string ModuleDeleted = "MODULE_DELETED";
+    public const string ModuleStudentsAssigned = "MODULE_STUDENTS_ASSIGNED";
+    public const string ModuleGroupSynced = "MODULE_GROUP_SYNCED";
+    public const string ModuleStudentRemoved = "MODULE_STUDENT_REMOVED";
+    public const string TestCreated = "TEST_CREATED";
+    public const string TestSettingsChanged = "TEST_SETTINGS_CHANGED";
+    public const string TestPublished = "TEST_PUBLISHED";
+    public const string TestUnpublished = "TEST_UNPUBLISHED";
+    public const string TestClosed = "TEST_CLOSED";
+    public const string TestReopened = "TEST_REOPENED";
+    public const string TestArchived = "TEST_ARCHIVED";
+    public const string TestDuplicated = "TEST_DUPLICATED";
+    public const string QuestionsImported = "QUESTIONS_IMPORTED";
+    public const string FileUploaded = "FILE_UPLOADED";
 }

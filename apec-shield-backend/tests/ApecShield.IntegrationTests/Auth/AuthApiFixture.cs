@@ -60,6 +60,15 @@ public class AuthApiFixture : IAsyncLifetime
         return client;
     }
 
+    /// <summary>Creates a teacher and returns a client with a full (MFA-verified) teacher session.</summary>
+    public async Task<(AppUser User, ApiClient Client)> CreateTeacherSessionAsync(string userName)
+    {
+        var user = await CreateUserAsync(userName, ApecShield.Application.Common.Abstractions.Roles.Teacher);
+        var client = await LoginAsync(userName);
+        await EnrollMfaAsync(client);
+        return (user, client);
+    }
+
     /// <summary>Bootstraps the single Admin, enrolls TOTP and returns a client with a full Admin session.</summary>
     public async Task<ApiClient> CreateAdminSessionAsync(string userName = "admin")
     {

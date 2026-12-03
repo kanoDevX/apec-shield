@@ -53,10 +53,14 @@ internal sealed partial class GlobalExceptionHandler(
         });
     }
 
+    /// <summary>The row changed since the client read it (stale <c>rowVersion</c>).</summary>
+    public const string ConcurrencyConflict = "CONCURRENCY_CONFLICT";
+
     private static (int Status, string Code) Classify(Exception exception) => exception switch
     {
         DomainException { Kind: DomainErrorKind.Validation } domain => (StatusCodes.Status400BadRequest, domain.Code),
         DomainException domain => (StatusCodes.Status409Conflict, domain.Code),
+        Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, ConcurrencyConflict),
         BadHttpRequestException bad => (bad.StatusCode, ErrorCodes.ForStatus(bad.StatusCode)),
         _ => (StatusCodes.Status500InternalServerError, ErrorCodes.Internal),
     };

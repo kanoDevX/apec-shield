@@ -600,6 +600,10 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OwnerTeacherId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Modules_OwnerTeacherId_Code");
+
                     b.HasIndex("OwnerTeacherId", "IsArchived");
 
                     b.ToTable("Modules", (string)null);

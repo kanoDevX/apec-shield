@@ -1,0 +1,322 @@
+using ApecShield.Application.Common;
+using ApecShield.Application.Common.Auditing;
+using ApecShield.Application.Common.Results;
+using ApecShield.Application.Features.Tests;
+using ApecShield.Domain.Questions;
+using ApecShield.Domain.Tests;
+using ApecShield.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace ApecShield.Infrastructure.Content;
+
+internal sealed class TestService(
+    ApecShieldDbContext db,
+    OwnedContent owned,
+    IAccessCodeHasher accessCodes,
+    TimeProvider time,
+    IAuditLogger audit) : ITestService
+{
+    public const string NotFoundCode = "TEST_NOT_FOUND";
+    public const string LockedCode = "TEST_LOCKED_HAS_ATTEMPTS";
+    public const string NotPublishableCode = "TEST_NOT_PUBLISHABLE";
+
+    private const string CopySuffix = " (copy)";
+    private static readonly Error NotFound = Error.NotFound(NotFoundCode);
+
+    public async Task<Result<IReadOnlyList<TestDto>>> ListAsync(Guid moduleId, bool includeArchived, CancellationToken cancellationToken)
+    {
+        if (!await owned.IsModuleAsync(moduleId, cancellationToken))
+        {
+            return Error.NotFound(ModuleService.NotFoundCode);
+        }
+
+        var tests = owned.Tests(includeArchived).Where(t => t.ModuleId == moduleId)
+            .OrderByDescending(t => t.CreatedAt);
+        var rows = await Project(tests).ToListAsync(cancellationToken);
+        return rows.ConvertAll(r => r.ToDto());
+    }
+
+    public async Task<Result<TestDto>> GetAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var row = await Project(owned.Tests().Where(t => t.Id == id)).SingleOrDefaultAsync(cancellationToken);
+        return row is null ? NotFound : row.ToDto();
+    }
+
+    public async Task<Result<TestDto>> CreateAsync(Guid moduleId, SaveTestRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!await owned.IsActiveModuleAsync(moduleId, cancellationToken))
+        {
+            return Error.NotFound(ModuleService.NotFoundCode);
+        }
+
+        var test = Test.Create(moduleId, ToSettings(request));
+        if (!string.IsNullOrWhiteSpace(request.AccessCode))
+        {
+            test.SetAccessCodeHash(accessCodes.Hash(request.AccessCode));
+        }
+
+        db.Tests.Add(test);
+        audit.Add(AuditActions.TestCreated, "Test", test.Id.ToString(), new { moduleId });
+        await db.SaveChangesAsync(cancellationToken);
+        return await GetAsync(test.Id, cancellationToken);
+    }
+
+    public async Task<Result<TestDto>> UpdateAsync(Guid id, SaveTestRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var test = await owned.Tests(includeArchived: false).SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
+        if (test is null)
+        {
+            return NotFound;
+        }
+
+        if (RowVersions.Expect(db.Entry(test), request.RowVersion) is { } versionError)
+        {
+            return versionError;
+        }
+
+        var settings = ToSettings(request);
+        if (await owned.HasAttemptsAsync(id, cancellationToken) && LockedSettingChanged(test, settings) is { } field)
+        {
+            return Error.Validation(LockedCode, [new FieldError(field, LockedCode)],
+                "Students have already taken this test; only the time window, a longer duration, attempts, "
+                + "result visibility and texts can change.");
+        }
+
+        test.UpdateSettings(settings);
+        if (request.RemoveAccessCode)
+        {
+            test.SetAccessCodeHash(null);
+        }
+        else if (!string.IsNullOrWhiteSpace(request.AccessCode))
+        {
+            test.SetAccessCodeHash(accessCodes.Hash(request.AccessCode));
+        }
+
+        audit.Add(AuditActions.TestSettingsChanged, "Test", id.ToString());
+        await db.SaveChangesAsync(cancellationToken);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    public async Task<Result<TestDto>> PublishAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var test = await owned.TestWithQuestionsAsync(id, cancellationToken);
+        if (test is null || test.IsArchived)
+        {
+            return NotFound;
+        }
+
+        if (test.Status != TestStatus.Draft)
+        {
+            return Error.Conflict("TEST_NOT_DRAFT");
+        }
+
+        var problems = PublishProblems(test, time.GetUtcNow());
+        if (problems.Count > 0)
+        {
+            return Error.Validation(NotPublishableCode, problems, $"{problems.Count} problem(s) must be fixed before publishing.");
+        }
+
+        test.Publish(time.GetUtcNow());
+        return await TransitionSavedAsync(test, AuditActions.TestPublished, cancellationToken);
+    }
+
+    public async Task<Result<TestDto>> UnpublishAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var test = await owned.Tests(includeArchived: false).SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
+        if (test is null)
+        {
+            return NotFound;
+        }
+
+        test.Unpublish(await owned.HasAttemptsAsync(id, cancellationToken));
+        return await TransitionSavedAsync(test, AuditActions.TestUnpublished, cancellationToken);
+    }
+
+    public Task<Result<TestDto>> CloseAsync(Guid id, CancellationToken cancellationToken) =>
+        TransitionAsync(id, t => t.Close(), AuditActions.TestClosed, cancellationToken);
+
+    public Task<Result<TestDto>> ReopenAsync(Guid id, CancellationToken cancellationToken) =>
+        TransitionAsync(id, t => t.Reopen(), AuditActions.TestReopened, cancellationToken);
+
+    public Task<Result<TestDto>> ArchiveAsync(Guid id, CancellationToken cancellationToken) =>
+        TransitionAsync(id, t => t.Archive(), AuditActions.TestArchived, cancellationToken);
+
+    public async Task<Result<TestDto>> DuplicateAsync(Guid id, DuplicateTestRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var source = await owned.TestWithQuestionsAsync(id, cancellationToken);
+        if (source is null)
+        {
+            return NotFound;
+        }
+
+        var targetModuleId = request.TargetModuleId ?? source.ModuleId;
+        if (!await owned.IsActiveModuleAsync(targetModuleId, cancellationToken))
+        {
+            return Error.Validation(ModuleService.NotFoundCode, [new FieldError("targetModuleId", ModuleService.NotFoundCode)]);
+        }
+
+        var settings = source.CurrentSettings();
+        var title = settings.Title.Length + CopySuffix.Length <= Domain.Common.DomainLimits.TestTitle
+            ? settings.Title + CopySuffix
+            : settings.Title;
+        var copy = Test.Create(targetModuleId, settings with { Title = title });
+        copy.SetAccessCodeHash(source.AccessCodeHash);
+
+        // Images are immutable stored files of the same teacher, so the copy references them.
+        foreach (var question in source.Questions.OrderBy(q => q.OrderIndex))
+        {
+            copy.AddQuestion(new QuestionContent(
+                question.Type, question.Text, question.Points, question.Difficulty,
+                question.Options.OrderBy(o => o.OrderIndex).Select(o => new OptionDraft(o.Text, o.IsCorrect)).ToList(),
+                question.AnswerKey, question.Explanation, question.ImageFileId, question.ImageAltText,
+                question.Source, question.AiConfidence));
+        }
+
+        db.Tests.Add(copy);
+        audit.Add(AuditActions.TestDuplicated, "Test", copy.Id.ToString(), new { from = id });
+        await db.SaveChangesAsync(cancellationToken);
+        return await GetAsync(copy.Id, cancellationToken);
+    }
+
+    public async Task<Result<TestPreviewDto>> PreviewAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var test = await owned.TestWithQuestionsAsync(id, cancellationToken);
+        if (test is null)
+        {
+            return NotFound;
+        }
+
+        var dto = await GetAsync(id, cancellationToken);
+        return new TestPreviewDto(dto.Value, test.Questions.OrderBy(q => q.OrderIndex).Select(QuestionMapper.ToDto).ToList());
+    }
+
+    /// <summary>Every reason the test cannot be published, with a field path per problem.</summary>
+    internal static List<FieldError> PublishProblems(Test test, DateTimeOffset now)
+    {
+        var problems = new List<FieldError>();
+        if (test.Questions.Count == 0)
+        {
+            problems.Add(new FieldError("questions", "TEST_HAS_NO_QUESTIONS"));
+        }
+
+        if (test.QuestionsPerAttempt is { } perAttempt && perAttempt > test.Questions.Count)
+        {
+            problems.Add(new FieldError("questionsPerAttempt", "TEST_QUESTIONS_PER_ATTEMPT_TOO_LARGE"));
+        }
+
+        if (test.AvailableUntil <= now)
+        {
+            problems.Add(new FieldError("availableUntil", "TEST_WINDOW_IN_PAST"));
+        }
+
+        problems.AddRange(test.Questions.OrderBy(q => q.OrderIndex)
+            .Select(q => (q, problem: q.Validate()))
+            .Where(x => x.problem is not null)
+            .Select(x => new FieldError($"questions[{x.q.OrderIndex}]", x.problem!)));
+        return problems;
+    }
+
+    /// <summary>Returns the first setting that may not change once attempts exist, or <c>null</c>.</summary>
+    private static string? LockedSettingChanged(Test test, TestSettings next)
+    {
+        if (next.Language != test.Language)
+        {
+            return "language";
+        }
+
+        if (next.DurationMinutes < test.DurationMinutes)
+        {
+            return "durationMinutes"; // extending is allowed, shortening is not
+        }
+
+        if (next.ShuffleQuestions != test.ShuffleQuestions || next.ShuffleOptions != test.ShuffleOptions)
+        {
+            return next.ShuffleQuestions != test.ShuffleQuestions ? "shuffleQuestions" : "shuffleOptions";
+        }
+
+        if (next.QuestionsPerAttempt != test.QuestionsPerAttempt)
+        {
+            return "questionsPerAttempt";
+        }
+
+        if (next.NavigationMode != test.NavigationMode)
+        {
+            return "navigationMode";
+        }
+
+        if (next.PassingPercent != test.PassingPercent)
+        {
+            return "passingPercent";
+        }
+
+        return (next.AntiCheat ?? AntiCheatSettings.Default).Validated() != test.AntiCheat ? "antiCheat" : null;
+    }
+
+    private static TestSettings ToSettings(SaveTestRequest request) => new(
+        request.Title.Trim(),
+        LanguageCodes.ToContentLanguage(request.Language),
+        request.DurationMinutes,
+        request.AvailableFrom,
+        request.AvailableUntil,
+        request.Description?.Trim(),
+        request.Instructions?.Trim(),
+        request.MaxAttempts,
+        request.ShuffleQuestions,
+        request.ShuffleOptions,
+        request.QuestionsPerAttempt,
+        request.NavigationMode,
+        request.ResultVisibility,
+        request.PassingPercent,
+        request.AntiCheat?.Validated() ?? AntiCheatSettings.Default);
+
+    private async Task<Result<TestDto>> TransitionAsync(Guid id, Action<Test> transition, string auditAction,
+        CancellationToken cancellationToken)
+    {
+        var test = await owned.Tests(includeArchived: false).SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
+        if (test is null)
+        {
+            return NotFound;
+        }
+
+        transition(test);
+        return await TransitionSavedAsync(test, auditAction, cancellationToken);
+    }
+
+    private async Task<Result<TestDto>> TransitionSavedAsync(Test test, string auditAction, CancellationToken cancellationToken)
+    {
+        audit.Add(auditAction, "Test", test.Id.ToString(), new { status = test.Status });
+        await db.SaveChangesAsync(cancellationToken);
+        return await GetAsync(test.Id, cancellationToken);
+    }
+
+    private IQueryable<TestRow> Project(IQueryable<Test> tests) =>
+        tests.Select(t => new TestRow
+        {
+            Test = t,
+            QuestionCount = db.Questions.Count(q => q.TestId == t.Id),
+            MaxScore = db.Questions.Where(q => q.TestId == t.Id).Sum(q => (decimal?)q.Points) ?? 0,
+            AttemptCount = db.Attempts.Count(a => a.TestId == t.Id),
+        });
+
+    /// <summary>Projection row: the test plus counts computed in SQL.</summary>
+    private sealed class TestRow
+    {
+        public required Test Test { get; init; }
+
+        public required int QuestionCount { get; init; }
+
+        public required decimal MaxScore { get; init; }
+
+        public required int AttemptCount { get; init; }
+
+        public TestDto ToDto() => new(
+            Test.Id, Test.ModuleId, Test.Title, Test.Description, Test.Instructions,
+            LanguageCodes.FromContentLanguage(Test.Language), Test.Status, Test.DurationMinutes, Test.AvailableFrom,
+            Test.AvailableUntil, Test.MaxAttempts, Test.ShuffleQuestions, Test.ShuffleOptions, Test.QuestionsPerAttempt,
+            Test.NavigationMode, Test.ResultVisibility, Test.PassingPercent, Test.AntiCheat, Test.AccessCodeHash is not null,
+            QuestionCount, MaxScore, AttemptCount, Test.PublishedAt, Test.CreatedAt, RowVersions.Encode(Test.RowVersion));
+    }
+}

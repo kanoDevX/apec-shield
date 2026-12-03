@@ -22,6 +22,9 @@
     <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
     <PackageVersion Include="HtmlSanitizer" Version="11.0.74" />
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <!-- MIT-licensed image codec: question images are decoded and re-encoded (metadata stripped). -->
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.2" />
   </ItemGroup>
 

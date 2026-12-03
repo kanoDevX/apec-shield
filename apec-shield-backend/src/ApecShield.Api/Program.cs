@@ -29,6 +29,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
     options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+    // Polymorphic payloads (answer keys, answers) may put the "type" discriminator anywhere.
+    options.SerializerOptions.AllowOutOfOrderMetadataProperties = true;
 });
 
 builder.Services.AddApecProblemDetails();

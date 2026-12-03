@@ -7,7 +7,14 @@ using ApecShield.Application.Features.Admin.Overview;
 using ApecShield.Application.Features.Admin.Users;
 using ApecShield.Application.Features.Auth;
 using ApecShield.Application.Features.Setup;
+using ApecShield.Application.Common.Text;
+using ApecShield.Application.Features.Files;
+using ApecShield.Application.Features.Modules;
+using ApecShield.Application.Features.Questions;
+using ApecShield.Application.Features.Tests;
 using ApecShield.Infrastructure.Admin;
+using ApecShield.Infrastructure.Content;
+using ApecShield.Infrastructure.Files;
 using ApecShield.Infrastructure.Admin.BulkImport;
 using ApecShield.Infrastructure.Auditing;
 using ApecShield.Infrastructure.Identity;
@@ -69,6 +76,7 @@ public static class DependencyInjection
         services.AddIdentityStore();
         services.AddAuthServices();
         services.AddAdminServices();
+        services.AddContentServices();
 
         return services;
     }
@@ -98,6 +106,20 @@ public static class DependencyInjection
         services.AddScoped<IModuleTransferService, ModuleTransferService>();
         services.AddScoped<IAdminOverviewService, AdminOverviewService>();
         services.AddScoped<IBulkStudentImportService, BulkStudentImportService>();
+    }
+
+    private static void AddContentServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IRichTextSanitizer, HtmlRichTextSanitizer>();
+        services.AddSingleton<IAccessCodeHasher, AccessCodeHasher>();
+        services.AddSingleton<IFileStorage, LocalDiskFileStorage>();
+        services.AddScoped<OwnedContent>();
+        services.AddScoped<QuestionMapper>();
+        services.AddScoped<IModuleService, ModuleService>();
+        services.AddScoped<IStudentDirectory, StudentDirectory>();
+        services.AddScoped<ITestService, TestService>();
+        services.AddScoped<IQuestionService, QuestionService>();
+        services.AddScoped<IQuestionImageService, QuestionImageService>();
     }
 
     private static void AddPersistence(this IServiceCollection services, IConfiguration configuration)
