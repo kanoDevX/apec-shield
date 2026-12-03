@@ -1216,7 +1216,10 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
 
                     b.HasKey("UserId", "RoleId");
 
-                    b.HasIndex("RoleId");
+                    b.HasIndex("RoleId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_UserRoles_SingleAdmin")
+                        .HasFilter("[RoleId] = '8d2f1a40-0c1e-4b7a-9a51-3f0b6c2a0001'");
 
                     b.ToTable("AspNetUserRoles", (string)null);
                 });

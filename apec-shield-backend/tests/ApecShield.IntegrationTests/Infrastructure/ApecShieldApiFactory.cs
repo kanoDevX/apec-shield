@@ -9,11 +9,19 @@ namespace ApecShield.IntegrationTests.Infrastructure;
 /// </summary>
 public class ApecShieldApiFactory : WebApplicationFactory<Program>
 {
+    /// <summary>Bootstrap secret configured for the test host.</summary>
+    public const string BootstrapSecret = "integration-test-bootstrap-secret-0123456789";
+
     /// <summary>Settings applied on top of appsettings; override to add or remove values.</summary>
     protected virtual IDictionary<string, string?> TestSettings => new Dictionary<string, string?>(StringComparer.Ordinal)
     {
         ["Jwt:SigningKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+        ["Security:IpHashKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+        ["Bootstrap:AdminSecret"] = BootstrapSecret,
         ["AllowedHosts"] = "*",
+        // All test requests share one client address; the per-user login throttle (5/min) stays active.
+        ["RateLimits:LoginPerIp"] = "10000",
+        ["RateLimits:Api"] = "100000",
         // The host never opens this database unless a test touches persistence.
         ["ConnectionStrings:ApecShield"] = TestDatabase.ConnectionStringFor("ApecShield_ApiHost"),
     };

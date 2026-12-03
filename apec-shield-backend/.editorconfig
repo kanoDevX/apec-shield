@@ -12,6 +12,8 @@ indent_size = 4
 indent_size = 2
 
 [*.cs]
+# Unused usings fail the build.
+dotnet_diagnostic.IDE0005.severity = warning
 max_line_length = 120
 
 # ---- Language conventions ----

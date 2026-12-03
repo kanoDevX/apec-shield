@@ -23,6 +23,9 @@ tests/
 cd apec-shield-backend/src/ApecShield.Api
 # 32 random bytes, base64 — stored in your user profile, never in the repository
 dotnet user-secrets set "Jwt:SigningKey" "<base64-32-bytes>"
+dotnet user-secrets set "Security:IpHashKey" "<base64-32-bytes>"
+# one-time secret for creating the single Admin at /setup (at least 32 characters)
+dotnet user-secrets set "Bootstrap:AdminSecret" "<random-32+-chars>"
 dotnet run --launch-profile https
 ```
 - API: `https://localhost:7266` (http `5204`) · health: `/health/live`
@@ -35,6 +38,16 @@ accounts set `Seed:DemoData` to `true` (e.g. `dotnet user-secrets set "Seed:Demo
 two teachers, five students, a group and a module are created, and their **random** passwords are
 printed once to the console. No user is ever seeded with a fixed password; the single Admin is
 created by the bootstrap flow (backend prompt 03).
+
+## Authentication (summary)
+- Access JWT (10 min) and rotating refresh token live only in HttpOnly, Secure, SameSite=Strict
+  cookies (`as_access`, `as_refresh` on `/api/v1/auth`); no token is ever in a response body.
+- CSRF: call `GET /api/v1/auth/csrf` once, then send the `XSRF-TOKEN` cookie value in the
+  `X-XSRF-TOKEN` header on every POST/PUT/PATCH/DELETE.
+- MFA (TOTP) is mandatory for Admin and Teacher; until enrolled they get a limited session that
+  can only enroll. Temporary passwords give a limited session that can only change the password.
+- First start: `GET /api/v1/setup/status` → `POST /api/v1/setup/admin` with the bootstrap secret.
+  After that the endpoint is 404 forever; a filtered unique index allows only one Admin.
 
 ## Tests
 ```powershell

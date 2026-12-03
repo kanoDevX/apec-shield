@@ -1,18 +1,25 @@
+using ApecShield.Api.Endpoints.Admin;
+using ApecShield.Api.Endpoints.Auth;
+using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.ErrorHandling;
 
 namespace ApecShield.Api.Endpoints;
 
-/// <summary>Root route groups. Feature endpoints attach to <see cref="MapApiV1"/> in later prompts.</summary>
+/// <summary>Root route groups. Every endpoint under <c>/api/v1</c> gets CSRF validation for unsafe methods.</summary>
 internal static class ApiRoutes
 {
     public const string V1Prefix = "/api/v1";
 
     public static RouteGroupBuilder MapApiV1(this IEndpointRouteBuilder endpoints)
     {
-        var v1 = endpoints.MapGroup(V1Prefix);
+        var v1 = endpoints.MapGroup(V1Prefix).AddEndpointFilter<AntiforgeryFilter>();
+
+        v1.MapAuthEndpoints();
+        v1.MapSetupEndpoints();
+        v1.MapAdminEndpoints();
 
         // Unknown API routes return a problem document instead of falling through to the SPA.
-        endpoints.MapFallback("/api/{**path}", ResultHttpExtensions.NotFoundProblem);
+        endpoints.MapFallback("/api/{**path}", ResultHttpExtensions.NotFoundProblem).AllowAnonymous();
 
         return v1;
     }

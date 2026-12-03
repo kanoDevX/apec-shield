@@ -40,6 +40,11 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 
+builder.Services.AddApecAuthentication();
+builder.Services.AddApecAntiforgery();
+builder.Services.AddApecRateLimiting(builder.Configuration);
+builder.Services.AddSingleton<ClientContextFactory>();
+
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("sqlserver", tags: [HealthEndpoints.ReadyTag]);
 builder.Services.AddOpenApi();
@@ -59,7 +64,8 @@ var app = builder.Build();
 // ---------------------------------------------------------------------------------------------
 // HTTP pipeline — order matters:
 // forwarded headers → exception handler → HSTS → HTTPS → security headers → static files →
-// routing → rate limiter → authentication → authorization → antiforgery → endpoints → SPA fallback
+// routing → authentication → rate limiter (partitions by user) → authorization → endpoints
+// (CSRF is an endpoint filter on /api/v1) → SPA fallback
 // ---------------------------------------------------------------------------------------------
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
@@ -76,21 +82,23 @@ app.UseApecRequestLogging();
 app.UseReadinessOnlyFromLoopback();
 app.UseStaticFiles();
 app.UseRouting();
-// Rate limiter, authentication, authorization and antiforgery are added in backend prompts 03 and 08.
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseAuthorization();
 
 app.MapApecHealthChecks();
 app.MapApiV1();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 // Production: the built React SPA lives in wwwroot. Non-API paths fall back to index.html.
 if (File.Exists(Path.Combine(app.Environment.WebRootPath ?? "wwwroot", "index.html")))
 {
-    app.MapFallbackToFile("index.html");
+    app.MapFallbackToFile("index.html").AllowAnonymous();
 }
 
 // Development only (Seed:MigrateOnStartup / Seed:DemoData); a no-op in every other environment.

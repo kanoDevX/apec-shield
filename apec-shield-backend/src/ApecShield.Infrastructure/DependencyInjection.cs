@@ -1,10 +1,27 @@
+using ApecShield.Application.Common.Auditing;
+using ApecShield.Application.Features.Admin.Audit;
+using ApecShield.Application.Features.Admin.BulkImport;
+using ApecShield.Application.Features.Admin.Groups;
+using ApecShield.Application.Features.Admin.Modules;
+using ApecShield.Application.Features.Admin.Overview;
+using ApecShield.Application.Features.Admin.Users;
+using ApecShield.Application.Features.Auth;
+using ApecShield.Application.Features.Setup;
+using ApecShield.Infrastructure.Admin;
+using ApecShield.Infrastructure.Admin.BulkImport;
+using ApecShield.Infrastructure.Auditing;
 using ApecShield.Infrastructure.Identity;
+using ApecShield.Infrastructure.Identity.Mfa;
+using ApecShield.Infrastructure.Identity.Passwords;
+using ApecShield.Infrastructure.Identity.Services;
+using ApecShield.Infrastructure.Identity.Tokens;
 using ApecShield.Infrastructure.Options;
 using ApecShield.Infrastructure.Persistence;
 using ApecShield.Infrastructure.Persistence.Interceptors;
 using ApecShield.Infrastructure.Persistence.Security;
 using ApecShield.Infrastructure.Persistence.Seeding;
-using Microsoft.AspNetCore.Identity;
+using ApecShield.Infrastructure.Security;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,10 +54,50 @@ public static class DependencyInjection
 
         services.AddOptions<SeedOptions>().Bind(configuration.GetSection(SeedOptions.SectionName));
 
+        services.AddOptions<AuthOptions>()
+            .Bind(configuration.GetSection(AuthOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<SecurityOptions>()
+            .Bind(configuration.GetSection(SecurityOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<SecurityOptions>, SecurityOptionsValidator>();
+
         services.AddPersistence(configuration);
         services.AddIdentityStore();
+        services.AddAuthServices();
+        services.AddAdminServices();
 
         return services;
+    }
+
+    private static void AddAuthServices(this IServiceCollection services)
+    {
+        services.AddDataProtection().SetApplicationName("ApecShield");
+        services.AddMemoryCache();
+        services.AddSingleton<IClientHasher, HmacClientHasher>();
+        services.AddSingleton<LoginThrottle>();
+        services.AddSingleton<AccessTokenIssuer>();
+        services.AddSingleton<MfaTicketProtector>();
+        services.AddSingleton<TemporaryPasswordHasher>();
+        services.AddScoped<RefreshTokenService>();
+        services.AddScoped<MfaStore>();
+        services.AddScoped<IAuditLogger, AuditLogger>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ISetupService, SetupService>();
+        services.AddHostedService<AdminPresenceCheck>();
+    }
+
+    private static void AddAdminServices(this IServiceCollection services)
+    {
+        services.AddScoped<IAdminUserService, AdminUserService>();
+        services.AddScoped<IAdminGroupService, AdminGroupService>();
+        services.AddScoped<IAuditLogQueryService, AuditLogQueryService>();
+        services.AddScoped<IModuleTransferService, ModuleTransferService>();
+        services.AddScoped<IAdminOverviewService, AdminOverviewService>();
+        services.AddScoped<IBulkStudentImportService, BulkStudentImportService>();
     }
 
     private static void AddPersistence(this IServiceCollection services, IConfiguration configuration)
@@ -69,23 +126,5 @@ public static class DependencyInjection
                 sp.GetRequiredService<SessionContextConnectionInterceptor>(),
                 sp.GetRequiredService<AuditableEntityInterceptor>());
         });
-    }
-
-    private static void AddIdentityStore(this IServiceCollection services)
-    {
-        // Sign-in, tokens and lockout policy are configured in backend prompt 03.
-        services.AddIdentityCore<AppUser>(options =>
-            {
-                options.User.RequireUniqueEmail = false;
-                options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-";
-                options.Password.RequiredLength = 12;
-                options.Password.RequireDigit = true;
-                options.Password.RequireLowercase = true;
-                options.Password.RequireUppercase = true;
-                options.Password.RequireNonAlphanumeric = true;
-                options.Password.RequiredUniqueChars = 6;
-            })
-            .AddRoles<AppRole>()
-            .AddEntityFrameworkStores<ApecShieldDbContext>();
     }
 }

@@ -11,10 +11,15 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
     <PackageReference Include="HtmlSanitizer" />
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ApecShield.Application\ApecShield.Application.csproj" />
     <ProjectReference Include="..\ApecShield.Domain\ApecShield.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\common-passwords.txt" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ApecShield.UnitTests" />

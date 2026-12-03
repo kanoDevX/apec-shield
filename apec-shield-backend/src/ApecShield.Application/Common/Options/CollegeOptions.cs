@@ -14,4 +14,9 @@ public sealed class CollegeOptions
     /// <summary>IANA time zone used for display, e.g. <c>Asia/Almaty</c>.</summary>
     [Required]
     public string TimeZone { get; set; } = "Asia/Almaty";
+
+    /// <summary>Public address printed on credential slips, e.g. <c>https://exam.apec.edu.kz</c>.</summary>
+    [Required]
+    [Url]
+    public string PlatformUrl { get; set; } = "https://localhost:7266";
 }

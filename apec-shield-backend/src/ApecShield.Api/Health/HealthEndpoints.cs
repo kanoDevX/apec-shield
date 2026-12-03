@@ -17,7 +17,7 @@ internal static class HealthEndpoints
         endpoints.MapHealthChecks("/health/live", new HealthCheckOptions
         {
             Predicate = _ => false,
-        }).DisableRateLimiting();
+        }).AllowAnonymous().DisableRateLimiting();
 
         endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions
         {
@@ -28,7 +28,7 @@ internal static class HealthEndpoints
                 [HealthStatus.Degraded] = StatusCodes.Status200OK,
                 [HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable,
             },
-        });
+        }).AllowAnonymous().DisableRateLimiting();
 
         return endpoints;
     }
