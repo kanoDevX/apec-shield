@@ -1,0 +1,17 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace ApecShield.Application.Common.Options;
+
+/// <summary>College-wide display settings (later overridable from Admin settings).</summary>
+public sealed class CollegeOptions
+{
+    public const string SectionName = "College";
+
+    [Required]
+    [StringLength(200, MinimumLength = 2)]
+    public string Name { get; set; } = "APEC Petrotechnic Higher College";
+
+    /// <summary>IANA time zone used for display, e.g. <c>Asia/Almaty</c>.</summary>
+    [Required]
+    public string TimeZone { get; set; } = "Asia/Almaty";
+}

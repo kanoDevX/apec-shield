@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ApecShield.Api/ApecShield.Api.csproj" />
+    <Project Path="src/ApecShield.Application/ApecShield.Application.csproj" />
+    <Project Path="src/ApecShield.Domain/ApecShield.Domain.csproj" />
+    <Project Path="src/ApecShield.Infrastructure/ApecShield.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ApecShield.IntegrationTests/ApecShield.IntegrationTests.csproj" />
+    <Project Path="tests/ApecShield.UnitTests/ApecShield.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Api: HTTP endpoints, SignalR hubs, middleware and composition root. -->
+  <PropertyGroup>
+    <RootNamespace>ApecShield.Api</RootNamespace>
+    <UserSecretsId>apec-shield-api-8f3c2a71</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Enrichers.Environment" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ApecShield.Application\ApecShield.Application.csproj" />
+    <ProjectReference Include="..\ApecShield.Infrastructure\ApecShield.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ApecShield.IntegrationTests" />
+    <InternalsVisibleTo Include="ApecShield.UnitTests" />
+  </ItemGroup>
+</Project>

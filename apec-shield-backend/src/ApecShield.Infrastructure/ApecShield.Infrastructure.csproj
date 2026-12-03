@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Infrastructure: EF Core, Identity, file storage, external service clients, background services. -->
+  <PropertyGroup>
+    <RootNamespace>ApecShield.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="HtmlSanitizer" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ApecShield.Application\ApecShield.Application.csproj" />
+    <ProjectReference Include="..\ApecShield.Domain\ApecShield.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ApecShield.UnitTests" />
+    <InternalsVisibleTo Include="ApecShield.IntegrationTests" />
+  </ItemGroup>
+</Project>

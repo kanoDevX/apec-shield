@@ -1,0 +1,101 @@
+using System.Text.Json.Serialization;
+using ApecShield.Api.Endpoints;
+using ApecShield.Api.ErrorHandling;
+using ApecShield.Api.Health;
+using ApecShield.Api.Logging;
+using ApecShield.Api.Security;
+using ApecShield.Application;
+using ApecShield.Application.Common.Abstractions;
+using ApecShield.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------------------------------------------------------------------------------------------
+// Services
+// ---------------------------------------------------------------------------------------------
+builder.AddApecLogging();
+
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.AddServerHeader = false;          // do not advertise the server stack
+    kestrel.Limits.MaxRequestBodySize = 1_048_576; // 1 MB default; upload endpoints raise it explicitly
+});
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+});
+
+builder.Services.AddApecProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+
+builder.Services.AddApplication(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddHealthChecks();
+builder.Services.AddOpenApi();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    // Only proxies listed in configuration (ForwardedHeaders:KnownProxies) are trusted.
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    foreach (var proxy in builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+    {
+        options.KnownProxies.Add(System.Net.IPAddress.Parse(proxy));
+    }
+});
+
+var app = builder.Build();
+
+// ---------------------------------------------------------------------------------------------
+// HTTP pipeline — order matters:
+// forwarded headers → exception handler → HSTS → HTTPS → security headers → static files →
+// routing → rate limiter → authentication → authorization → antiforgery → endpoints → SPA fallback
+// ---------------------------------------------------------------------------------------------
+app.UseForwardedHeaders();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseApecRequestLogging();
+app.UseReadinessOnlyFromLoopback();
+app.UseStaticFiles();
+app.UseRouting();
+// Rate limiter, authentication, authorization and antiforgery are added in backend prompts 03 and 08.
+
+app.MapApecHealthChecks();
+app.MapApiV1();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+// Production: the built React SPA lives in wwwroot. Non-API paths fall back to index.html.
+if (File.Exists(Path.Combine(app.Environment.WebRootPath ?? "wwwroot", "index.html")))
+{
+    app.MapFallbackToFile("index.html");
+}
+
+await app.RunAsync();
+
+/// <summary>Entry point; public for <c>WebApplicationFactory</c> in integration tests.</summary>
+public partial class Program
+{
+    protected Program()
+    {
+    }
+}
