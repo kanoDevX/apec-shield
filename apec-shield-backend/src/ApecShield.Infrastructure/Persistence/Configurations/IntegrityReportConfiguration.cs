@@ -17,6 +17,7 @@ internal sealed class IntegrityReportConfiguration : IEntityTypeConfiguration<In
         builder.Property(r => r.SummaryText).HasMaxLength(DomainLimits.Description).IsRequired();
         builder.Property(r => r.Language).HasMaxLength(2);
         builder.Property(r => r.ModelUsed).HasMaxLength(DomainLimits.ModelName);
+        builder.Property(r => r.TeacherNote).HasMaxLength(DomainLimits.TeacherComment);
         builder.HasIndex(r => new { r.TestId, r.Kind });
         builder.HasIndex(r => r.AttemptId);
         builder.HasOne<Test>().WithMany().HasForeignKey(r => r.TestId).OnDelete(DeleteBehavior.Restrict);

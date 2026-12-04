@@ -15,12 +15,18 @@ internal sealed class AttemptFinalizer(
     IAuditLogger audit,
     ExamPushes pushes)
 {
+    public Task FinishAsync(Attempt attempt, AttemptEnding ending, DateTimeOffset now, ViolationType? violation,
+        CancellationToken cancellationToken) =>
+        FinishAsync(attempt, ending, now, violation, note: null, cancellationToken);
+
+    /// <summary>Ends the attempt; <paramref name="note"/> (a teacher's reason) goes into the audit record.</summary>
     public async Task FinishAsync(Attempt attempt, AttemptEnding ending, DateTimeOffset now, ViolationType? violation,
-        CancellationToken cancellationToken)
+        string? note, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(attempt);
         await timing.CloseAsync(attempt, now, cancellationToken);
         string action;
+        Guid? actor = attempt.StudentId;
         switch (ending)
         {
             case AttemptEnding.Submit:
@@ -35,6 +41,11 @@ internal sealed class AttemptFinalizer(
                 attempt.TerminateConnectionLost(now);
                 action = AuditActions.AttemptConnectionLost;
                 break;
+            case AttemptEnding.ForceEnd:
+                attempt.ForceEnd(now);
+                action = AuditActions.AttemptForceEnded;
+                actor = null; // the signed-in teacher
+                break;
             default:
                 attempt.TerminateForViolation(now, (violation ?? ViolationType.ClientTampering).ToString());
                 action = AuditActions.AttemptTerminated;
@@ -43,8 +54,9 @@ internal sealed class AttemptFinalizer(
 
         await grader.GradeAsync(attempt, cancellationToken);
         audit.Add(action, "Attempt", attempt.Id.ToString(),
-            new { attempt.TestId, Status = attempt.Status.ToString(), Reason = attempt.EndedReason }, attempt.StudentId);
+            new { attempt.TestId, Status = attempt.Status.ToString(), Reason = attempt.EndedReason, Note = note }, actor);
         analysis.Enqueue(attempt.Id);
+        pushes.MonitorEnded(attempt);
         if (ending != AttemptEnding.Submit)
         {
             pushes.Terminated(attempt.Id, attempt.Status, attempt.EndedReason ?? attempt.Status.ToString());

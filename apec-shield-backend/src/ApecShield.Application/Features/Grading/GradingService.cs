@@ -75,14 +75,14 @@ public sealed class GradingService : IGradingService
             return 0m;
         }
 
-        var given = AnswerNormalizer.Normalize(answer.Text, key.CaseSensitive, key.IgnoreDiacritics);
+        var options = new TextMatchOptions(key.CaseSensitive, key.IgnoreDiacritics, key.IgnorePunctuation, key.TreatYoAsYe);
+        var given = AnswerNormalizer.Normalize(answer.Text, options);
         if (given.Length == 0)
         {
             return 0m;
         }
 
-        return key.Accepted.Any(a =>
-            string.Equals(AnswerNormalizer.Normalize(a, key.CaseSensitive, key.IgnoreDiacritics), given, StringComparison.Ordinal))
+        return key.Accepted.Any(a => string.Equals(AnswerNormalizer.Normalize(a, options), given, StringComparison.Ordinal))
             ? 1m
             : 0m;
     }
@@ -94,6 +94,7 @@ public sealed class GradingService : IGradingService
             return 0m;
         }
 
+        var options = new TextMatchOptions(key.CaseSensitive, key.IgnoreDiacritics, key.IgnorePunctuation, key.TreatYoAsYe);
         var right = 0;
         foreach (var blank in key.Blanks)
         {
@@ -102,9 +103,9 @@ public sealed class GradingService : IGradingService
                 continue;
             }
 
-            var given = AnswerNormalizer.Normalize(value, key.CaseSensitive, ignoreDiacritics: false);
-            if (given.Length > 0 && blank.Accepted.Any(a => string.Equals(
-                    AnswerNormalizer.Normalize(a, key.CaseSensitive, ignoreDiacritics: false), given, StringComparison.Ordinal)))
+            var given = AnswerNormalizer.Normalize(value, options);
+            if (given.Length > 0 && blank.Accepted.Any(a =>
+                    string.Equals(AnswerNormalizer.Normalize(a, options), given, StringComparison.Ordinal)))
             {
                 right++;
             }

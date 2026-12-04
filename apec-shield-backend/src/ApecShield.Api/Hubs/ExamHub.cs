@@ -1,5 +1,6 @@
 using ApecShield.Api.Security;
 using ApecShield.Application.Features.Exam;
+using ApecShield.Application.Features.Monitoring;
 using ApecShield.Domain.Attempts;
 using ApecShield.Infrastructure.Persistence.Security;
 using Microsoft.AspNetCore.Authorization;
@@ -20,6 +21,7 @@ internal sealed partial class ExamHub(
     IExamConnectionRegistry registry,
     IServiceScopeFactory scopes,
     ExamCallerFactory callers,
+    IMonitorNotifier monitor,
     TimeProvider time,
     ILogger<ExamHub> logger) : Hub<IExamClient>
 {
@@ -28,6 +30,7 @@ internal sealed partial class ExamHub(
     public const string TabQuery = "tabId";
     private const string AttemptKey = "exam.attempt";
     private const string CallerKey = "exam.caller";
+    private const string TestKey = "exam.test";
     private static readonly TimeSpan MaxPersistInterval = TimeSpan.FromSeconds(30);
 
     public static string GroupFor(Guid attemptId) => $"attempt:{attemptId:N}";
@@ -52,6 +55,7 @@ internal sealed partial class ExamHub(
 
         Context.Items[AttemptKey] = attemptId;
         Context.Items[CallerKey] = caller;
+        Context.Items[TestKey] = verified.Value.TestId;
         await Groups.AddToGroupAsync(Context.ConnectionId, GroupFor(attemptId));
 
         var tab = http.Request.Query[TabQuery].ToString();
@@ -71,17 +75,20 @@ internal sealed partial class ExamHub(
             previous.Abort();
         }
 
+        await NotifyMonitorAsync(verified.Value.TestId, attemptId, online: true);
         await base.OnConnectedAsync();
     }
 
-    public override Task OnDisconnectedAsync(Exception? exception)
+    public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        if (Context.Items.TryGetValue(AttemptKey, out var value) && value is Guid attemptId)
+        if (Context.Items.TryGetValue(AttemptKey, out var value) && value is Guid attemptId
+            && registry.Unregister(attemptId, Context.ConnectionId)
+            && Context.Items.TryGetValue(TestKey, out var test) && test is Guid testId)
         {
-            registry.Unregister(attemptId, Context.ConnectionId);
+            await NotifyMonitorAsync(testId, attemptId, online: false);
         }
 
-        return base.OnDisconnectedAsync(exception);
+        await base.OnDisconnectedAsync(exception);
     }
 
     /// <summary>Client → server every few seconds.</summary>
@@ -140,6 +147,20 @@ internal sealed partial class ExamHub(
         return result.IsSuccess ? result.Value : null;
     }
 
+    /// <summary>Tells the teacher's monitor; a failed push never affects the exam connection.</summary>
+    private async Task NotifyMonitorAsync(Guid testId, Guid attemptId, bool online)
+    {
+        try
+        {
+            await monitor.HeartbeatStateAsync(testId, new HeartbeatStateMessage(attemptId, online, time.GetUtcNow()),
+                CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogMonitorPushFailed(logger, ex);
+        }
+    }
+
     private bool TryGetSession(out Guid attemptId, out ExamCaller caller)
     {
         if (Context.Items.TryGetValue(AttemptKey, out var id) && id is Guid attempt
@@ -165,6 +186,9 @@ internal sealed partial class ExamHub(
         scope.ServiceProvider.GetRequiredService<SystemSessionScope>().Activate();
         return await work(scope.ServiceProvider.GetRequiredService<IExamService>(), Context.ConnectionAborted);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Monitor push from the exam hub failed")]
+    private static partial void LogMonitorPushFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Exam hub connection for attempt {AttemptId} rejected: {Code}")]
     private static partial void LogRejected(ILogger logger, Guid attemptId, string code);

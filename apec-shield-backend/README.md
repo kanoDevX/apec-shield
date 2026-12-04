@@ -60,6 +60,25 @@ created by the bootstrap flow (backend prompt 03).
   `TerminatedConnectionLost` after the test's heartbeat timeout. Safe with several instances
   (row lock per attempt).
 
+## Teacher results and live controls (summary)
+
+- `GET /tests/{id}/attempts` — one row per assigned student (latest counted attempt, risk, verdict); filter by
+  `status` / `risk` / `flagged` / `search`, sort by `name|score|startedAt|duration|violations|risk`, paged.
+- `GET /attempts/{id}` — answers with keys, visit timeline, violations, restores, integrity report (UA and IP hash only).
+- `POST /attempts/{id}/grade`, `POST /tests/{id}/regrade` (teacher points survive a regrade),
+  `PUT /attempts/{id}/integrity-verdict`.
+- `POST /attempts/{id}/restore` — `ResumeSameAttempt` (terminated only; time left + extra, at least 60 s, window
+  ignored) or `GrantNewAttempt` (also after a timeout; the attempt is voided and a personal override extends the
+  window by `Exam:GrantedAttemptWindowHours`). More than 3 restores for a student are flagged.
+- `POST /attempts/{id}/force-end`, `POST /attempts/{id}/add-time`, `POST /tests/{id}/add-time-all`.
+- `/hubs/monitor` (`JoinTest(testId)` after an ownership check) pushes `AttemptChanged`, `Progress` (≤ 1 per 5 s),
+  `Violation`, `AttemptEnded`, `HeartbeatState`; `GET /tests/{id}/live` is the snapshot.
+- `GET /tests/{id}/statistics`, `GET /modules/{id}/statistics` — histogram, mean/median/σ, pass rate, item analysis
+  (p, upper/lower 27 % D, point-biserial, distractors) with review flags.
+- `GET /tests/{id}/export?format=xlsx|csv&lang=en|ru|kk` — every text cell is neutralised against formula injection.
+- Students: `GET /me/attempts/{id}/result` honours `ResultVisibility`; answers are revealed only when the test is
+  closed or past every window and no attempt is still active.
+
 ## Tests
 ```powershell
 dotnet test --solution apec-shield-backend.slnx

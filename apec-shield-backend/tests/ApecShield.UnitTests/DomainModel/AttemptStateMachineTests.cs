@@ -23,7 +23,9 @@ public sealed class AttemptStateMachineTests
             ["AllowResume"] = ([TerminatedViolation, TerminatedConnectionLost, TerminatedByTeacher], ResumeAllowed,
                 a => a.AllowResume(10)),
             ["Resume"] = ([ResumeAllowed], InProgress, a => a.Resume(Later, new string('b', 64))),
-            ["Void"] = ([TerminatedViolation, TerminatedConnectionLost, TerminatedByTeacher], Voided, a => a.Void()),
+            ["Void"] = ([TerminatedViolation, TerminatedConnectionLost, TerminatedByTeacher, AutoSubmittedTimeout], Voided,
+                a => a.Void()),
+            ["AddTime"] = ([InProgress, Paused, ResumeAllowed], null, a => a.AddTime(5)),
             ["RecordWarning"] = ([InProgress], null, a => a.RecordWarning()),
             ["RecordHeartbeat"] = ([InProgress, Paused], null, a => a.RecordHeartbeat(Later)),
         };
@@ -103,12 +105,32 @@ public sealed class AttemptStateMachineTests
     }
 
     [Fact]
-    public void AllowResume_WithoutTimeLeftAndWithoutExtraMinutes_IsRejected()
+    public void Resume_WithoutTimeLeftAndWithoutExtraMinutes_GetsTheMinimum()
     {
         var attempt = AttemptFactory.InProgress(durationMinutes: 10);
         attempt.TerminateConnectionLost(AttemptFactory.Start.AddMinutes(11));
+        attempt.AllowResume(0);
+        var resumeAt = AttemptFactory.Start.AddHours(1);
 
-        Should.Throw<DomainException>(() => attempt.AllowResume(0)).Code.ShouldBe("RESTORE_NO_TIME_LEFT");
+        attempt.Resume(resumeAt, new string('c', 64));
+
+        attempt.DeadlineAt.ShouldBe(resumeAt.AddSeconds(Attempt.MinResumeSeconds));
+    }
+
+    [Fact]
+    public void AddTime_MovesRunningDeadline_AndKeepsMinutesForFrozenClocks()
+    {
+        var running = AttemptFactory.InProgress(durationMinutes: 40);
+        var deadline = running.DeadlineAt;
+        running.AddTime(10);
+        running.DeadlineAt.ShouldBe(deadline.AddMinutes(10));
+
+        var paused = AttemptFactory.InProgress(durationMinutes: 40);
+        paused.Pause(AttemptFactory.Start.AddMinutes(10));
+        paused.AddTime(5);
+        paused.RemainingSeconds(AttemptFactory.Start.AddHours(5)).ShouldBe(35 * 60);
+
+        Should.Throw<DomainException>(() => running.AddTime(0)).Code.ShouldBe("ADD_TIME_MINUTES_INVALID");
     }
 
     [Fact]

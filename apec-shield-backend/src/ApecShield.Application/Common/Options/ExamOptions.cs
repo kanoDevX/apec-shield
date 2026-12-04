@@ -44,4 +44,7 @@ public sealed class ExamOptions
     /// <summary>Log-only events stored per attempt and type per minute; the rest are counted and summarised.</summary>
     [Range(1, 1000)]
     public int LogOnlyEventsPerMinute { get; set; } = 20;
+
+    /// <summary>When a teacher grants a new attempt, the student has at least this long to start it (hours).</summary>
+    public int GrantedAttemptWindowHours { get; set; } = 24;
 }

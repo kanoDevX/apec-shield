@@ -13,8 +13,8 @@ internal interface IExamConnectionRegistry : IHeartbeatTracker
     /// <summary>Makes <paramref name="connection"/> the attempt's connection and returns the one it replaced.</summary>
     ExamConnection? Register(ExamConnection connection, DateTimeOffset now);
 
-    /// <summary>Removes the connection if it is still the attempt's current one.</summary>
-    void Unregister(Guid attemptId, string connectionId);
+    /// <summary>Removes the connection if it is still the attempt's current one; returns whether it was.</summary>
+    bool Unregister(Guid attemptId, string connectionId);
 
     HeartbeatCheck Heartbeat(Guid attemptId, string connectionId, HeartbeatDto beat, DateTimeOffset now);
 

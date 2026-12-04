@@ -7,14 +7,19 @@ using ApecShield.Application.Features.Admin.Overview;
 using ApecShield.Application.Features.Admin.Users;
 using ApecShield.Application.Features.Auth;
 using ApecShield.Application.Features.Setup;
+using ApecShield.Application.Features.Statistics;
+using ApecShield.Application.Features.StudentResults;
 using ApecShield.Application.Common.Text;
 using ApecShield.Application.Features.Files;
 using ApecShield.Application.Features.Modules;
+using ApecShield.Application.Features.Monitoring;
 using ApecShield.Application.Features.Questions;
+using ApecShield.Application.Features.Results;
 using ApecShield.Application.Features.Tests;
 using ApecShield.Infrastructure.Admin;
 using ApecShield.Infrastructure.Content;
 using ApecShield.Application.Features.Exam;
+using ApecShield.Application.Features.Export;
 using ApecShield.Infrastructure.Exam;
 using ApecShield.Infrastructure.Files;
 using ApecShield.Infrastructure.Admin.BulkImport;
@@ -29,6 +34,7 @@ using ApecShield.Infrastructure.Persistence;
 using ApecShield.Infrastructure.Persistence.Interceptors;
 using ApecShield.Infrastructure.Persistence.Security;
 using ApecShield.Infrastructure.Persistence.Seeding;
+using ApecShield.Infrastructure.Results;
 using ApecShield.Infrastructure.Security;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -80,6 +86,7 @@ public static class DependencyInjection
         services.AddAdminServices();
         services.AddContentServices();
         services.AddExamServices();
+        services.AddResultsServices();
 
         return services;
     }
@@ -136,10 +143,12 @@ public static class DependencyInjection
         services.AddSingleton<ExamClock>();
         // Replaced by the API host (SignalR hub and its connection registry).
         services.TryAddSingleton<IExamNotifier, NullExamNotifier>();
+        services.TryAddSingleton<IMonitorNotifier, NullMonitorNotifier>();
         services.TryAddSingleton<IHeartbeatTracker, NullHeartbeatTracker>();
         services.TryAddScoped<IAttemptAnalysisScheduler, LoggingAttemptAnalysisScheduler>();
 
         services.AddScoped<ExamPushes>();
+        services.AddScoped<ExamUnitOfWork>();
         services.AddScoped<ExamSessionGate>();
         services.AddScoped<AttemptQuestionSource>();
         services.AddScoped<AttemptTimingService>();
@@ -155,6 +164,23 @@ public static class DependencyInjection
         services.AddScoped<AttemptSweepWorker>();
         services.AddSingleton<IAttemptSweeper, AttemptSweeper>();
         services.AddHostedService<ExamSweepService>();
+    }
+
+    private static void AddResultsServices(this IServiceCollection services)
+    {
+        services.AddScoped<OwnedAttempts>();
+        services.AddScoped<TestResultsReader>();
+        services.AddScoped<AttemptReviewReader>();
+        services.AddScoped<AttemptGradingCommands>();
+        services.AddScoped<AttemptControlContext>();
+        services.AddScoped<AttemptRestorer>();
+        services.AddScoped<ITeacherResultsService, TeacherResultsService>();
+        services.AddScoped<IAttemptControlService, AttemptControlService>();
+        services.AddScoped<ILiveMonitorService, LiveMonitorService>();
+        services.AddScoped<ITestStatisticsService, TestStatisticsService>();
+        services.AddScoped<IResultExportService, ResultExportService>();
+        services.AddScoped<ReviewWindow>();
+        services.AddScoped<IStudentResultService, StudentResultService>();
     }
 
     private static void AddPersistence(this IServiceCollection services, IConfiguration configuration)

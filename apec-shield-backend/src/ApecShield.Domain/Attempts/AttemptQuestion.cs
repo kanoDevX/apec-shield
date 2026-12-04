@@ -45,6 +45,9 @@ public sealed class AttemptQuestion
 
     public string? TeacherComment { get; private set; }
 
+    /// <summary>A teacher set the points; automatic grading (also a regrade) leaves them alone.</summary>
+    public bool ManuallyGraded { get; private set; }
+
     /// <summary>
     /// Stores an answer stamped with server time. <see cref="AnswerChangeCount"/> grows only when the
     /// answer actually differs from the previous one. Returns <c>true</c> when something changed.
@@ -95,6 +98,7 @@ public sealed class AttemptQuestion
         Guard.That(points >= 0 && points <= maxPoints, "GRADE_POINTS_INVALID");
         PointsAwarded = points;
         IsCorrect = points == maxPoints;
+        ManuallyGraded = true;
         TeacherComment = Guard.Optional(comment, "GRADE_COMMENT_INVALID", DomainLimits.TeacherComment);
     }
 }

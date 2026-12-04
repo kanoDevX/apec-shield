@@ -7,6 +7,7 @@ using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Persistence;
 using ApecShield.Infrastructure.Persistence.Configurations;
+using ApecShield.Infrastructure.Results;
 using ApecShield.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,6 +24,7 @@ internal sealed class AttemptStarter(
     IAccessCodeHasher accessCodes,
     AccessCodeThrottle throttle,
     IAuditLogger audit,
+    ExamPushes pushes,
     ExamClock clock)
 {
     public async Task<Result<AttemptStarted>> StartAsync(Guid testId, StartAttemptRequest request, ExamCaller caller,
@@ -79,14 +81,18 @@ internal sealed class AttemptStarter(
     private async Task<Result<AttemptStarted>> CreateAsync(Test test, List<Attempt> attempts, StartAttemptRequest request,
         ExamCaller caller, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        if (CheckRules(test, attempts, request, caller, now) is { } error)
+        var personal = await db.TestStudentOverrides
+            .SingleOrDefaultAsync(o => o.TestId == test.Id && o.StudentId == caller.StudentId, cancellationToken);
+        if (CheckRules(test, attempts, request, caller, now, personal?.AvailableUntil) is { } error)
         {
             return error;
         }
 
         var token = TokenHashing.NewToken();
         var number = attempts.Count == 0 ? 1 : attempts.Max(a => a.AttemptNumber) + 1;
-        var attempt = Attempt.Start(new AttemptStart(test.Id, caller.StudentId, number, now, test.DeadlineFor(now),
+        var extraMinutes = personal?.ConsumeExtraMinutes() ?? 0;
+        var deadline = test.DeadlineFor(now, extraMinutes, personal?.AvailableUntil);
+        var attempt = Attempt.Start(new AttemptStart(test.Id, caller.StudentId, number, now, deadline,
             TokenHashing.Sha256Hex(token), AttemptPlanner.Plan(test), caller.IpHash, caller.UserAgent));
         db.Attempts.Add(attempt);
         audit.Add(AuditActions.AttemptStarted, "Attempt", attempt.Id.ToString(),
@@ -104,9 +110,10 @@ internal sealed class AttemptStarter(
         return await StartedAsync(attempt, test, token, resumed: false, cancellationToken);
     }
 
-    private Error? CheckRules(Test test, List<Attempt> attempts, StartAttemptRequest request, ExamCaller caller, DateTimeOffset now)
+    private Error? CheckRules(Test test, List<Attempt> attempts, StartAttemptRequest request, ExamCaller caller,
+        DateTimeOffset now, DateTimeOffset? personalUntil)
     {
-        if (!test.IsOpenAt(now))
+        if (!test.IsOpenAt(now, personalUntil))
         {
             return ExamErrors.TestNotAvailable;
         }
@@ -157,6 +164,7 @@ internal sealed class AttemptStarter(
             test.Language,
             $"{student.FullName} · {student.UserName}",
             resumed);
+        pushes.MonitorChanged(attempt.TestId, LiveRows.From(attempt, student.FullName, student.UserName ?? string.Empty, clock.Now, online: false));
         return new AttemptStarted(session, new ExamSessionTicket($"{attempt.Id:N}.{token}", attempt.DeadlineAt.AddMinutes(5)));
     }
 }

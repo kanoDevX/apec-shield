@@ -5,8 +5,10 @@ namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
 /// Grades a finished attempt: per-question points from <see cref="IGradingService"/>, totals over the
-/// questions of this attempt (a pool subset has its own maximum). Answered essays leave the attempt
-/// <c>PendingManual</c>; unanswered questions score 0.
+/// questions of this attempt (a pool subset has its own maximum). Points a teacher set are kept as they
+/// are (also by a regrade). Answered essays without a teacher's points leave the attempt
+/// <c>PendingManual</c>; unanswered questions score 0. Once nothing is pending and a teacher graded
+/// something, the attempt is <c>Graded</c>.
 /// </summary>
 internal sealed class AttemptGrader(AttemptQuestionSource source, IGradingService grading)
 {
@@ -17,6 +19,7 @@ internal sealed class AttemptGrader(AttemptQuestionSource source, IGradingServic
         decimal score = 0;
         decimal max = 0;
         var pendingManual = false;
+        var manual = false;
         foreach (var item in attempt.Questions)
         {
             if (!questions.TryGetValue(item.QuestionId, out var question))
@@ -25,6 +28,13 @@ internal sealed class AttemptGrader(AttemptQuestionSource source, IGradingServic
             }
 
             max += question.Points;
+            if (item.ManuallyGraded)
+            {
+                manual = true;
+                score += Math.Min(item.PointsAwarded ?? 0, question.Points);
+                continue;
+            }
+
             var grade = grading.Grade(question, item.Answer);
             if (grade.PendingManual && item.Answer is not null)
             {
@@ -37,5 +47,9 @@ internal sealed class AttemptGrader(AttemptQuestionSource source, IGradingServic
         }
 
         attempt.ApplyGrade(Math.Min(score, max), max, pendingManual);
+        if (manual && !pendingManual)
+        {
+            attempt.MarkManuallyGraded();
+        }
     }
 }

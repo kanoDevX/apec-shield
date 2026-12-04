@@ -35,6 +35,9 @@ public sealed class IntegrityReport : Entity
 
     public DateTimeOffset? ReviewedAt { get; private set; }
 
+    /// <summary>The reviewing teacher's note (staff only).</summary>
+    public string? TeacherNote { get; private set; }
+
     public static IntegrityReport Create(Guid testId, Guid? attemptId, IntegrityReportKind kind, int riskScore,
         string signalsJson, string summaryText, ContentLanguage language, string? modelUsed, DateTimeOffset now)
     {
@@ -62,9 +65,10 @@ public sealed class IntegrityReport : Entity
         _ => RiskLevel.Low,
     };
 
-    public void Review(TeacherVerdict verdict, DateTimeOffset now)
+    public void Review(TeacherVerdict verdict, DateTimeOffset now, string? note = null)
     {
         TeacherVerdict = verdict;
         ReviewedAt = verdict == TeacherVerdict.None ? null : now;
+        TeacherNote = Guard.Optional(note, "INTEGRITY_NOTE_INVALID", DomainLimits.TeacherComment);
     }
 }

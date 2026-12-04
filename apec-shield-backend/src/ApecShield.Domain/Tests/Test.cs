@@ -181,11 +181,26 @@ public sealed class Test : Entity, IAuditable
     public bool IsOpenAt(DateTimeOffset now) =>
         Status == TestStatus.Published && !IsArchived && now >= AvailableFrom && now < AvailableUntil;
 
+    /// <summary>
+    /// Whether a student may start an attempt, taking a personal window extension
+    /// (<see cref="TestStudentOverride.AvailableUntil"/>) into account. Closed tests stay closed.
+    /// </summary>
+    public bool IsOpenAt(DateTimeOffset now, DateTimeOffset? personalUntil) =>
+        Status == TestStatus.Published && !IsArchived && now >= AvailableFrom && now < WindowEnd(personalUntil);
+
+    /// <summary>The later of the test window and a personal extension.</summary>
+    public DateTimeOffset WindowEnd(DateTimeOffset? personalUntil) =>
+        personalUntil is { } personal && personal > AvailableUntil ? personal : AvailableUntil;
+
     /// <summary>Deadline for an attempt started at <paramref name="now"/>: min(now + duration, window end).</summary>
-    public DateTimeOffset DeadlineFor(DateTimeOffset now)
+    public DateTimeOffset DeadlineFor(DateTimeOffset now) => DeadlineFor(now, 0, null);
+
+    /// <summary>Deadline with extra minutes and a personal window: min(now + duration + extra, window end).</summary>
+    public DateTimeOffset DeadlineFor(DateTimeOffset now, int extraMinutes, DateTimeOffset? personalUntil)
     {
-        var byDuration = now.AddMinutes(DurationMinutes);
-        return byDuration < AvailableUntil ? byDuration : AvailableUntil;
+        var byDuration = now.AddMinutes(DurationMinutes + extraMinutes);
+        var windowEnd = WindowEnd(personalUntil);
+        return byDuration < windowEnd ? byDuration : windowEnd;
     }
 
     public decimal MaxScore => _questions.Sum(q => q.Points);

@@ -42,6 +42,8 @@ public sealed class ApecShieldDbContext(DbContextOptions<ApecShieldDbContext> op
 
     public DbSet<AccessRestoration> AccessRestorations => Set<AccessRestoration>();
 
+    public DbSet<TestStudentOverride> TestStudentOverrides => Set<TestStudentOverride>();
+
     public DbSet<IntegrityReport> IntegrityReports => Set<IntegrityReport>();
 
     public DbSet<AiJob> AiJobs => Set<AiJob>();

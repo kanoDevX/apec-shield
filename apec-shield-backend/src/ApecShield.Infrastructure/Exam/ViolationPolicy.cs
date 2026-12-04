@@ -89,7 +89,10 @@ internal sealed class ViolationPolicy(
     }
 
     private void Store(Attempt attempt, ViolationType type, ViolationReport report, DateTimeOffset now, ViolationAction action,
-        string? details) =>
+        string? details)
+    {
         db.ViolationEvents.Add(ViolationEvent.Record(attempt.Id, type, now, action, report.ClientTimestamp, report.DurationMs,
             details is { Length: > Domain.Common.DomainLimits.SmallJson } ? null : details));
+        pushes.MonitorViolation(attempt, type, action, now);
+    }
 }

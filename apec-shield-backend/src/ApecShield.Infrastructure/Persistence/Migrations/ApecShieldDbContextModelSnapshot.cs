@@ -278,6 +278,9 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.Property<bool?>("IsCorrect")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("ManuallyGraded")
+                        .HasColumnType("bit");
+
                     b.Property<string>("OptionOrderJson")
                         .HasMaxLength(4000)
                         .IsUnicode(false)
@@ -539,6 +542,10 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("TeacherNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("TeacherVerdict")
                         .IsRequired()
@@ -989,6 +996,40 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.HasIndex("ModuleId", "Status");
 
                     b.ToTable("Tests", (string)null);
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Tests.TestStudentOverride", b =>
+                {
+                    b.Property<Guid>("TestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("AvailableUntil")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<int>("ExtraAttemptsGranted")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExtraMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TestId", "StudentId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.ToTable("TestStudentOverrides", (string)null);
                 });
 
             modelBuilder.Entity("ApecShield.Infrastructure.Identity.AppRole", b =>
@@ -1446,6 +1487,27 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Tests.TestStudentOverride", b =>
+                {
+                    b.HasOne("ApecShield.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ApecShield.Domain.Tests.Test", null)
+                        .WithMany()
+                        .HasForeignKey("TestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ApecShield.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 

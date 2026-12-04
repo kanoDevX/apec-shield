@@ -2,6 +2,7 @@ using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.ErrorHandling;
 using ApecShield.Api.Security;
 using ApecShield.Application.Features.Exam;
+using ApecShield.Application.Features.StudentResults;
 
 namespace ApecShield.Api.Endpoints.Exam;
 
@@ -24,6 +25,9 @@ internal static class StudentEndpoints
         me.MapPost("/tests/{testId:guid}/attempts", StartAsync)
             .Validate<StartAttemptRequest>()
             .AddEndpointFilter<ServerTimeFilter>();
+
+        me.MapGet("/attempts/{id:guid}/result", async (Guid id, HttpContext http, IStudentResultService results, CancellationToken ct) =>
+            (await results.GetAsync(http.User.RequiredUserId(), id, ct)).ToHttp());
 
         me.MapExamAttemptEndpoints();
         return me;

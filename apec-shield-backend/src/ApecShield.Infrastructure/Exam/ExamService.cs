@@ -16,6 +16,7 @@ internal sealed class ExamService(
     QuestionViewer viewer,
     AnswerRecorder recorder,
     ExamEvents events,
+    ExamUnitOfWork unitOfWork,
     ExamPushes pushes) : IExamService
 {
     public Task<Result<AttemptStarted>> StartAsync(Guid testId, StartAttemptRequest request, ExamCaller caller,
@@ -35,7 +36,17 @@ internal sealed class ExamService(
 
     public Task<Result<SaveAnswerResultDto>> SaveAnswerAsync(Guid attemptId, int position, SaveAnswerRequest request,
         ExamCaller caller, CancellationToken cancellationToken) =>
-        LockedAsync(attemptId, ct => recorder.SaveAsync(attemptId, position, request, caller, ct), cancellationToken);
+        LockedAsync(attemptId, async ct =>
+        {
+            var saved = await recorder.SaveAsync(attemptId, position, request, caller, ct);
+            if (saved.IsSuccess && saved.Value.Changed
+                && db.Attempts.Local.FirstOrDefault(a => a.Id == attemptId) is { Status: AttemptStatus.InProgress } attempt)
+            {
+                pushes.MonitorProgress(attempt, position);
+            }
+
+            return saved;
+        }, cancellationToken);
 
     public Task<Result<SubmitResultDto>> SubmitAsync(Guid attemptId, ExamCaller caller, CancellationToken cancellationToken) =>
         LockedAsync(attemptId, ct => events.SubmitAsync(attemptId, caller, ct), cancellationToken);
@@ -56,22 +67,8 @@ internal sealed class ExamService(
         events.PersistHeartbeatAsync(attemptId, at, cancellationToken);
 
     private Task<T> LockedAsync<T>(Guid attemptId, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken) =>
-        InTransactionAsync(async ct =>
-        {
-            await ExamTransactions.LockAttemptAsync(db, attemptId, ct);
-            return await work(ct);
-        }, cancellationToken);
+        unitOfWork.LockedAsync(attemptId, work, cancellationToken);
 
-    private async Task<T> InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken)
-    {
-        var result = await ExamTransactions.RunAsync(db, async ct =>
-        {
-            pushes.Reset();
-            var value = await work(ct);
-            await db.SaveChangesAsync(ct);
-            return value;
-        }, cancellationToken);
-        await pushes.FlushAsync(cancellationToken);
-        return result;
-    }
+    private Task<T> InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken) =>
+        unitOfWork.RunAsync(work, cancellationToken);
 }

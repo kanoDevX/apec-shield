@@ -6,4 +6,6 @@ namespace ApecShield.Infrastructure.Exam;
 internal sealed class NullHeartbeatTracker : IHeartbeatTracker
 {
     public DateTimeOffset? LastHeartbeat(Guid attemptId) => null;
+
+    public bool IsConnected(Guid attemptId) => false;
 }

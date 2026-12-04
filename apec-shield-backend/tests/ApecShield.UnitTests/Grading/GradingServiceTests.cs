@@ -70,6 +70,49 @@ public sealed class GradingServiceTests
     }
 
     [Theory]
+    [InlineData("Darcys law", true)]
+    [InlineData("darcy's law!", true)]
+    [InlineData("well known law", true)]
+    [InlineData("wellknown law", false)]
+    public void ShortAnswer_IgnorePunctuation_DropsMarksAndTreatsDashesAsSpaces(string given, bool correct)
+    {
+        var question = Build(new QuestionContent(QuestionType.ShortAnswer, "q", 1,
+            AnswerKey: new ShortAnswerKey(["Darcy's law", "well-known law"], IgnorePunctuation: true)));
+
+        _grading.Grade(question, new ShortAnswerAnswer(given)).IsCorrect.ShouldBe(correct);
+    }
+
+    [Fact]
+    public void ShortAnswer_YoAndYe_AreEqualByDefault_AndDistinctWhenTheTeacherSaysSo()
+    {
+        var lenient = Build(new QuestionContent(QuestionType.ShortAnswer, "q", 1, AnswerKey: new ShortAnswerKey(["Ёмкость пласта"])));
+        var strict = Build(new QuestionContent(QuestionType.ShortAnswer, "q", 1,
+            AnswerKey: new ShortAnswerKey(["Ёмкость пласта"], TreatYoAsYe: false)));
+
+        _grading.Grade(lenient, new ShortAnswerAnswer("емкость пласта")).IsCorrect.ShouldBeTrue();
+        _grading.Grade(strict, new ShortAnswerAnswer("емкость пласта")).IsCorrect.ShouldBeFalse();
+        _grading.Grade(strict, new ShortAnswerAnswer("ЁМКОСТЬ ПЛАСТА")).IsCorrect.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void FillInTheBlanks_UsesTheSameTextOptions_WithKazakhLettersKept()
+    {
+        var question = Build(new QuestionContent(QuestionType.FillInTheBlanks, "[[a]] [[b]]", 2,
+            AnswerKey: new FillInTheBlanksKey([new BlankKey("a", ["Қысым"]), new BlankKey("b", ["ағын-жылдамдығы"])],
+                IgnorePunctuation: true)));
+
+        var grade = _grading.Grade(question, new FillInTheBlanksAnswer(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["a"] = "  ҚЫСЫМ.",
+            ["b"] = "ағын жылдамдығы",
+        }));
+
+        grade.Points.ShouldBe(2);
+        _grading.Grade(question, new FillInTheBlanksAnswer(new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "кысым" }))
+            .Points.ShouldBe(0, "Қ is a letter of its own");
+    }
+
+    [Theory]
     [InlineData(9.81, true)]
     [InlineData(9.86, true)]
     [InlineData(9.87, false)]

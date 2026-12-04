@@ -11,6 +11,12 @@ public sealed class Attempt : Entity, IAuditable
 {
     public const string InvalidTransitionCode = "ATTEMPT_INVALID_TRANSITION";
 
+    /// <summary>A resumed attempt always gets at least this much time.</summary>
+    public const int MinResumeSeconds = 60;
+
+    /// <summary>Upper bound for extra minutes in one teacher action.</summary>
+    public const int MaxExtraMinutes = 240;
+
     private readonly List<AttemptQuestion> _questions = [];
 
     private Attempt()
@@ -198,20 +204,22 @@ public sealed class Attempt : Entity, IAuditable
     public void AllowResume(int extraMinutes)
     {
         EnsureTerminated();
-        Guard.That(extraMinutes is >= 0 and <= 240, "RESTORE_EXTRA_MINUTES_INVALID");
-        Guard.That(extraMinutes > 0 || RemainingSecondsAtEnd > 0, "RESTORE_NO_TIME_LEFT",
-            "No time is left; grant extra minutes.");
+        Guard.That(extraMinutes is >= 0 and <= MaxExtraMinutes, "RESTORE_EXTRA_MINUTES_INVALID");
         PendingExtraMinutes = extraMinutes;
         RestoreCount++;
         Status = AttemptStatus.ResumeAllowed;
     }
 
-    /// <summary>The student re-enters a restored attempt with a new exam session token.</summary>
+    /// <summary>
+    /// The student re-enters a restored attempt with a new exam session token. The clock gets the time that
+    /// was left plus the granted extra minutes (at least <see cref="MinResumeSeconds"/>); the test window
+    /// end is deliberately ignored.
+    /// </summary>
     public void Resume(DateTimeOffset now, string newSessionTokenHash)
     {
         EnsureStatus(AttemptStatus.ResumeAllowed);
         ExamSessionTokenHash = Guard.NotBlank(newSessionTokenHash, "ATTEMPT_TOKEN_REQUIRED", DomainLimits.HashHex);
-        DeadlineAt = now.AddSeconds((RemainingSecondsAtEnd ?? 0) + (PendingExtraMinutes * 60));
+        DeadlineAt = now.AddSeconds(Math.Max(MinResumeSeconds, (RemainingSecondsAtEnd ?? 0) + (PendingExtraMinutes * 60)));
         RemainingSecondsAtEnd = null;
         PendingExtraMinutes = 0;
         EndedAt = null;
@@ -220,12 +228,52 @@ public sealed class Attempt : Entity, IAuditable
         Status = AttemptStatus.InProgress;
     }
 
-    /// <summary>Teacher restore (GrantNewAttempt): the terminated attempt no longer counts.</summary>
+    /// <summary>
+    /// Teacher restore (GrantNewAttempt): the terminated or timed-out attempt no longer counts. Its answers,
+    /// timings and violations are kept for the record.
+    /// </summary>
     public void Void()
     {
-        EnsureTerminated();
+        if (!Status.IsTerminated() && Status != AttemptStatus.AutoSubmittedTimeout)
+        {
+            throw new DomainException(InvalidTransitionCode, $"Only a terminated or timed-out attempt can be voided (is {Status}).");
+        }
+
+        RestoreCount++;
         Status = AttemptStatus.Voided;
     }
+
+    /// <summary>
+    /// Teacher adds time to an attempt that has not finished: a running clock moves its deadline, a frozen
+    /// one (paused or waiting for resume) keeps the minutes for later.
+    /// </summary>
+    public void AddTime(int minutes)
+    {
+        Guard.That(minutes is >= 1 and <= MaxExtraMinutes, "ADD_TIME_MINUTES_INVALID");
+        switch (Status)
+        {
+            case AttemptStatus.InProgress:
+                DeadlineAt = DeadlineAt.AddMinutes(minutes);
+                break;
+            case AttemptStatus.Paused:
+                RemainingSecondsAtEnd = (RemainingSecondsAtEnd ?? 0) + (minutes * 60);
+                break;
+            case AttemptStatus.ResumeAllowed:
+                PendingExtraMinutes = Math.Min(MaxExtraMinutes, PendingExtraMinutes + minutes);
+                break;
+            default:
+                throw new DomainException(InvalidTransitionCode, $"Time can be added only to an active attempt (is {Status}).");
+        }
+    }
+
+    /// <summary>Seconds the student would have on the clock right now (0 when finished).</summary>
+    public int RemainingSeconds(DateTimeOffset now) => Status switch
+    {
+        AttemptStatus.InProgress => SecondsLeft(now),
+        AttemptStatus.Paused => RemainingSecondsAtEnd ?? 0,
+        AttemptStatus.ResumeAllowed => Math.Max(MinResumeSeconds, (RemainingSecondsAtEnd ?? 0) + (PendingExtraMinutes * 60)),
+        _ => 0,
+    };
 
     // ----------------------------------------------------------------------------------------
     // Grading

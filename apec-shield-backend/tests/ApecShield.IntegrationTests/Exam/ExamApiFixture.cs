@@ -31,12 +31,49 @@ public sealed class ExamApiFixture : AuthApiFixture
 
     public AppUser Teacher { get; private set; } = null!;
 
+    /// <summary>Full (MFA) session of <see cref="Teacher"/>, who owns every seeded test.</summary>
+    public ApiClient TeacherClient { get; private set; } = null!;
+
+    /// <summary>Full session of a second teacher who owns nothing seeded here.</summary>
+    public ApiClient OtherTeacherClient { get; private set; } = null!;
+
     public IAttemptSweeper Sweeper => Factory.Services.GetRequiredService<IAttemptSweeper>();
 
     public override async ValueTask InitializeAsync()
     {
         await base.InitializeAsync();
-        Teacher = await CreateUserAsync("exam.teacher", Roles.Teacher);
+        (Teacher, TeacherClient) = await CreateTeacherSessionAsync("exam.teacher");
+        (_, OtherTeacherClient) = await CreateTeacherSessionAsync("exam.other.teacher");
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        TeacherClient.Dispose();
+        OtherTeacherClient.Dispose();
+        await base.DisposeAsync();
+    }
+
+    /// <summary>
+    /// The owning teacher's client with a fresh access token (the fake clock moves past the token
+    /// lifetime in long scenarios; a real client refreshes the same way).
+    /// </summary>
+    public async Task<ApiClient> TeacherAsync() => await RefreshedAsync(TeacherClient);
+
+    public async Task<ApiClient> OtherTeacherAsync() => await RefreshedAsync(OtherTeacherClient);
+
+    public static async Task<ApiClient> RefreshedAsync(ApiClient client)
+    {
+        using var response = await client.PostAsync("/api/v1/auth/refresh");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        return client;
+    }
+
+    public async Task SetFullNameAsync(Guid userId, string fullName)
+    {
+        await using var db = Database.AsSystem();
+        var user = await db.Users.SingleAsync(u => u.Id == userId);
+        user.FullName = fullName;
+        await db.SaveChangesAsync();
     }
 
     protected override HostFactory CreateFactory(string connectionString) => new(
@@ -112,12 +149,18 @@ public sealed class ExamApiFixture : AuthApiFixture
     }
 
     /// <summary>A hub connection (long polling through the in-memory server) carrying the student's cookies.</summary>
-    public HubConnection Hub(ApiClient student, Guid attemptId, string tabId)
+    public HubConnection Hub(ApiClient student, Guid attemptId, string tabId) =>
+        HubAt(student, $"https://localhost/hubs/exam?attemptId={attemptId}&tabId={tabId}");
+
+    /// <summary>The teacher's monitor hub connection.</summary>
+    public HubConnection MonitorHub(ApiClient teacher) => HubAt(teacher, "https://localhost/hubs/monitor");
+
+    private HubConnection HubAt(ApiClient client, string url)
     {
-        ArgumentNullException.ThrowIfNull(student);
-        var cookies = string.Join("; ", student.Cookies.Select(c => $"{c.Key}={c.Value}"));
+        ArgumentNullException.ThrowIfNull(client);
+        var cookies = string.Join("; ", client.Cookies.Select(c => $"{c.Key}={c.Value}"));
         return new HubConnectionBuilder()
-            .WithUrl($"https://localhost/hubs/exam?attemptId={attemptId}&tabId={tabId}", options =>
+            .WithUrl(url, options =>
             {
                 options.HttpMessageHandlerFactory = _ => Factory.Server.CreateHandler();
                 options.Transports = HttpTransportType.LongPolling;

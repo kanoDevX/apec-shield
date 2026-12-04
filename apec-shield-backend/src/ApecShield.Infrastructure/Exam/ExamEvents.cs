@@ -119,7 +119,7 @@ internal sealed class ExamEvents(
         }
 
         return new ExamConnectionInfo(attempt.Id, test.AntiCheat.RequireFullscreen, test.AntiCheat.HeartbeatTimeoutSeconds,
-            attempt.DeadlineAt);
+            attempt.DeadlineAt, test.Id);
     }
 
     public Task PersistHeartbeatAsync(Guid attemptId, DateTimeOffset at, CancellationToken cancellationToken) =>

@@ -27,14 +27,12 @@ internal sealed class InMemoryExamConnectionRegistry : IExamConnectionRegistry
         return previous;
     }
 
-    public void Unregister(Guid attemptId, string connectionId)
-    {
-        if (_connections.TryGetValue(attemptId, out var current)
-            && string.Equals(current.ConnectionId, connectionId, StringComparison.Ordinal))
-        {
-            _connections.TryRemove(new KeyValuePair<Guid, ExamConnection>(attemptId, current));
-        }
-    }
+    public bool Unregister(Guid attemptId, string connectionId) =>
+        _connections.TryGetValue(attemptId, out var current)
+        && string.Equals(current.ConnectionId, connectionId, StringComparison.Ordinal)
+        && _connections.TryRemove(new KeyValuePair<Guid, ExamConnection>(attemptId, current));
+
+    public bool IsConnected(Guid attemptId) => _connections.ContainsKey(attemptId);
 
     public HeartbeatCheck Heartbeat(Guid attemptId, string connectionId, HeartbeatDto beat, DateTimeOffset now)
     {

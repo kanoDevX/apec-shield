@@ -4,4 +4,7 @@ namespace ApecShield.Application.Features.Exam;
 public interface IHeartbeatTracker
 {
     DateTimeOffset? LastHeartbeat(Guid attemptId);
+
+    /// <summary>Whether the attempt's exam client is connected to this instance right now.</summary>
+    bool IsConnected(Guid attemptId);
 }

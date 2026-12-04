@@ -34,12 +34,14 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
             .Where(r => moduleId == null || r.Test.ModuleId == moduleId)
             .OrderBy(r => r.Test.AvailableFrom).ThenBy(r => r.Test.Title)
             .ToListAsync(cancellationToken);
-        var attempts = await AttemptsOf(studentId, rows.Select(r => r.Test.Id).ToList(), cancellationToken);
+        var testIds = rows.Select(r => r.Test.Id).ToList();
+        var attempts = await AttemptsOf(studentId, testIds, cancellationToken);
+        var personal = await PersonalWindowsAsync(studentId, testIds, cancellationToken);
         var now = clock.Now;
         return rows.Select(r =>
         {
             var mine = attempts.GetValueOrDefault(r.Test.Id) ?? [];
-            var (state, activeId) = StateOf(r.Test, mine, now);
+            var (state, activeId) = StateOf(r.Test, mine, now, personal.GetValueOrDefault(r.Test.Id));
             return new StudentTestSummaryDto(r.Test.Id, r.Test.ModuleId, r.ModuleName, r.Test.Title, r.Test.Language,
                 r.Test.DurationMinutes, r.Test.AvailableFrom, r.Test.AvailableUntil, state, mine.Count, r.Test.MaxAttempts, activeId);
         }).ToList();
@@ -56,7 +58,8 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
         var test = row.Test;
         var questionCount = await db.Questions.CountAsync(q => q.TestId == testId, cancellationToken);
         var mine = (await AttemptsOf(studentId, [testId], cancellationToken)).GetValueOrDefault(testId) ?? [];
-        var (state, activeId) = StateOf(test, mine, clock.Now);
+        var personal = await PersonalWindowsAsync(studentId, [testId], cancellationToken);
+        var (state, activeId) = StateOf(test, mine, clock.Now, personal.GetValueOrDefault(testId));
         return new StudentTestDetailsDto(
             test.Id, row.ModuleName, test.Title, test.Description, test.Instructions, test.Language, test.DurationMinutes,
             test.AvailableFrom, test.AvailableUntil,
@@ -67,7 +70,7 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
 
     /// <summary>State precedence: running → restored → upcoming → available → result of the last attempt → missed.</summary>
     internal static (StudentTestState State, Guid? ActiveAttemptId) StateOf(Test test, IReadOnlyList<AttemptRow> attempts,
-        DateTimeOffset now)
+        DateTimeOffset now, DateTimeOffset? personalUntil = null)
     {
         if (attempts.FirstOrDefault(a => a.Status is AttemptStatus.InProgress or AttemptStatus.Paused) is { } running)
         {
@@ -84,7 +87,7 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
             return (StudentTestState.Upcoming, null);
         }
 
-        if (test.IsOpenAt(now) && attempts.Count < test.MaxAttempts)
+        if (test.IsOpenAt(now, personalUntil) && attempts.Count < test.MaxAttempts)
         {
             return (StudentTestState.Available, null);
         }
@@ -116,6 +119,12 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
             .ToListAsync(cancellationToken);
         return rows.GroupBy(a => a.TestId).ToDictionary(g => g.Key, g => g.ToList());
     }
+
+    private async Task<Dictionary<Guid, DateTimeOffset?>> PersonalWindowsAsync(Guid studentId, List<Guid> testIds,
+        CancellationToken cancellationToken) =>
+        await db.TestStudentOverrides.AsNoTracking()
+            .Where(o => o.StudentId == studentId && testIds.Contains(o.TestId))
+            .ToDictionaryAsync(o => o.TestId, o => o.AvailableUntil, cancellationToken);
 
     internal sealed record AttemptRow(Guid Id, Guid TestId, int AttemptNumber, AttemptStatus Status);
 

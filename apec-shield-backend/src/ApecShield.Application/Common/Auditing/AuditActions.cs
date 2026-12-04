@@ -53,4 +53,13 @@ public static class AuditActions
     public const string AttemptTerminated = "ATTEMPT_TERMINATED";
     public const string AttemptConnectionLost = "ATTEMPT_CONNECTION_LOST";
     public const string AttemptWarningIssued = "ATTEMPT_WARNING_ISSUED";
+
+    // Teacher results and live controls
+    public const string AttemptForceEnded = "ATTEMPT_FORCE_ENDED";
+    public const string AttemptRestored = "ATTEMPT_RESTORED";
+    public const string AttemptTimeAdded = "ATTEMPT_TIME_ADDED";
+    public const string AttemptGraded = "ATTEMPT_GRADED";
+    public const string AttemptIntegrityReviewed = "ATTEMPT_INTEGRITY_REVIEWED";
+    public const string TestRegraded = "TEST_REGRADED";
+    public const string TestResultsExported = "TEST_RESULTS_EXPORTED";
 }
