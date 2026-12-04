@@ -18,4 +18,7 @@ internal sealed class NullExamNotifier : IExamNotifier
     public Task ForceSubmitAsync(Guid attemptId, CancellationToken cancellationToken) => Task.CompletedTask;
 
     public Task QuestionExpiredAsync(Guid attemptId, int position, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task SessionPausedAsync(Guid attemptId, bool paused, DateTimeOffset deadlineAt, int remainingSeconds,
+        CancellationToken cancellationToken) => Task.CompletedTask;
 }

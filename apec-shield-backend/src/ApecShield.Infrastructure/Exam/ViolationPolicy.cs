@@ -12,7 +12,8 @@ namespace ApecShield.Infrastructure.Exam;
 /// information only). A blur shorter than the tolerance becomes <c>BriefFocusLoss</c>. Ending types
 /// terminate immediately, or cost a warning in <c>WarnThenTerminate</c> mode until the warnings run
 /// out. Log-only types never end an attempt and are rate-limited. Events for an attempt that already
-/// ended are stored (terminated / paused) but change nothing.
+/// ended are stored (terminated / paused) but change nothing. Practice attempts and attempts of a paused classroom
+/// session record nothing at all (F10, F07).
 /// </summary>
 internal sealed class ViolationPolicy(
     ApecShieldDbContext db,
@@ -30,6 +31,12 @@ internal sealed class ViolationPolicy(
         ArgumentNullException.ThrowIfNull(report);
         var now = time.GetUtcNow();
         var type = Classify(report, rules);
+        // Practice records nothing (F10); neither does a classroom session the teacher paused (F07): the room may
+        // be told to put pens down and leave the screen, which must not count against anyone.
+        if (attempt.IsPractice || (attempt.Status == AttemptStatus.Paused && attempt.ExamSessionId is not null))
+        {
+            return new ViolationOutcomeDto(ViolationAction.Logged, attempt.Status, 0);
+        }
 
         if (attempt.Status != AttemptStatus.InProgress)
         {

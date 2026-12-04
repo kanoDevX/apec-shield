@@ -1,3 +1,4 @@
+using ApecShield.Domain.Accommodations;
 using ApecShield.Domain.Ai;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Bank;
@@ -5,8 +6,10 @@ using ApecShield.Domain.Files;
 using ApecShield.Domain.Groups;
 using ApecShield.Domain.Integrity;
 using ApecShield.Domain.Modules;
+using ApecShield.Domain.Networks;
 using ApecShield.Domain.Questions;
 using ApecShield.Domain.Security;
+using ApecShield.Domain.Sessions;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -44,6 +47,18 @@ public sealed class ApecShieldDbContext(DbContextOptions<ApecShieldDbContext> op
     public DbSet<AccessRestoration> AccessRestorations => Set<AccessRestoration>();
 
     public DbSet<TestStudentOverride> TestStudentOverrides => Set<TestStudentOverride>();
+
+    public DbSet<TestOverride> TestOverrides => Set<TestOverride>();
+
+    public DbSet<TestAllowedNetwork> TestAllowedNetworks => Set<TestAllowedNetwork>();
+
+    public DbSet<NamedNetwork> NamedNetworks => Set<NamedNetwork>();
+
+    public DbSet<ExamSession> ExamSessions => Set<ExamSession>();
+
+    public DbSet<ExamSessionParticipant> ExamSessionParticipants => Set<ExamSessionParticipant>();
+
+    public DbSet<StudentAccommodation> StudentAccommodations => Set<StudentAccommodation>();
 
     public DbSet<IntegrityReport> IntegrityReports => Set<IntegrityReport>();
 

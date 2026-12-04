@@ -13,6 +13,7 @@ internal static class ContentEndpoints
 
         teacher.MapModuleEndpoints();
         teacher.MapTestEndpoints();
+        teacher.MapSessionEndpoints();
         teacher.MapQuestionEndpoints();
         teacher.MapTestBankEndpoints();
         teacher.MapBankEndpoints();

@@ -38,6 +38,7 @@ internal sealed partial class AttemptSweeper(IServiceScopeFactory scopes, ILogge
                 var staleBefore = clock.Now - MinHeartbeatTimeout;
                 var startedBefore = clock.Now - TimeSpan.FromSeconds(clock.Options.ConnectionSetupGraceSeconds);
                 return db.Attempts.Where(a => a.Status == AttemptStatus.InProgress && a.StartedAt < startedBefore
+                        && !a.IsPractice && !a.AwaitingEntry
                         && (a.LastHeartbeatAt == null || a.LastHeartbeatAt < staleBefore))
                     .OrderBy(a => a.LastHeartbeatAt);
             },

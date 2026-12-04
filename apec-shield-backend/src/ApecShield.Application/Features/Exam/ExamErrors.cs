@@ -23,6 +23,9 @@ public static class ExamErrors
     public const string ViolationTypeUnknownCode = "VIOLATION_TYPE_UNKNOWN";
     public const string BeaconRejectedCode = "BEACON_REJECTED";
     public const string ExtendedDisplayBlockedCode = "EXTENDED_DISPLAY_NOT_ALLOWED";
+    public const string NetworkNotAllowedCode = "NETWORK_NOT_ALLOWED";
+    public const string AttemptPausedCode = "ATTEMPT_PAUSED";
+    public const string PracticeAnswerFinalCode = "PRACTICE_ANSWER_FINAL";
 
     public static Error TestNotAvailable { get; } = Error.Conflict(TestNotAvailableCode);
 
@@ -60,4 +63,13 @@ public static class ExamErrors
     public static Error BeaconRejected { get; } = Error.Forbidden(BeaconRejectedCode);
 
     public static Error ExtendedDisplayBlocked { get; } = Error.Conflict(ExtendedDisplayBlockedCode);
+
+    /// <summary>The client address is outside every network the test allows (F08).</summary>
+    public static Error NetworkNotAllowed { get; } = Error.Forbidden(NetworkNotAllowedCode);
+
+    /// <summary>The classroom session is paused: questions are hidden and answers refused (F07).</summary>
+    public static Error AttemptPaused { get; } = Error.Conflict(AttemptPausedCode);
+
+    /// <summary>A practice answer is final once its feedback was shown (F10).</summary>
+    public static Error PracticeAnswerFinal { get; } = Error.Conflict(PracticeAnswerFinalCode);
 }

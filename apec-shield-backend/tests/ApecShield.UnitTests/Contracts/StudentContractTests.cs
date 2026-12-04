@@ -12,8 +12,18 @@ public sealed class StudentContractTests
     private static readonly string[] ForbiddenNames =
         ["IsCorrect", "AnswerKey", "Accepted", "CorrectAnswer", "Correct", "Rubric", "Tolerance", "Key", "Pairs"];
 
-    /// <summary>Names that match a forbidden word but are not answer data (anti-cheat settings shown before the start).</summary>
-    private static readonly string[] Allowed = ["ExamRulesDto.BlurToleranceMs"];
+    /// <summary>
+    /// Names that match a forbidden word but are allowed: anti-cheat settings shown before the start, and the instant
+    /// feedback of a practice question (F10), sent only for practice attempts and only once that answer is final
+    /// (<c>PracticeTestTests.Answers_GetInstantFeedback_AndAreFinal</c>; exams never get it —
+    /// <c>ExamSessionApiTests.Pause_FreezesTheCountdownAndBlocksAnswers_ResumeRestoresIt</c>).
+    /// </summary>
+    private static readonly string[] Allowed =
+    [
+        "ExamRulesDto.BlurToleranceMs",
+        "PracticeFeedbackDto.IsCorrect", "PracticeFeedbackDto.CorrectOptionIds", "PracticeFeedbackDto.CorrectPairs",
+        "PracticeFeedbackDto.AcceptedAnswers", "PracticeFeedbackDto.AcceptedBlanks", "PracticeFeedbackDto.CorrectValue",
+    ];
 
     [Fact]
     public void StudentDtos_HaveNoAnswerKeyMembers()

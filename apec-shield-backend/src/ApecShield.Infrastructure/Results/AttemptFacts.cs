@@ -18,4 +18,7 @@ internal sealed record AttemptFacts(
     int ViolationCount,
     int WarningCount,
     bool CheatingSuspected,
-    int RestoreCount);
+    int RestoreCount,
+    decimal TimeMultiplier = 1m,
+    int AccommodationMinutes = 0,
+    bool HasOverride = false);

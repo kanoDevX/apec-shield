@@ -35,6 +35,9 @@ public interface IExamService
     /// <summary>Validates a hub connection: ownership, token and <c>InProgress</c>.</summary>
     Task<Result<ExamConnectionInfo>> VerifyConnectionAsync(Guid attemptId, ExamCaller caller, CancellationToken cancellationToken);
 
+    /// <summary>Pre-exam check: which start conditions fail right now (F08). 404 when the test is not visible.</summary>
+    Task<Result<EligibilityDto>> EligibilityAsync(Guid testId, ExamCaller caller, CancellationToken cancellationToken);
+
     /// <summary>Persists the last heartbeat time (cheap single-row update; no-op unless in progress).</summary>
     Task PersistHeartbeatAsync(Guid attemptId, DateTimeOffset at, CancellationToken cancellationToken);
 }

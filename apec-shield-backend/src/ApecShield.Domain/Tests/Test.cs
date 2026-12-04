@@ -17,9 +17,11 @@ namespace ApecShield.Domain.Tests;
 public sealed class Test : Entity, IAuditable
 {
     public const string TimeLimitRequiresLinear = "TIME_LIMIT_REQUIRES_LINEAR";
+    public const string PracticeRestrictionCode = "PRACTICE_RESTRICTIONS_NOT_ALLOWED";
 
     private readonly List<Question> _questions = [];
     private readonly List<TestDrawRule> _drawRules = [];
+    private readonly List<TestAllowedNetwork> _allowedNetworks = [];
 
     private Test()
     {
@@ -64,6 +66,17 @@ public sealed class Test : Entity, IAuditable
     public string? AccessCodeHash { get; private set; }
 
     public AntiCheatSettings AntiCheat { get; private set; }
+
+    /// <summary>Exam, Quiz or Practice (F10).</summary>
+    public TestKind Kind { get; private set; }
+
+    /// <summary>Students can start only through an open classroom session (F07).</summary>
+    public bool RequireSession { get; private set; }
+
+    /// <summary>Networks the test may be taken from; empty = anywhere (F08).</summary>
+    public IReadOnlyList<TestAllowedNetwork> AllowedNetworks => _allowedNetworks.AsReadOnly();
+
+    public bool IsPractice => Kind == TestKind.Practice;
 
     public DateTimeOffset? PublishedAt { get; private set; }
 
@@ -251,7 +264,15 @@ public sealed class Test : Entity, IAuditable
     /// <summary>The current settings, e.g. as the starting point of a copy.</summary>
     public TestSettings CurrentSettings() => new(
         Title, Language, DurationMinutes, AvailableFrom, AvailableUntil, Description, Instructions, MaxAttempts,
-        ShuffleQuestions, ShuffleOptions, QuestionsPerAttempt, NavigationMode, ResultVisibility, PassingPercent, AntiCheat);
+        ShuffleQuestions, ShuffleOptions, QuestionsPerAttempt, NavigationMode, ResultVisibility, PassingPercent, AntiCheat,
+        Kind, RequireSession, _allowedNetworks.Select(n => n.NetworkId).ToList());
+
+    /// <summary>Requires the session (or lifts the requirement) when a teacher opens a classroom session.</summary>
+    public void SetRequireSession(bool required)
+    {
+        Guard.That(!required || !IsPractice, PracticeRestrictionCode, "Practice tests cannot require a classroom session.");
+        RequireSession = required;
+    }
 
     public void Archive()
     {
@@ -300,6 +321,11 @@ public sealed class Test : Entity, IAuditable
         Guard.That(Enum.IsDefined(settings.Language), "TEST_LANGUAGE_INVALID");
         Guard.That(settings.NavigationMode == NavigationMode.Linear || !_questions.Exists(q => q.DrawRuleId is null && q.TimeLimitSeconds is not null),
             TimeLimitRequiresLinear, "Questions with a time limit need linear navigation.");
+        Guard.That(Enum.IsDefined(settings.Kind), "TEST_KIND_INVALID");
+        var networks = (settings.AllowedNetworkIds ?? []).Distinct().ToList();
+        Guard.That(networks.Count <= DomainLimits.MaxNetworksPerTest && !networks.Contains(Guid.Empty), "TEST_NETWORKS_INVALID");
+        Guard.That(settings.Kind != TestKind.Practice || (!settings.RequireSession && networks.Count == 0), PracticeRestrictionCode,
+            "Practice tests cannot require a classroom session or a network.");
 
         Title = Guard.NotBlank(settings.Title, "TEST_TITLE_INVALID", DomainLimits.TestTitle);
         Description = Guard.Optional(settings.Description, "TEST_DESCRIPTION_INVALID", DomainLimits.Description);
@@ -316,6 +342,13 @@ public sealed class Test : Entity, IAuditable
         ResultVisibility = settings.ResultVisibility;
         PassingPercent = settings.PassingPercent;
         AntiCheat = (settings.AntiCheat ?? AntiCheatSettings.Default).Validated();
+        Kind = settings.Kind;
+        RequireSession = settings.RequireSession;
+        _allowedNetworks.RemoveAll(n => !networks.Contains(n.NetworkId));
+        foreach (var networkId in networks.Where(id => !_allowedNetworks.Exists(n => n.NetworkId == id)))
+        {
+            _allowedNetworks.Add(new TestAllowedNetwork(Id, networkId));
+        }
     }
 
     /// <summary>A per-question time limit only works when students cannot come back to the question (F06).</summary>

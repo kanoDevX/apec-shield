@@ -10,4 +10,10 @@ public sealed record AttemptStart(
     string SessionTokenHash,
     IReadOnlyList<AttemptQuestionSeed> Questions,
     string? IpHash = null,
-    string? UserAgent = null);
+    string? UserAgent = null,
+    bool IsPractice = false,
+    Guid? ExamSessionId = null,
+    bool AwaitingEntry = false,
+    decimal TimeMultiplier = 1m,
+    int AccommodationMinutes = 0,
+    bool HasOverride = false);

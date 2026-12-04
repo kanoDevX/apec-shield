@@ -47,7 +47,7 @@ internal sealed class ResultExportService(
         }
         else
         {
-            var stats = await statistics.GetTestAsync(testId, cancellationToken);
+            var stats = await statistics.GetTestAsync(testId, includePractice: false, cancellationToken);
             var violations = await ViolationsAsync(testId, cancellationToken);
             content = Workbook(rows, stats.IsSuccess ? stats.Value.Items : [], violations, labels);
         }
@@ -131,6 +131,7 @@ internal sealed class ResultExportService(
         Text(row.Cell(14), labels.YesNo(r.Flagged));
         row.Cell(15).Value = r.RestoreCount;
         Text(row.Cell(16), r.RiskLevel?.ToString());
+        Text(row.Cell(17), r.Adjustment);
     }
 
     private static IXLWorksheet Sheet(XLWorkbook workbook, string name, IReadOnlyList<string> headers)
@@ -162,7 +163,7 @@ internal sealed class ResultExportService(
                 r.FullName, r.UserName, Number(r.AttemptNumber), r.Status?.ToString() ?? "NotStarted", Date(r.StartedAt),
                 Date(r.EndedAt), Number(r.DurationSeconds is { } s ? Math.Round(s / 60m, 1) : null), Number(r.Score),
                 Number(r.MaxScore), Number(r.Percent), labels.YesNo(r.Passed), Number(r.ViolationCount), Number(r.WarningCount),
-                labels.YesNo(r.Flagged), Number(r.RestoreCount), r.RiskLevel?.ToString(),
+                labels.YesNo(r.Flagged), Number(r.RestoreCount), r.RiskLevel?.ToString(), r.Adjustment,
             ];
             builder.AppendJoin(',', fields.Select(SpreadsheetText.CsvField)).Append("\r\n");
         }

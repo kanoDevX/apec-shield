@@ -30,4 +30,7 @@ public sealed record TestDto(
     DateTimeOffset CreatedAt,
     string RowVersion,
     int DrawRuleCount = 0,
-    int DrawnQuestionCount = 0);
+    int DrawnQuestionCount = 0,
+    TestKind Kind = TestKind.Exam,
+    bool RequireSession = false,
+    IReadOnlyList<Guid>? AllowedNetworkIds = null);

@@ -20,6 +20,11 @@ internal sealed class SaveTestRequestValidator : RequestValidator<SaveTestReques
         RuleFor(r => r.PassingPercent).InclusiveBetween(0, 100);
         RuleFor(r => r.NavigationMode).IsInEnum();
         RuleFor(r => r.ResultVisibility).IsInEnum();
+        RuleFor(r => r.Kind).IsInEnum();
+        RuleFor(r => r.AllowedNetworkIds).Must(n => n is null || (n.Count <= DomainLimits.MaxNetworksPerTest && !n.Contains(Guid.Empty)))
+            .WithErrorCode("TEST_NETWORKS_INVALID");
+        RuleFor(r => r).Must(r => r.Kind != Domain.Tests.TestKind.Practice || (!r.RequireSession && (r.AllowedNetworkIds?.Count ?? 0) == 0))
+            .WithName("kind").WithErrorCode(Domain.Tests.Test.PracticeRestrictionCode);
         RuleFor(r => r.AccessCode!).Length(4, 32).Matches("^[A-Za-z0-9-]+$").WithErrorCode("ACCESS_CODE_FORMAT")
             .When(r => r.AccessCode is not null);
         RuleFor(r => r.AntiCheat!).ChildRules(anti =>

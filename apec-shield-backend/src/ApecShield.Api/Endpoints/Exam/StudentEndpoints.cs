@@ -2,6 +2,7 @@ using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.ErrorHandling;
 using ApecShield.Api.Security;
 using ApecShield.Application.Features.Exam;
+using ApecShield.Application.Features.Sessions;
 using ApecShield.Application.Features.StudentResults;
 
 namespace ApecShield.Api.Endpoints.Exam;
@@ -21,6 +22,16 @@ internal static class StudentEndpoints
 
         me.MapGet("/tests/{id:guid}", async (Guid id, HttpContext http, IStudentTestCatalog catalog, CancellationToken ct) =>
             (await catalog.GetTestAsync(http.User.RequiredUserId(), id, ct)).ToHttp());
+
+        me.MapGet("/tests/{id:guid}/eligibility", async (Guid id, HttpContext http, ExamCallerFactory callers, IExamService exam,
+            CancellationToken ct) => (await exam.EligibilityAsync(id, callers.Create(http, token: null), ct)).ToHttp());
+
+        // Classroom sessions (F07): join by the room PIN (rate-limited per student in the service), then wait in the lobby.
+        me.MapPost("/sessions/join", async (JoinSessionRequest request, HttpContext http, IStudentSessionService sessions,
+                CancellationToken ct) => (await sessions.JoinAsync(http.User.RequiredUserId(), request, ct)).ToHttp())
+            .Validate<JoinSessionRequest>();
+        me.MapGet("/sessions/{sessionId:guid}", async (Guid sessionId, HttpContext http, IStudentSessionService sessions,
+            CancellationToken ct) => (await sessions.GetAsync(http.User.RequiredUserId(), sessionId, ct)).ToHttp());
 
         me.MapPost("/tests/{testId:guid}/attempts", StartAsync)
             .Validate<StartAttemptRequest>()

@@ -10,9 +10,11 @@ namespace ApecShield.Infrastructure.Exam;
 /// <summary>
 /// The checks in front of every exam call: the attempt belongs to the caller (otherwise 404, the
 /// attempt's existence is not revealed), the presented exam session token matches the stored SHA-256
-/// hash (constant-time) and, when asked, the attempt is still in progress.
+/// hash (constant-time), the client is inside the test's networks (F08: leaving them ends a running attempt
+/// with <c>NetworkNotAllowed</c>) and, when asked, the attempt is still in progress (a paused classroom
+/// session answers <c>ATTEMPT_PAUSED</c>).
 /// </summary>
-internal sealed class ExamSessionGate(ApecShieldDbContext db)
+internal sealed class ExamSessionGate(ApecShieldDbContext db, NetworkGuard networks, IViolationPolicy policy)
 {
     public async Task<Result<ExamContext>> OpenAsync(Guid attemptId, ExamCaller caller, bool requireInProgress,
         CancellationToken cancellationToken)
@@ -36,6 +38,22 @@ internal sealed class ExamSessionGate(ApecShieldDbContext db)
         if (test is null)
         {
             return ExamErrors.AttemptNotFound;
+        }
+
+        if (!await networks.AllowsAsync(test.Id, caller.Address, cancellationToken))
+        {
+            if (attempt.Status == AttemptStatus.InProgress)
+            {
+                await policy.ApplyAsync(attempt, test.AntiCheat,
+                    new ViolationReport(ViolationType.NetworkNotAllowed, DetailsJson: """{"source":"request"}"""), cancellationToken);
+            }
+
+            return ExamErrors.NetworkNotAllowed;
+        }
+
+        if (requireInProgress && attempt.Status == AttemptStatus.Paused)
+        {
+            return ExamErrors.AttemptPaused;
         }
 
         if (requireInProgress && attempt.Status != AttemptStatus.InProgress)

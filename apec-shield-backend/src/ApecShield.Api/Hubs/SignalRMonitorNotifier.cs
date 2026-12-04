@@ -45,6 +45,9 @@ internal sealed class SignalRMonitorNotifier(IHubContext<MonitorHub, IMonitorCli
     public Task HeartbeatStateAsync(Guid testId, HeartbeatStateMessage state, CancellationToken cancellationToken) =>
         Group(testId).HeartbeatState(state);
 
+    public Task LobbyChangedAsync(Guid testId, LobbyChangedMessage message, CancellationToken cancellationToken) =>
+        Group(testId).LobbyChanged(message);
+
     public Task AiJobCompletedAsync(Guid teacherId, AiJobCompletedMessage message, CancellationToken cancellationToken) =>
         hub.Clients.Group(MonitorHub.TeacherGroupFor(teacherId)).AiJobCompleted(message);
 

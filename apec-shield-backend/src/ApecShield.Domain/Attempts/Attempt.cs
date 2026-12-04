@@ -75,6 +75,26 @@ public sealed class Attempt : Entity, IAuditable
     /// <summary>Set when a terminating violation ended the attempt; survives later restores (red badge).</summary>
     public bool CheatingSuspected { get; private set; }
 
+    /// <summary>An attempt at a Practice test (F10): no violations, never graded into statistics or the gradebook.</summary>
+    public bool IsPractice { get; private set; }
+
+    /// <summary>The classroom session the attempt was started through (F07).</summary>
+    public Guid? ExamSessionId { get; private set; }
+
+    /// <summary>
+    /// Created by "Start for everyone" and not yet opened by the student: no session token was handed out yet, so the
+    /// heartbeat watchdog leaves it alone until <see cref="Enter"/>.
+    /// </summary>
+    public bool AwaitingEntry { get; private set; }
+
+    /// <summary>Accommodation applied at start (1 = none), for results and exports (F09).</summary>
+    public decimal TimeMultiplier { get; private set; } = 1m;
+
+    public int AccommodationMinutes { get; private set; }
+
+    /// <summary>A teacher's override changed this student's window, duration or attempts.</summary>
+    public bool HasOverride { get; private set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? UpdatedAt { get; set; }
@@ -103,6 +123,12 @@ public sealed class Attempt : Entity, IAuditable
             StartIpHash = Guard.Optional(start.IpHash, "ATTEMPT_IP_HASH_INVALID", DomainLimits.HashHex),
             StartUserAgent = Truncate(start.UserAgent, DomainLimits.UserAgent),
             GradingStatus = GradingStatus.NotGraded,
+            IsPractice = start.IsPractice,
+            ExamSessionId = start.ExamSessionId,
+            AwaitingEntry = start.AwaitingEntry,
+            TimeMultiplier = start.TimeMultiplier,
+            AccommodationMinutes = start.AccommodationMinutes,
+            HasOverride = start.HasOverride,
         };
 
         for (var i = 0; i < start.Questions.Count; i++)
@@ -172,6 +198,19 @@ public sealed class Attempt : Entity, IAuditable
         EnsureStatus(AttemptStatus.InProgress);
         WarningCount++;
         ViolationCount++;
+    }
+
+    /// <summary>
+    /// The student opens an attempt that "Start for everyone" created: the session token is issued now. Only once;
+    /// a second device asking for it is a second session.
+    /// </summary>
+    public void Enter(DateTimeOffset now, string sessionTokenHash)
+    {
+        EnsureStatus(AttemptStatus.InProgress, AttemptStatus.Paused);
+        Guard.That(AwaitingEntry, InvalidTransitionCode, "The attempt was already opened.", DomainErrorKind.Conflict);
+        ExamSessionTokenHash = Guard.NotBlank(sessionTokenHash, "ATTEMPT_TOKEN_REQUIRED", DomainLimits.HashHex);
+        AwaitingEntry = false;
+        LastHeartbeatAt = now;
     }
 
     public void RecordHeartbeat(DateTimeOffset now)
@@ -297,8 +336,9 @@ public sealed class Attempt : Entity, IAuditable
 
     public bool IsPastDeadline(DateTimeOffset now, TimeSpan grace) => now > DeadlineAt + grace;
 
+    /// <summary>Practice attempts and attempts nobody opened yet are never ended for a lost connection.</summary>
     public bool IsHeartbeatStale(DateTimeOffset now, TimeSpan timeout) =>
-        Status == AttemptStatus.InProgress && LastHeartbeatAt is { } last && now - last > timeout;
+        Status == AttemptStatus.InProgress && !IsPractice && !AwaitingEntry && LastHeartbeatAt is { } last && now - last > timeout;
 
     public AttemptQuestion QuestionAt(int position) =>
         _questions.Find(q => q.Position == position)

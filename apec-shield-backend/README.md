@@ -168,6 +168,49 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `SIGNIFICANT_FIGURES_AS_DECIMALS`, `GEOMETRIC_TOLERANCE_AS_RELATIVE`, `DISTRIBUTION_SIMPLIFIED`,
   `DECIMALS_LIMITED`.
 
+## Classroom sessions, networks, accommodations and test kinds (summary, BE12)
+
+- **Test kinds (F10)** — `kind`: `Exam` | `Quiz` | `Practice`; `GET /api/v1/tests/kind-presets` gives the starting
+  values (a missing `antiCheat` block takes the kind's preset). Exam: full lockdown, terminate at once, results after
+  the test closes. Quiz: warn then terminate (2 warnings), review right after submitting. Practice: no lockdown, **no
+  violations recorded**, unlimited attempts, every answer is final and comes back with instant feedback (correct
+  option ids in the attempt's opaque ids, accepted answers, the explanation); practice attempts are `isPractice`,
+  left out of statistics (`?includePractice=true` to include them), out of the module gradebook and out of AI
+  analysis. Practice tests cannot use sessions or networks. The kind is locked once students took the test.
+- **Networks (F08)** — Admin: `GET/POST /api/v1/admin/networks`, `PUT/DELETE /api/v1/admin/networks/{id}` (name +
+  1–20 canonical CIDRs, IPv4/IPv6; host bits set or `/0` refused). Teachers list them (`GET /api/v1/networks`) and
+  restrict a test with `allowedNetworkIds` (≤ 10). Start, resume and **every** exam request check the client address;
+  leaving the networks during a running attempt is the violation `NetworkNotAllowed`. The address is the TCP peer,
+  or `X-Forwarded-For` only from `ForwardedHeaders:KnownProxies` (one hop).
+- **Eligibility** — `GET /api/v1/me/tests/{id}/eligibility`: `eligible`, the failing codes, kind, whether an access
+  code / session is needed, the student's own window, duration and attempts left.
+- **Classroom sessions (F07)** — teacher: `POST /api/v1/tests/{id}/sessions {room, lateJoinCutoffMinutes 0–60,
+  requireSession, lateJoinTimeMode FromSessionStart|FromOwnStart}`, `GET …/sessions[/{sessionId}]`,
+  `GET …/{sessionId}/pin` (6 digits, changes every 30 s), `POST …/{sessionId}/start|pause|resume|close`,
+  `DELETE …/{sessionId}/participants/{studentId}` (lobby only). Student: `POST /api/v1/me/sessions/join {pin}`
+  (current or previous step; 5 tries/min, 5-minute lock after 10 failures), `GET /api/v1/me/sessions/{id}`, hub
+  `/hubs/lobby` (`JoinSession(id)` → `SessionChanged`, `Kicked`). "Start for everyone" creates every lobby attempt in
+  one transaction with the same start time; the student's start call then receives its session token. Pause freezes
+  the timers, hides questions (`ATTEMPT_PAUSED`) and counts no violations; the exam hub sends `SessionPaused`. Late
+  joiners are accepted until the cutoff. The monitor hub sends `LobbyChanged`.
+- **Accommodations and overrides (F09)** — Admin: `GET /api/v1/admin/accommodations`,
+  `PUT/DELETE /api/v1/admin/students/{id}/accommodation {timeMultiplier 1.0–3.0, extraMinutes 0–240, note}` (the note
+  is private and never logged). Teacher: `GET/POST /api/v1/tests/{id}/overrides`, `PUT/DELETE …/overrides/{id}`
+  (student **or** group, window / duration / extra attempts, reason required) and `GET /api/v1/tests/{id}/terms`.
+  Precedence per field: student override > group override > test; duration = `round(base × multiplier + extra)`,
+  at most 600; accommodations apply to Exam and Quiz. Results and exports show the adjustment ("+50 % time").
+- New codes: `NETWORK_NOT_ALLOWED`, `NETWORK_CIDR_INVALID`, `NETWORK_CIDR_TOO_WIDE`, `NETWORK_CIDRS_COUNT`,
+  `NETWORK_NAME_INVALID`, `NETWORK_NAME_TAKEN`, `NETWORK_NOT_FOUND`, `NETWORK_IN_USE`, `TEST_NETWORKS_INVALID`,
+  `PRACTICE_RESTRICTIONS_NOT_ALLOWED`, `PRACTICE_ANSWER_FINAL`, `ATTEMPT_PAUSED`, `SESSION_NOT_FOUND`,
+  `SESSION_PIN_INVALID`, `SESSION_PIN_TOO_MANY_ATTEMPTS`, `SESSION_JOIN_CLOSED`, `SESSION_KICKED`, `SESSION_REQUIRED`,
+  `SESSION_NOT_STARTED`, `SESSION_PAUSED`, `SESSION_NOT_FOR_PRACTICE`, `SESSION_TEST_NOT_PUBLISHED`,
+  `SESSION_INVALID_TRANSITION`, `SESSION_PARTICIPANT_STARTED`, `SESSION_ROOM_INVALID`,
+  `SESSION_LATE_JOIN_CUTOFF_INVALID`, `ACCOMMODATION_MULTIPLIER_INVALID`, `ACCOMMODATION_EXTRA_MINUTES_INVALID`,
+  `ACCOMMODATION_EMPTY`, `ACCOMMODATION_NOTE_INVALID`, `ACCOMMODATION_NOT_FOUND`, `STUDENT_NOT_FOUND`,
+  `OVERRIDE_TARGET_INVALID`, `OVERRIDE_WINDOW_INVALID`, `OVERRIDE_DURATION_INVALID`, `OVERRIDE_EXTRA_ATTEMPTS_INVALID`,
+  `OVERRIDE_EMPTY`, `OVERRIDE_REASON_REQUIRED`, `OVERRIDE_NOT_FOUND`, `OVERRIDE_EXISTS`,
+  `OVERRIDE_STUDENT_NOT_ASSIGNED`, `OVERRIDE_GROUP_NOT_FOUND`.
+
 ## Security (summary)
 The 20 controls of spec §10, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).
 Production start-up refuses to run without: real host names in `AllowedHosts` (not `*`), `DataProtection:KeysPath`

@@ -2,6 +2,7 @@ using ApecShield.Application.Common.Paging;
 using ApecShield.Application.Features.Results;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Integrity;
+using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Content;
 using ApecShield.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -31,7 +32,7 @@ internal sealed class TestResultsReader(ApecShieldDbContext db, OwnedContent own
             .Where(a => a.TestId == testId)
             .Select(a => new AttemptFacts(a.Id, a.StudentId, a.AttemptNumber, a.Status, a.StartedAt, a.EndedAt, a.SubmittedAt,
                 a.Score, a.MaxScore, a.Percent, a.GradingStatus, a.ViolationCount, a.WarningCount, a.CheatingSuspected,
-                a.RestoreCount))
+                a.RestoreCount, a.TimeMultiplier, a.AccommodationMinutes, a.HasOverride))
             .ToListAsync(cancellationToken);
 
         var studentIds = attempts.Select(a => a.StudentId).Distinct().ToList();
@@ -63,7 +64,8 @@ internal sealed class TestResultsReader(ApecShieldDbContext db, OwnedContent own
                 latest?.GradingStatus,
                 latest?.ViolationCount ?? 0, latest?.WarningCount ?? 0, latest?.CheatingSuspected ?? false,
                 mine.Sum(a => a.RestoreCount),
-                report?.RiskLevel, report?.RiskScore, report?.TeacherVerdict);
+                report?.RiskLevel, report?.RiskScore, report?.TeacherVerdict,
+                latest is null ? null : AttemptTerms.Label(latest.TimeMultiplier, latest.AccommodationMinutes, latest.HasOverride));
         });
 
         return new TestResultsSource(test.Id, test.Title, test.PassingPercent, students.Count(s => s.Assigned), rows, attempts);

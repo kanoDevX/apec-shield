@@ -17,7 +17,7 @@ namespace ApecShield.Infrastructure.Results;
 internal sealed class TestStatisticsService(ApecShieldDbContext db, OwnedContent owned, IGradingService grading)
     : ITestStatisticsService
 {
-    public async Task<Result<TestStatisticsDto>> GetTestAsync(Guid testId, CancellationToken cancellationToken)
+    public async Task<Result<TestStatisticsDto>> GetTestAsync(Guid testId, bool includePractice, CancellationToken cancellationToken)
     {
         var test = await owned.TestWithQuestionsAsync(testId, cancellationToken);
         if (test is null)
@@ -26,7 +26,7 @@ internal sealed class TestStatisticsService(ApecShieldDbContext db, OwnedContent
         }
 
         var assigned = await db.ModuleStudents.CountAsync(ms => ms.ModuleId == test.ModuleId, cancellationToken);
-        var latest = await LatestAttemptsAsync([testId], includeQuestions: true, cancellationToken);
+        var latest = await LatestAttemptsAsync([testId], includeQuestions: true, includePractice, cancellationToken);
         var finished = latest.Where(a => a.Status.IsFinished() && a.Percent is not null).ToList();
         var percents = finished.ConvertAll(a => a.Percent!.Value);
         var durations = finished.Where(a => (a.SubmittedAt ?? a.EndedAt) is not null)
@@ -55,7 +55,8 @@ internal sealed class TestStatisticsService(ApecShieldDbContext db, OwnedContent
         return test.Questions.Where(q => q.DrawRuleId is null || served.Contains(q.Id)).OrderBy(q => q.OrderIndex);
     }
 
-    public async Task<Result<ModuleStatisticsDto>> GetModuleAsync(Guid moduleId, CancellationToken cancellationToken)
+    public async Task<Result<ModuleStatisticsDto>> GetModuleAsync(Guid moduleId, bool includePractice,
+        CancellationToken cancellationToken)
     {
         if (!await owned.IsModuleAsync(moduleId, cancellationToken))
         {
@@ -67,11 +68,11 @@ internal sealed class TestStatisticsService(ApecShieldDbContext db, OwnedContent
             .Select(m => new { m.Id, m.SubjectName, m.Code, Students = m.Students.Count })
             .SingleAsync(cancellationToken);
         var tests = await owned.Tests().AsNoTracking()
-            .Where(t => t.ModuleId == moduleId)
+            .Where(t => t.ModuleId == moduleId && (includePractice || t.Kind != Domain.Tests.TestKind.Practice))
             .OrderBy(t => t.AvailableFrom)
             .Select(t => new { t.Id, t.Title, t.Status, t.AvailableFrom, t.AvailableUntil, t.PassingPercent })
             .ToListAsync(cancellationToken);
-        var latest = await LatestAttemptsAsync(tests.ConvertAll(t => t.Id), includeQuestions: false, cancellationToken);
+        var latest = await LatestAttemptsAsync(tests.ConvertAll(t => t.Id), includeQuestions: false, includePractice, cancellationToken);
 
         var rows = tests.ConvertAll(t =>
         {
@@ -134,9 +135,11 @@ internal sealed class TestStatisticsService(ApecShieldDbContext db, OwnedContent
         slot.Answer is not null && !slot.ManuallyGraded && grading.Grade(question, slot.Answer).PendingManual;
 
     /// <summary>Latest counted attempt per (test, student).</summary>
-    private async Task<List<Attempt>> LatestAttemptsAsync(List<Guid> testIds, bool includeQuestions, CancellationToken cancellationToken)
+    private async Task<List<Attempt>> LatestAttemptsAsync(List<Guid> testIds, bool includeQuestions, bool includePractice,
+        CancellationToken cancellationToken)
     {
-        var query = db.Attempts.AsNoTracking().Where(a => testIds.Contains(a.TestId) && a.Status != AttemptStatus.Voided);
+        var query = db.Attempts.AsNoTracking()
+            .Where(a => testIds.Contains(a.TestId) && a.Status != AttemptStatus.Voided && (includePractice || !a.IsPractice));
         if (includeQuestions)
         {
             query = query.Include(a => a.Questions);

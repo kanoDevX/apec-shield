@@ -16,7 +16,7 @@ internal sealed record ExportLabels(
     private static readonly ExportLabels English = new(
         "Results", "Questions", "Violations",
         ["Full name", "Username", "Attempt", "Status", "Started (UTC)", "Ended (UTC)", "Duration (min)", "Score", "Max score",
-            "Percent", "Passed", "Violations", "Warnings", "Flagged", "Restores", "Risk"],
+            "Percent", "Passed", "Violations", "Warnings", "Flagged", "Restores", "Risk", "Adjustment"],
         ["#", "Question", "Type", "Max points", "Served", "Answered", "Difficulty (p)", "Discrimination (D)", "Point-biserial",
             "Avg time (s)", "Most common wrong answer", "Review"],
         ["Full name", "Username", "Attempt", "Time (UTC)", "Type", "Action", "Duration (ms)"],
@@ -25,7 +25,7 @@ internal sealed record ExportLabels(
     private static readonly ExportLabels Russian = new(
         "Результаты", "Вопросы", "Нарушения",
         ["ФИО", "Логин", "Попытка", "Статус", "Начало (UTC)", "Окончание (UTC)", "Длительность (мин)", "Баллы", "Макс. баллы",
-            "Процент", "Сдал", "Нарушения", "Предупреждения", "Отмечено", "Восстановления", "Риск"],
+            "Процент", "Сдал", "Нарушения", "Предупреждения", "Отмечено", "Восстановления", "Риск", "Поправка"],
         ["№", "Вопрос", "Тип", "Макс. баллы", "Выдан", "Отвечен", "Трудность (p)", "Дискриминация (D)", "Точечно-бисериальная",
             "Ср. время (с)", "Частый неверный ответ", "Проверить"],
         ["ФИО", "Логин", "Попытка", "Время (UTC)", "Тип", "Действие", "Длительность (мс)"],
@@ -34,7 +34,7 @@ internal sealed record ExportLabels(
     private static readonly ExportLabels Kazakh = new(
         "Нәтижелер", "Сұрақтар", "Бұзушылықтар",
         ["Аты-жөні", "Логин", "Әрекет", "Күйі", "Басталуы (UTC)", "Аяқталуы (UTC)", "Ұзақтығы (мин)", "Балл", "Макс. балл",
-            "Пайыз", "Өтті", "Бұзушылықтар", "Ескертулер", "Белгіленген", "Қалпына келтірулер", "Тәуекел"],
+            "Пайыз", "Өтті", "Бұзушылықтар", "Ескертулер", "Белгіленген", "Қалпына келтірулер", "Тәуекел", "Түзету"],
         ["№", "Сұрақ", "Түрі", "Макс. балл", "Берілді", "Жауап берілді", "Қиындық (p)", "Дискриминация (D)", "Нүктелік-бисериалды",
             "Орт. уақыт (с)", "Жиі қате жауап", "Тексеру"],
         ["Аты-жөні", "Логин", "Әрекет", "Уақыты (UTC)", "Түрі", "Әрекет түрі", "Ұзақтығы (мс)"],

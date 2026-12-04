@@ -21,6 +21,22 @@ internal static class ExamRules
         ViolationType.MultipleSessions, ViolationType.HeartbeatLost, ViolationType.ClientTampering, ViolationType.ExtendedDisplay,
     ];
 
+    /// <summary>The rules of a test; a practice test has no lockdown and no ending actions (F10).</summary>
+    public static ExamRulesDto ToDto(Test test, int heartbeatIntervalSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+        if (!test.IsPractice)
+        {
+            return ToDto(test.AntiCheat, heartbeatIntervalSeconds) with { Kind = test.Kind };
+        }
+
+        var relaxed = TestKindPreset.For(TestKind.Practice).AntiCheat with
+        {
+            HeartbeatTimeoutSeconds = test.AntiCheat.HeartbeatTimeoutSeconds,
+        };
+        return ToDto(relaxed, heartbeatIntervalSeconds) with { EndingActions = [], Kind = TestKind.Practice };
+    }
+
     public static ExamRulesDto ToDto(AntiCheatSettings rules, int heartbeatIntervalSeconds)
     {
         ArgumentNullException.ThrowIfNull(rules);

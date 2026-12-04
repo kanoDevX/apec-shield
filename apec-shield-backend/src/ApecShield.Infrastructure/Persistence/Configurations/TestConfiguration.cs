@@ -43,6 +43,10 @@ internal sealed class TestConfiguration : IEntityTypeConfiguration<Test>
         builder.HasMany(t => t.DrawRules).WithOne().HasForeignKey(r => r.TestId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(t => t.DrawRules).UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.HasMany(t => t.AllowedNetworks).WithOne().HasForeignKey(n => n.TestId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(t => t.AllowedNetworks).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Ignore(t => t.IsPractice);
+
         builder.HasQueryFilter(QueryFilters.SoftDelete, t => !t.IsArchived);
     }
 }

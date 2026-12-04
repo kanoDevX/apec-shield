@@ -5,6 +5,7 @@ using ApecShield.Application.Features.Tests;
 using ApecShield.Domain.Bank;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Bank;
+using ApecShield.Infrastructure.Exam;
 using ApecShield.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,11 +17,13 @@ internal sealed class TestService(
     IAccessCodeHasher accessCodes,
     TimeProvider time,
     IAuditLogger audit,
-    DrawPoolResolver drawPools) : ITestService
+    DrawPoolResolver drawPools,
+    NetworkGuard networks) : ITestService
 {
     public const string NotFoundCode = "TEST_NOT_FOUND";
     public const string LockedCode = "TEST_LOCKED_HAS_ATTEMPTS";
     public const string NotPublishableCode = "TEST_NOT_PUBLISHABLE";
+    public const string NetworksInvalidCode = "TEST_NETWORKS_INVALID";
 
     private const string CopySuffix = " (copy)";
     private static readonly Error NotFound = Error.NotFound(NotFoundCode);
@@ -52,6 +55,11 @@ internal sealed class TestService(
             return Error.NotFound(ModuleService.NotFoundCode);
         }
 
+        if (await UnknownNetworksAsync(request, cancellationToken) is { } networkError)
+        {
+            return networkError;
+        }
+
         var test = Test.Create(moduleId, ToSettings(request));
         if (!string.IsNullOrWhiteSpace(request.AccessCode))
         {
@@ -68,7 +76,7 @@ internal sealed class TestService(
     {
         ArgumentNullException.ThrowIfNull(request);
         // Questions are loaded so the domain can refuse free navigation while a question has a time limit (F06).
-        var test = await owned.Tests(includeArchived: false).Include(t => t.Questions)
+        var test = await owned.Tests(includeArchived: false).Include(t => t.Questions).Include(t => t.AllowedNetworks)
             .SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
         if (test is null)
         {
@@ -78,6 +86,11 @@ internal sealed class TestService(
         if (RowVersions.Expect(db.Entry(test), request.RowVersion) is { } versionError)
         {
             return versionError;
+        }
+
+        if (await UnknownNetworksAsync(request, cancellationToken) is { } networkError)
+        {
+            return networkError;
         }
 
         var settings = ToSettings(request);
@@ -98,8 +111,10 @@ internal sealed class TestService(
             test.SetAccessCodeHash(accessCodes.Hash(request.AccessCode));
         }
 
-        audit.Add(AuditActions.TestSettingsChanged, "Test", id.ToString());
+        audit.Add(AuditActions.TestSettingsChanged, "Test", id.ToString(),
+            new { test.Kind, test.RequireSession, networks = test.AllowedNetworks.Count });
         await db.SaveChangesAsync(cancellationToken);
+        networks.Forget(id);
         return await GetAsync(id, cancellationToken);
     }
 
@@ -246,6 +261,11 @@ internal sealed class TestService(
     /// <summary>Returns the first setting that may not change once attempts exist, or <c>null</c>.</summary>
     private static string? LockedSettingChanged(Test test, TestSettings next)
     {
+        if (next.Kind != test.Kind)
+        {
+            return "kind";
+        }
+
         if (next.Language != test.Language)
         {
             return "language";
@@ -294,7 +314,23 @@ internal sealed class TestService(
         request.NavigationMode,
         request.ResultVisibility,
         request.PassingPercent,
-        request.AntiCheat?.Validated() ?? AntiCheatSettings.Default);
+        // A missing anti-cheat block takes the kind's preset (F10); the teacher may adjust it afterwards.
+        request.AntiCheat?.Validated() ?? TestKindPreset.For(request.Kind).AntiCheat,
+        request.Kind,
+        request.RequireSession,
+        request.AllowedNetworkIds?.Distinct().ToList() ?? []);
+
+    /// <summary>Every network the test is restricted to must exist (F08).</summary>
+    private async Task<Error?> UnknownNetworksAsync(SaveTestRequest request, CancellationToken cancellationToken)
+    {
+        var ids = request.AllowedNetworkIds?.Distinct().ToList() ?? [];
+        if (ids.Count == 0 || await db.NamedNetworks.CountAsync(n => ids.Contains(n.Id), cancellationToken) == ids.Count)
+        {
+            return null;
+        }
+
+        return Error.Validation(NetworksInvalidCode, [new FieldError("allowedNetworkIds", NetworksInvalidCode)]);
+    }
 
     private async Task<Result<TestDto>> TransitionAsync(Guid id, Action<Test> transition, string auditAction,
         CancellationToken cancellationToken)
@@ -326,6 +362,7 @@ internal sealed class TestService(
             DrawRuleCount = db.TestDrawRules.Count(r => r.TestId == t.Id),
             DrawnQuestionCount = db.TestDrawRules.Where(r => r.TestId == t.Id).Sum(r => (int?)r.Count) ?? 0,
             AttemptCount = db.Attempts.Count(a => a.TestId == t.Id),
+            NetworkIds = db.TestAllowedNetworks.Where(n => n.TestId == t.Id).Select(n => n.NetworkId).ToList(),
         });
 
     /// <summary>Projection row: the test plus counts computed in SQL.</summary>
@@ -343,12 +380,14 @@ internal sealed class TestService(
 
         public required int DrawnQuestionCount { get; init; }
 
+        public required List<Guid> NetworkIds { get; init; }
+
         public TestDto ToDto() => new(
             Test.Id, Test.ModuleId, Test.Title, Test.Description, Test.Instructions,
             LanguageCodes.FromContentLanguage(Test.Language), Test.Status, Test.DurationMinutes, Test.AvailableFrom,
             Test.AvailableUntil, Test.MaxAttempts, Test.ShuffleQuestions, Test.ShuffleOptions, Test.QuestionsPerAttempt,
             Test.NavigationMode, Test.ResultVisibility, Test.PassingPercent, Test.AntiCheat, Test.AccessCodeHash is not null,
             QuestionCount, MaxScore, AttemptCount, Test.PublishedAt, Test.CreatedAt, RowVersions.Encode(Test.RowVersion),
-            DrawRuleCount, DrawnQuestionCount);
+            DrawRuleCount, DrawnQuestionCount, Test.Kind, Test.RequireSession, NetworkIds);
     }
 }

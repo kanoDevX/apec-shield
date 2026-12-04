@@ -36,13 +36,14 @@ internal static class ResultEndpoints
                 (await service.AddTimeAllAsync(id, request, ct)).ToHttp())
             .Validate<AddTimeRequest>();
 
-        tests.MapGet("/statistics", async (Guid id, ITestStatisticsService service, CancellationToken ct) =>
-            (await service.GetTestAsync(id, ct)).ToHttp());
+        tests.MapGet("/statistics", async (Guid id, bool? includePractice, ITestStatisticsService service, CancellationToken ct) =>
+            (await service.GetTestAsync(id, includePractice ?? false, ct)).ToHttp());
 
         tests.MapGet("/export", ExportAsync).RequireRateLimiting(RateLimiting.Export);
 
-        teacher.MapGet("/modules/{id:guid}/statistics", async (Guid id, ITestStatisticsService service, CancellationToken ct) =>
-            (await service.GetModuleAsync(id, ct)).ToHttp()).WithTags("Results");
+        teacher.MapGet("/modules/{id:guid}/statistics",
+            async (Guid id, bool? includePractice, ITestStatisticsService service, CancellationToken ct) =>
+                (await service.GetModuleAsync(id, includePractice ?? false, ct)).ToHttp()).WithTags("Results");
 
         var attempts = teacher.MapGroup("/attempts/{id:guid}").WithTags("Results");
 

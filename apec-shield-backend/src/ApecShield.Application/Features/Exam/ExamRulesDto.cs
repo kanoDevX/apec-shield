@@ -17,4 +17,5 @@ public sealed record ExamRulesDto(
     int HeartbeatTimeoutSeconds,
     int HeartbeatIntervalSeconds,
     bool MustAcknowledgeRules,
-    IReadOnlyList<ViolationType> EndingActions);
+    IReadOnlyList<ViolationType> EndingActions,
+    TestKind Kind = TestKind.Exam);

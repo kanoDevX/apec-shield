@@ -6,6 +6,10 @@ using ApecShield.Application.Features.Admin.Modules;
 using ApecShield.Application.Features.Admin.Overview;
 using ApecShield.Application.Features.Admin.Users;
 using ApecShield.Application.Features.Auth;
+using ApecShield.Application.Features.Accommodations;
+using ApecShield.Application.Features.Networks;
+using ApecShield.Application.Features.Overrides;
+using ApecShield.Application.Features.Sessions;
 using ApecShield.Application.Features.Setup;
 using ApecShield.Application.Features.Statistics;
 using ApecShield.Application.Features.StudentResults;
@@ -47,6 +51,7 @@ using ApecShield.Infrastructure.Persistence.Security;
 using ApecShield.Infrastructure.Persistence.Seeding;
 using ApecShield.Infrastructure.Results;
 using ApecShield.Infrastructure.Security;
+using ApecShield.Infrastructure.Sessions;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -206,6 +211,26 @@ public static class DependencyInjection
         services.AddScoped<AttemptSweepWorker>();
         services.AddSingleton<IAttemptSweeper, AttemptSweeper>();
         services.AddHostedService<ExamSweepService>();
+        services.AddSessionServices();
+    }
+
+    /// <summary>BE12: classroom sessions, networks, accommodations, overrides and test kinds (F07–F10).</summary>
+    private static void AddSessionServices(this IServiceCollection services)
+    {
+        services.TryAddSingleton<ILobbyNotifier, NullLobbyNotifier>();
+        services.AddSingleton<SessionPins>();
+        services.AddSingleton<PinThrottle>();
+        services.AddScoped<NetworkGuard>();
+        services.AddScoped<TermsResolver>();
+        services.AddScoped<EligibilityChecker>();
+        services.AddScoped<PracticeFeedback>();
+        services.AddScoped<SessionViews>();
+        services.AddScoped<SessionStarter>();
+        services.AddScoped<IExamSessionService, ExamSessionService>();
+        services.AddScoped<IStudentSessionService, StudentSessionService>();
+        services.AddScoped<INetworkService, NetworkService>();
+        services.AddScoped<IAccommodationService, AccommodationService>();
+        services.AddScoped<ITestOverrideService, TestOverrideService>();
     }
 
     private static void AddResultsServices(this IServiceCollection services)

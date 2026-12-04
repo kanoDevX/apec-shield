@@ -42,4 +42,10 @@ public static class DomainLimits
     public const int MaxDrawRulesPerTest = 10;
     public const int MaxDrawCount = 200;
     public const int MaxDrawPoolSize = 2000;
+    public const int NetworkName = 100;
+    public const int Cidr = 50;
+    public const int MaxCidrsPerNetwork = 20;
+    public const int MaxNetworksPerTest = 10;
+    public const int Room = 100;
+    public const int AccommodationNote = 500;
 }

@@ -17,8 +17,12 @@ internal sealed class ExamService(
     AnswerRecorder recorder,
     ExamEvents events,
     ExamUnitOfWork unitOfWork,
-    ExamPushes pushes) : IExamService
+    ExamPushes pushes,
+    EligibilityChecker eligibility) : IExamService
 {
+    public Task<Result<EligibilityDto>> EligibilityAsync(Guid testId, ExamCaller caller, CancellationToken cancellationToken) =>
+        eligibility.CheckAsync(testId, caller, cancellationToken);
+
     public Task<Result<AttemptStarted>> StartAsync(Guid testId, StartAttemptRequest request, ExamCaller caller,
         CancellationToken cancellationToken)
     {

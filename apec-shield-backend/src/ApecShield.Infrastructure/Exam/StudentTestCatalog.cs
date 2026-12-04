@@ -10,9 +10,10 @@ namespace ApecShield.Infrastructure.Exam;
 /// <summary>
 /// The student's view of modules and tests: only modules the student is assigned to, only published or
 /// closed tests, each with a state computed from the window and the student's attempts (voided
-/// attempts do not count).
+/// attempts do not count). Window, duration and attempts are the student's own terms (overrides and
+/// accommodation, F09); practice tests have no attempt limit (F10).
 /// </summary>
-internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock) : IStudentTestCatalog
+internal sealed class StudentTestCatalog(ApecShieldDbContext db, TermsResolver terms, ExamClock clock) : IStudentTestCatalog
 {
     public async Task<IReadOnlyList<StudentModuleDto>> ListModulesAsync(Guid studentId, CancellationToken cancellationToken) =>
         await (
@@ -37,13 +38,15 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
         var testIds = rows.Select(r => r.Test.Id).ToList();
         var attempts = await AttemptsOf(studentId, testIds, cancellationToken);
         var personal = await PersonalWindowsAsync(studentId, testIds, cancellationToken);
+        var studentTerms = await terms.LoadAsync(studentId, testIds, cancellationToken);
         var now = clock.Now;
         return rows.Select(r =>
         {
             var mine = attempts.GetValueOrDefault(r.Test.Id) ?? [];
-            var (state, activeId) = StateOf(r.Test, mine, now, personal.GetValueOrDefault(r.Test.Id));
+            var own = studentTerms.For(r.Test);
+            var (state, activeId) = StateOf(r.Test, mine, now, personal.GetValueOrDefault(r.Test.Id), own);
             return new StudentTestSummaryDto(r.Test.Id, r.Test.ModuleId, r.ModuleName, r.Test.Title, r.Test.Language,
-                r.Test.DurationMinutes, r.Test.AvailableFrom, r.Test.AvailableUntil, state, mine.Count, r.Test.MaxAttempts, activeId);
+                own.DurationMinutes, own.AvailableFrom, own.AvailableUntil, state, mine.Count, own.MaxAttempts, activeId, r.Test.Kind);
         }).ToList();
     }
 
@@ -60,19 +63,21 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
         var drawnCount = await db.TestDrawRules.Where(r => r.TestId == testId).SumAsync(r => r.Count, cancellationToken);
         var mine = (await AttemptsOf(studentId, [testId], cancellationToken)).GetValueOrDefault(testId) ?? [];
         var personal = await PersonalWindowsAsync(studentId, [testId], cancellationToken);
-        var (state, activeId) = StateOf(test, mine, clock.Now, personal.GetValueOrDefault(testId));
+        var own = await terms.ResolveAsync(test, studentId, cancellationToken);
+        var (state, activeId) = StateOf(test, mine, clock.Now, personal.GetValueOrDefault(testId), own);
         return new StudentTestDetailsDto(
-            test.Id, row.ModuleName, test.Title, test.Description, test.Instructions, test.Language, test.DurationMinutes,
-            test.AvailableFrom, test.AvailableUntil,
+            test.Id, row.ModuleName, test.Title, test.Description, test.Instructions, test.Language, own.DurationMinutes,
+            own.AvailableFrom, own.AvailableUntil,
             (test.QuestionsPerAttempt is { } subset ? Math.Min(subset, questionCount) : questionCount) + drawnCount,
-            test.NavigationMode, test.AccessCodeHash is not null, state, mine.Count, test.MaxAttempts, activeId,
-            ExamRules.ToDto(test.AntiCheat, clock.Options.HeartbeatIntervalSeconds));
+            test.NavigationMode, test.AccessCodeHash is not null, state, mine.Count, own.MaxAttempts, activeId,
+            ExamRules.ToDto(test, clock.Options.HeartbeatIntervalSeconds), test.Kind, test.RequireSession);
     }
 
     /// <summary>State precedence: running → restored → upcoming → available → result of the last attempt → missed.</summary>
     internal static (StudentTestState State, Guid? ActiveAttemptId) StateOf(Test test, IReadOnlyList<AttemptRow> attempts,
-        DateTimeOffset now, DateTimeOffset? personalUntil = null)
+        DateTimeOffset now, DateTimeOffset? personalUntil = null, AttemptTerms? own = null)
     {
+        own ??= AttemptTerms.Resolve(test);
         if (attempts.FirstOrDefault(a => a.Status is AttemptStatus.InProgress or AttemptStatus.Paused) is { } running)
         {
             return (StudentTestState.InProgress, running.Id);
@@ -83,12 +88,12 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
             return (StudentTestState.ResumeAllowed, restored.Id);
         }
 
-        if (now < test.AvailableFrom && attempts.Count == 0)
+        if (now < own.AvailableFrom && attempts.Count == 0)
         {
             return (StudentTestState.Upcoming, null);
         }
 
-        if (test.IsOpenAt(now, personalUntil) && attempts.Count < test.MaxAttempts)
+        if (StartRules.Check(test, own, attempts.Select(a => a.Status), now, personalUntil) is null)
         {
             return (StudentTestState.Available, null);
         }

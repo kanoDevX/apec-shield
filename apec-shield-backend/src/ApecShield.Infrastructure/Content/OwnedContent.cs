@@ -23,7 +23,8 @@ internal sealed class OwnedContent(ApecShieldDbContext db, ICurrentUser currentU
     }
 
     public Task<Test?> TestWithQuestionsAsync(Guid testId, CancellationToken cancellationToken) =>
-        Tests().Include(t => t.Questions).ThenInclude(q => q.Options).Include(t => t.DrawRules).AsSplitQuery()
+        Tests().Include(t => t.Questions).ThenInclude(q => q.Options).Include(t => t.DrawRules).Include(t => t.AllowedNetworks)
+            .AsSplitQuery()
             .SingleOrDefaultAsync(t => t.Id == testId, cancellationToken);
 
     /// <summary>

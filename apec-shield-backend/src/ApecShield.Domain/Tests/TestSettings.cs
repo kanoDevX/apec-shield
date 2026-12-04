@@ -18,4 +18,7 @@ public sealed record TestSettings(
     NavigationMode NavigationMode = NavigationMode.Free,
     ResultVisibility ResultVisibility = ResultVisibility.ScoreOnly,
     decimal PassingPercent = 50,
-    AntiCheatSettings? AntiCheat = null);
+    AntiCheatSettings? AntiCheat = null,
+    TestKind Kind = TestKind.Exam,
+    bool RequireSession = false,
+    IReadOnlyList<Guid>? AllowedNetworkIds = null);

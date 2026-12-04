@@ -57,6 +57,19 @@ apply to it. Shares are stored with the category path (`/id/id/…/`) and rebase
 predicates compare paths with `LIKE path + '%'` and never walk the tree. Enum columns are stored as strings
 (`BankShares.Role = 'Editor'`).
 
+## Sessions, networks, overrides, accommodations (RowLevelSecurityV4, BE12)
+| Table | Admin / System | Teacher | Student |
+|---|---|---|---|
+| ExamSessions | all | read/write sessions of their own tests (`fn_TestContentRead/Write`) | read sessions of tests assigned to them |
+| TestAllowedNetworks | all | read/write like the test | read like the test (the network check runs as the student) |
+| ExamSessionParticipants | all (delete: System only) | rows of their own tests (`fn_AttemptRow`) | own rows only |
+| TestOverrides | all | read/write overrides of their own tests | read: own override or their group's |
+| StudentAccommodations | all; **write: Admin/System only** (`fn_AdminWrite`) | read: students of their modules | read: own row |
+| NamedNetworks | no predicate: names and ranges are not personal; only Admin endpoints change them | | |
+
+The accommodation **note** is readable by teachers at row level but no teacher or student API returns it (only the
+numbers and the "+50 % time" label); see "Answer keys" below for why columns are protected by the API.
+
 ## Answer keys are never sent to students
 RLS filters **rows**, not columns. Answer secrecy (`Questions.AnswerKeyJson`,
 `QuestionOptions.IsCorrect`) is enforced by the student API, which projects dedicated DTOs that do
@@ -67,7 +80,8 @@ connection pools for little gain.
 ## Changing the policy
 `RowLevelSecurityV1` is **frozen** — the `InitialCreate` migration depends on its exact text. Add
 `RowLevelSecurityV2` and a new migration that drops the V1 objects and creates V2. The same holds for V2
-(`TestOverrides`) and V3 (`QuestionBank`): each version is frozen once its migration exists.
+(`TestOverrides`), V3 (`QuestionBank`) and V4 (sessions, networks, overrides, accommodations): each version is frozen
+once its migration exists.
 
 ## Raw SQL
 Only `FromSql`, `SqlQuery` and `ExecuteSql` with interpolated parameters are allowed.

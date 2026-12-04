@@ -1,6 +1,8 @@
 using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.Monitoring;
+using ApecShield.Application.Features.Sessions;
 using ApecShield.Domain.Attempts;
+using ApecShield.Domain.Sessions;
 using Microsoft.Extensions.Logging;
 
 namespace ApecShield.Infrastructure.Exam;
@@ -10,8 +12,8 @@ namespace ApecShield.Infrastructure.Exam;
 /// never told about a termination that was rolled back. A failed push never fails the request.
 /// Monitor pushes go to the teacher's live view of the test.
 /// </summary>
-internal sealed partial class ExamPushes(IExamNotifier notifier, IMonitorNotifier monitor, QuestionExpiryTimers expiry,
-    ILogger<ExamPushes> logger)
+internal sealed partial class ExamPushes(IExamNotifier notifier, IMonitorNotifier monitor, ILobbyNotifier lobby,
+    QuestionExpiryTimers expiry, ILogger<ExamPushes> logger)
 {
     private readonly List<Func<CancellationToken, Task>> _pending = [];
 
@@ -31,6 +33,27 @@ internal sealed partial class ExamPushes(IExamNotifier notifier, IMonitorNotifie
             expiry.Schedule(attemptId, position, deadlineAt);
             return Task.CompletedTask;
         });
+
+    /// <summary>The attempt was paused or resumed with its classroom session (F07).</summary>
+    public void SessionPaused(Attempt attempt, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(attempt);
+        var paused = attempt.Status == AttemptStatus.Paused;
+        var (id, deadline, remaining) = (attempt.Id, attempt.DeadlineAt, attempt.RemainingSeconds(now));
+        _pending.Add(ct => notifier.SessionPausedAsync(id, paused, deadline, remaining, ct));
+    }
+
+    public void LobbyChanged(Guid testId, LobbyChangedMessage message) =>
+        _pending.Add(ct => monitor.LobbyChangedAsync(testId, message, ct));
+
+    public void SessionChanged(ExamSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var (id, status, paused) = (session.Id, session.Status, session.IsPaused);
+        _pending.Add(ct => lobby.SessionChangedAsync(id, status, paused, ct));
+    }
+
+    public void Kicked(Guid sessionId, Guid studentId) => _pending.Add(ct => lobby.KickedAsync(sessionId, studentId, ct));
 
     public void MonitorChanged(Guid testId, LiveAttemptDto row) =>
         _pending.Add(ct => monitor.AttemptChangedAsync(testId, row, ct));

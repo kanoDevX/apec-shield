@@ -116,5 +116,5 @@ internal sealed class AiRequestLoader(ApecShieldDbContext db, IPseudonymizer pse
     }
 
     private IQueryable<Attempt> FinishedAttempts(Guid testId) =>
-        db.Attempts.Where(a => a.TestId == testId && AttemptStatusRules.Finished.Contains(a.Status));
+        db.Attempts.Where(a => a.TestId == testId && !a.IsPractice && AttemptStatusRules.Finished.Contains(a.Status));
 }

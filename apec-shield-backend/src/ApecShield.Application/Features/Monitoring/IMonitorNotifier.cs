@@ -18,6 +18,9 @@ public interface IMonitorNotifier
 
     Task HeartbeatStateAsync(Guid testId, HeartbeatStateMessage state, CancellationToken cancellationToken);
 
+    /// <summary>A student joined or left (kicked) a classroom session's lobby (F07).</summary>
+    Task LobbyChangedAsync(Guid testId, LobbyChangedMessage message, CancellationToken cancellationToken);
+
     /// <summary>Sent to the teacher's own connections (not a test group): an AI job of theirs finished.</summary>
     Task AiJobCompletedAsync(Guid teacherId, AiJobCompletedMessage message, CancellationToken cancellationToken);
 }

@@ -1,4 +1,5 @@
 using ApecShield.Domain.Common;
+using ApecShield.Domain.Tests;
 
 namespace ApecShield.Application.Features.Exam;
 
@@ -15,4 +16,5 @@ public sealed record StudentTestSummaryDto(
     StudentTestState State,
     int AttemptsUsed,
     int AttemptsAllowed,
-    Guid? ActiveAttemptId);
+    Guid? ActiveAttemptId,
+    TestKind Kind = TestKind.Exam);

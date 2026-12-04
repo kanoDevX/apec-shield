@@ -133,6 +133,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         var teacher = await fixture.TeacherAsync();
         var (jobId, reportId) = await AnalysedAttemptAsync(teacher, attemptId);
         var (categoryId, bankQuestionId) = await BankAsync(teacher);
+        var (sessionId, overrideId) = await SessionAndOverrideAsync(teacher, testId, student.Id);
         return new Dictionary<string, Guid>(StringComparer.Ordinal)
         {
             ["category"] = categoryId,
@@ -146,7 +147,21 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             ["file"] = await UploadImageAsync(teacher),
             ["job"] = jobId,
             ["report"] = reportId,
+            ["session"] = sessionId,
+            ["override"] = overrideId,
         };
+    }
+
+    /// <summary>BE12: a classroom session of the test and a per-student override.</summary>
+    private static async Task<(Guid SessionId, Guid OverrideId)> SessionAndOverrideAsync(ApiClient teacher, Guid testId, Guid studentId)
+    {
+        using var session = await teacher.PostAsync($"/api/v1/tests/{testId}/sessions", new { room = "Lab 2", requireSession = false });
+        session.StatusCode.ShouldBe(HttpStatusCode.Created, await session.Content.ReadAsStringAsync(Ct));
+        using var exception = await teacher.PostAsync($"/api/v1/tests/{testId}/overrides",
+            new { reason = "Medical leave", studentId, durationMinutes = 50 });
+        exception.StatusCode.ShouldBe(HttpStatusCode.Created, await exception.Content.ReadAsStringAsync(Ct));
+        return ((await ApiClient.JsonAsync(session)).GetProperty("id").GetGuid(),
+            (await ApiClient.JsonAsync(exception)).GetProperty("id").GetGuid());
     }
 
     private async Task<(Guid JobId, Guid ReportId)> AnalysedAttemptAsync(ApiClient teacher, Guid attemptId)
@@ -301,6 +316,8 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         "studentId" => "student",
         "ruleId" => "rule",
         "teacherId" => "student",
+        "sessionId" => "session",
+        "overrideId" => "override",
         "id" => previousLiteral switch
         {
             "categories" => "category",
@@ -370,6 +387,10 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             "draw-rules" => new { categoryId = ids["category"], count = 1 },
             "from-bank" => new { bankQuestionIds = new[] { ids["bankQuestion"] } },
             "save-to-bank" => new { categoryId = ids["category"] },
+            "sessions" => new { room = "Lab 3", requireSession = false },
+            "overrides" => new { reason, studentId = ids["student"], durationMinutes = 55 },
+            _ when url.EndsWith(ids["override"].ToString(), StringComparison.Ordinal) =>
+                new { reason, studentId = ids["student"], durationMinutes = 55 },
             _ when url.EndsWith(ids["category"].ToString(), StringComparison.Ordinal) => new { name = "Renamed" },
             _ when url.EndsWith(ids["bankQuestion"].ToString(), StringComparison.Ordinal) =>
                 new { categoryId = ids["category"], question = BankQuestion(), rowVersion = "AAAAAAAAAAA=" },

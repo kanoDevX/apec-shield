@@ -84,4 +84,24 @@ public static class AuditActions
     public const string TestQuestionsAddedFromBank = "TEST_QUESTIONS_ADDED_FROM_BANK";
     public const string TestQuestionUpdatedFromBank = "TEST_QUESTION_UPDATED_FROM_BANK";
     public const string TestDrawRulesChanged = "TEST_DRAW_RULES_CHANGED";
+
+    // Classroom sessions, networks, accommodations and overrides (BE12)
+    public const string NetworkCreated = "NETWORK_CREATED";
+    public const string NetworkUpdated = "NETWORK_UPDATED";
+    public const string NetworkDeleted = "NETWORK_DELETED";
+    public const string SessionCreated = "SESSION_CREATED";
+    public const string SessionJoined = "SESSION_JOINED";
+    public const string SessionPinFailed = "SESSION_PIN_FAILED";
+    public const string SessionStarted = "SESSION_STARTED";
+    public const string SessionPaused = "SESSION_PAUSED";
+    public const string SessionResumed = "SESSION_RESUMED";
+    public const string SessionClosed = "SESSION_CLOSED";
+    public const string SessionParticipantKicked = "SESSION_PARTICIPANT_KICKED";
+    public const string AttemptPaused = "ATTEMPT_PAUSED";
+    public const string AttemptUnpaused = "ATTEMPT_UNPAUSED";
+    public const string AccommodationSet = "ACCOMMODATION_SET";
+    public const string AccommodationRemoved = "ACCOMMODATION_REMOVED";
+    public const string TestOverrideCreated = "TEST_OVERRIDE_CREATED";
+    public const string TestOverrideUpdated = "TEST_OVERRIDE_UPDATED";
+    public const string TestOverrideDeleted = "TEST_OVERRIDE_DELETED";
 }

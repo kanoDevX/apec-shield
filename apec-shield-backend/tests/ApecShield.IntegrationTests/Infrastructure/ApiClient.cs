@@ -20,6 +20,9 @@ public sealed class ApiClient : IDisposable
 
     public IReadOnlyDictionary<string, string> Cookies => _cookies;
 
+    /// <summary>Extra headers sent with every request (e.g. the simulated client address of network tests).</summary>
+    public IDictionary<string, string> Headers { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
     public static async Task<ApiClient> CreateAsync(WebApplicationFactory<Program> factory)
     {
         ArgumentNullException.ThrowIfNull(factory);
@@ -56,6 +59,12 @@ public sealed class ApiClient : IDisposable
         if (_cookies.Count > 0)
         {
             request.Headers.Add(HeaderNames.Cookie, string.Join("; ", _cookies.Select(c => $"{c.Key}={c.Value}")));
+        }
+
+        foreach (var (name, value) in Headers)
+        {
+            request.Headers.Remove(name);
+            request.Headers.Add(name, value);
         }
 
         if (SendCsrfHeader && _cookies.TryGetValue("XSRF-TOKEN", out var csrf))

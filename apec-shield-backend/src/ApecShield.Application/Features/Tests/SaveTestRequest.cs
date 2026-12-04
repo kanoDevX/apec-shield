@@ -11,6 +11,9 @@ namespace ApecShield.Application.Features.Tests;
 /// <c>AccessCode</c>: New access code; <c>null</c> keeps the current one.<br/>
 /// <c>RemoveAccessCode</c>: Removes the access code.<br/>
 /// <c>RowVersion</c>: Required on update (optimistic concurrency).<br/>
+/// <c>Kind</c>: Exam, Quiz or Practice (F10); on create an omitted <c>AntiCheat</c> takes the kind's preset.<br/>
+/// <c>RequireSession</c>: students may start only through an open classroom session (F07).<br/>
+/// <c>AllowedNetworkIds</c>: the test may be taken only from these named networks (F08).<br/>
 /// </remarks>
 public sealed record SaveTestRequest(
     string Title,
@@ -30,4 +33,7 @@ public sealed record SaveTestRequest(
     AntiCheatSettings? AntiCheat = null,
     [property: Sensitive] string? AccessCode = null,
     bool RemoveAccessCode = false,
-    string? RowVersion = null);
+    string? RowVersion = null,
+    TestKind Kind = TestKind.Exam,
+    bool RequireSession = false,
+    IReadOnlyList<Guid>? AllowedNetworkIds = null);

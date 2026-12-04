@@ -33,6 +33,7 @@ namespace ApecShield.IntegrationTests.Exam;
 public sealed class ExamApiFixture : AuthApiFixture
 {
     private int _counter;
+    private ApiClient? _admin;
 
     public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
 
@@ -67,6 +68,7 @@ public sealed class ExamApiFixture : AuthApiFixture
     public override async ValueTask DisposeAsync()
     {
         TeacherClient.Dispose();
+        _admin?.Dispose();
         OtherTeacherClient.Dispose();
         await base.DisposeAsync();
     }
@@ -78,6 +80,13 @@ public sealed class ExamApiFixture : AuthApiFixture
     public async Task<ApiClient> TeacherAsync() => await RefreshedAsync(TeacherClient);
 
     public async Task<ApiClient> OtherTeacherAsync() => await RefreshedAsync(OtherTeacherClient);
+
+    /// <summary>The bootstrap admin of this host (setup runs once per database, so the session is shared).</summary>
+    public async Task<ApiClient> AdminAsync()
+    {
+        _admin ??= await CreateAdminSessionAsync("exam.admin");
+        return await RefreshedAsync(_admin);
+    }
 
     public static async Task<ApiClient> RefreshedAsync(ApiClient client)
     {
@@ -96,10 +105,15 @@ public sealed class ExamApiFixture : AuthApiFixture
 
     protected override HostFactory CreateFactory(string connectionString) => new(
         connectionString,
-        new Dictionary<string, string?>(StringComparer.Ordinal) { ["Exam:BackgroundSweepsEnabled"] = "false" },
+        new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["Exam:BackgroundSweepsEnabled"] = "false",
+            ["ForwardedHeaders:KnownProxies:0"] = TestClientIpStartupFilter.TrustedProxy,
+        },
         services =>
         {
             services.AddSingleton<TimeProvider>(Time);
+            services.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter, TestClientIpStartupFilter>();
             services.AddHttpClient(AiServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => AiService);
         });
 
@@ -183,6 +197,16 @@ public sealed class ExamApiFixture : AuthApiFixture
         test.Publish(now);
         await db.SaveChangesAsync();
         return test.Id;
+    }
+
+    /// <summary>A named network (F08) created directly in the database.</summary>
+    public async Task<Guid> SeedNetworkAsync(params string[] cidrs)
+    {
+        await using var db = Database.AsSystem();
+        var network = Domain.Networks.NamedNetwork.Create($"Seeded network {Interlocked.Increment(ref _counter)}", cidrs);
+        db.NamedNetworks.Add(network);
+        await db.SaveChangesAsync();
+        return network.Id;
     }
 
     public async Task<Attempt> AttemptAsync(Guid attemptId)

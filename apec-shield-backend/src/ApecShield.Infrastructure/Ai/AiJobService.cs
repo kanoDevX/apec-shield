@@ -90,7 +90,7 @@ internal sealed class AiJobService(
         }
 
         var finished = AttemptStatusRules.Finished;
-        if (await db.Attempts.CountAsync(a => a.TestId == testId && finished.Contains(a.Status), cancellationToken) < MinimumCohort)
+        if (await db.Attempts.CountAsync(a => a.TestId == testId && !a.IsPractice && finished.Contains(a.Status), cancellationToken) < MinimumCohort)
         {
             return Error.Conflict(AiErrors.CohortTooSmall, $"At least {MinimumCohort} finished attempts are needed.");
         }

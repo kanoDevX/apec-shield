@@ -1,5 +1,6 @@
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Common;
+using ApecShield.Domain.Sessions;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -23,10 +24,13 @@ internal sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
         builder.Property(a => a.Score).HasPrecision(9, 2);
         builder.Property(a => a.MaxScore).HasPrecision(9, 2);
         builder.Property(a => a.Percent).HasPrecision(5, 2);
+        builder.Property(a => a.TimeMultiplier).HasPrecision(3, 2);
         builder.Property(a => a.RowVersion).IsRowVersion();
 
         builder.HasOne<Test>().WithMany().HasForeignKey(a => a.TestId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<AppUser>().WithMany().HasForeignKey(a => a.StudentId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ExamSession>().WithMany().HasForeignKey(a => a.ExamSessionId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(a => a.ExamSessionId);
 
         builder.HasIndex(a => new { a.TestId, a.StudentId, a.AttemptNumber }).IsUnique();
 

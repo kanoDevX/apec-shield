@@ -50,7 +50,7 @@ internal sealed class AiAnalysisPlanner(
         var finished = AttemptStatusRules.Finished;
         var minimum = options.Value.AttemptAnalysisMinimumCohort;
         return (from a in db.Attempts
-                where finished.Contains(a.Status) && a.StartedAt >= since
+                where finished.Contains(a.Status) && a.StartedAt >= since && !a.IsPractice
                       && !db.AiJobs.Any(j => j.Type == AiJobType.AttemptAnalysis && j.TargetId == a.Id)
                 join t in db.Tests.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly) on a.TestId equals t.Id
                 where !t.IsArchived
@@ -68,7 +68,7 @@ internal sealed class AiAnalysisPlanner(
     {
         var finished = AttemptStatusRules.Finished;
         return (from t in db.Tests.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly)
-                where !t.IsArchived && t.AvailableUntil >= since
+                where !t.IsArchived && t.AvailableUntil >= since && t.Kind != TestKind.Practice
                       && (t.Status == TestStatus.Closed || (t.Status == TestStatus.Published && t.AvailableUntil <= now))
                       && !db.AiJobs.Any(j => j.Type == AiJobType.CohortAnalysis && j.TargetId == t.Id)
                       && db.Attempts.Count(x => x.TestId == t.Id && finished.Contains(x.Status)) >= MinimumCohortForCollusion

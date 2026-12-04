@@ -21,4 +21,6 @@ public sealed record StudentTestDetailsDto(
     int AttemptsUsed,
     int AttemptsAllowed,
     Guid? ActiveAttemptId,
-    ExamRulesDto Rules);
+    ExamRulesDto Rules,
+    TestKind Kind = TestKind.Exam,
+    bool RequiresSession = false);

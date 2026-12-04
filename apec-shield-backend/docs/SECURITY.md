@@ -43,7 +43,20 @@ calculated questions (BE11): formulas are parsed by a hand-written evaluator wit
 no compilation/`eval`/reflection, length/depth/node limits (`FormulaTests.*` incl. malicious and 10 000-parenthesis inputs, fuzzing;
 `CalculatedContentTests.InvalidFormula_IsRejectedWithItsPosition`); values drawn per attempt with a CSPRNG and the formula,
 ranges, tolerance and expected value never reach the student (`CalculatedExamTests.StudentPayloads_NeverContainTheFormulaRangesOrExpectedValue`);
-per-question time limits are enforced on the server (`CalculatedExamTests.QuestionTimeLimit_LocksTheAnswer_AndAutoAdvances`).
+per-question time limits are enforced on the server (`CalculatedExamTests.QuestionTimeLimit_LocksTheAnswer_AndAutoAdvances`);
+network restriction (BE12): the client address comes from the forwarded-headers middleware, which trusts
+`X-Forwarded-For` only from `ForwardedHeaders:KnownProxies` (one hop), so a spoofed header from any other peer is
+ignored (`NetworkRestrictionTests.SpoofedForwardedFor_FromAnUntrustedPeer_IsIgnored`,
+`NetworkRestrictionTests.ForwardedFor_FromTheTrustedProxy_IsHonoured`); every exam request is checked and leaving the
+networks ends a running attempt (`NetworkRestrictionTests.LeavingTheNetworkMidAttempt_TerminatesTheAttempt`); CIDRs
+must be canonical and `/0` is refused (`NetworkRangeTests.*`); the raw IP is passed only to this check (a `[Sensitive]`
+field), everything stored keeps the keyed hash;
+classroom PINs (BE12): HMAC-SHA256 over a 30-second step with a 160-bit CSPRNG secret stored protected by the
+data-protection key ring, ±1 step, constant-time compare, 5 tries/min and a 5-minute lock after 10 failures per
+student, failures audited without the PIN (`SessionPinsTests.*`, `PinThrottleTests.*`,
+`ExamSessionApiTests.Pin_WrongAndOldAreRejected_CurrentAndPreviousAccepted`); the lobby hub admits only active
+participants; sessions, overrides and accommodations are under RLS V4 and the IDOR sweep
+(`IdorTests` covers `{sessionId}` and `{overrideId}`); accommodation notes are never logged or audited.
 
 ## Security headers (every response)
 

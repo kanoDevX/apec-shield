@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.Monitoring;
+using ApecShield.Application.Features.Sessions;
 
 namespace ApecShield.Api.Hubs;
 
@@ -20,6 +21,7 @@ internal static class RealtimeSetup
         services.AddSingleton<IHeartbeatTracker>(sp => sp.GetRequiredService<InMemoryExamConnectionRegistry>());
         services.AddSingleton<IExamNotifier, SignalRExamNotifier>();
         services.AddSingleton<IMonitorNotifier, SignalRMonitorNotifier>();
+        services.AddSingleton<ILobbyNotifier, SignalRLobbyNotifier>();
         services.AddSingleton<Security.ExamCallerFactory>();
         return services;
     }
@@ -28,6 +30,7 @@ internal static class RealtimeSetup
     {
         endpoints.MapHub<ExamHub>(ExamHub.Path);
         endpoints.MapHub<MonitorHub>(MonitorHub.Path);
+        endpoints.MapHub<LobbyHub>(LobbyHub.Path);
         return endpoints;
     }
 }
