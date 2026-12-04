@@ -42,6 +42,21 @@ Attempts and violation events can be deleted only by `System`.
 Identity tables (`AspNet*`), `RefreshTokens` and `AuditLogs` are not under RLS because login and
 token refresh happen before the user is known; they are protected by layer 1 and layer 3.
 
+## Question bank (RowLevelSecurityV3, BE10)
+| Table | Admin | System | Teacher |
+|---|---|---|---|
+| QuestionBankCategories | read | all | read: own, or inside a subtree shared with them (`BankShares.CategoryPath` prefix); write: owner only |
+| BankShares | read | all | read: shares they own or receive; write: owner only |
+| BankQuestions | read | all (delete: System only) | read like the category; write: owner or an **Editor** share covering the category |
+| BankQuestionVersions | read | all | read like the question; insert like the question; **update/delete: System only** (versions are immutable) |
+| BankQuestionTags | read | all | like the question |
+| TestDrawRules | like `Tests` (V1) | | |
+
+Students have no bank access at all: a drawn question reaches an attempt as a copy in `Questions`, so the V1 rules
+apply to it. Shares are stored with the category path (`/id/id/…/`) and rebased when a category moves, so the
+predicates compare paths with `LIKE path + '%'` and never walk the tree. Enum columns are stored as strings
+(`BankShares.Role = 'Editor'`).
+
 ## Answer keys are never sent to students
 RLS filters **rows**, not columns. Answer secrecy (`Questions.AnswerKeyJson`,
 `QuestionOptions.IsCorrect`) is enforced by the student API, which projects dedicated DTOs that do
@@ -51,7 +66,8 @@ connection pools for little gain.
 
 ## Changing the policy
 `RowLevelSecurityV1` is **frozen** — the `InitialCreate` migration depends on its exact text. Add
-`RowLevelSecurityV2` and a new migration that drops the V1 objects and creates V2.
+`RowLevelSecurityV2` and a new migration that drops the V1 objects and creates V2. The same holds for V2
+(`TestOverrides`) and V3 (`QuestionBank`): each version is frozen once its migration exists.
 
 ## Raw SQL
 Only `FromSql`, `SqlQuery` and `ExecuteSql` with interpolated parameters are allowed.

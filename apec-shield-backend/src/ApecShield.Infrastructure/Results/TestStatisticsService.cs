@@ -45,7 +45,14 @@ internal sealed class TestStatisticsService(ApecShieldDbContext db, OwnedContent
             ScoreStatistics.Summarise(percents, test.PassingPercent),
             durations.Count == 0 ? null : (long)Math.Round(durations.Average()),
             ScoreStatistics.Histogram(percents),
-            test.Questions.OrderBy(q => q.OrderIndex).Select(q => Item(q, finished)).ToList());
+            ItemsOf(test, finished).Select(q => Item(q, finished)).ToList());
+    }
+
+    /// <summary>Fixed questions, plus the pool questions of draw rules that at least one finished attempt was served.</summary>
+    private static IEnumerable<Question> ItemsOf(Domain.Tests.Test test, List<Attempt> finished)
+    {
+        var served = finished.SelectMany(a => a.Questions).Select(q => q.QuestionId).ToHashSet();
+        return test.Questions.Where(q => q.DrawRuleId is null || served.Contains(q.Id)).OrderBy(q => q.OrderIndex);
     }
 
     public async Task<Result<ModuleStatisticsDto>> GetModuleAsync(Guid moduleId, CancellationToken cancellationToken)

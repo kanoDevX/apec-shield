@@ -1,3 +1,4 @@
+using ApecShield.Domain.Bank;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Questions;
 
@@ -6,10 +7,17 @@ namespace ApecShield.Domain.Tests;
 /// <summary>
 /// A test inside a module. Questions can change only while the test is a <see cref="TestStatus.Draft"/>;
 /// a published test returns to draft only when no attempt exists, so drafts never have attempts.
+/// <para>
+/// Draw rules pick random bank questions per attempt. Publishing freezes each rule's pool into hidden
+/// questions (<see cref="Question.DrawRuleId"/> set), so attempts, grading and review work on test questions
+/// exactly like fixed ones and later bank edits change nothing. Unpublishing removes the pools again, so a
+/// draft only ever holds fixed questions.
+/// </para>
 /// </summary>
 public sealed class Test : Entity, IAuditable
 {
     private readonly List<Question> _questions = [];
+    private readonly List<TestDrawRule> _drawRules = [];
 
     private Test()
     {
@@ -65,7 +73,13 @@ public sealed class Test : Entity, IAuditable
 
     public byte[] RowVersion { get; private set; } = [];
 
+    /// <summary>Fixed questions and, once published, the hidden pool questions of draw rules.</summary>
     public IReadOnlyList<Question> Questions => _questions.AsReadOnly();
+
+    /// <summary>The questions the teacher placed in the test (no pool questions).</summary>
+    public IEnumerable<Question> FixedQuestions => _questions.Where(q => q.DrawRuleId is null);
+
+    public IReadOnlyList<TestDrawRule> DrawRules => _drawRules.AsReadOnly();
 
     public static Test Create(Guid moduleId, TestSettings settings)
     {
@@ -97,6 +111,59 @@ public sealed class Test : Entity, IAuditable
         return question;
     }
 
+    /// <summary>Adds a copy of a bank version; the copy references the version it equals.</summary>
+    public Question AddQuestionFromBank(QuestionContent content, BankVersionRef version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        EnsureQuestionsEditable();
+        Guard.That(_questions.Count < DomainLimits.MaxQuestionsPerTest, "TEST_TOO_MANY_QUESTIONS");
+        Guard.That(!_questions.Exists(q => q.BankQuestionId == version.BankQuestionId), "TEST_BANK_QUESTION_DUPLICATE",
+            "This bank question is already in the test.", DomainErrorKind.Conflict);
+        var question = Question.CreateFromBank(content, _questions.Count, version);
+        _questions.Add(question);
+        return question;
+    }
+
+    /// <summary>"Update to vN": replaces a bank copy with another version of the same bank question (drafts only).</summary>
+    public void ReplaceQuestionFromBank(Guid questionId, QuestionContent content, BankVersionRef version)
+    {
+        EnsureQuestionsEditable();
+        FindQuestion(questionId).ReplaceFromBank(content, version);
+    }
+
+    /// <summary>Marks a draft question as the copy of the bank version it was just saved as.</summary>
+    public void LinkQuestionToBank(Guid questionId, BankVersionRef version)
+    {
+        EnsureQuestionsEditable();
+        FindQuestion(questionId).LinkToBank(version);
+    }
+
+    public TestDrawRule AddDrawRule(DrawRuleSettings settings)
+    {
+        EnsureQuestionsEditable();
+        Guard.That(_drawRules.Count < DomainLimits.MaxDrawRulesPerTest, "TEST_TOO_MANY_DRAW_RULES",
+            $"A test has at most {DomainLimits.MaxDrawRulesPerTest} draw rules.");
+        var rule = TestDrawRule.Create(settings, _drawRules.Count);
+        _drawRules.Add(rule);
+        return rule;
+    }
+
+    public void UpdateDrawRule(Guid ruleId, DrawRuleSettings settings)
+    {
+        EnsureQuestionsEditable();
+        FindRule(ruleId).Update(settings);
+    }
+
+    public void RemoveDrawRule(Guid ruleId)
+    {
+        EnsureQuestionsEditable();
+        _drawRules.Remove(FindRule(ruleId));
+        for (var i = 0; i < _drawRules.Count; i++)
+        {
+            _drawRules[i].MoveTo(i);
+        }
+    }
+
     public void UpdateQuestion(Guid questionId, QuestionContent content)
     {
         EnsureQuestionsEditable();
@@ -126,10 +193,14 @@ public sealed class Test : Entity, IAuditable
         _questions.Sort((a, b) => a.OrderIndex.CompareTo(b.OrderIndex));
     }
 
-    public void Publish(DateTimeOffset now)
+    /// <summary>
+    /// Publishes the draft. <paramref name="pools"/> holds one resolved pool per draw rule (the application
+    /// checks pool sizes against the database first); the pools are frozen into hidden questions here.
+    /// </summary>
+    public void Publish(DateTimeOffset now, IReadOnlyList<DrawPool>? pools = null)
     {
         Guard.That(Status == TestStatus.Draft, "TEST_NOT_DRAFT", "Only a draft can be published.", DomainErrorKind.Conflict);
-        Guard.That(_questions.Count > 0, "TEST_HAS_NO_QUESTIONS");
+        Guard.That(_questions.Count > 0 || _drawRules.Count > 0, "TEST_HAS_NO_QUESTIONS");
         Guard.That(QuestionsPerAttempt is null || QuestionsPerAttempt <= _questions.Count, "TEST_QUESTIONS_PER_ATTEMPT_TOO_LARGE");
         Guard.That(AvailableUntil > now, "TEST_WINDOW_IN_PAST");
 
@@ -139,6 +210,7 @@ public sealed class Test : Entity, IAuditable
             Guard.That(problem is null, problem ?? string.Empty, $"Question #{question.OrderIndex + 1} is invalid.");
         }
 
+        FreezePools(pools ?? []);
         Status = TestStatus.Published;
         PublishedAt = now;
     }
@@ -149,6 +221,8 @@ public sealed class Test : Entity, IAuditable
         Guard.That(Status == TestStatus.Published, "TEST_NOT_PUBLISHED", kind: DomainErrorKind.Conflict);
         Guard.That(!hasAttempts, "TEST_HAS_ATTEMPTS", "The test already has attempts; duplicate it instead.",
             DomainErrorKind.Conflict);
+        _questions.RemoveAll(q => q.DrawRuleId is not null);
+        _drawRules.ForEach(r => r.ClearResolution());
         Status = TestStatus.Draft;
         PublishedAt = null;
     }
@@ -203,7 +277,9 @@ public sealed class Test : Entity, IAuditable
         return byDuration < windowEnd ? byDuration : windowEnd;
     }
 
-    public decimal MaxScore => _questions.Sum(q => q.Points);
+    /// <summary>Fixed questions plus, per draw rule, count × points (known once the rule is resolved at publish).</summary>
+    public decimal MaxScore =>
+        _questions.Where(q => q.DrawRuleId is null).Sum(q => q.Points) + _drawRules.Sum(r => r.Count * (r.EffectivePoints ?? 0));
 
     private void Apply(TestSettings settings)
     {
@@ -235,6 +311,32 @@ public sealed class Test : Entity, IAuditable
     private void EnsureQuestionsEditable() =>
         Guard.That(Status == TestStatus.Draft, "TEST_QUESTIONS_LOCKED",
             "Questions can be changed only while the test is a draft without attempts.", DomainErrorKind.Conflict);
+
+    private void FreezePools(IReadOnlyList<DrawPool> pools)
+    {
+        Guard.That(pools.Count == _drawRules.Count && _drawRules.TrueForAll(r => pools.Count(p => p.RuleId == r.Id) == 1),
+            "DRAW_POOLS_INCOMPLETE");
+        var order = _questions.Count;
+        foreach (var rule in _drawRules)
+        {
+            var items = pools.Single(p => p.RuleId == rule.Id).Items;
+            Guard.That(items.Count >= rule.Count, "DRAW_POOL_TOO_SMALL");
+            Guard.That(items.Select(i => i.Version.BankQuestionId).Distinct().Count() == items.Count, "DRAW_POOL_DUPLICATE");
+            var points = rule.PointsEach ?? items[0].Content.Points;
+            Guard.That(rule.PointsEach is not null || items.All(i => i.Content.Points == points), "DRAW_POINTS_DIFFER",
+                "Questions of the pool have different points; set the points per drawn question.");
+            rule.Resolve(points);
+            foreach (var item in items)
+            {
+                var content = item.Content with { Points = points };
+                _questions.Add(Question.CreateFromBank(content, order++, item.Version, rule.Id));
+            }
+        }
+    }
+
+    private TestDrawRule FindRule(Guid ruleId) =>
+        _drawRules.Find(r => r.Id == ruleId)
+        ?? throw new DomainException("DRAW_RULE_NOT_FOUND", "Draw rule not found in this test.", DomainErrorKind.Validation);
 
     private Question FindQuestion(Guid questionId) =>
         _questions.Find(q => q.Id == questionId)

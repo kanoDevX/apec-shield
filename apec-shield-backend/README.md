@@ -115,6 +115,27 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `AiService:*` settings) — at least 32 bytes, the two signing secrets different. The OpenRouter key lives only in the
   AI service.
 
+## Question bank (summary, BE10)
+
+- Categories: a tree of at most 6 levels per teacher (`/bank/categories`, move with cycle/depth checks, delete only when
+  empty). Sharing a category (and its subtree) with another teacher as **Viewer** (read, add to own tests, draw rules)
+  or **Editor** (also add/edit questions); without a share every bank id answers 404.
+- Questions: every save of changed content is a new immutable version (`/bank/questions/{id}/versions`, `/diff`);
+  tests hold copies, and an attempt records the version it was served, so later edits never change a review or a
+  grade. `update-from-bank` refreshes a draft test's copy. Tags (≤ 10, normalised), search with filters (`LIKE`, not
+  full text), bulk move/tag/archive (all or nothing), usage per version (served count, p-value) in the caller's tests.
+- Draw rules (`/tests/{id}/draw-rules`): "N questions from a category" with optional subcategories, difficulty, tags
+  (all must match) and points. Publishing checks each pool (`DRAW_POOL_TOO_SMALL` with available/required,
+  overlapping pools by Hall's condition, warning below 2×N) and **freezes** the pools (max 2000 questions each) into
+  hidden copies. Each attempt draws with a cryptographic RNG, without replacement across rules and fixed questions;
+  `BalanceDifficulty` keeps the easy/medium/hard mix of the pool.
+- Import/export (`/bank/import/preview`, `/bank/import`, `/bank/categories/{id}/export`; `format` = `ApecJson`,
+  `MoodleXml`, `Gift`, `Aiken` (import only), `Qti21`): preview report per item (`Ok`, `ConvertedWithLoss` with loss
+  codes, `Unsupported` with the reason), then the confirmed import in one transaction, optionally creating the
+  file's categories as subcategories. Calculated Moodle questions are reported as
+  `CALCULATED_NOT_SUPPORTED_UNTIL_BE11`. APEC JSON is lossless; GIFT round-trips losslessly for what GIFT can
+  express (ordering and multi-blank questions are skipped on export; metadata in `// [tag:…] [points:…]` comments).
+
 ## Security (summary)
 The 20 controls of spec §10, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).
 Production start-up refuses to run without: real host names in `AllowedHosts` (not `*`), `DataProtection:KeysPath`

@@ -1,5 +1,6 @@
 using ApecShield.Domain.Ai;
 using ApecShield.Domain.Attempts;
+using ApecShield.Domain.Bank;
 using ApecShield.Domain.Files;
 using ApecShield.Domain.Groups;
 using ApecShield.Domain.Integrity;
@@ -49,6 +50,16 @@ public sealed class ApecShieldDbContext(DbContextOptions<ApecShieldDbContext> op
     public DbSet<AiJob> AiJobs => Set<AiJob>();
 
     public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+
+    public DbSet<TestDrawRule> TestDrawRules => Set<TestDrawRule>();
+
+    public DbSet<QuestionBankCategory> QuestionBankCategories => Set<QuestionBankCategory>();
+
+    public DbSet<BankQuestion> BankQuestions => Set<BankQuestion>();
+
+    public DbSet<BankQuestionVersion> BankQuestionVersions => Set<BankQuestionVersion>();
+
+    public DbSet<BankShare> BankShares => Set<BankShare>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 

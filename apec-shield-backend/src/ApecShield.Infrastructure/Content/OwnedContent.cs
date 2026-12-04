@@ -1,4 +1,5 @@
 using ApecShield.Application.Common.Abstractions;
+using ApecShield.Application.Common.Results;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -22,8 +23,30 @@ internal sealed class OwnedContent(ApecShieldDbContext db, ICurrentUser currentU
     }
 
     public Task<Test?> TestWithQuestionsAsync(Guid testId, CancellationToken cancellationToken) =>
-        Tests().Include(t => t.Questions).ThenInclude(q => q.Options)
+        Tests().Include(t => t.Questions).ThenInclude(q => q.Options).Include(t => t.DrawRules).AsSplitQuery()
             .SingleOrDefaultAsync(t => t.Id == testId, cancellationToken);
+
+    /// <summary>
+    /// A test whose questions and draw rules may change: a draft. A published test without attempts can be
+    /// unpublished first; once students have taken it, its content is frozen.
+    /// </summary>
+    public async Task<Result<Test>> EditableTestAsync(Guid testId, CancellationToken cancellationToken)
+    {
+        var test = await TestWithQuestionsAsync(testId, cancellationToken);
+        if (test is null || test.IsArchived)
+        {
+            return Error.NotFound(TestService.NotFoundCode);
+        }
+
+        if (test.Status == TestStatus.Draft)
+        {
+            return test;
+        }
+
+        return await HasAttemptsAsync(testId, cancellationToken)
+            ? Error.Conflict(TestService.LockedCode)
+            : Error.Conflict("TEST_NOT_DRAFT", "Unpublish the test before editing its questions.");
+    }
 
     /// <summary>Whether the teacher owns this module and it is not archived (new content may be added).</summary>
     public Task<bool> IsActiveModuleAsync(Guid moduleId, CancellationToken cancellationToken)

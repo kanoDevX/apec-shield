@@ -33,7 +33,12 @@ by the frontend and AI prompts and verified there.
 account lockout after 5 failures for 15 minutes (`AuthFlowTests.SixthWrongPassword_IsThrottled_AndAccountIsLockedAfterFive`);
 session revocation on password reset/change (`AdminApiTests.ResetPassword_RevokesSessions`, `AuthFlowTests.RefreshTokenReuse_RevokesTheWholeFamily`);
 audit log of admin/teacher actions (`AdminApiTests.AuditLog_RecordsAdminActions_AndIsReadOnly`);
-uniform login failures (`AuthFlowTests.UnknownUserAndWrongPassword_GiveTheSameAnswer`).
+uniform login failures (`AuthFlowTests.UnknownUserAndWrongPassword_GiveTheSameAnswer`);
+question import (BE10): XML with `DtdProcessing.Prohibit` and no resolver, DOCTYPE/ENTITY refused up front (`Interop/SafeXml`),
+archives read in memory with entry/size/ratio limits counted while inflating (`Interop/SafeZip`), 10 MB / 1000 questions per file,
+every item validated and sanitised like the editor, images re-encoded by the upload pipeline
+(`InteropSecurityTests.*`, `QuestionBankApiTests.Import_RejectsXxe_AndAikenCannotBeExported`);
+question bank sharing answers **404** without a share (`QuestionBankApiTests.OtherTeacher_Gets404_UntilTheCategoryIsShared`, `IdorTests`).
 
 ## Security headers (every response)
 

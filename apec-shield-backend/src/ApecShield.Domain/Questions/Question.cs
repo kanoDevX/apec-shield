@@ -1,3 +1,4 @@
+using ApecShield.Domain.Bank;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Questions.Keys;
 
@@ -39,6 +40,17 @@ public sealed class Question : Entity, IAuditable
     /// <summary>0–1 confidence reported by the AI import, when <see cref="Source"/> is AiImport.</summary>
     public decimal? AiConfidence { get; private set; }
 
+    /// <summary>The bank question this one was copied from (kept when the copy is edited locally).</summary>
+    public Guid? BankQuestionId { get; private set; }
+
+    /// <summary>The immutable bank version this question is an exact copy of; <c>null</c> once edited locally.</summary>
+    public Guid? BankQuestionVersionId { get; private set; }
+
+    public int? BankVersionNo { get; private set; }
+
+    /// <summary>Set for the hidden pool questions of a draw rule (frozen at publish); <c>null</c> for fixed questions.</summary>
+    public Guid? DrawRuleId { get; private set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? UpdatedAt { get; set; }
@@ -54,7 +66,45 @@ public sealed class Question : Entity, IAuditable
         return question;
     }
 
-    internal void Update(QuestionContent content) => Apply(content);
+    internal static Question CreateFromBank(QuestionContent content, int orderIndex, BankVersionRef version, Guid? drawRuleId = null)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        var question = Create(content, orderIndex);
+        question.LinkTo(version);
+        question.DrawRuleId = drawRuleId;
+        return question;
+    }
+
+    /// <summary>A local edit: the question no longer equals its bank version, but remembers the bank question.</summary>
+    internal void Update(QuestionContent content)
+    {
+        Apply(content);
+        BankQuestionVersionId = null;
+        BankVersionNo = null;
+    }
+
+    /// <summary>Replaces the content with a (newer) version of the same bank question.</summary>
+    internal void ReplaceFromBank(QuestionContent content, BankVersionRef version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        Guard.That(BankQuestionId == version.BankQuestionId, "QUESTION_NOT_FROM_THIS_BANK_QUESTION");
+        Apply(content);
+        LinkTo(version);
+    }
+
+    /// <summary>The question was just saved to the bank unchanged: it now equals that version.</summary>
+    internal void LinkToBank(BankVersionRef version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        LinkTo(version);
+    }
+
+    private void LinkTo(BankVersionRef version)
+    {
+        BankQuestionId = version.BankQuestionId;
+        BankQuestionVersionId = version.VersionId;
+        BankVersionNo = version.VersionNo;
+    }
 
     internal void MoveTo(int orderIndex) => OrderIndex = orderIndex;
 

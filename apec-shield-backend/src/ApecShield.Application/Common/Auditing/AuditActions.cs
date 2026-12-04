@@ -68,4 +68,20 @@ public static class AuditActions
     public const string AiAnalysisRequested = "AI_ANALYSIS_REQUESTED";
     public const string AiJobCompleted = "AI_JOB_COMPLETED";
     public const string AiJobFailed = "AI_JOB_FAILED";
+
+    // Question bank (BE10)
+    public const string BankCategoryCreated = "BANK_CATEGORY_CREATED";
+    public const string BankCategoryChanged = "BANK_CATEGORY_CHANGED";
+    public const string BankCategoryMoved = "BANK_CATEGORY_MOVED";
+    public const string BankCategoryDeleted = "BANK_CATEGORY_DELETED";
+    public const string BankShared = "BANK_SHARED";
+    public const string BankUnshared = "BANK_UNSHARED";
+    public const string BankQuestionCreated = "BANK_QUESTION_CREATED";
+    public const string BankQuestionRevised = "BANK_QUESTION_REVISED";
+    public const string BankQuestionsBulkChanged = "BANK_QUESTIONS_BULK_CHANGED";
+    public const string BankImported = "BANK_IMPORTED";
+    public const string BankExported = "BANK_EXPORTED";
+    public const string TestQuestionsAddedFromBank = "TEST_QUESTIONS_ADDED_FROM_BANK";
+    public const string TestQuestionUpdatedFromBank = "TEST_QUESTION_UPDATED_FROM_BANK";
+    public const string TestDrawRulesChanged = "TEST_DRAW_RULES_CHANGED";
 }

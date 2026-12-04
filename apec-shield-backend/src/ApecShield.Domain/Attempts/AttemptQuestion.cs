@@ -11,11 +11,12 @@ public sealed class AttemptQuestion
     {
     }
 
-    internal AttemptQuestion(Guid questionId, int position, string? optionOrderJson)
+    internal AttemptQuestion(Guid questionId, int position, string? optionOrderJson, Guid? questionVersionId = null)
     {
         QuestionId = questionId;
         Position = position;
         OptionOrderJson = optionOrderJson;
+        QuestionVersionId = questionVersionId;
     }
 
     public Guid AttemptId { get; private set; }
@@ -26,6 +27,9 @@ public sealed class AttemptQuestion
     public int Position { get; private set; }
 
     public string? OptionOrderJson { get; private set; }
+
+    /// <summary>The bank version served (statistics per version across tests); <c>null</c> for test-only questions.</summary>
+    public Guid? QuestionVersionId { get; private set; }
 
     public QuestionAnswer? Answer { get; private set; }
 

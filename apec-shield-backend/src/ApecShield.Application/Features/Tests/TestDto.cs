@@ -28,4 +28,6 @@ public sealed record TestDto(
     int AttemptCount,
     DateTimeOffset? PublishedAt,
     DateTimeOffset CreatedAt,
-    string RowVersion);
+    string RowVersion,
+    int DrawRuleCount = 0,
+    int DrawnQuestionCount = 0);

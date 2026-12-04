@@ -33,7 +33,7 @@ internal sealed class QuestionService(
             return TestNotFound;
         }
 
-        var question = test.Questions.SingleOrDefault(q => q.Id == questionId);
+        var question = test.FixedQuestions.SingleOrDefault(q => q.Id == questionId);
         return question is null ? NotFound : QuestionMapper.ToDto(question);
     }
 
@@ -165,28 +165,10 @@ internal sealed class QuestionService(
         return new BulkQuestionsResultDto(created.ConvertAll(q => q.Id));
     }
 
+    /// <summary>The teacher's own questions; frozen draw pools are listed with the draw rules, not here.</summary>
     private static List<TeacherQuestionDto> Ordered(Test test) =>
-        test.Questions.OrderBy(q => q.OrderIndex).Select(QuestionMapper.ToDto).ToList();
+        test.FixedQuestions.OrderBy(q => q.OrderIndex).Select(QuestionMapper.ToDto).ToList();
 
-    /// <summary>
-    /// Questions can change only while the test is a draft. A published test without attempts can be
-    /// unpublished first; once students have taken it, questions are frozen.
-    /// </summary>
-    private async Task<Result<Test>> EditableTestAsync(Guid testId, CancellationToken cancellationToken)
-    {
-        var test = await owned.TestWithQuestionsAsync(testId, cancellationToken);
-        if (test is null || test.IsArchived)
-        {
-            return TestNotFound;
-        }
-
-        if (test.Status == TestStatus.Draft)
-        {
-            return test;
-        }
-
-        return await owned.HasAttemptsAsync(testId, cancellationToken)
-            ? Error.Conflict(TestService.LockedCode)
-            : Error.Conflict("TEST_NOT_DRAFT", "Unpublish the test before editing its questions.");
-    }
+    private Task<Result<Test>> EditableTestAsync(Guid testId, CancellationToken cancellationToken) =>
+        owned.EditableTestAsync(testId, cancellationToken);
 }

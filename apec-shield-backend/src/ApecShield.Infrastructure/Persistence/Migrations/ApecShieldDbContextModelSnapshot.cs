@@ -331,6 +331,9 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.Property<int>("Position")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("QuestionVersionId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("TeacherComment")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
@@ -344,6 +347,9 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.HasKey("AttemptId", "QuestionId");
 
                     b.HasIndex("QuestionId");
+
+                    b.HasIndex("QuestionVersionId")
+                        .HasFilter("[QuestionVersionId] IS NOT NULL");
 
                     b.HasIndex("AttemptId", "Position")
                         .IsUnique();
@@ -424,6 +430,251 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.HasIndex("AttemptId", "ServerTimestamp");
 
                     b.ToTable("ViolationEvents", (string)null);
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Bank.BankQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CurrentVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CurrentVersionNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("OwnerTeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SearchText")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId", "IsArchived");
+
+                    b.HasIndex("OwnerTeacherId", "Type", "Difficulty");
+
+                    b.ToTable("BankQuestions", (string)null);
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Bank.BankQuestionVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("AiConfidence")
+                        .HasPrecision(4, 3)
+                        .HasColumnType("decimal(4,3)");
+
+                    b.Property<string>("AnswerKey")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("AnswerKeyJson");
+
+                    b.Property<Guid>("BankQuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Explanation")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("ImageAltText")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid?>("ImageFileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Options")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("OptionsJson");
+
+                    b.Property<decimal>("Points")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImageFileId");
+
+                    b.HasIndex("BankQuestionId", "VersionNo")
+                        .IsUnique();
+
+                    b.ToTable("BankQuestionVersions", (string)null);
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Bank.BankShare", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CategoryPath")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid>("OwnerTeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId", "TeacherId")
+                        .IsUnique();
+
+                    b.HasIndex("TeacherId", "OwnerTeacherId");
+
+                    b.ToTable("BankShares", (string)null);
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Bank.QuestionBankCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<int>("Depth")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("OwnerTeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Path")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerTeacherId", "ParentId", "Name")
+                        .IsUnique()
+                        .HasFilter("[ParentId] IS NOT NULL");
+
+                    b.ToTable("QuestionBankCategories", (string)null);
                 });
 
             modelBuilder.Entity("ApecShield.Domain.Files.StoredFile", b =>
@@ -703,6 +954,15 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("AnswerKeyJson");
 
+                    b.Property<Guid?>("BankQuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("BankQuestionVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("BankVersionNo")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasPrecision(3)
                         .HasColumnType("datetimeoffset(3)");
@@ -712,6 +972,9 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .HasMaxLength(32)
                         .IsUnicode(false)
                         .HasColumnType("varchar(32)");
+
+                    b.Property<Guid?>("DrawRuleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Explanation")
                         .HasMaxLength(4000)
@@ -761,6 +1024,13 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetimeoffset(3)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BankQuestionId")
+                        .HasFilter("[BankQuestionId] IS NOT NULL");
+
+                    b.HasIndex("BankQuestionVersionId");
+
+                    b.HasIndex("DrawRuleId");
 
                     b.HasIndex("ImageFileId");
 
@@ -1039,6 +1309,58 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.HasIndex("ModuleId", "Status");
 
                     b.ToTable("Tests", (string)null);
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Tests.TestDrawRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("BalanceDifficulty")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Difficulty")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<bool>("IncludeSubcategories")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("PointsEach")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<decimal?>("ResolvedPoints")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<string>("Tags")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)")
+                        .HasColumnName("TagsJson");
+
+                    b.Property<Guid>("TestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("TestId", "OrderIndex");
+
+                    b.ToTable("TestDrawRules", (string)null);
                 });
 
             modelBuilder.Entity("ApecShield.Domain.Tests.TestStudentOverride", b =>
@@ -1419,6 +1741,80 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ApecShield.Domain.Bank.BankQuestion", b =>
+                {
+                    b.HasOne("ApecShield.Domain.Bank.QuestionBankCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("ApecShield.Domain.Bank.BankQuestionTag", "Tags", b1 =>
+                        {
+                            b1.Property<Guid>("BankQuestionId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Value")
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("Tag");
+
+                            b1.HasKey("BankQuestionId", "Value");
+
+                            b1.HasIndex("Value");
+
+                            b1.ToTable("BankQuestionTags", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("BankQuestionId");
+                        });
+
+                    b.Navigation("Tags");
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Bank.BankQuestionVersion", b =>
+                {
+                    b.HasOne("ApecShield.Domain.Bank.BankQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("BankQuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ApecShield.Domain.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("ImageFileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Bank.BankShare", b =>
+                {
+                    b.HasOne("ApecShield.Domain.Bank.QuestionBankCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ApecShield.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Bank.QuestionBankCategory", b =>
+                {
+                    b.HasOne("ApecShield.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerTeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ApecShield.Domain.Bank.QuestionBankCategory", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
             modelBuilder.Entity("ApecShield.Domain.Files.StoredFile", b =>
                 {
                     b.HasOne("ApecShield.Infrastructure.Identity.AppUser", null)
@@ -1499,6 +1895,21 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ApecShield.Domain.Questions.Question", b =>
                 {
+                    b.HasOne("ApecShield.Domain.Bank.BankQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("BankQuestionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ApecShield.Domain.Bank.BankQuestionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("BankQuestionVersionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ApecShield.Domain.Tests.TestDrawRule", null)
+                        .WithMany()
+                        .HasForeignKey("DrawRuleId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("ApecShield.Domain.Files.StoredFile", null)
                         .WithMany()
                         .HasForeignKey("ImageFileId")
@@ -1535,6 +1946,21 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ApecShield.Domain.Tests.TestDrawRule", b =>
+                {
+                    b.HasOne("ApecShield.Domain.Bank.QuestionBankCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ApecShield.Domain.Tests.Test", null)
+                        .WithMany("DrawRules")
+                        .HasForeignKey("TestId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -1632,6 +2058,8 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ApecShield.Domain.Tests.Test", b =>
                 {
+                    b.Navigation("DrawRules");
+
                     b.Navigation("Questions");
                 });
 #pragma warning restore 612, 618

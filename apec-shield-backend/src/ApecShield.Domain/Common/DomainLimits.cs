@@ -33,4 +33,13 @@ public static class DomainLimits
     public const int MaxDurationMinutes = 600;
     public const int MaxOptions = 20;
     public const int MaxQuestionsPerTest = 500;
+    public const int CategoryName = 200;
+    public const int CategoryPath = 200;
+    public const int MaxCategoryDepth = 6;
+    public const int Tag = 50;
+    public const int MaxTagsPerQuestion = 10;
+    public const int SearchText = 4000;
+    public const int MaxDrawRulesPerTest = 10;
+    public const int MaxDrawCount = 200;
+    public const int MaxDrawPoolSize = 2000;
 }

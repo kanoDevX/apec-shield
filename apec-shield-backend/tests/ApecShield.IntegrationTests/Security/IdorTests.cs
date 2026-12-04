@@ -22,6 +22,8 @@ namespace ApecShield.IntegrationTests.Security;
 /// </summary>
 public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
+    private static readonly string[] IdorTags = ["idor"];
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -130,8 +132,12 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         var test = await db.Tests.AsNoTracking().Include(t => t.Questions).SingleAsync(t => t.Id == testId, Ct);
         var teacher = await fixture.TeacherAsync();
         var (jobId, reportId) = await AnalysedAttemptAsync(teacher, attemptId);
+        var (categoryId, bankQuestionId) = await BankAsync(teacher);
         return new Dictionary<string, Guid>(StringComparer.Ordinal)
         {
+            ["category"] = categoryId,
+            ["bankQuestion"] = bankQuestionId,
+            ["rule"] = await DrawRuleAsync(teacher, test.ModuleId, categoryId),
             ["module"] = test.ModuleId,
             ["test"] = testId,
             ["question"] = test.Questions[0].Id,
@@ -161,6 +167,38 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         return (jobId, await db.IntegrityReports.Where(r => r.SourceJobId == jobId).Select(r => r.Id).SingleAsync(Ct));
     }
 
+    /// <summary>Teacher A's bank: one category with one question (BE10).</summary>
+    private static async Task<(Guid CategoryId, Guid QuestionId)> BankAsync(ApiClient teacher)
+    {
+        using var category = await teacher.PostAsync("/api/v1/bank/categories", new { name = $"IDOR bank {Guid.NewGuid():N}" });
+        category.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var categoryId = (await ApiClient.JsonAsync(category)).GetProperty("id").GetGuid();
+        using var question = await teacher.PostAsync("/api/v1/bank/questions", new { categoryId, question = BankQuestion(), tags = IdorTags });
+        question.StatusCode.ShouldBe(HttpStatusCode.Created);
+        return (categoryId, (await ApiClient.JsonAsync(question)).GetProperty("id").GetGuid());
+    }
+
+    /// <summary>A draft test of teacher A with one draw rule (the seeded test is published, so it cannot take rules).</summary>
+    private async Task<Guid> DrawRuleAsync(ApiClient teacher, Guid moduleId, Guid categoryId)
+    {
+        var now = fixture.Time.GetUtcNow();
+        using var test = await teacher.PostAsync($"/api/v1/modules/{moduleId}/tests",
+            new { title = "Draw rules", availableFrom = now.AddHours(1), availableUntil = now.AddDays(2) });
+        test.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var testId = (await ApiClient.JsonAsync(test)).GetProperty("id").GetGuid();
+        using var rule = await teacher.PostAsync($"/api/v1/tests/{testId}/draw-rules", new { categoryId, count = 1 });
+        rule.StatusCode.ShouldBe(HttpStatusCode.OK);
+        return (await ApiClient.JsonAsync(rule)).GetProperty("id").GetGuid();
+    }
+
+    private static object BankQuestion() => new
+    {
+        type = "SingleChoice",
+        text = "Porosity is?",
+        points = 1,
+        options = new[] { new { text = "Pore fraction", isCorrect = true }, new { text = "Mass", isCorrect = false } },
+    };
+
     private static async Task<Guid> UploadImageAsync(ApiClient teacher)
     {
         using var bitmap = new SKBitmap(8, 8);
@@ -182,6 +220,12 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         (await db.Modules.SingleAsync(m => m.Id == ids["module"], Ct)).IsArchived.ShouldBeFalse("not deleted or archived");
         var test = await db.Tests.AsNoTracking().Include(t => t.Questions).SingleAsync(t => t.Id == ids["test"], Ct);
         test.Questions.Count.ShouldBe(2);
+        var bankQuestion = await db.BankQuestions.AsNoTracking().SingleAsync(q => q.Id == ids["bankQuestion"], Ct);
+        bankQuestion.IsArchived.ShouldBeFalse();
+        bankQuestion.CurrentVersionNo.ShouldBe(1);
+        (await db.QuestionBankCategories.AnyAsync(c => c.Id == ids["category"], Ct)).ShouldBeTrue();
+        (await db.BankShares.AnyAsync(s => s.CategoryId == ids["category"], Ct)).ShouldBeFalse();
+        (await db.TestDrawRules.AnyAsync(r => r.Id == ids["rule"], Ct)).ShouldBeTrue();
         var attempt = await fixture.AttemptAsync(ids["attempt"]);
         attempt.RestoreCount.ShouldBe(0);
         attempt.PendingExtraMinutes.ShouldBe(0);
@@ -230,7 +274,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
                         url.Append(literal.Content);
                         previous = literal.Content;
                         break;
-                    case RoutePatternParameterPart { Name: "position" }:
+                    case RoutePatternParameterPart { Name: "position" or "versionNo" }:
                         url.Append('1');
                         break;
                     case RoutePatternParameterPart parameter when Kind(parameter.Name, previous) is { } kind && ids.TryGetValue(kind, out var id):
@@ -255,8 +299,12 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         "moduleId" => "module",
         "questionId" => "question",
         "studentId" => "student",
+        "ruleId" => "rule",
+        "teacherId" => "student",
         "id" => previousLiteral switch
         {
+            "categories" => "category",
+            "questions" => "bankQuestion",
             "modules" => "module",
             "tests" => "test",
             "attempts" => "attempt",
@@ -317,6 +365,15 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             "bulk" => new { questions = new[] { question } },
             "reorder" => new { questionIds = new[] { ids["question"] } },
             "tests" => test,
+            "move" => new { parentId = (Guid?)null },
+            "shares" => new { teacherId = Guid.NewGuid(), role = "Editor" },
+            "draw-rules" => new { categoryId = ids["category"], count = 1 },
+            "from-bank" => new { bankQuestionIds = new[] { ids["bankQuestion"] } },
+            "save-to-bank" => new { categoryId = ids["category"] },
+            _ when url.EndsWith(ids["category"].ToString(), StringComparison.Ordinal) => new { name = "Renamed" },
+            _ when url.EndsWith(ids["bankQuestion"].ToString(), StringComparison.Ordinal) =>
+                new { categoryId = ids["category"], question = BankQuestion(), rowVersion = "AAAAAAAAAAA=" },
+            _ when url.EndsWith(ids["rule"].ToString(), StringComparison.Ordinal) => new { categoryId = ids["category"], count = 1 },
             _ when url.EndsWith(ids["question"].ToString(), StringComparison.Ordinal) => question,
             _ when url.EndsWith(ids["test"].ToString(), StringComparison.Ordinal) => test,
             _ when url.EndsWith(ids["module"].ToString(), StringComparison.Ordinal) => new { subjectName = "Drilling", code = "DR-1" },

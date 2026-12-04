@@ -13,11 +13,20 @@ using ApecShield.Application.Common.Text;
 using ApecShield.Application.Features.Files;
 using ApecShield.Application.Features.Modules;
 using ApecShield.Application.Features.Monitoring;
+using ApecShield.Application.Features.Bank;
 using ApecShield.Application.Features.Questions;
 using ApecShield.Application.Features.Results;
 using ApecShield.Application.Features.Tests;
 using ApecShield.Infrastructure.Admin;
 using ApecShield.Infrastructure.Ai;
+using ApecShield.Application.Features.Interop;
+using ApecShield.Infrastructure.Bank;
+using ApecShield.Infrastructure.Interop;
+using ApecShield.Infrastructure.Interop.Aiken;
+using ApecShield.Infrastructure.Interop.ApecJson;
+using ApecShield.Infrastructure.Interop.Gift;
+using ApecShield.Infrastructure.Interop.Moodle;
+using ApecShield.Infrastructure.Interop.Qti;
 using ApecShield.Infrastructure.Content;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.Export;
@@ -140,6 +149,29 @@ public static class DependencyInjection
         services.AddScoped<ITestService, TestService>();
         services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IQuestionImageService, QuestionImageService>();
+        services.AddScoped<ImageAccess>();
+        services.AddBankServices();
+    }
+
+    private static void AddBankServices(this IServiceCollection services)
+    {
+        services.AddScoped<IBankAccessPolicy, BankAccessPolicy>();
+        services.AddScoped<BankMapper>();
+        services.AddScoped<BankSearch>();
+        services.AddScoped<BankUsageReader>();
+        services.AddScoped<DrawPoolResolver>();
+        services.AddScoped<IBankCategoryService, BankCategoryService>();
+        services.AddScoped<IBankQuestionService, BankQuestionService>();
+        services.AddScoped<ITestBankService, TestBankService>();
+
+        services.AddSingleton<IQuestionFormatConverter, ApecJsonConverter>();
+        services.AddSingleton<IQuestionFormatConverter, MoodleXmlConverter>();
+        services.AddSingleton<IQuestionFormatConverter, GiftConverter>();
+        services.AddSingleton<IQuestionFormatConverter, AikenConverter>();
+        services.AddSingleton<IQuestionFormatConverter, Qti21Converter>();
+        services.AddScoped<ImportPreparer>();
+        services.AddScoped<BankExportReader>();
+        services.AddScoped<IQuestionInteropService, QuestionInteropService>();
     }
 
     private static void AddExamServices(this IServiceCollection services)

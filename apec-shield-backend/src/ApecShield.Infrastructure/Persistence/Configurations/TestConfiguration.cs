@@ -38,6 +38,11 @@ internal sealed class TestConfiguration : IEntityTypeConfiguration<Test>
         builder.HasMany(t => t.Questions).WithOne().HasForeignKey(q => q.TestId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(t => t.Questions).UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.Ignore(t => t.FixedQuestions); // a filtered view of Questions, not a navigation
+
+        builder.HasMany(t => t.DrawRules).WithOne().HasForeignKey(r => r.TestId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(t => t.DrawRules).UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.HasQueryFilter(QueryFilters.SoftDelete, t => !t.IsArchived);
     }
 }

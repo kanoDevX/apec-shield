@@ -24,5 +24,8 @@ internal sealed class AttemptQuestionConfiguration : IEntityTypeConfiguration<At
         builder.Property(q => q.TeacherComment).HasMaxLength(DomainLimits.TeacherComment);
 
         builder.HasOne<Question>().WithMany().HasForeignKey(q => q.QuestionId).OnDelete(DeleteBehavior.NoAction);
+
+        // Statistics per bank version across tests.
+        builder.HasIndex(q => q.QuestionVersionId).HasFilter("[QuestionVersionId] IS NOT NULL");
     }
 }

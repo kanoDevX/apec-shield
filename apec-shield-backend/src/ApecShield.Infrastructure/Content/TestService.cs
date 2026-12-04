@@ -2,8 +2,9 @@ using ApecShield.Application.Common;
 using ApecShield.Application.Common.Auditing;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Tests;
-using ApecShield.Domain.Questions;
+using ApecShield.Domain.Bank;
 using ApecShield.Domain.Tests;
+using ApecShield.Infrastructure.Bank;
 using ApecShield.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,7 +15,8 @@ internal sealed class TestService(
     OwnedContent owned,
     IAccessCodeHasher accessCodes,
     TimeProvider time,
-    IAuditLogger audit) : ITestService
+    IAuditLogger audit,
+    DrawPoolResolver drawPools) : ITestService
 {
     public const string NotFoundCode = "TEST_NOT_FOUND";
     public const string LockedCode = "TEST_LOCKED_HAS_ATTEMPTS";
@@ -112,13 +114,22 @@ internal sealed class TestService(
             return Error.Conflict("TEST_NOT_DRAFT");
         }
 
+        // Draw rule pools are resolved now and frozen into the test, so later bank edits change nothing.
+        var candidates = await drawPools.CandidatesAsync(test, cancellationToken);
         var problems = PublishProblems(test, time.GetUtcNow());
+        problems.AddRange(DrawPoolResolver.Problems(candidates));
+        var pools = problems.Count == 0 ? await drawPools.LoadAsync(candidates, cancellationToken) : [];
+        problems.AddRange(DrawPoolResolver.PointProblems(problems.Count == 0 ? candidates : [], pools));
         if (problems.Count > 0)
         {
-            return Error.Validation(NotPublishableCode, problems, $"{problems.Count} problem(s) must be fixed before publishing.");
+            var tooSmall = problems.Find(p => string.Equals(p.Code, DrawPoolResolver.PoolTooSmallCode, StringComparison.Ordinal));
+            return Error.Validation(tooSmall is null ? NotPublishableCode : DrawPoolResolver.PoolTooSmallCode, problems,
+                tooSmall?.Values is { } numbers
+                    ? $"A draw rule needs {numbers["required"]} questions but its pool has {numbers["available"]}."
+                    : $"{problems.Count} problem(s) must be fixed before publishing.");
         }
 
-        test.Publish(time.GetUtcNow());
+        test.Publish(time.GetUtcNow(), pools);
         return await TransitionSavedAsync(test, AuditActions.TestPublished, cancellationToken);
     }
 
@@ -165,14 +176,24 @@ internal sealed class TestService(
         var copy = Test.Create(targetModuleId, settings with { Title = title });
         copy.SetAccessCodeHash(source.AccessCodeHash);
 
-        // Images are immutable stored files of the same teacher, so the copy references them.
-        foreach (var question in source.Questions.OrderBy(q => q.OrderIndex))
+        // Images are immutable stored files, so the copy references them. Exact bank copies stay linked to their
+        // version; draw rules are copied (their pools are resolved again when the copy is published).
+        foreach (var question in source.FixedQuestions.OrderBy(q => q.OrderIndex))
         {
-            copy.AddQuestion(new QuestionContent(
-                question.Type, question.Text, question.Points, question.Difficulty,
-                question.Options.OrderBy(o => o.OrderIndex).Select(o => new OptionDraft(o.Text, o.IsCorrect)).ToList(),
-                question.AnswerKey, question.Explanation, question.ImageFileId, question.ImageAltText,
-                question.Source, question.AiConfidence));
+            var content = BankMapper.ContentOf(question);
+            if (question is { BankQuestionId: { } bankId, BankQuestionVersionId: { } versionId, BankVersionNo: { } versionNo })
+            {
+                copy.AddQuestionFromBank(content, new BankVersionRef(bankId, versionId, versionNo));
+            }
+            else
+            {
+                copy.AddQuestion(content);
+            }
+        }
+
+        foreach (var rule in source.DrawRules.OrderBy(r => r.OrderIndex))
+        {
+            copy.AddDrawRule(rule.ToSettings());
         }
 
         db.Tests.Add(copy);
@@ -190,19 +211,20 @@ internal sealed class TestService(
         }
 
         var dto = await GetAsync(id, cancellationToken);
-        return new TestPreviewDto(dto.Value, test.Questions.OrderBy(q => q.OrderIndex).Select(QuestionMapper.ToDto).ToList());
+        return new TestPreviewDto(dto.Value, test.FixedQuestions.OrderBy(q => q.OrderIndex).Select(QuestionMapper.ToDto).ToList());
     }
 
     /// <summary>Every reason the test cannot be published, with a field path per problem.</summary>
     internal static List<FieldError> PublishProblems(Test test, DateTimeOffset now)
     {
         var problems = new List<FieldError>();
-        if (test.Questions.Count == 0)
+        var fixedCount = test.FixedQuestions.Count();
+        if (fixedCount == 0 && test.DrawRules.Count == 0)
         {
             problems.Add(new FieldError("questions", "TEST_HAS_NO_QUESTIONS"));
         }
 
-        if (test.QuestionsPerAttempt is { } perAttempt && perAttempt > test.Questions.Count)
+        if (test.QuestionsPerAttempt is { } perAttempt && perAttempt > fixedCount)
         {
             problems.Add(new FieldError("questionsPerAttempt", "TEST_QUESTIONS_PER_ATTEMPT_TOO_LARGE"));
         }
@@ -212,7 +234,7 @@ internal sealed class TestService(
             problems.Add(new FieldError("availableUntil", "TEST_WINDOW_IN_PAST"));
         }
 
-        problems.AddRange(test.Questions.OrderBy(q => q.OrderIndex)
+        problems.AddRange(test.FixedQuestions.OrderBy(q => q.OrderIndex)
             .Select(q => (q, problem: q.Validate()))
             .Where(x => x.problem is not null)
             .Select(x => new FieldError($"questions[{x.q.OrderIndex}]", x.problem!)));
@@ -296,8 +318,11 @@ internal sealed class TestService(
         tests.Select(t => new TestRow
         {
             Test = t,
-            QuestionCount = db.Questions.Count(q => q.TestId == t.Id),
-            MaxScore = db.Questions.Where(q => q.TestId == t.Id).Sum(q => (decimal?)q.Points) ?? 0,
+            QuestionCount = db.Questions.Count(q => q.TestId == t.Id && q.DrawRuleId == null),
+            MaxScore = (db.Questions.Where(q => q.TestId == t.Id && q.DrawRuleId == null).Sum(q => (decimal?)q.Points) ?? 0)
+                + (db.TestDrawRules.Where(r => r.TestId == t.Id).Sum(r => (decimal?)(r.Count * (r.PointsEach ?? r.ResolvedPoints ?? 0))) ?? 0),
+            DrawRuleCount = db.TestDrawRules.Count(r => r.TestId == t.Id),
+            DrawnQuestionCount = db.TestDrawRules.Where(r => r.TestId == t.Id).Sum(r => (int?)r.Count) ?? 0,
             AttemptCount = db.Attempts.Count(a => a.TestId == t.Id),
         });
 
@@ -312,11 +337,16 @@ internal sealed class TestService(
 
         public required int AttemptCount { get; init; }
 
+        public required int DrawRuleCount { get; init; }
+
+        public required int DrawnQuestionCount { get; init; }
+
         public TestDto ToDto() => new(
             Test.Id, Test.ModuleId, Test.Title, Test.Description, Test.Instructions,
             LanguageCodes.FromContentLanguage(Test.Language), Test.Status, Test.DurationMinutes, Test.AvailableFrom,
             Test.AvailableUntil, Test.MaxAttempts, Test.ShuffleQuestions, Test.ShuffleOptions, Test.QuestionsPerAttempt,
             Test.NavigationMode, Test.ResultVisibility, Test.PassingPercent, Test.AntiCheat, Test.AccessCodeHash is not null,
-            QuestionCount, MaxScore, AttemptCount, Test.PublishedAt, Test.CreatedAt, RowVersions.Encode(Test.RowVersion));
+            QuestionCount, MaxScore, AttemptCount, Test.PublishedAt, Test.CreatedAt, RowVersions.Encode(Test.RowVersion),
+            DrawRuleCount, DrawnQuestionCount);
     }
 }

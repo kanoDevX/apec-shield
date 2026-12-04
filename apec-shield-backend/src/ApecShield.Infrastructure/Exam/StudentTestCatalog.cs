@@ -56,14 +56,15 @@ internal sealed class StudentTestCatalog(ApecShieldDbContext db, ExamClock clock
         }
 
         var test = row.Test;
-        var questionCount = await db.Questions.CountAsync(q => q.TestId == testId, cancellationToken);
+        var questionCount = await db.Questions.CountAsync(q => q.TestId == testId && q.DrawRuleId == null, cancellationToken);
+        var drawnCount = await db.TestDrawRules.Where(r => r.TestId == testId).SumAsync(r => r.Count, cancellationToken);
         var mine = (await AttemptsOf(studentId, [testId], cancellationToken)).GetValueOrDefault(testId) ?? [];
         var personal = await PersonalWindowsAsync(studentId, [testId], cancellationToken);
         var (state, activeId) = StateOf(test, mine, clock.Now, personal.GetValueOrDefault(testId));
         return new StudentTestDetailsDto(
             test.Id, row.ModuleName, test.Title, test.Description, test.Instructions, test.Language, test.DurationMinutes,
             test.AvailableFrom, test.AvailableUntil,
-            test.QuestionsPerAttempt is { } subset ? Math.Min(subset, questionCount) : questionCount,
+            (test.QuestionsPerAttempt is { } subset ? Math.Min(subset, questionCount) : questionCount) + drawnCount,
             test.NavigationMode, test.AccessCodeHash is not null, state, mine.Count, test.MaxAttempts, activeId,
             ExamRules.ToDto(test.AntiCheat, clock.Options.HeartbeatIntervalSeconds));
     }

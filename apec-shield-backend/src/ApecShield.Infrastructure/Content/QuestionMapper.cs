@@ -1,31 +1,34 @@
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Common.Text;
 using ApecShield.Application.Features.Questions;
-using ApecShield.Domain.Files;
 using ApecShield.Domain.Questions;
 using ApecShield.Domain.Questions.Keys;
 using ApecShield.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Content;
 
 /// <summary>Turns requests into sanitized domain content, and questions into teacher DTOs.</summary>
-internal sealed class QuestionMapper(ApecShieldDbContext db, IRichTextSanitizer sanitizer)
+internal sealed class QuestionMapper(ImageAccess images, IRichTextSanitizer sanitizer)
 {
     public const string ImageNotFoundCode = "IMAGE_NOT_FOUND";
 
-    /// <summary>Sanitizes all rich text and checks that a referenced image belongs to the teacher.</summary>
+    /// <summary>Sanitizes all rich text and checks that the teacher may use a referenced image (see <see cref="ImageAccess"/>).</summary>
     public async Task<Result<QuestionContent>> ToContentAsync(SaveQuestionRequest request, Guid teacherId, QuestionSource source,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (request.ImageFileId is { } imageId
-            && !await db.StoredFiles.AnyAsync(f => f.Id == imageId && f.OwnerId == teacherId && f.Purpose == FilePurpose.QuestionImage,
-                cancellationToken))
+        if (request.ImageFileId is { } imageId && !await images.TeacherMayUseAsync(imageId, teacherId, cancellationToken))
         {
             return Error.Validation(ImageNotFoundCode, [new FieldError("imageFileId", ImageNotFoundCode)]);
         }
 
+        return Sanitize(request, source);
+    }
+
+    /// <summary>The sanitizing part of <see cref="ToContentAsync"/>, without the image check (the caller owns the image).</summary>
+    public QuestionContent Sanitize(SaveQuestionRequest request, QuestionSource source)
+    {
+        ArgumentNullException.ThrowIfNull(request);
         return new QuestionContent(
             request.Type,
             sanitizer.Sanitize(request.Text),
@@ -58,7 +61,9 @@ internal sealed class QuestionMapper(ApecShieldDbContext db, IRichTextSanitizer 
             question.ImageAltText,
             question.Source,
             question.AiConfidence,
-            RowVersions.Encode(question.RowVersion));
+            RowVersions.Encode(question.RowVersion),
+            question.BankQuestionId,
+            question.BankVersionNo);
     }
 
     /// <summary>Choice-based types work without an explicit key.</summary>

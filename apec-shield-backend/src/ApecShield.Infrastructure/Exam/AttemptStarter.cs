@@ -32,6 +32,8 @@ internal sealed class AttemptStarter(
     {
         var test = await db.Tests.AsNoTracking()
             .Include(t => t.Questions).ThenInclude(q => q.Options)
+            .Include(t => t.DrawRules)
+            .AsSplitQuery()
             .SingleOrDefaultAsync(t => t.Id == testId, cancellationToken);
         if (test is null || test.Status == TestStatus.Draft || !await IsAssignedAsync(test.ModuleId, caller.StudentId, cancellationToken))
         {

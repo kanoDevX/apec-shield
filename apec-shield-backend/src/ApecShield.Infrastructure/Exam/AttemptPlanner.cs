@@ -8,7 +8,8 @@ namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
 /// Chooses and orders the questions of a new attempt with a cryptographically secure RNG: a random
-/// subset when <c>QuestionsPerAttempt</c> is set, shuffled questions and options when enabled.
+/// subset of the fixed questions when <c>QuestionsPerAttempt</c> is set, then the random draws of the draw
+/// rules (<see cref="DrawPlanner"/>), shuffled questions and options when enabled.
 /// Ordering questions are always shuffled (their natural order is the answer) and the right column
 /// of a matching question is always shuffled.
 /// </summary>
@@ -17,7 +18,8 @@ internal static class AttemptPlanner
     public static IReadOnlyList<AttemptQuestionSeed> Plan(Test test)
     {
         ArgumentNullException.ThrowIfNull(test);
-        var questions = test.Questions.OrderBy(q => q.OrderIndex).ToArray();
+        var fixedQuestions = test.FixedQuestions.OrderBy(q => q.OrderIndex).ToArray();
+        var questions = fixedQuestions;
         if (test.QuestionsPerAttempt is { } take && take < questions.Length)
         {
             var pool = questions.ToArray();
@@ -25,12 +27,18 @@ internal static class AttemptPlanner
             questions = pool.Take(take).OrderBy(q => q.OrderIndex).ToArray();
         }
 
+        // Bank questions already in the test as fixed questions are never drawn again (they were also left out
+        // of the frozen pools at publish).
+        var used = fixedQuestions.Where(q => q.BankQuestionId is not null).Select(q => q.BankQuestionId!.Value).ToHashSet();
+        questions = [.. questions, .. DrawPlanner.Draw(test, used)];
+
         if (test.ShuffleQuestions)
         {
             RandomNumberGenerator.Shuffle(questions.AsSpan());
         }
 
-        return questions.Select(q => new AttemptQuestionSeed(q.Id, OrderFor(q, test.ShuffleOptions)?.Serialize())).ToList();
+        return questions.Select(q => new AttemptQuestionSeed(q.Id, OrderFor(q, test.ShuffleOptions)?.Serialize(), q.BankQuestionVersionId))
+            .ToList();
     }
 
     private static OptionOrder? OrderFor(Question question, bool shuffleOptions)

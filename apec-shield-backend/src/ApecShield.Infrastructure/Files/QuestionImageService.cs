@@ -4,6 +4,7 @@ using ApecShield.Application.Common.Auditing;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Files;
 using ApecShield.Domain.Files;
+using ApecShield.Infrastructure.Content;
 using ApecShield.Infrastructure.Options;
 using ApecShield.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +18,8 @@ internal sealed class QuestionImageService(
     ICurrentUser currentUser,
     IOptions<FileStorageOptions> options,
     TimeProvider time,
-    IAuditLogger audit) : IQuestionImageService
+    IAuditLogger audit,
+    ImageAccess images) : IQuestionImageService
 {
     public const string TypeNotAllowedCode = "FILE_TYPE_NOT_ALLOWED";
     public const string NotFoundCode = "FILE_NOT_FOUND";
@@ -96,13 +98,21 @@ internal sealed class QuestionImageService(
         return new FileDownload(storage.OpenRead(file.StoredName), file.DetectedContentType, $"image{extension}");
     }
 
-    /// <summary>The owner, or a student whose attempt contains a question using the image.</summary>
+    /// <summary>
+    /// The owner; a teacher who may use the image (own tests, readable bank versions, see <see cref="ImageAccess"/>);
+    /// or a student whose attempt contains a question using the image.
+    /// </summary>
     private async Task<bool> MayReadAsync(StoredFile file, CancellationToken cancellationToken)
     {
         var userId = currentUser.UserId;
         if (userId == file.OwnerId)
         {
             return true;
+        }
+
+        if (string.Equals(currentUser.Role, Roles.Teacher, StringComparison.Ordinal) && userId is { } teacherId)
+        {
+            return await images.TeacherMayUseAsync(file.Id, teacherId, cancellationToken);
         }
 
         if (!string.Equals(currentUser.Role, Roles.Student, StringComparison.Ordinal))
