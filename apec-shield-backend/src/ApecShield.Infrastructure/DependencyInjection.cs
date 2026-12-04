@@ -17,6 +17,7 @@ using ApecShield.Application.Features.Questions;
 using ApecShield.Application.Features.Results;
 using ApecShield.Application.Features.Tests;
 using ApecShield.Infrastructure.Admin;
+using ApecShield.Infrastructure.Ai;
 using ApecShield.Infrastructure.Content;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.Export;
@@ -87,6 +88,7 @@ public static class DependencyInjection
         services.AddContentServices();
         services.AddExamServices();
         services.AddResultsServices();
+        services.AddAiGateway(configuration);
 
         return services;
     }
@@ -145,7 +147,6 @@ public static class DependencyInjection
         services.TryAddSingleton<IExamNotifier, NullExamNotifier>();
         services.TryAddSingleton<IMonitorNotifier, NullMonitorNotifier>();
         services.TryAddSingleton<IHeartbeatTracker, NullHeartbeatTracker>();
-        services.TryAddScoped<IAttemptAnalysisScheduler, LoggingAttemptAnalysisScheduler>();
 
         services.AddScoped<ExamPushes>();
         services.AddScoped<ExamUnitOfWork>();

@@ -12,6 +12,12 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
     /// <summary>Bootstrap secret configured for the test host.</summary>
     public const string BootstrapSecret = "integration-test-bootstrap-secret-0123456789";
 
+    /// <summary>API → AI signing secret of this host (the stub AI service verifies requests with it).</summary>
+    public string AiInboundSecret { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+
+    /// <summary>AI → API callback secret of this host (tests sign callbacks with it).</summary>
+    public string AiCallbackSecret { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+
     /// <summary>Uploaded files of this host; deleted when the host is disposed.</summary>
     public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "apec-shield-tests", Guid.NewGuid().ToString("N"));
 
@@ -23,9 +29,18 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
         ["Bootstrap:AdminSecret"] = BootstrapSecret,
         ["AllowedHosts"] = "*",
         ["FileStorage:RootPath"] = StorageRoot,
+        ["AiService:BaseUrl"] = "http://ai-service.test",
+        ["AiService:AllowedHosts:0"] = "ai-service.test",
+        ["AiService:InboundSecret"] = AiInboundSecret,
+        ["AiService:CallbackSecret"] = AiCallbackSecret,
+        ["AiService:PseudonymPepper"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)),
+        // Tests drive dispatch and maintenance themselves; the AI service is an in-memory stub.
+        ["AiService:BackgroundEnabled"] = "false",
+        ["AiService:HttpRetryBaseDelayMilliseconds"] = "0",
         // All test requests share one client address; the per-user login throttle (5/min) stays active.
         ["RateLimits:LoginPerIp"] = "10000",
         ["RateLimits:Api"] = "100000",
+        ["RateLimits:Ai"] = "10000",
         // The host never opens this database unless a test touches persistence.
         ["ConnectionStrings:ApecShield"] = TestDatabase.ConnectionStringFor("ApecShield_ApiHost"),
     };

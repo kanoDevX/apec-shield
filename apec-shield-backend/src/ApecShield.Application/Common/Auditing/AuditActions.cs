@@ -62,4 +62,10 @@ public static class AuditActions
     public const string AttemptIntegrityReviewed = "ATTEMPT_INTEGRITY_REVIEWED";
     public const string TestRegraded = "TEST_REGRADED";
     public const string TestResultsExported = "TEST_RESULTS_EXPORTED";
+
+    // AI gateway (backend prompt 07)
+    public const string AiImportRequested = "AI_IMPORT_REQUESTED";
+    public const string AiAnalysisRequested = "AI_ANALYSIS_REQUESTED";
+    public const string AiJobCompleted = "AI_JOB_COMPLETED";
+    public const string AiJobFailed = "AI_JOB_FAILED";
 }

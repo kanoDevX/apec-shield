@@ -1,4 +1,7 @@
+using System.Globalization;
 using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using ApecShield.Application.Common.Abstractions;
 using ApecShield.Application.Features.Exam;
@@ -8,8 +11,12 @@ using ApecShield.Domain.Modules;
 using ApecShield.Domain.Questions;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Identity;
+using ApecShield.Infrastructure.Ai;
+using ApecShield.Infrastructure.Ai.Background;
+using ApecShield.IntegrationTests.Ai;
 using ApecShield.IntegrationTests.Auth;
 using ApecShield.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +45,17 @@ public sealed class ExamApiFixture : AuthApiFixture
     public ApiClient OtherTeacherClient { get; private set; } = null!;
 
     public IAttemptSweeper Sweeper => Factory.Services.GetRequiredService<IAttemptSweeper>();
+
+    /// <summary>The AI service as seen by the API (in memory; verifies the request signatures).</summary>
+    public StubAiService AiService { get; }
+
+    /// <summary>Background AI work (planning, dispatch, polling, clean-up), driven by tests.</summary>
+    internal AiJobRunner AiJobs => Factory.Services.GetRequiredService<AiJobRunner>();
+
+    public ExamApiFixture()
+    {
+        AiService = new StubAiService(() => Factory.AiInboundSecret);
+    }
 
     public override async ValueTask InitializeAsync()
     {
@@ -79,7 +97,58 @@ public sealed class ExamApiFixture : AuthApiFixture
     protected override HostFactory CreateFactory(string connectionString) => new(
         connectionString,
         new Dictionary<string, string?>(StringComparer.Ordinal) { ["Exam:BackgroundSweepsEnabled"] = "false" },
-        services => services.AddSingleton<TimeProvider>(Time));
+        services =>
+        {
+            services.AddSingleton<TimeProvider>(Time);
+            services.AddHttpClient(AiServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => AiService);
+        });
+
+    /// <summary>A draft test (editable, no attempts) of <see cref="Teacher"/>.</summary>
+    public async Task<Guid> SeedDraftTestAsync()
+    {
+        var now = Time.GetUtcNow();
+        await using var db = Database.AsSystem();
+        var module = Module.Create(Teacher.Id, "Drilling", $"DR-{Interlocked.Increment(ref _counter)}", null);
+        db.Modules.Add(module);
+        var test = Test.Create(module.Id, new TestSettings("Draft " + _counter, ContentLanguage.Ru, 30, now, now.AddDays(7)));
+        db.Tests.Add(test);
+        await db.SaveChangesAsync();
+        return test.Id;
+    }
+
+    /// <summary>Signs a callback body like the AI service does (independent implementation of spec §12.1).</summary>
+    public SignedCallback SignCallback(object body, long? timestamp = null, string keyId = "ai-1")
+    {
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(body);
+        var unix = timestamp ?? Time.GetUtcNow().ToUnixTimeSeconds();
+        var nonce = Guid.NewGuid().ToString();
+        var canonical = string.Join('.', unix.ToString(CultureInfo.InvariantCulture), nonce, "POST", "/api/v1/internal/ai/callbacks",
+            Convert.ToHexStringLower(SHA256.HashData(bytes)));
+        var signature = "v1=" + Convert.ToHexStringLower(
+            HMACSHA256.HashData(Encoding.UTF8.GetBytes(Factory.AiCallbackSecret), Encoding.UTF8.GetBytes(canonical)));
+        return new SignedCallback(bytes, keyId, unix, nonce, signature);
+    }
+
+    /// <summary>Posts a callback without cookies or CSRF token, as the AI service does.</summary>
+    public async Task<HttpResponseMessage> SendCallbackAsync(SignedCallback callback)
+    {
+        ArgumentNullException.ThrowIfNull(callback);
+        using var http = Factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = false,
+            AllowAutoRedirect = false,
+        });
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/internal/ai/callbacks")
+        {
+            Content = new ByteArrayContent(callback.Body) { Headers = { ContentType = new("application/json") } },
+        };
+        request.Headers.Add("X-AS-KeyId", callback.KeyId);
+        request.Headers.Add("X-AS-Timestamp", callback.Timestamp.ToString(CultureInfo.InvariantCulture));
+        request.Headers.Add("X-AS-Nonce", callback.Nonce);
+        request.Headers.Add("X-AS-Signature", callback.Signature);
+        return await http.SendAsync(request);
+    }
 
     public async Task<(AppUser User, ApiClient Client)> NewStudentAsync()
     {

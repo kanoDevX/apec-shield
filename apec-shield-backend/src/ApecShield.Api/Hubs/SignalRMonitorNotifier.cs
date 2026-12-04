@@ -45,6 +45,9 @@ internal sealed class SignalRMonitorNotifier(IHubContext<MonitorHub, IMonitorCli
     public Task HeartbeatStateAsync(Guid testId, HeartbeatStateMessage state, CancellationToken cancellationToken) =>
         Group(testId).HeartbeatState(state);
 
+    public Task AiJobCompletedAsync(Guid teacherId, AiJobCompletedMessage message, CancellationToken cancellationToken) =>
+        hub.Clients.Group(MonitorHub.TeacherGroupFor(teacherId)).AiJobCompleted(message);
+
     private IMonitorClient Group(Guid testId) => hub.Clients.Group(MonitorHub.GroupFor(testId));
 
     private void Prune(DateTimeOffset now)

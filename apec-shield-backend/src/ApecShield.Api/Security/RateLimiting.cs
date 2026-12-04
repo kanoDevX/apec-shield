@@ -13,6 +13,7 @@ internal static class RateLimiting
     public const string Mfa = "mfa";
     public const string Setup = "setup";
     public const string ExamAnswer = "exam-answer";
+    public const string Ai = "ai";
 
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(1);
 
@@ -32,6 +33,7 @@ internal static class RateLimiting
             options.AddPolicy(Setup, http => PerMinute($"setup:{ClientKey(http)}", Limits(http).Setup));
             options.AddPolicy(Mfa, http => PerMinute($"mfa:{MfaKey(http)}", Limits(http).Mfa));
             options.AddPolicy(ExamAnswer, http => PerMinute($"answer:{UserOrClientKey(http)}", Limits(http).ExamAnswers));
+            options.AddPolicy(Ai, http => PerMinute($"ai:{UserOrClientKey(http)}", Limits(http).Ai));
 
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
                 http.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)

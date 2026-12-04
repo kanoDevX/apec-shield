@@ -14,4 +14,7 @@ public interface IMonitorClient
     Task AttemptEnded(AttemptEndedMessage ended);
 
     Task HeartbeatState(HeartbeatStateMessage state);
+
+    /// <summary>An AI job of the connected teacher finished; load it with <c>GET /ai/jobs/{jobId}</c>.</summary>
+    Task AiJobCompleted(AiJobCompletedMessage message);
 }

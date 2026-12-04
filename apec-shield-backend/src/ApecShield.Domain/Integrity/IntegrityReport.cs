@@ -38,6 +38,9 @@ public sealed class IntegrityReport : Entity
     /// <summary>The reviewing teacher's note (staff only).</summary>
     public string? TeacherNote { get; private set; }
 
+    /// <summary>The AI job whose result produced this report (one report per job and attempt).</summary>
+    public Guid? SourceJobId { get; private set; }
+
     public static IntegrityReport Create(Guid testId, Guid? attemptId, IntegrityReportKind kind, int riskScore,
         string signalsJson, string summaryText, ContentLanguage language, string? modelUsed, DateTimeOffset now)
     {
@@ -64,6 +67,13 @@ public sealed class IntegrityReport : Entity
         >= 40 => RiskLevel.Medium,
         _ => RiskLevel.Low,
     };
+
+    /// <summary>Records which AI job produced the report.</summary>
+    public IntegrityReport FromJob(Guid jobId)
+    {
+        SourceJobId = Guard.NotEmpty(jobId, "AI_JOB_ID_REQUIRED");
+        return this;
+    }
 
     public void Review(TeacherVerdict verdict, DateTimeOffset now, string? note = null)
     {

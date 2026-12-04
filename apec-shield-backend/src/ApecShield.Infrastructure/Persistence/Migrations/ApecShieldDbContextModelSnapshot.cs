@@ -37,6 +37,13 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .HasPrecision(3)
                         .HasColumnType("datetimeoffset(3)");
 
+                    b.Property<int>("DispatchAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("DispatchedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
                     b.Property<string>("ErrorCode")
                         .HasMaxLength(64)
                         .IsUnicode(false)
@@ -45,9 +52,29 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("InputFileId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("IsAutomatic")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)");
+
                     b.Property<string>("ModelUsed")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("NextDispatchAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<string>("ParametersJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("PseudonymMapJson")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("RequestedById")
                         .HasColumnType("uniqueidentifier");
@@ -56,10 +83,14 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(32)
                         .IsUnicode(false)
                         .HasColumnType("varchar(32)");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("TestId")
                         .HasColumnType("uniqueidentifier");
@@ -74,11 +105,18 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("InputFileId");
 
-                    b.HasIndex("Status");
-
                     b.HasIndex("TestId");
 
                     b.HasIndex("RequestedById", "CreatedAt");
+
+                    b.HasIndex("Status", "NextDispatchAt");
+
+                    b.HasIndex("TargetId", "Type");
+
+                    b.HasIndex("Type", "TargetId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AiJobs_PendingTarget")
+                        .HasFilter("[TargetId] IS NOT NULL AND [Status] IN ('Queued', 'Processing')");
 
                     b.ToTable("AiJobs", (string)null);
                 });
@@ -538,6 +576,9 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("SourceJobId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("SummaryText")
                         .IsRequired()
                         .HasMaxLength(4000)
@@ -559,6 +600,8 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AttemptId");
+
+                    b.HasIndex("SourceJobId");
 
                     b.HasIndex("TestId", "Kind");
 
@@ -1405,6 +1448,11 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.HasOne("ApecShield.Domain.Attempts.Attempt", null)
                         .WithMany()
                         .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ApecShield.Domain.Ai.AiJob", null)
+                        .WithMany()
+                        .HasForeignKey("SourceJobId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("ApecShield.Domain.Tests.Test", null)

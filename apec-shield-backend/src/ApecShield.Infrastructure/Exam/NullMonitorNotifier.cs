@@ -15,4 +15,7 @@ internal sealed class NullMonitorNotifier : IMonitorNotifier
 
     public Task HeartbeatStateAsync(Guid testId, HeartbeatStateMessage state, CancellationToken cancellationToken) =>
         Task.CompletedTask;
+
+    public Task AiJobCompletedAsync(Guid teacherId, AiJobCompletedMessage message, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
 }

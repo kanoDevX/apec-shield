@@ -26,4 +26,8 @@ internal sealed class RateLimitOptions
     /// <summary>Answer auto-saves per student.</summary>
     [Range(1, 100_000)]
     public int ExamAnswers { get; set; } = 60;
+
+    /// <summary>AI requests (imports, on-demand analyses) per teacher; the daily quota is separate.</summary>
+    [Range(1, 10_000)]
+    public int Ai { get; set; } = 10;
 }

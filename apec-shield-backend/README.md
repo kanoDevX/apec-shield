@@ -26,6 +26,11 @@ dotnet user-secrets set "Jwt:SigningKey" "<base64-32-bytes>"
 dotnet user-secrets set "Security:IpHashKey" "<base64-32-bytes>"
 # one-time secret for creating the single Admin at /setup (at least 32 characters)
 dotnet user-secrets set "Bootstrap:AdminSecret" "<random-32+-chars>"
+# AI gateway: three different random values of at least 32 bytes (e.g. `openssl rand -hex 32`);
+# the AI service must be configured with the same inbound/callback secrets
+dotnet user-secrets set "AiService:InboundSecret" "<random-hex-64>"
+dotnet user-secrets set "AiService:CallbackSecret" "<random-hex-64>"
+dotnet user-secrets set "AiService:PseudonymPepper" "<random-hex-64>"
 dotnet run --launch-profile https
 ```
 - API: `https://localhost:7266` (http `5204`) · health: `/health/live`
@@ -78,6 +83,37 @@ created by the bootstrap flow (backend prompt 03).
 - `GET /tests/{id}/export?format=xlsx|csv&lang=en|ru|kk` — every text cell is neutralised against formula injection.
 - Students: `GET /me/attempts/{id}/result` honours `ResultVisibility`; answers are revealed only when the test is
   closed or past every window and no attempt is still active.
+
+## AI gateway (summary)
+
+The browser never talks to the AI service; the API queues jobs and calls it in the background.
+
+- `POST /ai/import` (multipart `file`, `testId`, `suggestAnswers`, `defaultPoints`) → `202 {jobId}` for a draft test
+  without attempts. Files ≤ 10 MB: `.pdf .docx .txt .xlsx .csv .png .jpg .jpeg`, verified by content (PDF/PNG/JPEG
+  magic, strict UTF-8/UTF-16 text, OOXML `[Content_Types].xml` main part). Packages with > 1000 entries, an entry
+  > 50 MB, > 100 MB in total, compression ratio > 100 or macros are rejected. Import files are deleted after 24 h.
+- `GET /ai/jobs/{id}` — owner only; the import draft (spec §12.4) is returned, never inserted automatically
+  (the builder calls `POST /tests/{id}/questions/bulk` after review). `POST /ai/analysis/attempts/{id}`,
+  `POST /ai/analysis/tests/{id}` re-run analyses; `GET /integrity-reports?testId=`, `GET /integrity-reports/{id}`.
+- Limits: rate policy `ai` (10/min per teacher) and `AiService:DailyQuotaPerTeacher` (100) per college day →
+  `429 AI_QUOTA_EXCEEDED` with `Retry-After` and `resetsAt`. Automatic analyses do not count.
+- Automatic analysis: an attempt is analysed once its test has `AttemptAnalysisMinimumCohort` (5) finished attempts
+  or is over; a test that is over gets one cohort (collusion) analysis. One pending job per (type, target).
+- Requests are pseudonymized (`a_/t_/q_` + 16 hex of `HMAC_SHA256(PSEUDONYM_PEPPER, kind:guid)`; mapping stored in
+  the job). No names, logins, IPs or answer text leave the API — only essays in cohort requests, compared locally by
+  the AI service.
+- Outgoing calls: `AiService:BaseUrl` must be on `AiService:AllowedHosts` (checked at start-up), no redirects,
+  HMAC-signed (`X-AS-KeyId/Timestamp/Nonce/Signature`, spec §12.1), retry with jitter + circuit breaker. If the AI
+  service is down the job stays `Queued` and is retried 5 times with exponential back-off, then fails with
+  `AI_SERVICE_UNAVAILABLE`. Jobs without a callback are polled after 5 min and fail with `AI_JOB_TIMEOUT` after 60.
+- Callback `POST /api/v1/internal/ai/callbacks`: HMAC with `API_CALLBACK_SECRET` (±300 s, nonce replay cache 10 min,
+  constant-time compare), ≤ 2 MB, optional `AiService:CallbackAllowedNetworks` (CIDR). Exempt from CSRF (no browser
+  can produce the signature). **The reverse proxy must not route `/api/v1/internal/*` from the internet.**
+  Idempotent; results are validated against typed contracts (`AI_RESULT_INVALID` otherwise), summaries are reduced
+  to plain text (≤ 2000 chars), and the teacher gets `AiJobCompleted {jobId}` on `/hubs/monitor`.
+- Secrets: `AI_INBOUND_SECRET`, `API_CALLBACK_SECRET`, `PSEUDONYM_PEPPER` (environment variables, or the
+  `AiService:*` settings) — at least 32 bytes, the two signing secrets different. The OpenRouter key lives only in the
+  AI service.
 
 ## Tests
 ```powershell

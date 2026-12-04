@@ -3,7 +3,6 @@ using ApecShield.Application.Common.Abstractions;
 using ApecShield.Application.Common.Auditing;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Files;
-using ApecShield.Domain.Common;
 using ApecShield.Domain.Files;
 using ApecShield.Infrastructure.Options;
 using ApecShield.Infrastructure.Persistence;
@@ -40,7 +39,7 @@ internal sealed class QuestionImageService(
             return Error.Validation("FILE_TOO_LARGE", detail: $"At most {options.Value.MaxImageMegabytes} MB.");
         }
 
-        var bytes = await ReadBoundedAsync(content, maxBytes, cancellationToken);
+        var bytes = await FileNames.ReadBoundedAsync(content, maxBytes, cancellationToken);
         if (bytes is null)
         {
             return Error.Validation("FILE_TOO_LARGE");
@@ -65,7 +64,7 @@ internal sealed class QuestionImageService(
         }
 
         var storedName = await storage.SaveAsync(image.Value.Content, FileSignatures.Extension(detected), cancellationToken);
-        var file = StoredFile.Create(ownerId, FilePurpose.QuestionImage, DisplayName(fileName), storedName,
+        var file = StoredFile.Create(ownerId, FilePurpose.QuestionImage, FileNames.Display(fileName, "image"), storedName,
             FileSignatures.ContentType(detected), image.Value.Content.Length,
             Convert.ToHexStringLower(SHA256.HashData(image.Value.Content)), time.GetUtcNow());
         db.StoredFiles.Add(file);
@@ -117,37 +116,5 @@ internal sealed class QuestionImageService(
                       join a in db.Attempts on aq.AttemptId equals a.Id
                       where a.StudentId == userId && q.ImageFileId == file.Id
                       select aq.AttemptId).AnyAsync(cancellationToken);
-    }
-
-    private static async Task<byte[]?> ReadBoundedAsync(Stream content, long maxBytes, CancellationToken cancellationToken)
-    {
-        using var buffer = new MemoryStream();
-        var chunk = new byte[81920];
-        int read;
-        while ((read = await content.ReadAsync(chunk, cancellationToken)) > 0)
-        {
-            if (buffer.Length + read > maxBytes)
-            {
-                return null;
-            }
-
-            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
-        }
-
-        return buffer.ToArray();
-    }
-
-    /// <summary>The client's file name is kept for display only: no path, no control or reserved characters.</summary>
-    private static string DisplayName(string? fileName)
-    {
-        var name = Path.GetFileName(fileName ?? string.Empty);
-        var invalid = Path.GetInvalidFileNameChars();
-        var cleaned = new string(name.Where(c => !char.IsControl(c) && Array.IndexOf(invalid, c) < 0).ToArray()).Trim();
-        if (cleaned.Length == 0)
-        {
-            cleaned = "image";
-        }
-
-        return cleaned.Length <= DomainLimits.FileName ? cleaned : cleaned[..DomainLimits.FileName];
     }
 }

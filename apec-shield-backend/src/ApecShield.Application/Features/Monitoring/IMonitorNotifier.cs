@@ -17,4 +17,7 @@ public interface IMonitorNotifier
     Task AttemptEndedAsync(Guid testId, AttemptEndedMessage ended, CancellationToken cancellationToken);
 
     Task HeartbeatStateAsync(Guid testId, HeartbeatStateMessage state, CancellationToken cancellationToken);
+
+    /// <summary>Sent to the teacher's own connections (not a test group): an AI job of theirs finished.</summary>
+    Task AiJobCompletedAsync(Guid teacherId, AiJobCompletedMessage message, CancellationToken cancellationToken);
 }

@@ -1,9 +1,10 @@
+using ApecShield.Api.Endpoints.Ai;
 using ApecShield.Api.Endpoints.Results;
 using ApecShield.Api.Security;
 
 namespace ApecShield.Api.Endpoints.Content;
 
-/// <summary>Teacher content management (modules, tests, questions, images) and results. Teacher role with MFA only.</summary>
+/// <summary>Teacher content management (modules, tests, questions, images), results and AI features. Teacher role with MFA only.</summary>
 internal static class ContentEndpoints
 {
     public static RouteGroupBuilder MapContentEndpoints(this RouteGroupBuilder v1)
@@ -15,6 +16,7 @@ internal static class ContentEndpoints
         teacher.MapQuestionEndpoints();
         teacher.MapDirectoryEndpoints();
         teacher.MapResultEndpoints();
+        teacher.MapAiEndpoints();
         v1.MapFileEndpoints();
 
         return v1;
