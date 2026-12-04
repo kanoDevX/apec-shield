@@ -19,4 +19,5 @@ public sealed record BankVersionDto(
     QuestionSource Source,
     decimal? AiConfidence,
     Guid CreatedByUserId,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    int? TimeLimitSeconds = null);

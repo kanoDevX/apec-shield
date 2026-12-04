@@ -16,6 +16,8 @@ namespace ApecShield.Domain.Tests;
 /// </summary>
 public sealed class Test : Entity, IAuditable
 {
+    public const string TimeLimitRequiresLinear = "TIME_LIMIT_REQUIRES_LINEAR";
+
     private readonly List<Question> _questions = [];
     private readonly List<TestDrawRule> _drawRules = [];
 
@@ -105,6 +107,7 @@ public sealed class Test : Entity, IAuditable
     public Question AddQuestion(QuestionContent content)
     {
         EnsureQuestionsEditable();
+        EnsureTimeLimitAllowed(content);
         Guard.That(_questions.Count < DomainLimits.MaxQuestionsPerTest, "TEST_TOO_MANY_QUESTIONS");
         var question = Question.Create(content, _questions.Count);
         _questions.Add(question);
@@ -116,6 +119,7 @@ public sealed class Test : Entity, IAuditable
     {
         ArgumentNullException.ThrowIfNull(version);
         EnsureQuestionsEditable();
+        EnsureTimeLimitAllowed(content);
         Guard.That(_questions.Count < DomainLimits.MaxQuestionsPerTest, "TEST_TOO_MANY_QUESTIONS");
         Guard.That(!_questions.Exists(q => q.BankQuestionId == version.BankQuestionId), "TEST_BANK_QUESTION_DUPLICATE",
             "This bank question is already in the test.", DomainErrorKind.Conflict);
@@ -128,6 +132,7 @@ public sealed class Test : Entity, IAuditable
     public void ReplaceQuestionFromBank(Guid questionId, QuestionContent content, BankVersionRef version)
     {
         EnsureQuestionsEditable();
+        EnsureTimeLimitAllowed(content);
         FindQuestion(questionId).ReplaceFromBank(content, version);
     }
 
@@ -167,6 +172,7 @@ public sealed class Test : Entity, IAuditable
     public void UpdateQuestion(Guid questionId, QuestionContent content)
     {
         EnsureQuestionsEditable();
+        EnsureTimeLimitAllowed(content);
         FindQuestion(questionId).Update(content);
     }
 
@@ -204,6 +210,8 @@ public sealed class Test : Entity, IAuditable
         Guard.That(QuestionsPerAttempt is null || QuestionsPerAttempt <= _questions.Count, "TEST_QUESTIONS_PER_ATTEMPT_TOO_LARGE");
         Guard.That(AvailableUntil > now, "TEST_WINDOW_IN_PAST");
 
+        Guard.That(NavigationMode == NavigationMode.Linear || !_questions.Exists(q => q.TimeLimitSeconds is not null),
+            TimeLimitRequiresLinear, "Questions with a time limit need linear navigation.");
         foreach (var question in _questions)
         {
             var problem = question.Validate();
@@ -290,6 +298,8 @@ public sealed class Test : Entity, IAuditable
         Guard.That(settings.QuestionsPerAttempt is null or >= 1, "TEST_QUESTIONS_PER_ATTEMPT_INVALID");
         Guard.That(settings.PassingPercent is >= 0 and <= 100, "TEST_PASSING_PERCENT_INVALID");
         Guard.That(Enum.IsDefined(settings.Language), "TEST_LANGUAGE_INVALID");
+        Guard.That(settings.NavigationMode == NavigationMode.Linear || !_questions.Exists(q => q.DrawRuleId is null && q.TimeLimitSeconds is not null),
+            TimeLimitRequiresLinear, "Questions with a time limit need linear navigation.");
 
         Title = Guard.NotBlank(settings.Title, "TEST_TITLE_INVALID", DomainLimits.TestTitle);
         Description = Guard.Optional(settings.Description, "TEST_DESCRIPTION_INVALID", DomainLimits.Description);
@@ -306,6 +316,14 @@ public sealed class Test : Entity, IAuditable
         ResultVisibility = settings.ResultVisibility;
         PassingPercent = settings.PassingPercent;
         AntiCheat = (settings.AntiCheat ?? AntiCheatSettings.Default).Validated();
+    }
+
+    /// <summary>A per-question time limit only works when students cannot come back to the question (F06).</summary>
+    private void EnsureTimeLimitAllowed(QuestionContent content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        Guard.That(content.TimeLimitSeconds is null || NavigationMode == NavigationMode.Linear, TimeLimitRequiresLinear,
+            "A question time limit needs linear navigation.");
     }
 
     private void EnsureQuestionsEditable() =>

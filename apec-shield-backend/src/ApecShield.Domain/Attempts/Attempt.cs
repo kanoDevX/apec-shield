@@ -108,7 +108,11 @@ public sealed class Attempt : Entity, IAuditable
         for (var i = 0; i < start.Questions.Count; i++)
         {
             var q = start.Questions[i];
-            attempt._questions.Add(new AttemptQuestion(q.QuestionId, i + 1, q.OptionOrderJson, q.QuestionVersionId));
+            attempt._questions.Add(new AttemptQuestion(q.QuestionId, i + 1, q.OptionOrderJson, q.QuestionVersionId)
+            {
+                VariablesJson = q.VariablesJson,
+                ExpectedValue = q.ExpectedValue,
+            });
         }
 
         return attempt;

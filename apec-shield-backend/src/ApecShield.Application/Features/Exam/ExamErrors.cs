@@ -17,6 +17,7 @@ public static class ExamErrors
     public const string DeadlinePassedCode = "ATTEMPT_DEADLINE_PASSED";
     public const string PositionInvalidCode = "ATTEMPT_POSITION_INVALID";
     public const string NavigationNotAllowedCode = "NAVIGATION_NOT_ALLOWED";
+    public const string QuestionTimeExpiredCode = "QUESTION_TIME_EXPIRED";
     public const string AnswerRequiredCode = "ANSWER_REQUIRED";
     public const string AnswerOptionUnknownCode = "ANSWER_OPTION_UNKNOWN";
     public const string ViolationTypeUnknownCode = "VIOLATION_TYPE_UNKNOWN";
@@ -47,6 +48,8 @@ public static class ExamErrors
     public static Error PositionInvalid { get; } = Error.NotFound(PositionInvalidCode);
 
     public static Error NavigationNotAllowed { get; } = Error.Conflict(NavigationNotAllowedCode);
+
+    public static Error QuestionTimeExpired { get; } = Error.Conflict(QuestionTimeExpiredCode);
 
     public static Error AnswerRequired { get; } = Error.Validation(AnswerRequiredCode);
 

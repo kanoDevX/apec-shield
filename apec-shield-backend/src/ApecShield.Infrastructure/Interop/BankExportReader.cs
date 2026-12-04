@@ -51,7 +51,8 @@ internal sealed class BankExportReader(ApecShieldDbContext db, IBankAccessPolicy
                 paths[r.Question.CategoryId],
                 r.Version.ImageFileId is { } fileId && images.TryGetValue(fileId, out var image)
                     ? image with { AltText = r.Version.ImageAltText }
-                    : null))
+                    : null,
+                TimeLimitSeconds: r.Version.TimeLimitSeconds))
             .ToList();
     }
 

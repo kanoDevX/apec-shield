@@ -14,4 +14,5 @@ public sealed record QuestionContent(
     Guid? ImageFileId = null,
     string? ImageAltText = null,
     QuestionSource Source = QuestionSource.Manual,
-    decimal? AiConfidence = null);
+    decimal? AiConfidence = null,
+    int? TimeLimitSeconds = null);

@@ -57,7 +57,7 @@ internal sealed class BankMapper(IRichTextSanitizer sanitizer)
         ArgumentNullException.ThrowIfNull(version);
         return new BankVersionDto(version.Id, version.VersionNo, version.Type, version.Text, version.Points, version.Difficulty,
             version.Options, version.AnswerKey, version.Explanation, version.ImageFileId, version.ImageAltText, version.Source,
-            version.AiConfidence, version.CreatedByUserId, version.CreatedAt);
+            version.AiConfidence, version.CreatedByUserId, version.CreatedAt, version.TimeLimitSeconds);
     }
 
     public static BankVersionRef RefOf(BankQuestionVersion version)
@@ -74,6 +74,6 @@ internal sealed class BankMapper(IRichTextSanitizer sanitizer)
             question.Type, question.Text, question.Points, question.Difficulty,
             question.Options.OrderBy(o => o.OrderIndex).Select(o => new OptionDraft(o.Text, o.IsCorrect)).ToList(),
             question.AnswerKey, question.Explanation, question.ImageFileId, question.ImageAltText,
-            question.Source, question.AiConfidence);
+            question.Source, question.AiConfidence, question.TimeLimitSeconds);
     }
 }

@@ -309,6 +309,9 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                         .HasPrecision(3)
                         .HasColumnType("datetimeoffset(3)");
 
+                    b.Property<double?>("ExpectedValue")
+                        .HasColumnType("float");
+
                     b.Property<DateTimeOffset?>("FirstViewedAt")
                         .HasPrecision(3)
                         .HasColumnType("datetimeoffset(3)");
@@ -331,6 +334,10 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.Property<int>("Position")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("QuestionDeadlineAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetimeoffset(3)");
+
                     b.Property<Guid?>("QuestionVersionId")
                         .HasColumnType("uniqueidentifier");
 
@@ -340,6 +347,11 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
 
                     b.Property<long>("TotalTimeMs")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("VariablesJson")
+                        .HasMaxLength(1000)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(1000)");
 
                     b.Property<int>("VisitCount")
                         .HasColumnType("int");
@@ -559,6 +571,9 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TimeLimitSeconds")
+                        .HasColumnType("int");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -1012,6 +1027,9 @@ namespace ApecShield.Infrastructure.Persistence.Migrations
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TimeLimitSeconds")
+                        .HasColumnType("int");
 
                     b.Property<string>("Type")
                         .IsRequired()

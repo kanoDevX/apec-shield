@@ -1,5 +1,7 @@
+using System.Security.Cryptography;
 using ApecShield.Domain.Bank;
 using ApecShield.Domain.Common;
+using ApecShield.Domain.Questions.Calculated;
 using ApecShield.Domain.Questions.Keys;
 
 namespace ApecShield.Domain.Questions;
@@ -8,6 +10,9 @@ namespace ApecShield.Domain.Questions;
 public sealed class Question : Entity, IAuditable
 {
     private readonly List<QuestionOption> _options = [];
+
+    public const int MinTimeLimitSeconds = 10;
+    public const int MaxTimeLimitSeconds = 3600;
 
     private Question()
     {
@@ -50,6 +55,9 @@ public sealed class Question : Entity, IAuditable
 
     /// <summary>Set for the hidden pool questions of a draw rule (frozen at publish); <c>null</c> for fixed questions.</summary>
     public Guid? DrawRuleId { get; private set; }
+
+    /// <summary>Per-question time limit (F06, 10–3600 s); applies only in a test with linear navigation.</summary>
+    public int? TimeLimitSeconds { get; private set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 
@@ -134,8 +142,14 @@ public sealed class Question : Entity, IAuditable
             return "QUESTION_ANSWER_KEY_REQUIRED";
         }
 
-        return AnswerKey?.Validate(Type);
+        return AnswerKey?.Validate(Type) ?? StabilityProblem();
     }
+
+    /// <summary>A calculated formula must give a finite answer for <see cref="CalculatedSampler.PublishSamples"/> random draws.</summary>
+    private string? StabilityProblem() =>
+        AnswerKey is CalculatedKey key
+            ? CalculatedSampler.StabilityProblem(key, CalculatedSampler.PublishSamples, RandomNumberGenerator.GetInt32)
+            : null;
 
     private void Apply(QuestionContent content)
     {
@@ -144,6 +158,8 @@ public sealed class Question : Entity, IAuditable
         Guard.That(content.ImageFileId is null || !string.IsNullOrWhiteSpace(content.ImageAltText),
             "QUESTION_IMAGE_ALT_REQUIRED", "Images require alternative text.");
         Guard.That(content.AiConfidence is null or (>= 0 and <= 1), "QUESTION_AI_CONFIDENCE_INVALID");
+        Guard.That(content.TimeLimitSeconds is null or (>= MinTimeLimitSeconds and <= MaxTimeLimitSeconds), "QUESTION_TIME_LIMIT_INVALID",
+            $"A question time limit is {MinTimeLimitSeconds}–{MaxTimeLimitSeconds} seconds.");
 
         var options = content.Options ?? [];
         Guard.That(QuestionTypeRules.UsesOptions(content.Type) || options.Count == 0, "QUESTION_OPTIONS_NOT_ALLOWED");
@@ -165,6 +181,7 @@ public sealed class Question : Entity, IAuditable
         AnswerKey = content.AnswerKey;
         Source = content.Source;
         AiConfidence = content.AiConfidence;
+        TimeLimitSeconds = content.TimeLimitSeconds;
 
         _options.Clear();
         for (var i = 0; i < options.Count; i++)

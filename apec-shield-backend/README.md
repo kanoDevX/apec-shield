@@ -132,9 +132,41 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
 - Import/export (`/bank/import/preview`, `/bank/import`, `/bank/categories/{id}/export`; `format` = `ApecJson`,
   `MoodleXml`, `Gift`, `Aiken` (import only), `Qti21`): preview report per item (`Ok`, `ConvertedWithLoss` with loss
   codes, `Unsupported` with the reason), then the confirmed import in one transaction, optionally creating the
-  file's categories as subcategories. Calculated Moodle questions are reported as
-  `CALCULATED_NOT_SUPPORTED_UNTIL_BE11`. APEC JSON is lossless; GIFT round-trips losslessly for what GIFT can
+  file's categories as subcategories. Calculated Moodle questions are converted since BE11 (below). APEC JSON is lossless; GIFT round-trips losslessly for what GIFT can
   express (ordering and multi-blank questions are skipped on export; metadata in `// [tag:…] [points:…]` comments).
+
+## Calculated questions and per-question time (summary, BE11)
+
+- Type `Calculated`: up to 8 variables (`min`/`max`/`step`/`decimals`), a formula, a tolerance (`Absolute` or
+  `Relative` ≤ 1), answer decimals and an optional unit. The question text uses `{name}` placeholders.
+- The formula is parsed by our own recursive-descent evaluator (`Domain/Questions/Calculated/Formula`): ASCII only,
+  `+ - * / ^`, parentheses, `pi`, `e` and a fixed list of functions (`sqrt abs ln log10 exp sin cos tan asin acos
+  atan min max pow round`). Limits: 500 characters, depth 32, 200 nodes. Nothing is compiled or reflected, so
+  `System.IO.File.Delete(x)` or `while(x){}` are just syntax errors with a position.
+- Each attempt draws its own values with a CSPRNG at start; the values and the expected result are stored on the
+  attempt question, and grading compares against them (within tolerance, or equal to the value rounded to the answer
+  decimals). `sharedVariableGroup` reuses values between questions of the same attempt. Students type the number
+  with `,` or `.`; the student payload has only the substituted text and the unit — never the formula, ranges,
+  tolerance or expected value. The student review shows the correct value, the teacher review also the variables.
+- `POST /api/v1/questions/calculated/preview` returns 1–20 samples (values, expected, substituted text). Publishing
+  (and bank save / import) samples 1000 times and refuses `FORMULA_UNSTABLE` if NaN/∞ or division by zero is
+  possible.
+- Moodle XML `calculated`/`calculatedsimple` are imported and exported (wildcards ↔ variables; `calculatedmulti` and
+  `{=…}` text formulas are reported as unsupported). GIFT and QTI skip calculated questions on export.
+- Per-question time limit (`timeLimitSeconds`, 10–3600, any question type) only in **linear** tests. The clock starts
+  when the question is first served (`questionDeadlineAt` in the payload); after it (+2 s grace) answers are refused
+  with `QUESTION_TIME_EXPIRED`, the student may move on, and the hub sends `QuestionExpired`. The AI analysis
+  receives `timeLimitMs`.
+- New codes: `FORMULA_EMPTY`, `FORMULA_TOO_LONG`, `FORMULA_INVALID`, `FORMULA_INVALID_CHARACTER`,
+  `FORMULA_INVALID_NUMBER`, `FORMULA_UNBALANCED_PARENTHESES`, `UNKNOWN_VARIABLE`, `UNKNOWN_FUNCTION`,
+  `FORMULA_ARGUMENT_COUNT`, `FORMULA_TOO_DEEP`, `FORMULA_TOO_COMPLEX` (field errors carry `position`),
+  `FORMULA_UNSTABLE`, `CALC_VARIABLES_COUNT`, `CALC_VARIABLE_INVALID`, `CALC_VARIABLE_DUPLICATE`,
+  `CALC_VARIABLE_NAME_INVALID`, `CALC_VARIABLE_RANGE_INVALID`, `CALC_VARIABLE_DECIMALS_INVALID`,
+  `CALC_TOLERANCE_INVALID`, `CALC_ANSWER_DECIMALS_INVALID`, `CALC_UNIT_INVALID`, `CALC_GROUP_INVALID`,
+  `ANSWER_NUMBER_INVALID`, `QUESTION_TIME_LIMIT_INVALID`, `TIME_LIMIT_REQUIRES_LINEAR`, `QUESTION_TIME_EXPIRED`;
+  import: `CALCULATED_MULTI_NOT_SUPPORTED`, `CALCULATED_TEXT_FORMULA_NOT_SUPPORTED`, `SHARED_DATASET_AS_PRIVATE`,
+  `SIGNIFICANT_FIGURES_AS_DECIMALS`, `GEOMETRIC_TOLERANCE_AS_RELATIVE`, `DISTRIBUTION_SIMPLIFIED`,
+  `DECIMALS_LIMITED`.
 
 ## Security (summary)
 The 20 controls of spec §10, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).

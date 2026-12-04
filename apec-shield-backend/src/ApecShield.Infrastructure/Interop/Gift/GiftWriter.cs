@@ -15,7 +15,7 @@ internal static class GiftWriter
     public static string? Write(PortableQuestion q)
     {
         ArgumentNullException.ThrowIfNull(q);
-        if (q.Type == QuestionType.Ordering
+        if (q.Type is QuestionType.Ordering or QuestionType.Calculated
             || (q.Type == QuestionType.FillInTheBlanks && q.AnswerKey is not FillInTheBlanksKey { Blanks.Count: 1 }))
         {
             return null;

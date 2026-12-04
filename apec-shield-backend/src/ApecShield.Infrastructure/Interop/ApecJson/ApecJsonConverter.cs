@@ -98,7 +98,7 @@ internal sealed class ApecJsonConverter : IQuestionFormatConverter
         }
 
         return ParsedItem.Converted(new PortableQuestion(q.Type, q.Text, q.Points, q.Difficulty, q.Options, q.AnswerKey, q.Explanation,
-            q.Tags, q.Category, image, q.Title), notes);
+            q.Tags, q.Category, image, q.Title, q.TimeLimitSeconds), notes);
     }
 
     private static ApecJsonQuestion ToJson(PortableQuestion q, int index, Dictionary<string, byte[]> images)
@@ -112,7 +112,7 @@ internal sealed class ApecJsonConverter : IQuestionFormatConverter
         }
 
         return new ApecJsonQuestion(q.Type, q.Text, q.Points, q.Difficulty, q.Options, q.AnswerKey, q.Explanation, q.Tags,
-            q.CategoryPath, image, q.Title);
+            q.CategoryPath, image, q.Title, q.TimeLimitSeconds);
     }
 
     private static void Add(ZipArchive zip, string name, byte[] bytes)

@@ -45,6 +45,7 @@ internal static class MoodleWriter
         QuestionType.FillInTheBlanks => "cloze",
         QuestionType.Matching => "matching",
         QuestionType.Ordering => "ordering",
+        QuestionType.Calculated => "calculated",
         _ => "essay",
     };
 
@@ -58,6 +59,7 @@ internal static class MoodleWriter
         (QuestionType.Matching, MatchingKey key) => Matching(key),
         (QuestionType.Ordering, _) => Ordering(q),
         (QuestionType.Essay, EssayKey key) => Essay(key),
+        (QuestionType.Calculated, CalculatedKey key) => MoodleCalculated.Write(key),
         _ => [],
     };
 

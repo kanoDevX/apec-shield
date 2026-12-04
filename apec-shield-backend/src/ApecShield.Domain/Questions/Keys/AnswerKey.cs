@@ -14,6 +14,7 @@ namespace ApecShield.Domain.Questions.Keys;
 [JsonDerivedType(typeof(FillInTheBlanksKey), "fillInTheBlanks")]
 [JsonDerivedType(typeof(MatchingKey), "matching")]
 [JsonDerivedType(typeof(EssayKey), "essay")]
+[JsonDerivedType(typeof(CalculatedKey), "calculated")]
 public abstract record AnswerKey
 {
     /// <summary>Returns the first problem found for the given question type, or <c>null</c> when valid.</summary>

@@ -89,8 +89,38 @@ public sealed class MoodleXmlConverterTests
             <answer fraction="-100"><text>Песок</text></answer>
           </question>
           <question type="calculated">
-            <name><text>Формула</text></name>
-            <questiontext format="html"><text>{a} + {b} = ?</text></questiontext>
+            <name><text>Давление</text></name>
+            <questiontext format="html"><text><![CDATA[<p>Плотность {rho} г/см³, глубина {h} м. Давление?</p>]]></text></questiontext>
+            <defaultgrade>2.0000000</defaultgrade>
+            <synchronize>0</synchronize>
+            <single>0</single>
+            <answer fraction="100">
+              <text>0.0981*{rho}*{h}</text>
+              <tolerance>0.01</tolerance>
+              <tolerancetype>1</tolerancetype>
+              <correctanswerformat>1</correctanswerformat>
+              <correctanswerlength>2</correctanswerlength>
+              <feedback format="html"><text></text></feedback>
+            </answer>
+            <units><unit><multiplier>1</multiplier><unit_name>бар</unit_name></unit></units>
+            <dataset_definitions>
+              <dataset_definition>
+                <status><text>private</text></status><name><text>rho</text></name><type>calculated</type>
+                <distribution><text>uniform</text></distribution>
+                <minimum><text>1.05</text></minimum><maximum><text>1.4</text></maximum><decimals><text>2</text></decimals>
+                <itemcount>1</itemcount>
+                <dataset_items><dataset_item><number>1</number><value>1.2</value></dataset_item></dataset_items>
+                <number_of_items>1</number_of_items>
+              </dataset_definition>
+              <dataset_definition>
+                <status><text>shared</text></status><name><text>h</text></name><type>calculated</type>
+                <distribution><text>uniform</text></distribution>
+                <minimum><text>1000</text></minimum><maximum><text>3000</text></maximum><decimals><text>0</text></decimals>
+                <itemcount>1</itemcount>
+                <dataset_items><dataset_item><number>1</number><value>2000</value></dataset_item></dataset_items>
+                <number_of_items>1</number_of_items>
+              </dataset_definition>
+            </dataset_definitions>
           </question>
           <question type="description">
             <name><text>Инструкция</text></name>
@@ -111,7 +141,7 @@ public sealed class MoodleXmlConverterTests
         var items = _moodle.Parse(InteropSamples.Utf8(Moodle4Sample));
 
         items.Count.ShouldBe(11);
-        items.Take(8).ShouldAllBe(i => i.Question != null && i.Question.CategoryPath == "Бурение/Скважины");
+        items.Take(9).ShouldAllBe(i => i.Question != null && i.Question.CategoryPath == "Бурение/Скважины");
 
         var choice = items[0].Question!;
         choice.Type.ShouldBe(QuestionType.SingleChoice);
@@ -155,9 +185,24 @@ public sealed class MoodleXmlConverterTests
         items[7].Question!.Options!.Select(o => o.IsCorrect).ShouldBe([true, true, false]);
         items[7].Notes.ShouldContain(InteropCodes.NegativeMarksDropped);
 
-        items[8].UnsupportedReason.ShouldBe(InteropCodes.CalculatedNotSupported);
+        CalculatedIsConverted(items[8]);
+
         items[9].UnsupportedReason.ShouldBe(InteropCodes.NotAQuestion);
         items[10].UnsupportedReason.ShouldBe(InteropCodes.TypeNotSupported);
+    }
+
+    private static void CalculatedIsConverted(ParsedItem item)
+    {
+        var calculated = item.Question!;
+        calculated.Type.ShouldBe(QuestionType.Calculated);
+        calculated.Text.ShouldBe("<p>Плотность {rho} г/см³, глубина {h} м. Давление?</p>");
+        calculated.Points.ShouldBe(2m);
+        var key = calculated.AnswerKey.ShouldBeOfType<CalculatedKey>();
+        key.Formula.ShouldBe("0.0981*rho*h");
+        key.Variables.ShouldBe([new CalculatedVariable("rho", 1.05m, 1.4m, 0.01m, 2), new CalculatedVariable("h", 1000, 3000, 1, 0)]);
+        key.Tolerance.ShouldBe(new CalculatedTolerance(ToleranceType.Relative, 0.01m));
+        (key.AnswerDecimals, key.Unit).ShouldBe((2, "бар"));
+        item.Notes.ShouldBe([InteropCodes.SharedDatasetAsPrivate]);
     }
 
     [Fact]

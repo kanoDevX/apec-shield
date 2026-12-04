@@ -18,4 +18,7 @@ internal sealed class SignalRExamNotifier(IHubContext<ExamHub, IExamClient> hub)
 
     public Task ForceSubmitAsync(Guid attemptId, CancellationToken cancellationToken) =>
         hub.Clients.Group(ExamHub.GroupFor(attemptId)).ForceSubmit();
+
+    public Task QuestionExpiredAsync(Guid attemptId, int position, CancellationToken cancellationToken) =>
+        hub.Clients.Group(ExamHub.GroupFor(attemptId)).QuestionExpired(new QuestionExpiredMessage(attemptId, position));
 }

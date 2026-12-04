@@ -5,7 +5,10 @@ using ApecShield.Domain.Questions.Keys;
 
 namespace ApecShield.Application.Features.Results;
 
-/// <summary>A question of an attempt as the teacher reviews it: the answer given, the key, points and timing.</summary>
+/// <summary>
+/// A question of an attempt as the teacher reviews it: the answer given, the key, points and timing. A calculated
+/// question's text shows the attempt's values; <c>Variables</c> and <c>ExpectedValue</c> are what this attempt was graded on.
+/// </summary>
 public sealed record AttemptQuestionReviewDto(
     int Position,
     Guid QuestionId,
@@ -24,4 +27,6 @@ public sealed record AttemptQuestionReviewDto(
     int AnswerChangeCount,
     DateTimeOffset? FirstViewedAt,
     DateTimeOffset? AnsweredAt,
-    string? TeacherComment);
+    string? TeacherComment,
+    IReadOnlyDictionary<string, decimal>? Variables = null,
+    double? ExpectedValue = null);

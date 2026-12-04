@@ -189,6 +189,7 @@ public static class DependencyInjection
         services.TryAddSingleton<IHeartbeatTracker, NullHeartbeatTracker>();
 
         services.AddScoped<ExamPushes>();
+        services.AddSingleton<QuestionExpiryTimers>();
         services.AddScoped<ExamUnitOfWork>();
         services.AddScoped<ExamSessionGate>();
         services.AddScoped<AttemptQuestionSource>();

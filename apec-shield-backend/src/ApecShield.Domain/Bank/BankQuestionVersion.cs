@@ -43,13 +43,16 @@ public sealed class BankQuestionVersion : Entity
 
     public decimal? AiConfidence { get; private set; }
 
+    public int? TimeLimitSeconds { get; private set; }
+
     public Guid CreatedByUserId { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
     /// <summary>The content of this version, e.g. to copy it into a test.</summary>
     public QuestionContent ToContent() => new(
-        Type, Text, Points, Difficulty, Options.ToList(), AnswerKey, Explanation, ImageFileId, ImageAltText, Source, AiConfidence);
+        Type, Text, Points, Difficulty, Options.ToList(), AnswerKey, Explanation, ImageFileId, ImageAltText, Source, AiConfidence,
+        TimeLimitSeconds);
 
     /// <summary>Whether <paramref name="content"/> would produce an identical snapshot (so no new version is needed).</summary>
     public bool HasSameContent(QuestionContent content)
@@ -84,6 +87,7 @@ public sealed class BankQuestionVersion : Entity
             ImageAltText = probe.ImageAltText,
             Source = probe.Source,
             AiConfidence = probe.AiConfidence,
+            TimeLimitSeconds = probe.TimeLimitSeconds,
             CreatedByUserId = Guard.NotEmpty(authorId, "BANK_AUTHOR_REQUIRED"),
             CreatedAt = now,
         };
@@ -94,6 +98,6 @@ public sealed class BankQuestionVersion : Entity
     {
         c.Type, Text = c.Text.Trim(), c.Points, c.Difficulty, Options = c.Options ?? [], c.AnswerKey,
         Explanation = string.IsNullOrWhiteSpace(c.Explanation) ? null : c.Explanation.Trim(), c.ImageFileId,
-        ImageAltText = string.IsNullOrWhiteSpace(c.ImageAltText) ? null : c.ImageAltText.Trim(),
+        ImageAltText = string.IsNullOrWhiteSpace(c.ImageAltText) ? null : c.ImageAltText.Trim(), c.TimeLimitSeconds,
     };
 }

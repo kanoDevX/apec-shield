@@ -15,4 +15,5 @@ internal sealed record ApecJsonQuestion(
     IReadOnlyList<string>? Tags = null,
     string? Category = null,
     ApecJsonImage? Image = null,
-    string? Title = null);
+    string? Title = null,
+    int? TimeLimitSeconds = null);

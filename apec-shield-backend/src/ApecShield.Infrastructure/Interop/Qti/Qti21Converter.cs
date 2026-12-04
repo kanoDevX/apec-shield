@@ -3,6 +3,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using ApecShield.Application.Features.Interop;
+using ApecShield.Domain.Questions;
 
 namespace ApecShield.Infrastructure.Interop.Qti;
 
@@ -60,9 +61,12 @@ internal sealed class Qti21Converter : IQuestionFormatConverter
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
         {
-            for (var i = 0; i < questions.Count; i++)
+            var i = -1;
+
+            // Calculated questions need QTI template processing that no common importer handles; they are skipped.
+            foreach (var q in questions.Where(q => q.Type != QuestionType.Calculated))
             {
-                var q = questions[i];
+                i++;
                 var id = $"ITEM_{i + 1:D4}";
                 var href = $"item_{i + 1:D4}.xml";
                 var resource = new XElement(Cp + "resource", new XAttribute("identifier", "RES_" + id),
@@ -85,7 +89,7 @@ internal sealed class Qti21Converter : IQuestionFormatConverter
             Add(zip, Manifest, Bytes(new XDocument(new XDeclaration("1.0", "UTF-8", null), manifest)));
         }
 
-        return new ExportResult(buffer.ToArray(), 0);
+        return new ExportResult(buffer.ToArray(), questions.Count(q => q.Type == QuestionType.Calculated));
     }
 
     private static List<string> ItemPaths(Dictionary<string, byte[]> entries)

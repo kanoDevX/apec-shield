@@ -31,6 +31,15 @@ public sealed class AttemptQuestion
     /// <summary>The bank version served (statistics per version across tests); <c>null</c> for test-only questions.</summary>
     public Guid? QuestionVersionId { get; private set; }
 
+    /// <summary>Calculated question: the values drawn for this attempt (JSON object name → number); never sent as such.</summary>
+    public string? VariablesJson { get; internal init; }
+
+    /// <summary>Calculated question: the expected answer for <see cref="VariablesJson"/>. Server-side only.</summary>
+    public double? ExpectedValue { get; internal init; }
+
+    /// <summary>Per-question time limit: set when the question is first served (F06); later answers are refused.</summary>
+    public DateTimeOffset? QuestionDeadlineAt { get; private set; }
+
     public QuestionAnswer? Answer { get; private set; }
 
     public DateTimeOffset? AnsweredAt { get; private set; }
@@ -84,6 +93,17 @@ public sealed class AttemptQuestion
         FirstViewedAt ??= serverNow;
         VisitCount++;
     }
+
+    /// <summary>Starts the question's own clock on first view; serving it again keeps the deadline.</summary>
+    public void StartQuestionClock(DateTimeOffset serverNow, int limitSeconds)
+    {
+        Guard.That(limitSeconds > 0, "QUESTION_TIME_LIMIT_INVALID");
+        QuestionDeadlineAt ??= serverNow.AddSeconds(limitSeconds);
+    }
+
+    /// <summary>Whether the question's own time ran out (with <paramref name="grace"/> for network latency).</summary>
+    public bool IsQuestionTimeOver(DateTimeOffset serverNow, TimeSpan grace) =>
+        QuestionDeadlineAt is { } deadline && serverNow > deadline + grace;
 
     public void AddTime(long durationMs)
     {

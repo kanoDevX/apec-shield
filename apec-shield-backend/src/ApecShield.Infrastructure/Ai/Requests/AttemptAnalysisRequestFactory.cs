@@ -59,7 +59,8 @@ internal static class AttemptAnalysisRequestFactory
             row.VisitCount,
             row.AnswerChangeCount,
             row.FirstViewedAt is { } viewed ? Offset(viewed, started) : null,
-            row.AnsweredAt is { } answered ? Offset(answered, started) : null);
+            row.AnsweredAt is { } answered ? Offset(answered, started) : null,
+            row.QuestionDeadlineAt is not null && question.TimeLimitSeconds is { } limit ? limit * 1000L : null);
 
     private static CohortBaseline Baseline(AttemptAnalysisSource source, Dictionary<Guid, string> refs)
     {

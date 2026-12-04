@@ -18,6 +18,9 @@ internal sealed class AnswerRecorder(
     IViolationPolicy policy,
     ExamClock clock)
 {
+    /// <summary>Network grace after a question's own deadline (BE11 §2).</summary>
+    public static readonly TimeSpan QuestionGrace = TimeSpan.FromSeconds(2);
+
     public async Task<Result<SaveAnswerResultDto>> SaveAsync(Guid attemptId, int position, SaveAnswerRequest request,
         ExamCaller caller, CancellationToken cancellationToken)
     {
@@ -45,6 +48,12 @@ internal sealed class AnswerRecorder(
         if (item is null || question is null)
         {
             return ExamErrors.PositionInvalid;
+        }
+
+        // F06: after the question's own deadline (plus the network grace) its answer is locked.
+        if (item.IsQuestionTimeOver(now, QuestionGrace))
+        {
+            return ExamErrors.QuestionTimeExpired;
         }
 
         var openVisit = await timing.FindOpenVisitAsync(attempt.Id, cancellationToken);

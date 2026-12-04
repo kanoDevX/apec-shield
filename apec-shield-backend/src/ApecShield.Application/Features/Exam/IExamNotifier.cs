@@ -12,4 +12,7 @@ public interface IExamNotifier
     Task TimeAdjustedAsync(Guid attemptId, DateTimeOffset deadlineAt, CancellationToken cancellationToken);
 
     Task ForceSubmitAsync(Guid attemptId, CancellationToken cancellationToken);
+
+    /// <summary>The per-question time of <paramref name="position"/> ran out: the client moves on (F06).</summary>
+    Task QuestionExpiredAsync(Guid attemptId, int position, CancellationToken cancellationToken);
 }

@@ -23,6 +23,8 @@ internal sealed partial class SaveQuestionRequestValidator : RequestValidator<Sa
         RuleFor(r => r.Explanation).MaximumLength(DomainLimits.Explanation);
         RuleFor(r => r.ImageAltText).NotEmpty().MaximumLength(DomainLimits.AltText).When(r => r.ImageFileId is not null);
         RuleFor(r => r.AiConfidence).InclusiveBetween(0, 1).When(r => r.AiConfidence is not null);
+        RuleFor(r => r.TimeLimitSeconds).InclusiveBetween(Question.MinTimeLimitSeconds, Question.MaxTimeLimitSeconds)
+            .When(r => r.TimeLimitSeconds is not null);
 
         When(r => QuestionTypeRules.UsesOptions(r.Type), () =>
         {
@@ -41,8 +43,10 @@ internal sealed partial class SaveQuestionRequestValidator : RequestValidator<Sa
             RuleFor(r => r.AnswerKey).NotNull().WithErrorCode("ANSWER_KEY_REQUIRED");
         });
 
-        RuleFor(r => r.AnswerKey).Must((r, key) => key is null || key.Validate(r.Type) is null)
+        // A calculated key reports its own code (e.g. FORMULA_INVALID, UNKNOWN_VARIABLE) so the editor can point at it.
+        RuleFor(r => r.AnswerKey).Must((r, key) => key is null || (key is CalculatedKey && r.Type == QuestionType.Calculated) || key.Validate(r.Type) is null)
             .WithErrorCode("ANSWER_KEY_INVALID");
+        CalculatedRules();
 
         When(r => r.AnswerKey is ShortAnswerKey, () =>
             RuleFor(r => ((ShortAnswerKey)r.AnswerKey!).Accepted).NotNull().Must(a => a.Count is >= 1 and <= 20)
@@ -67,6 +71,15 @@ internal sealed partial class SaveQuestionRequestValidator : RequestValidator<Sa
         When(r => r.Type == QuestionType.FillInTheBlanks && r.AnswerKey is FillInTheBlanksKey, () =>
             RuleFor(r => r).Must(BlanksMatchText).WithName("answerKey.blanks").WithErrorCode("BLANKS_MISMATCH"));
     }
+
+    private void CalculatedRules() =>
+        RuleFor(r => r.AnswerKey).Custom((key, context) =>
+        {
+            if (key is CalculatedKey calculated)
+            {
+                CalculatedKeyFailure.Report(calculated, context, "answerKey");
+            }
+        }).When(r => r.Type == QuestionType.Calculated);
 
     /// <summary>Every <c>[[id]]</c> placeholder in the text has a key, and every key has a placeholder.</summary>
     public static bool BlanksMatchText(SaveQuestionRequest request)

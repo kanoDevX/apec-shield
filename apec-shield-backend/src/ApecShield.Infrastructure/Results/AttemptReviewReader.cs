@@ -2,8 +2,10 @@ using ApecShield.Application.Features.Grading;
 using ApecShield.Application.Features.Questions;
 using ApecShield.Application.Features.Results;
 using ApecShield.Domain.Attempts;
+using ApecShield.Domain.Common;
 using ApecShield.Domain.Integrity;
 using ApecShield.Domain.Questions;
+using ApecShield.Domain.Questions.Calculated;
 using ApecShield.Infrastructure.Exam;
 using ApecShield.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +31,7 @@ internal sealed class AttemptReviewReader(
 
         var test = await db.Tests.AsNoTracking().IgnoreQueryFilters(QueryFilters.SoftDeleteOnly)
             .Where(t => t.Id == attempt.TestId)
-            .Select(t => new { t.Title, t.PassingPercent })
+            .Select(t => new { t.Title, t.PassingPercent, t.Language })
             .SingleAsync(cancellationToken);
         var (fullName, userName) = await owned.NameOfAsync(attempt.StudentId, cancellationToken);
         var questions = await source.LoadAsync(attempt, cancellationToken);
@@ -62,7 +64,7 @@ internal sealed class AttemptReviewReader(
             attempt.GradingStatus, attempt.ViolationCount, attempt.WarningCount, attempt.CheatingSuspected, attempt.RestoreCount,
             attempt.StartUserAgent, attempt.StartIpHash,
             attempt.Questions.OrderBy(q => q.Position)
-                .Select(item => Review(item, questions.GetValueOrDefault(item.QuestionId)))
+                .Select(item => Review(item, questions.GetValueOrDefault(item.QuestionId), test.Language))
                 .ToList(),
             visits.ConvertAll(v => new QuestionVisitDto(positions.GetValueOrDefault(v.QuestionId), v.QuestionId, v.EnteredAt, v.LeftAt, v.DurationMs)),
             violations,
@@ -83,7 +85,7 @@ internal sealed class AttemptReviewReader(
             report.ModelUsed, report.GeneratedAt, report.TeacherVerdict, report.TeacherNote, report.ReviewedAt);
     }
 
-    private AttemptQuestionReviewDto Review(AttemptQuestion item, Question? question)
+    private AttemptQuestionReviewDto Review(AttemptQuestion item, Question? question, ContentLanguage language)
     {
         var needsManual = question is not null && item.Answer is not null && !item.ManuallyGraded
             && grading.Grade(question, item.Answer).PendingManual;
@@ -91,7 +93,7 @@ internal sealed class AttemptReviewReader(
             item.Position,
             item.QuestionId,
             question?.Type ?? default,
-            question?.Text ?? string.Empty,
+            question is null ? string.Empty : StudentQuestionPresenter.TextFor(item, question, language),
             question?.Points ?? 0,
             item.PointsAwarded,
             item.IsCorrect,
@@ -106,6 +108,8 @@ internal sealed class AttemptReviewReader(
             item.AnswerChangeCount,
             item.FirstViewedAt,
             item.AnsweredAt,
-            item.TeacherComment);
+            item.TeacherComment,
+            item.VariablesJson is null ? null : CalculatedVariant.ParseValues(item.VariablesJson),
+            item.ExpectedValue);
     }
 }

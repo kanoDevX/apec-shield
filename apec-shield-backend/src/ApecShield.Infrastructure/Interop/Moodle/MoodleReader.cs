@@ -9,16 +9,14 @@ internal static class MoodleReader
 {
     private const int DefaultEssayWords = 500;
 
-    private static readonly string[] CalculatedTypes = ["calculated", "calculatedsimple", "calculatedmulti"];
-
     public static ParsedItem Read(XElement question, string? category)
     {
         ArgumentNullException.ThrowIfNull(question);
         var type = ((string?)question.Attribute("type") ?? string.Empty).Trim().ToLowerInvariant();
         var title = NullIfEmpty(MoodleText.Plain(question.Element("name")));
-        if (CalculatedTypes.Contains(type, StringComparer.Ordinal))
+        if (string.Equals(type, "calculatedmulti", StringComparison.Ordinal))
         {
-            return ParsedItem.Unsupported(title, InteropCodes.CalculatedNotSupported);
+            return ParsedItem.Unsupported(title, InteropCodes.CalculatedMultiNotSupported);
         }
 
         if (type is "description" or "random" or "randomsamatch")
@@ -33,8 +31,10 @@ internal static class MoodleReader
             Explanation: NullIfEmpty(MoodleText.Html(question.Element("generalfeedback"), notes)),
             Tags: Tags(question), CategoryPath: category, Image: image, Title: title);
 
+        string? reason = null;
         var converted = type switch
         {
+            "calculated" or "calculatedsimple" => Calculated(question, common, notes, out reason),
             "multichoice" => Choice(question, common, notes),
             "truefalse" => TrueFalse(question, common),
             "shortanswer" => ShortAnswer(question, common, notes),
@@ -48,7 +48,7 @@ internal static class MoodleReader
 
         if (converted is null)
         {
-            return ParsedItem.Unsupported(title, type.Length == 0 ? InteropCodes.ParseError : InteropCodes.TypeNotSupported);
+            return ParsedItem.Unsupported(title, reason ?? (type.Length == 0 ? InteropCodes.ParseError : InteropCodes.TypeNotSupported));
         }
 
         if (question.Descendants("feedback").Any(f => MoodleText.Plain(f).Length > 0)
@@ -60,6 +60,12 @@ internal static class MoodleReader
         }
 
         return ParsedItem.Converted(converted, notes.Distinct(StringComparer.Ordinal).ToList());
+    }
+
+    private static PortableQuestion? Calculated(XElement question, PortableQuestion common, List<string> notes, out string? reason)
+    {
+        (var converted, reason) = MoodleCalculated.Read(question, common, notes);
+        return converted;
     }
 
     private static PortableQuestion? Choice(XElement question, PortableQuestion common, List<string> notes)

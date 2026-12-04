@@ -13,6 +13,7 @@ namespace ApecShield.Domain.Questions.Answers;
 [JsonDerivedType(typeof(MatchingAnswer), "matching")]
 [JsonDerivedType(typeof(OrderingAnswer), "ordering")]
 [JsonDerivedType(typeof(EssayAnswer), "essay")]
+[JsonDerivedType(typeof(CalculatedAnswer), "calculated")]
 public abstract record QuestionAnswer
 {
     /// <summary>The question type this answer belongs to (not serialized; the discriminator carries it).</summary>

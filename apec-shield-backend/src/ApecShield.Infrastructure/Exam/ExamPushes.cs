@@ -10,7 +10,8 @@ namespace ApecShield.Infrastructure.Exam;
 /// never told about a termination that was rolled back. A failed push never fails the request.
 /// Monitor pushes go to the teacher's live view of the test.
 /// </summary>
-internal sealed partial class ExamPushes(IExamNotifier notifier, IMonitorNotifier monitor, ILogger<ExamPushes> logger)
+internal sealed partial class ExamPushes(IExamNotifier notifier, IMonitorNotifier monitor, QuestionExpiryTimers expiry,
+    ILogger<ExamPushes> logger)
 {
     private readonly List<Func<CancellationToken, Task>> _pending = [];
 
@@ -22,6 +23,14 @@ internal sealed partial class ExamPushes(IExamNotifier notifier, IMonitorNotifie
 
     public void TimeAdjusted(Guid attemptId, DateTimeOffset deadlineAt) =>
         _pending.Add(ct => notifier.TimeAdjustedAsync(attemptId, deadlineAt, ct));
+
+    /// <summary>A timed question was served for the first time: push <c>QuestionExpired</c> at its deadline.</summary>
+    public void QuestionClockStarted(Guid attemptId, int position, DateTimeOffset deadlineAt) =>
+        _pending.Add(_ =>
+        {
+            expiry.Schedule(attemptId, position, deadlineAt);
+            return Task.CompletedTask;
+        });
 
     public void MonitorChanged(Guid testId, LiveAttemptDto row) =>
         _pending.Add(ct => monitor.AttemptChangedAsync(testId, row, ct));

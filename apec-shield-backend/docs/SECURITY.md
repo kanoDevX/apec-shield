@@ -38,7 +38,12 @@ question import (BE10): XML with `DtdProcessing.Prohibit` and no resolver, DOCTY
 archives read in memory with entry/size/ratio limits counted while inflating (`Interop/SafeZip`), 10 MB / 1000 questions per file,
 every item validated and sanitised like the editor, images re-encoded by the upload pipeline
 (`InteropSecurityTests.*`, `QuestionBankApiTests.Import_RejectsXxe_AndAikenCannotBeExported`);
-question bank sharing answers **404** without a share (`QuestionBankApiTests.OtherTeacher_Gets404_UntilTheCategoryIsShared`, `IdorTests`).
+question bank sharing answers **404** without a share (`QuestionBankApiTests.OtherTeacher_Gets404_UntilTheCategoryIsShared`, `IdorTests`);
+calculated questions (BE11): formulas are parsed by a hand-written evaluator with an ASCII allowlist and fixed function list,
+no compilation/`eval`/reflection, length/depth/node limits (`FormulaTests.*` incl. malicious and 10 000-parenthesis inputs, fuzzing;
+`CalculatedContentTests.InvalidFormula_IsRejectedWithItsPosition`); values drawn per attempt with a CSPRNG and the formula,
+ranges, tolerance and expected value never reach the student (`CalculatedExamTests.StudentPayloads_NeverContainTheFormulaRangesOrExpectedValue`);
+per-question time limits are enforced on the server (`CalculatedExamTests.QuestionTimeLimit_LocksTheAnswer_AndAutoAdvances`).
 
 ## Security headers (every response)
 

@@ -35,7 +35,7 @@ internal sealed class AttemptGrader(AttemptQuestionSource source, IGradingServic
                 continue;
             }
 
-            var grade = grading.Grade(question, item.Answer);
+            var grade = grading.Grade(question, item.Answer, item.ExpectedValue);
             if (grade.PendingManual && item.Answer is not null)
             {
                 pendingManual = true;

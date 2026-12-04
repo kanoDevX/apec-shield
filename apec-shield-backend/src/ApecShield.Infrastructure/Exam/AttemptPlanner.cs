@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Questions;
+using ApecShield.Domain.Questions.Calculated;
 using ApecShield.Domain.Questions.Keys;
 using ApecShield.Domain.Tests;
 
@@ -11,7 +12,8 @@ namespace ApecShield.Infrastructure.Exam;
 /// subset of the fixed questions when <c>QuestionsPerAttempt</c> is set, then the random draws of the draw
 /// rules (<see cref="DrawPlanner"/>), shuffled questions and options when enabled.
 /// Ordering questions are always shuffled (their natural order is the answer) and the right column
-/// of a matching question is always shuffled.
+/// of a matching question is always shuffled. Calculated questions get their own variable values (BE11): questions
+/// sharing a <see cref="CalculatedKey.SharedVariableGroup"/> reuse the values of same-named variables.
 /// </summary>
 internal static class AttemptPlanner
 {
@@ -37,8 +39,41 @@ internal static class AttemptPlanner
             RandomNumberGenerator.Shuffle(questions.AsSpan());
         }
 
-        return questions.Select(q => new AttemptQuestionSeed(q.Id, OrderFor(q, test.ShuffleOptions)?.Serialize(), q.BankQuestionVersionId))
+        var groups = new Dictionary<string, Dictionary<string, decimal>>(StringComparer.Ordinal);
+        return questions.Select(q =>
+            {
+                var variant = VariantFor(q, groups);
+                return new AttemptQuestionSeed(q.Id, OrderFor(q, test.ShuffleOptions)?.Serialize(), q.BankQuestionVersionId,
+                    variant?.ValuesJson(), variant?.Expected);
+            })
             .ToList();
+    }
+
+    private static CalculatedVariant? VariantFor(Question question, Dictionary<string, Dictionary<string, decimal>> groups)
+    {
+        if (question.AnswerKey is not CalculatedKey key)
+        {
+            return null;
+        }
+
+        if (key.SharedVariableGroup is null)
+        {
+            return CalculatedSampler.Sample(key, RandomNumberGenerator.GetInt32);
+        }
+
+        if (!groups.TryGetValue(key.SharedVariableGroup, out var shared))
+        {
+            shared = new Dictionary<string, decimal>(StringComparer.Ordinal);
+            groups[key.SharedVariableGroup] = shared;
+        }
+
+        var variant = CalculatedSampler.Sample(key, RandomNumberGenerator.GetInt32, shared);
+        foreach (var (name, value) in variant.Values)
+        {
+            shared.TryAdd(name, value);
+        }
+
+        return variant;
     }
 
     private static OptionOrder? OrderFor(Question question, bool shuffleOptions)

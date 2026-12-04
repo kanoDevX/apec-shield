@@ -1,5 +1,6 @@
 using ApecShield.Domain.Questions;
 using ApecShield.Domain.Questions.Answers;
+using ApecShield.Domain.Questions.Calculated;
 using ApecShield.Domain.Questions.Keys;
 
 namespace ApecShield.Application.Features.Grading;
@@ -10,7 +11,9 @@ namespace ApecShield.Application.Features.Grading;
 /// </summary>
 public sealed class GradingService : IGradingService
 {
-    public QuestionGrade Grade(Question question, QuestionAnswer? answer)
+    public QuestionGrade Grade(Question question, QuestionAnswer? answer) => Grade(question, answer, expectedValue: null);
+
+    public QuestionGrade Grade(Question question, QuestionAnswer? answer, double? expectedValue)
     {
         ArgumentNullException.ThrowIfNull(question);
         if (question.Type == QuestionType.Essay)
@@ -33,12 +36,19 @@ public sealed class GradingService : IGradingService
             FillInTheBlanksAnswer blanks => Blanks(question.AnswerKey as FillInTheBlanksKey, blanks),
             MatchingAnswer matching => Matching(question.AnswerKey as MatchingKey, matching),
             OrderingAnswer ordering => Ordering(question, ordering),
+            CalculatedAnswer calculated => Calculated(question.AnswerKey as CalculatedKey, calculated, expectedValue),
             _ => 0m,
         };
 
         var points = Math.Round(question.Points * share, 2, MidpointRounding.AwayFromZero);
         return new QuestionGrade(points, share == 1m, PendingManual: false);
     }
+
+    /// <summary>Right when the typed number is within the key's tolerance of this attempt's expected value.</summary>
+    private static decimal Calculated(CalculatedKey? key, CalculatedAnswer answer, double? expected) =>
+        key is not null && expected is { } value && CalculatedText.TryParseAnswer(answer.Value, out var given) && key.Accepts(given, value)
+            ? 1m
+            : 0m;
 
     private static decimal SingleChoice(Question question, SingleChoiceAnswer answer) =>
         question.Options.Any(o => o.Id == answer.OptionId && o.IsCorrect) ? 1m : 0m;

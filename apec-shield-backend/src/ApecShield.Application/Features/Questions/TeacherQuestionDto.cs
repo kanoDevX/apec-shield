@@ -25,4 +25,5 @@ public sealed record TeacherQuestionDto(
     decimal? AiConfidence,
     string RowVersion,
     Guid? BankQuestionId = null,
-    int? BankVersionNo = null);
+    int? BankVersionNo = null,
+    int? TimeLimitSeconds = null);

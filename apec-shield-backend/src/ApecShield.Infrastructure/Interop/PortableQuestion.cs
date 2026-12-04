@@ -19,4 +19,5 @@ internal sealed record PortableQuestion(
     IReadOnlyList<string>? Tags = null,
     string? CategoryPath = null,
     PortableImage? Image = null,
-    string? Title = null);
+    string? Title = null,
+    int? TimeLimitSeconds = null);

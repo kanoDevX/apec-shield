@@ -1,6 +1,8 @@
 using ApecShield.Application.Features.Exam;
 using ApecShield.Domain.Attempts;
+using ApecShield.Domain.Common;
 using ApecShield.Domain.Questions;
+using ApecShield.Domain.Questions.Calculated;
 using ApecShield.Domain.Questions.Keys;
 
 namespace ApecShield.Infrastructure.Exam;
@@ -11,7 +13,7 @@ namespace ApecShield.Infrastructure.Exam;
 /// </summary>
 internal sealed class StudentQuestionPresenter(OpaqueIds ids, AnswerTranslator translator)
 {
-    public StudentQuestionDto Present(Attempt attempt, AttemptQuestion item, Question question)
+    public StudentQuestionDto Present(Attempt attempt, AttemptQuestion item, Question question, ContentLanguage language)
     {
         ArgumentNullException.ThrowIfNull(attempt);
         ArgumentNullException.ThrowIfNull(item);
@@ -41,13 +43,30 @@ internal sealed class StudentQuestionPresenter(OpaqueIds ids, AnswerTranslator t
             item.Position,
             attempt.Questions.Count,
             question.Type,
-            question.Text,
+            TextFor(item, question, language),
             question.Points,
             question.ImageFileId,
             question.ImageAltText,
             options,
             targets,
             (question.AnswerKey as EssayKey)?.MaxWords,
-            translator.ToOpaque(attempt.Id, question, item.Answer));
+            translator.ToOpaque(attempt.Id, question, item.Answer),
+            question.AnswerKey switch
+            {
+                NumericKey numeric => numeric.Unit,
+                CalculatedKey calculated => calculated.Unit,
+                _ => null,
+            },
+            item.QuestionDeadlineAt);
+    }
+
+    /// <summary>The text with a calculated question's <c>{name}</c> placeholders replaced by this attempt's values.</summary>
+    public static string TextFor(AttemptQuestion item, Question question, ContentLanguage language)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(question);
+        return question.AnswerKey is CalculatedKey key && item.VariablesJson is not null
+            ? CalculatedText.Substitute(question.Text, key, CalculatedVariant.ParseValues(item.VariablesJson), language)
+            : question.Text;
     }
 }

@@ -40,7 +40,8 @@ internal sealed class QuestionMapper(ImageAccess images, IRichTextSanitizer sani
             request.ImageFileId,
             request.ImageAltText is null ? null : sanitizer.ToPlainText(request.ImageAltText),
             source,
-            source == QuestionSource.AiImport ? request.AiConfidence : null);
+            source == QuestionSource.AiImport ? request.AiConfidence : null,
+            request.TimeLimitSeconds);
     }
 
     public static TeacherQuestionDto ToDto(Question question)
@@ -63,7 +64,8 @@ internal sealed class QuestionMapper(ImageAccess images, IRichTextSanitizer sani
             question.AiConfidence,
             RowVersions.Encode(question.RowVersion),
             question.BankQuestionId,
-            question.BankVersionNo);
+            question.BankVersionNo,
+            question.TimeLimitSeconds);
     }
 
     /// <summary>Choice-based types work without an explicit key.</summary>
@@ -78,6 +80,13 @@ internal sealed class QuestionMapper(ImageAccess images, IRichTextSanitizer sani
                 .ToList(),
         },
         EssayKey { Rubric: not null } essay => essay with { Rubric = sanitizer.Sanitize(essay.Rubric) },
+        CalculatedKey { Variables: not null } calculated => calculated with
+        {
+            Unit = PlainOrNull(calculated.Unit),
+            Variables = calculated.Variables.Select(v => v is null ? v! : v with { Unit = PlainOrNull(v.Unit) }).ToList(),
+        },
         _ => key,
     };
+
+    private string? PlainOrNull(string? text) => string.IsNullOrWhiteSpace(text) ? null : sanitizer.ToPlainText(text).Trim();
 }

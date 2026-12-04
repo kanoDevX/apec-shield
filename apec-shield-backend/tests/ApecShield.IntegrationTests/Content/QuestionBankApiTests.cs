@@ -39,7 +39,7 @@ public sealed class QuestionBankApiTests(ExamApiFixture fixture) : IClassFixture
             <answer fraction="100"><text>true</text></answer>
             <answer fraction="0"><text>false</text></answer>
           </question>
-          <question type="calculated">
+          <question type="calculatedmulti">
             <name><text>Формула</text></name>
             <questiontext format="html"><text>{a} + {b} = ?</text></questiontext>
           </question>
@@ -187,7 +187,7 @@ public sealed class QuestionBankApiTests(ExamApiFixture fixture) : IClassFixture
         var items = preview.GetProperty("items").EnumerateArray().ToList();
         items[0].GetProperty("notes").EnumerateArray().Select(n => n.GetString()).ShouldContain("FEEDBACK_DROPPED");
         items[0].GetProperty("categoryPath").GetString().ShouldBe("Бурение/Скважины");
-        items[2].GetProperty("notes")[0].GetString().ShouldBe("CALCULATED_NOT_SUPPORTED_UNTIL_BE11");
+        items[2].GetProperty("notes")[0].GetString().ShouldBe("CALCULATED_MULTI_NOT_SUPPORTED");
 
         var imported = await ExpectAsync(teacher.PostContentAsync(
             $"/api/v1/bank/import?format=MoodleXml&categoryId={categoryId}&createSubcategories=true", File(MoodleSample, "bank.xml")), HttpStatusCode.OK);

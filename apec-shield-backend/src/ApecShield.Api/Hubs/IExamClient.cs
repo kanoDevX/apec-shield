@@ -10,4 +10,6 @@ public interface IExamClient
     Task Warning(ExamWarningMessage message);
 
     Task ForceSubmit();
+
+    Task QuestionExpired(QuestionExpiredMessage message);
 }

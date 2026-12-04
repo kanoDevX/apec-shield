@@ -12,4 +12,7 @@ public enum QuestionType
     Matching = 6,
     Ordering = 7,
     Essay = 8,
+
+    /// <summary>Parametric: per-attempt variable values, answer computed by a formula (BE11).</summary>
+    Calculated = 9,
 }

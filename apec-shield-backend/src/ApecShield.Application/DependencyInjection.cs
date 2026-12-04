@@ -1,5 +1,6 @@
 using ApecShield.Application.Common.Options;
 using ApecShield.Application.Features.Grading;
+using ApecShield.Application.Features.Questions;
 using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +30,7 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddSingleton<IGradingService, GradingService>();
+        services.AddSingleton<ICalculatedPreviewService, CalculatedPreviewService>();
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
 
         return services;

@@ -11,6 +11,7 @@ internal sealed class QuestionViewer(
     AttemptTimingService timing,
     AttemptQuestionSource source,
     StudentQuestionPresenter presenter,
+    ExamPushes pushes,
     ExamClock clock)
 {
     public async Task<Result<StudentQuestionDto>> GetAsync(Guid attemptId, int position, ExamCaller caller,
@@ -35,7 +36,7 @@ internal sealed class QuestionViewer(
             return ExamErrors.PositionInvalid;
         }
 
-        if (test.NavigationMode == NavigationMode.Linear && !LinearAllows(attempt, item))
+        if (test.NavigationMode == NavigationMode.Linear && !LinearAllows(attempt, item, now))
         {
             return ExamErrors.NavigationNotAllowed;
         }
@@ -46,8 +47,15 @@ internal sealed class QuestionViewer(
             return ExamErrors.PositionInvalid;
         }
 
+        // F06: the question's own clock starts when it is first served (linear navigation only).
+        if (test.NavigationMode == NavigationMode.Linear && question.TimeLimitSeconds is { } limit && item.QuestionDeadlineAt is null)
+        {
+            item.StartQuestionClock(now, limit);
+            pushes.QuestionClockStarted(attempt.Id, item.Position, item.QuestionDeadlineAt!.Value);
+        }
+
         await timing.EnterAsync(attempt, item, now, cancellationToken);
-        return presenter.Present(attempt, item, question);
+        return presenter.Present(attempt, item, question, test.Language);
     }
 
     public async Task<Result<AttemptStateDto>> GetStateAsync(Guid attemptId, ExamCaller caller, CancellationToken cancellationToken)
@@ -74,8 +82,11 @@ internal sealed class QuestionViewer(
             test.AntiCheat.ViolationMode == ViolationMode.WarnThenTerminate ? test.AntiCheat.MaxWarnings : 0);
     }
 
-    /// <summary>Linear mode: stay on the furthest question, or move one forward once it is answered. No going back.</summary>
-    private static bool LinearAllows(Attempt attempt, AttemptQuestion target)
+    /// <summary>
+    /// Linear mode: stay on the furthest question, or move one forward once it is answered or its own time ran out
+    /// (auto-advance, F06). No going back.
+    /// </summary>
+    private static bool LinearAllows(Attempt attempt, AttemptQuestion target, DateTimeOffset now)
     {
         var viewed = attempt.Questions.Where(q => q.FirstViewedAt is not null).ToList();
         if (viewed.Count == 0)
@@ -85,6 +96,7 @@ internal sealed class QuestionViewer(
 
         var furthest = viewed.Max(q => q.Position);
         return target.Position == furthest
-            || (target.Position == furthest + 1 && attempt.QuestionAt(furthest).AnsweredAt is not null);
+            || (target.Position == furthest + 1 && attempt.QuestionAt(furthest) is var current
+                && (current.AnsweredAt is not null || current.IsQuestionTimeOver(now, TimeSpan.Zero)));
     }
 }

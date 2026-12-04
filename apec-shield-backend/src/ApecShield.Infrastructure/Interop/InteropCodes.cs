@@ -14,7 +14,8 @@ internal static class InteropCodes
 
     // Unsupported items
     public const string TypeNotSupported = "TYPE_NOT_SUPPORTED";
-    public const string CalculatedNotSupported = "CALCULATED_NOT_SUPPORTED_UNTIL_BE11";
+    public const string CalculatedMultiNotSupported = "CALCULATED_MULTI_NOT_SUPPORTED";
+    public const string CalculatedTextFormula = "CALCULATED_TEXT_FORMULA_NOT_SUPPORTED";
     public const string NotAQuestion = "NOT_A_QUESTION";
     public const string ParseError = "PARSE_ERROR";
 
@@ -32,4 +33,9 @@ internal static class InteropCodes
     public const string ImagesInOptionsDropped = "IMAGES_IN_OPTIONS_DROPPED";
     public const string UnitsSimplified = "UNITS_SIMPLIFIED";
     public const string TextFormatSimplified = "TEXT_FORMAT_SIMPLIFIED";
+    public const string SharedDatasetAsPrivate = "SHARED_DATASET_AS_PRIVATE";
+    public const string SignificantFiguresAsDecimals = "SIGNIFICANT_FIGURES_AS_DECIMALS";
+    public const string GeometricToleranceAsRelative = "GEOMETRIC_TOLERANCE_AS_RELATIVE";
+    public const string DistributionSimplified = "DISTRIBUTION_SIMPLIFIED";
+    public const string DecimalsLimited = "DECIMALS_LIMITED";
 }

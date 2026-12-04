@@ -67,7 +67,9 @@ internal sealed class TestService(
     public async Task<Result<TestDto>> UpdateAsync(Guid id, SaveTestRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var test = await owned.Tests(includeArchived: false).SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
+        // Questions are loaded so the domain can refuse free navigation while a question has a time limit (F06).
+        var test = await owned.Tests(includeArchived: false).Include(t => t.Questions)
+            .SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
         if (test is null)
         {
             return NotFound;

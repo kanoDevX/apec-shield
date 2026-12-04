@@ -2,7 +2,9 @@ using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.StudentResults;
 using ApecShield.Domain.Attempts;
+using ApecShield.Domain.Common;
 using ApecShield.Domain.Questions;
+using ApecShield.Domain.Questions.Calculated;
 using ApecShield.Domain.Questions.Keys;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Exam;
@@ -59,7 +61,7 @@ internal sealed class StudentResultService(ApecShieldDbContext db, AttemptQuesti
         var questions = await source.LoadAsync(attempt, cancellationToken);
         var review = attempt.Questions.Where(q => questions.ContainsKey(q.QuestionId))
             .OrderBy(q => q.Position)
-            .Select(q => Review(q, questions[q.QuestionId]))
+            .Select(q => Review(q, questions[q.QuestionId], test.Language))
             .ToList();
         return scored with { ReviewAvailable = true, Review = review };
     }
@@ -79,17 +81,20 @@ internal sealed class StudentResultService(ApecShieldDbContext db, AttemptQuesti
         _ => null,
     };
 
-    private static ReviewQuestionDto Review(AttemptQuestion slot, Question question) =>
+    private static ReviewQuestionDto Review(AttemptQuestion slot, Question question, ContentLanguage language) =>
         new(
             slot.Position,
             question.Type,
-            question.Text,
+            StudentQuestionPresenter.TextFor(slot, question, language),
             question.Points,
             slot.PointsAwarded,
             slot.IsCorrect,
             slot.Answer,
-            question.AnswerKey is EssayKey ? null : question.AnswerKey,
+            question.AnswerKey is EssayKey or CalculatedKey ? null : question.AnswerKey,
             question.Options.OrderBy(o => o.OrderIndex).Select(o => new ReviewOptionDto(o.Id, o.Text, o.IsCorrect)).ToList(),
             question.Explanation,
-            slot.TeacherComment);
+            slot.TeacherComment,
+            question.AnswerKey is CalculatedKey key && slot.ExpectedValue is { } expected
+                ? CalculatedText.FormatAnswer(expected, key.AnswerDecimals, language)
+                : null);
 }
