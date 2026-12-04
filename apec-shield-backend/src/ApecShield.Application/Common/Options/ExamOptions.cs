@@ -22,4 +22,26 @@ public sealed class ExamOptions
     /// <summary>Attempts younger than this are not checked by the heartbeat watchdog.</summary>
     [Range(5, 60)]
     public int ConnectionSetupGraceSeconds { get; set; } = 15;
+
+    /// <summary>How often the deadline enforcer and heartbeat watchdog run.</summary>
+    [Range(1, 60)]
+    public int SweepIntervalSeconds { get; set; } = 5;
+
+    /// <summary>Runs the background sweeps. Tests turn it off and call <c>IAttemptSweeper</c> directly.</summary>
+    public bool BackgroundSweepsEnabled { get; set; } = true;
+
+    /// <summary>A repeated start within this window is treated as a double submit, not as a second session.</summary>
+    [Range(0, 30)]
+    public int DuplicateStartWindowSeconds { get; set; } = 5;
+
+    /// <summary>Failed access-code entries allowed per student and test in <see cref="AccessCodeWindowMinutes"/>.</summary>
+    [Range(1, 50)]
+    public int AccessCodeAttempts { get; set; } = 5;
+
+    [Range(1, 120)]
+    public int AccessCodeWindowMinutes { get; set; } = 10;
+
+    /// <summary>Log-only events stored per attempt and type per minute; the rest are counted and summarised.</summary>
+    [Range(1, 1000)]
+    public int LogOnlyEventsPerMinute { get; set; } = 20;
 }

@@ -1,0 +1,15 @@
+using ApecShield.Domain.Attempts;
+
+namespace ApecShield.Application.Features.Exam;
+
+/// <summary>Server → exam client pushes (implemented by the SignalR exam hub).</summary>
+public interface IExamNotifier
+{
+    Task AttemptTerminatedAsync(Guid attemptId, AttemptStatus status, string code, CancellationToken cancellationToken);
+
+    Task WarningAsync(Guid attemptId, ViolationType type, int warningsLeft, CancellationToken cancellationToken);
+
+    Task TimeAdjustedAsync(Guid attemptId, DateTimeOffset deadlineAt, CancellationToken cancellationToken);
+
+    Task ForceSubmitAsync(Guid attemptId, CancellationToken cancellationToken);
+}

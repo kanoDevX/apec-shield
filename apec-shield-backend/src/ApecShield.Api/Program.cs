@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using ApecShield.Api.Endpoints;
 using ApecShield.Api.ErrorHandling;
 using ApecShield.Api.Health;
+using ApecShield.Api.Hubs;
 using ApecShield.Api.Logging;
 using ApecShield.Api.Security;
 using ApecShield.Application;
@@ -46,6 +47,7 @@ builder.Services.AddApecAuthentication();
 builder.Services.AddApecAntiforgery();
 builder.Services.AddApecRateLimiting(builder.Configuration);
 builder.Services.AddSingleton<ClientContextFactory>();
+builder.Services.AddApecRealtime();
 
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("sqlserver", tags: [HealthEndpoints.ReadyTag]);
@@ -90,6 +92,7 @@ app.UseAuthorization();
 
 app.MapApecHealthChecks();
 app.MapApiV1();
+app.MapApecHubs();
 
 if (app.Environment.IsDevelopment())
 {

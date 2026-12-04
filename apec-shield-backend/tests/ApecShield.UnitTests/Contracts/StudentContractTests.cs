@@ -12,6 +12,9 @@ public sealed class StudentContractTests
     private static readonly string[] ForbiddenNames =
         ["IsCorrect", "AnswerKey", "Accepted", "CorrectAnswer", "Correct", "Rubric", "Tolerance", "Key", "Pairs"];
 
+    /// <summary>Names that match a forbidden word but are not answer data (anti-cheat settings shown before the start).</summary>
+    private static readonly string[] Allowed = ["ExamRulesDto.BlurToleranceMs"];
+
     [Fact]
     public void StudentDtos_HaveNoAnswerKeyMembers()
     {
@@ -24,6 +27,8 @@ public sealed class StudentContractTests
             .SelectMany(t => Walk(t, []))
             .Where(p => ForbiddenNames.Any(n => p.Name.Contains(n, StringComparison.OrdinalIgnoreCase)))
             .Select(p => $"{p.DeclaringType!.Name}.{p.Name}")
+            .Where(name => !Allowed.Contains(name, StringComparer.Ordinal))
+            .Distinct(StringComparer.Ordinal)
             .ToList();
 
         offending.ShouldBeEmpty();

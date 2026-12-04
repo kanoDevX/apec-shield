@@ -1,0 +1,44 @@
+using ApecShield.Api.Endpoints.Filters;
+using ApecShield.Api.ErrorHandling;
+using ApecShield.Api.Security;
+using ApecShield.Application.Features.Exam;
+
+namespace ApecShield.Api.Endpoints.Exam;
+
+/// <summary>Student area <c>/api/v1/me</c>: assigned modules and tests, start / resume of attempts.</summary>
+internal static class StudentEndpoints
+{
+    public static RouteGroupBuilder MapStudentEndpoints(this RouteGroupBuilder v1)
+    {
+        var me = v1.MapGroup("/me").RequireAuthorization(AuthPolicies.StudentOnly).WithTags("Student");
+
+        me.MapGet("/modules", async (HttpContext http, IStudentTestCatalog catalog, CancellationToken ct) =>
+            TypedResults.Ok(await catalog.ListModulesAsync(http.User.RequiredUserId(), ct)));
+
+        me.MapGet("/tests", async (Guid? moduleId, HttpContext http, IStudentTestCatalog catalog, CancellationToken ct) =>
+            TypedResults.Ok(await catalog.ListTestsAsync(http.User.RequiredUserId(), moduleId, ct)));
+
+        me.MapGet("/tests/{id:guid}", async (Guid id, HttpContext http, IStudentTestCatalog catalog, CancellationToken ct) =>
+            (await catalog.GetTestAsync(http.User.RequiredUserId(), id, ct)).ToHttp());
+
+        me.MapPost("/tests/{testId:guid}/attempts", StartAsync)
+            .Validate<StartAttemptRequest>()
+            .AddEndpointFilter<ServerTimeFilter>();
+
+        me.MapExamAttemptEndpoints();
+        return me;
+    }
+
+    private static async Task<IResult> StartAsync(Guid testId, StartAttemptRequest request, HttpContext http,
+        ExamCallerFactory callers, IExamService exam, CancellationToken ct)
+    {
+        var result = await exam.StartAsync(testId, request, callers.Create(http, token: null), ct);
+        if (!result.IsSuccess)
+        {
+            return result.Error.ToProblem();
+        }
+
+        ExamCookie.Write(http.Response, result.Value.Ticket);
+        return TypedResults.Ok(result.Value.Session);
+    }
+}

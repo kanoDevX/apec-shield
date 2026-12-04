@@ -44,4 +44,13 @@ public static class AuditActions
     public const string TestDuplicated = "TEST_DUPLICATED";
     public const string QuestionsImported = "QUESTIONS_IMPORTED";
     public const string FileUploaded = "FILE_UPLOADED";
+
+    // Exam engine
+    public const string AttemptStarted = "ATTEMPT_STARTED";
+    public const string AttemptResumed = "ATTEMPT_RESUMED";
+    public const string AttemptSubmitted = "ATTEMPT_SUBMITTED";
+    public const string AttemptAutoSubmitted = "ATTEMPT_AUTO_SUBMITTED";
+    public const string AttemptTerminated = "ATTEMPT_TERMINATED";
+    public const string AttemptConnectionLost = "ATTEMPT_CONNECTION_LOST";
+    public const string AttemptWarningIssued = "ATTEMPT_WARNING_ISSUED";
 }

@@ -3,7 +3,9 @@ using ApecShield.Infrastructure.Identity;
 using ApecShield.Infrastructure.Identity.Mfa;
 using ApecShield.IntegrationTests.Infrastructure;
 using ApecShield.IntegrationTests.Persistence;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ApecShield.IntegrationTests.Auth;
@@ -22,7 +24,7 @@ public class AuthApiFixture : IAsyncLifetime
     public virtual async ValueTask InitializeAsync()
     {
         await _database.InitializeAsync();
-        Factory = new HostFactory(_database.ConnectionString);
+        Factory = CreateFactory(_database.ConnectionString);
     }
 
     public virtual async ValueTask DisposeAsync()
@@ -31,6 +33,9 @@ public class AuthApiFixture : IAsyncLifetime
         await _database.DisposeAsync();
         GC.SuppressFinalize(this);
     }
+
+    /// <summary>Creates the API host; override to add settings or replace services.</summary>
+    protected virtual HostFactory CreateFactory(string connectionString) => new(connectionString);
 
     public Task<ApiClient> NewClientAsync() => ApiClient.CreateAsync(Factory);
 
@@ -109,7 +114,10 @@ public class AuthApiFixture : IAsyncLifetime
     public static string CurrentCode(string sharedKey) =>
         Totp.Compute(Base32.Decode(sharedKey), Totp.StepAt(DateTimeOffset.UtcNow));
 
-    public sealed class HostFactory(string connectionString) : ApecShieldApiFactory
+    public sealed class HostFactory(
+        string connectionString,
+        IReadOnlyDictionary<string, string?>? extraSettings = null,
+        Action<IServiceCollection>? configureServices = null) : ApecShieldApiFactory
     {
         protected override IDictionary<string, string?> TestSettings
         {
@@ -117,7 +125,21 @@ public class AuthApiFixture : IAsyncLifetime
             {
                 var settings = base.TestSettings;
                 settings["ConnectionStrings:ApecShield"] = connectionString;
+                foreach (var (key, value) in extraSettings ?? new Dictionary<string, string?>(StringComparer.Ordinal))
+                {
+                    settings[key] = value;
+                }
+
                 return settings;
+            }
+        }
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            base.ConfigureWebHost(builder);
+            if (configureServices is not null)
+            {
+                builder.ConfigureTestServices(configureServices);
             }
         }
     }

@@ -49,6 +49,17 @@ created by the bootstrap flow (backend prompt 03).
 - First start: `GET /api/v1/setup/status` → `POST /api/v1/setup/admin` with the bootstrap secret.
   After that the endpoint is 404 forever; a filtered unique index allows only one Admin.
 
+## Exam engine (summary)
+- The server is the only authority for time, state and violations. Student API: `/api/v1/me/*`;
+  exam session cookie `as_exam` (HttpOnly, `Path=/`) is required by every exam call and by the hub.
+- Questions are served one at a time with per-attempt opaque option ids; keys never leave the server.
+- Time per question = sum of server-side visits; every exam response carries `X-Server-Time`.
+- SignalR hub `/hubs/exam`: one connection per attempt (a second tab = `MultipleSessions`), heartbeats
+  every 5 s cross-checked against reported events.
+- Background sweep (every `Exam:SweepIntervalSeconds`): auto-submit after deadline + 5 s grace,
+  `TerminatedConnectionLost` after the test's heartbeat timeout. Safe with several instances
+  (row lock per attempt).
+
 ## Tests
 ```powershell
 dotnet test --solution apec-shield-backend.slnx

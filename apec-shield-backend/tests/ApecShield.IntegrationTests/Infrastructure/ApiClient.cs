@@ -41,6 +41,9 @@ public sealed class ApiClient : IDisposable
     public Task<HttpResponseMessage> PostAsync(string url, object? body = null) =>
         SendAsync(new HttpRequestMessage(HttpMethod.Post, url) { Content = body is null ? null : JsonContent.Create(body) });
 
+    public Task<HttpResponseMessage> PutAsync(string url, object body) =>
+        SendAsync(new HttpRequestMessage(HttpMethod.Put, url) { Content = JsonContent.Create(body) });
+
     public Task<HttpResponseMessage> PatchAsync(string url, object body) =>
         SendAsync(new HttpRequestMessage(HttpMethod.Patch, url) { Content = JsonContent.Create(body) });
 

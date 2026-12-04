@@ -1,0 +1,77 @@
+using ApecShield.Application.Common.Results;
+using ApecShield.Application.Features.Exam;
+using ApecShield.Domain.Attempts;
+using ApecShield.Infrastructure.Persistence;
+
+namespace ApecShield.Infrastructure.Exam;
+
+/// <summary>
+/// Façade of the exam engine: every state-changing call runs in one transaction holding the attempt's
+/// row lock (start: an application lock on test + student), saves once, and sends real-time pushes
+/// only after the commit.
+/// </summary>
+internal sealed class ExamService(
+    ApecShieldDbContext db,
+    AttemptStarter starter,
+    QuestionViewer viewer,
+    AnswerRecorder recorder,
+    ExamEvents events,
+    ExamPushes pushes) : IExamService
+{
+    public Task<Result<AttemptStarted>> StartAsync(Guid testId, StartAttemptRequest request, ExamCaller caller,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(caller);
+        return InTransactionAsync(ct => starter.StartAsync(testId, request, caller, ct), cancellationToken);
+    }
+
+    public Task<Result<AttemptStateDto>> GetStateAsync(Guid attemptId, ExamCaller caller, CancellationToken cancellationToken) =>
+        viewer.GetStateAsync(attemptId, caller, cancellationToken);
+
+    public Task<Result<StudentQuestionDto>> GetQuestionAsync(Guid attemptId, int position, ExamCaller caller,
+        CancellationToken cancellationToken) =>
+        LockedAsync(attemptId, ct => viewer.GetAsync(attemptId, position, caller, ct), cancellationToken);
+
+    public Task<Result<SaveAnswerResultDto>> SaveAnswerAsync(Guid attemptId, int position, SaveAnswerRequest request,
+        ExamCaller caller, CancellationToken cancellationToken) =>
+        LockedAsync(attemptId, ct => recorder.SaveAsync(attemptId, position, request, caller, ct), cancellationToken);
+
+    public Task<Result<SubmitResultDto>> SubmitAsync(Guid attemptId, ExamCaller caller, CancellationToken cancellationToken) =>
+        LockedAsync(attemptId, ct => events.SubmitAsync(attemptId, caller, ct), cancellationToken);
+
+    public Task<Result<ViolationOutcomeDto>> ReportViolationAsync(Guid attemptId, ReportViolationRequest request,
+        ExamCaller caller, CancellationToken cancellationToken) =>
+        LockedAsync(attemptId, ct => events.ReportAsync(attemptId, request, caller, ct), cancellationToken);
+
+    public Task<Result<ViolationOutcomeDto>> RecordServerViolationAsync(Guid attemptId, ViolationType type, object? details,
+        ExamCaller caller, CancellationToken cancellationToken) =>
+        LockedAsync(attemptId, ct => events.RecordServerAsync(attemptId, type, details, caller, ct), cancellationToken);
+
+    public Task<Result<ExamConnectionInfo>> VerifyConnectionAsync(Guid attemptId, ExamCaller caller,
+        CancellationToken cancellationToken) =>
+        events.VerifyConnectionAsync(attemptId, caller, cancellationToken);
+
+    public Task PersistHeartbeatAsync(Guid attemptId, DateTimeOffset at, CancellationToken cancellationToken) =>
+        events.PersistHeartbeatAsync(attemptId, at, cancellationToken);
+
+    private Task<T> LockedAsync<T>(Guid attemptId, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken) =>
+        InTransactionAsync(async ct =>
+        {
+            await ExamTransactions.LockAttemptAsync(db, attemptId, ct);
+            return await work(ct);
+        }, cancellationToken);
+
+    private async Task<T> InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken)
+    {
+        var result = await ExamTransactions.RunAsync(db, async ct =>
+        {
+            pushes.Reset();
+            var value = await work(ct);
+            await db.SaveChangesAsync(ct);
+            return value;
+        }, cancellationToken);
+        await pushes.FlushAsync(cancellationToken);
+        return result;
+    }
+}

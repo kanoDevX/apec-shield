@@ -13,10 +13,18 @@ internal static class AuthenticationSetup
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-            .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
+            .Configure<IOptions<JwtOptions>, TimeProvider>((bearer, jwt, time) =>
             {
                 bearer.MapInboundClaims = false; // keep short JWT claim names (sub, role, amr, ...)
-                bearer.TokenValidationParameters = JwtKeys.ValidationParameters(jwt.Value);
+                var parameters = JwtKeys.ValidationParameters(jwt.Value);
+                // Tokens are issued with the application's TimeProvider; validate their lifetime with the same clock.
+                parameters.LifetimeValidator = (notBefore, expires, _, validation) =>
+                {
+                    var now = time.GetUtcNow().UtcDateTime;
+                    return (notBefore is null || notBefore.Value <= now + validation.ClockSkew)
+                        && (expires is null || expires.Value >= now - validation.ClockSkew);
+                };
+                bearer.TokenValidationParameters = parameters;
                 bearer.Events = new JwtBearerEvents
                 {
                     // Tokens are never accepted from the Authorization header or the query string:

@@ -14,6 +14,8 @@ using ApecShield.Application.Features.Questions;
 using ApecShield.Application.Features.Tests;
 using ApecShield.Infrastructure.Admin;
 using ApecShield.Infrastructure.Content;
+using ApecShield.Application.Features.Exam;
+using ApecShield.Infrastructure.Exam;
 using ApecShield.Infrastructure.Files;
 using ApecShield.Infrastructure.Admin.BulkImport;
 using ApecShield.Infrastructure.Auditing;
@@ -77,6 +79,7 @@ public static class DependencyInjection
         services.AddAuthServices();
         services.AddAdminServices();
         services.AddContentServices();
+        services.AddExamServices();
 
         return services;
     }
@@ -120,6 +123,38 @@ public static class DependencyInjection
         services.AddScoped<ITestService, TestService>();
         services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IQuestionImageService, QuestionImageService>();
+    }
+
+    private static void AddExamServices(this IServiceCollection services)
+    {
+        services.AddSingleton<OpaqueIds>();
+        services.AddSingleton<AnswerTranslator>();
+        services.AddSingleton<StudentQuestionPresenter>();
+        services.AddSingleton<LogOnlyEventLimiter>();
+        services.AddSingleton<AccessCodeThrottle>();
+        services.AddSingleton<ServerSignals>();
+        services.AddSingleton<ExamClock>();
+        // Replaced by the API host (SignalR hub and its connection registry).
+        services.TryAddSingleton<IExamNotifier, NullExamNotifier>();
+        services.TryAddSingleton<IHeartbeatTracker, NullHeartbeatTracker>();
+        services.TryAddScoped<IAttemptAnalysisScheduler, LoggingAttemptAnalysisScheduler>();
+
+        services.AddScoped<ExamPushes>();
+        services.AddScoped<ExamSessionGate>();
+        services.AddScoped<AttemptQuestionSource>();
+        services.AddScoped<AttemptTimingService>();
+        services.AddScoped<AttemptGrader>();
+        services.AddScoped<AttemptFinalizer>();
+        services.AddScoped<IViolationPolicy, ViolationPolicy>();
+        services.AddScoped<AttemptStarter>();
+        services.AddScoped<QuestionViewer>();
+        services.AddScoped<AnswerRecorder>();
+        services.AddScoped<ExamEvents>();
+        services.AddScoped<IExamService, ExamService>();
+        services.AddScoped<IStudentTestCatalog, StudentTestCatalog>();
+        services.AddScoped<AttemptSweepWorker>();
+        services.AddSingleton<IAttemptSweeper, AttemptSweeper>();
+        services.AddHostedService<ExamSweepService>();
     }
 
     private static void AddPersistence(this IServiceCollection services, IConfiguration configuration)

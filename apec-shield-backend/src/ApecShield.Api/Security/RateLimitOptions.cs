@@ -22,4 +22,8 @@ internal sealed class RateLimitOptions
     /// <summary>General API budget per user (or per IP when anonymous).</summary>
     [Range(1, 1_000_000)]
     public int Api { get; set; } = 120;
+
+    /// <summary>Answer auto-saves per student.</summary>
+    [Range(1, 100_000)]
+    public int ExamAnswers { get; set; } = 60;
 }
