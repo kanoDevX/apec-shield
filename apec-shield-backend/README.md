@@ -127,9 +127,27 @@ packages, runs all tests, checks the publish output for source maps/PDBs and sca
 ```powershell
 dotnet test --solution apec-shield-backend.slnx
 ```
-Tests run on Microsoft.Testing.Platform (xUnit v3). Integration tests create a throw-away
-database per test class on LocalDB (or on the server in `APECSHIELD_TEST_SQL`, e.g. a Docker
-container in CI) and drop it afterwards.
+Tests run on Microsoft.Testing.Platform (xUnit v3, Shouldly, NSubstitute). Integration tests create a throw-away
+database per test class and drop it afterwards, on the first of:
+- a **Testcontainers** SQL Server 2022 container when `APECSHIELD_TEST_CONTAINERS=1` (CI; needs Docker),
+- the server in `APECSHIELD_TEST_SQL`,
+- LocalDB.
+
+- `Scenario/ExamScenarioTests` is the end-to-end exam day: admin bootstrap → teacher with temporary password and
+  TOTP → group of 30 students → module and a 10-question test of 8 types → 30 concurrent students over HTTP + SignalR
+  (3 switch the tab, 1 loses the connection) → restore and resume → statistics and export.
+- Coverage (coverlet, target ≥ 80 % for Application and Domain, enforced in CI on unit + integration merged):
+  ```powershell
+  dotnet test --solution apec-shield-backend.slnx -- --coverlet --coverlet-output-format cobertura --results-directory ./TestResults/coverage
+  py tests/coverage/check_coverage.py --min 80 --assembly ApecShield.Application --assembly ApecShield.Domain "TestResults/coverage/*.xml"
+  ```
+- Load sanity (k6, 300 attempts, p95 answer save < 200 ms): [tests/load/README.md](tests/load/README.md).
+
+## Deployment
+Docker image `src/ApecShield.Api/Dockerfile` (chiseled, non-root, read-only root file system, `HEALTHCHECK` via
+`--health-check`) and the compose stack `../deploy/docker-compose.yml` (nginx with TLS as the only published port;
+SQL Server and the AI service on internal networks; migrations as a separate `migrator` job with `apec_migrator`).
+First run, backups, retention, key rotation, exam outages and monitoring: [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Conventions
 See `../ENGINEERING_STANDARDS.md`. Highlights: warnings are errors, analyzers (NetAnalyzers,

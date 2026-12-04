@@ -117,7 +117,7 @@ public sealed class ExamApiFixture : AuthApiFixture
     }
 
     /// <summary>Signs a callback body like the AI service does (independent implementation of spec §12.1).</summary>
-    public SignedCallback SignCallback(object body, long? timestamp = null, string keyId = "ai-1")
+    public SignedCallback SignCallback(object body, long? timestamp = null, string keyId = "ai-1", string? secret = null)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(body);
         var unix = timestamp ?? Time.GetUtcNow().ToUnixTimeSeconds();
@@ -125,7 +125,7 @@ public sealed class ExamApiFixture : AuthApiFixture
         var canonical = string.Join('.', unix.ToString(CultureInfo.InvariantCulture), nonce, "POST", "/api/v1/internal/ai/callbacks",
             Convert.ToHexStringLower(SHA256.HashData(bytes)));
         var signature = "v1=" + Convert.ToHexStringLower(
-            HMACSHA256.HashData(Encoding.UTF8.GetBytes(Factory.AiCallbackSecret), Encoding.UTF8.GetBytes(canonical)));
+            HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret ?? Factory.AiCallbackSecret), Encoding.UTF8.GetBytes(canonical)));
         return new SignedCallback(bytes, keyId, unix, nonce, signature);
     }
 

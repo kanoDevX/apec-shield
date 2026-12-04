@@ -15,7 +15,7 @@ namespace ApecShield.Api.Endpoints.Ai;
 /// <summary>
 /// Authenticates AI service callbacks (spec §12.1, webhook #17). In order: optional source-network allow-list,
 /// body ≤ 2 MB (read once and kept for the handler), known key id, timestamp within ±300 s, signature over the exact
-/// bytes (constant-time compare), and a nonce not seen in the last 10 minutes (recorded only after the signature
+/// bytes (constant-time compare; during a rotation the previous key id and secret are accepted too), and a nonce not seen in the last 10 minutes (recorded only after the signature
 /// matched). Every authentication failure answers the same <c>401 AI_SIGNATURE_INVALID</c>; the reason is logged.
 /// </summary>
 internal sealed partial class HmacValidationFilter(
@@ -76,9 +76,8 @@ internal sealed partial class HmacValidationFilter(
     /// <returns>Why the request is rejected, or <c>null</c> when it is authentic and fresh.</returns>
     private string? Verify(HttpRequest request, byte[] body)
     {
-        var settings = options.Value;
         var headers = request.Headers;
-        if (!string.Equals(headers[HmacSignature.KeyIdHeader], settings.CallbackKeyId, StringComparison.Ordinal))
+        if (SecretFor(headers[HmacSignature.KeyIdHeader].ToString()) is not { } secret)
         {
             return "key id";
         }
@@ -95,7 +94,7 @@ internal sealed partial class HmacValidationFilter(
             return "nonce format";
         }
 
-        var expected = HmacSignature.Compute(Encoding.UTF8.GetBytes(settings.CallbackSecret), timestamp, nonce,
+        var expected = HmacSignature.Compute(Encoding.UTF8.GetBytes(secret), timestamp, nonce,
             request.Method, request.Path.Value ?? string.Empty, body);
         if (!HmacSignature.Matches(expected, headers[HmacSignature.SignatureHeader]))
         {
@@ -103,6 +102,21 @@ internal sealed partial class HmacValidationFilter(
         }
 
         return TryRecordNonce(nonce) ? null : "replayed nonce";
+    }
+
+    /// <summary>The callback secret of a key id: the current one, or the previous one during a rotation window.</summary>
+    private string? SecretFor(string keyId)
+    {
+        var settings = options.Value;
+        if (string.Equals(keyId, settings.CallbackKeyId, StringComparison.Ordinal))
+        {
+            return settings.CallbackSecret;
+        }
+
+        return !string.IsNullOrEmpty(settings.PreviousCallbackKeyId)
+               && string.Equals(keyId, settings.PreviousCallbackKeyId, StringComparison.Ordinal)
+            ? settings.PreviousCallbackSecret
+            : null;
     }
 
     private bool TryRecordNonce(string nonce)

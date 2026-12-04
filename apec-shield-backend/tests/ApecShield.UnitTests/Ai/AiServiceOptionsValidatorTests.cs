@@ -46,6 +46,34 @@ public sealed class AiServiceOptionsValidatorTests
     }
 
     [Fact]
+    public void PreviousCallbackKey_IsValidatedLikeTheCurrentOne()
+    {
+        var rotation = AiTestData.Options();
+        rotation.PreviousCallbackKeyId = "ai-0";
+        rotation.PreviousCallbackSecret = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+        _validator.Validate(null, rotation).Succeeded.ShouldBeTrue();
+
+        var idOnly = AiTestData.Options();
+        idOnly.PreviousCallbackKeyId = "ai-0";
+        var sameId = AiTestData.Options();
+        sameId.PreviousCallbackKeyId = sameId.CallbackKeyId;
+        sameId.PreviousCallbackSecret = rotation.PreviousCallbackSecret;
+        var weak = AiTestData.Options();
+        weak.PreviousCallbackKeyId = "ai-0";
+        weak.PreviousCallbackSecret = "short";
+        var inbound = AiTestData.Options();
+        inbound.PreviousCallbackKeyId = "ai-0";
+        inbound.PreviousCallbackSecret = inbound.InboundSecret;
+
+        foreach (var options in new[] { idOnly, sameId, weak, inbound })
+        {
+            var result = _validator.Validate(null, options);
+            result.Failed.ShouldBeTrue();
+            result.FailureMessage.ShouldNotContain(options.InboundSecret);
+        }
+    }
+
+    [Fact]
     public void InvalidCallbackNetwork_Fails()
     {
         var options = AiTestData.Options();

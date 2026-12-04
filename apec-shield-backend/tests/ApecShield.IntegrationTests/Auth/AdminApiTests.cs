@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.IntegrationTests.Auth;
 
 /// <summary>Admin panel API: accounts, the single-Admin guarantee, bulk import and the audit log.</summary>
+[Collection(SerialTestGroup.Name)]
 public sealed class AdminApiTests(AdminApiFixture fixture) : IClassFixture<AdminApiFixture>
 {
     private ApiClient Admin => fixture.Admin;

@@ -113,6 +113,9 @@ public sealed partial class AiApiTests(ExamApiFixture fixture) : IClassFixture<E
         await ShouldBeUnauthorizedAsync(valid.WithSignature(valid.Signature[..^2] + "00"));
         await ShouldBeUnauthorizedAsync(fixture.SignCallback(body, timestamp: fixture.Time.GetUtcNow().AddSeconds(-301).ToUnixTimeSeconds()));
         await ShouldBeUnauthorizedAsync(fixture.SignCallback(body, keyId: "ai-2"));
+        // Rotation window: the previous key id is accepted only with the previous secret, never with the current one.
+        await ShouldBeUnauthorizedAsync(fixture.SignCallback(body, keyId: "ai-0"));
+        await ShouldBeUnauthorizedAsync(fixture.SignCallback(body, keyId: "ai-1", secret: fixture.Factory.AiPreviousCallbackSecret));
 
         using (var accepted = await fixture.SendCallbackAsync(valid))
         {
@@ -121,6 +124,12 @@ public sealed partial class AiApiTests(ExamApiFixture fixture) : IClassFixture<E
         }
 
         await ShouldBeUnauthorizedAsync(valid); // replayed nonce
+        using (var previousKey = await fixture.SendCallbackAsync(
+                   fixture.SignCallback(body, keyId: "ai-0", secret: fixture.Factory.AiPreviousCallbackSecret)))
+        {
+            previousKey.StatusCode.ShouldBe(HttpStatusCode.OK, "the previous key is valid during the rotation window");
+        }
+
         using (var again = await fixture.SendCallbackAsync(fixture.SignCallback(body)))
         {
             again.StatusCode.ShouldBe(HttpStatusCode.OK);

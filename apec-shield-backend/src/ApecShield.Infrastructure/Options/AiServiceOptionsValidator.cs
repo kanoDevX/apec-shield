@@ -24,6 +24,7 @@ internal sealed class AiServiceOptionsValidator : IValidateOptions<AiServiceOpti
             failures.Add("AI_INBOUND_SECRET and API_CALLBACK_SECRET must be different secrets.");
         }
 
+        CheckPreviousCallbackKey(options, failures);
         foreach (var network in options.CallbackAllowedNetworks)
         {
             if (!IPNetwork.TryParse(network, out _))
@@ -50,6 +51,33 @@ internal sealed class AiServiceOptionsValidator : IValidateOptions<AiServiceOpti
         if (!options.AllowedHosts.Any(h => string.Equals(h, uri.Host, StringComparison.OrdinalIgnoreCase)))
         {
             failures.Add("AiService:BaseUrl host is not listed in AiService:AllowedHosts.");
+        }
+    }
+
+    private static void CheckPreviousCallbackKey(AiServiceOptions options, List<string> failures)
+    {
+        var hasId = !string.IsNullOrEmpty(options.PreviousCallbackKeyId);
+        var hasSecret = !string.IsNullOrEmpty(options.PreviousCallbackSecret);
+        if (hasId != hasSecret)
+        {
+            failures.Add("AiService:PreviousCallbackKeyId and AiService:PreviousCallbackSecret are set together or not at all.");
+            return;
+        }
+
+        if (!hasId)
+        {
+            return;
+        }
+
+        CheckSecret(options.PreviousCallbackSecret!, "AiService:PreviousCallbackSecret (API_CALLBACK_SECRET_PREVIOUS)", failures);
+        if (string.Equals(options.PreviousCallbackKeyId, options.CallbackKeyId, StringComparison.Ordinal))
+        {
+            failures.Add("AiService:PreviousCallbackKeyId must differ from AiService:CallbackKeyId.");
+        }
+
+        if (string.Equals(options.PreviousCallbackSecret, options.InboundSecret, StringComparison.Ordinal))
+        {
+            failures.Add("API_CALLBACK_SECRET_PREVIOUS must differ from AI_INBOUND_SECRET.");
         }
     }
 

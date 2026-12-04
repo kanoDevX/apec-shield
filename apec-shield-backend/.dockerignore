@@ -1,0 +1,16 @@
+# Build context of src/ApecShield.Api/Dockerfile: only what the build needs, never secrets or local artefacts.
+**/bin/
+**/obj/
+**/TestResults/
+**/.vs/
+**/*.user
+**/appsettings.*.local.json
+**/secrets.json
+**/*.pfx
+**/*.pem
+**/*.key
+**/.env
+**/.env.*
+tests/
+docs/
+.git/

@@ -20,6 +20,9 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
     /// <summary>AI → API callback secret of this host (tests sign callbacks with it).</summary>
     public string AiCallbackSecret { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
+    /// <summary>Previous AI → API callback secret (key id <c>ai-0</c>), accepted during a rotation window.</summary>
+    public string AiPreviousCallbackSecret { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+
     /// <summary>Uploaded files of this host; deleted when the host is disposed.</summary>
     public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "apec-shield-tests", Guid.NewGuid().ToString("N"));
 
@@ -38,10 +41,13 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
         ["AiService:AllowedHosts:0"] = "ai-service.test",
         ["AiService:InboundSecret"] = AiInboundSecret,
         ["AiService:CallbackSecret"] = AiCallbackSecret,
+        ["AiService:PreviousCallbackKeyId"] = "ai-0",
+        ["AiService:PreviousCallbackSecret"] = AiPreviousCallbackSecret,
         ["AiService:PseudonymPepper"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)),
         // Tests drive dispatch and maintenance themselves; the AI service is an in-memory stub.
         ["AiService:BackgroundEnabled"] = "false",
         ["AiService:HttpRetryBaseDelayMilliseconds"] = "0",
+        ["Retention:BackgroundEnabled"] = "false",
         // All test requests share one client address; the per-user login throttle (5/min) stays active.
         ["RateLimits:LoginPerIp"] = "10000",
         ["RateLimits:Api"] = "100000",

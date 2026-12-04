@@ -13,6 +13,12 @@ using ApecShield.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
 
+// Container HEALTHCHECK mode: probe /health/live and exit, without building the host.
+if (HealthProbe.IsRequested(args))
+{
+    return await HealthProbe.RunAsync();
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------------------------------------
@@ -116,6 +122,7 @@ if (File.Exists(Path.Combine(app.Environment.WebRootPath ?? "wwwroot", "index.ht
 await app.Services.InitializeDatabaseAsync();
 
 await app.RunAsync();
+return 0;
 
 /// <summary>Entry point; public for <c>WebApplicationFactory</c> in integration tests.</summary>
 public partial class Program

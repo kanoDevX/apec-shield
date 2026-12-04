@@ -1,0 +1,182 @@
+# APEC Shield — single-host production stack (backend prompt 09 §2).
+#
+#   cp .env.example .env          # fill in every value (see docs/OPERATIONS.md in the backend)
+#   docker compose up -d --build
+#
+# Only nginx publishes a port (443). SQL Server, the API and the AI service sit on internal networks without
+# published ports; the AI service alone may reach the internet (OpenRouter). Start order:
+# sqlserver → db-init (logins, roles) → migrator (EF bundle as apec_migrator) → db-permissions → api → nginx.
+name: apec-shield
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  sqlserver:
+    image: ${SQLSERVER_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: ${MSSQL_PID:-Express}
+      MSSQL_SA_PASSWORD: ${SQL_SA_PASSWORD:?set SQL_SA_PASSWORD in .env}
+    volumes:
+      - sqldata:/var/opt/mssql
+      - ${BACKUP_DIR:-./backups}:/var/opt/mssql/backup
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  # Idempotent: database, logins apec_app / apec_migrator and their roles (deploy/sql/01_*.sql).
+  # sqlcmd takes the $(…) scripting variables and the password from the environment, never from the command line.
+  db-init:
+    image: ${SQLSERVER_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "sqlserver", "-U", "sa", "-b", "-i", "/sql/01_logins_and_roles.sql"]
+    environment:
+      SQLCMDPASSWORD: ${SQL_SA_PASSWORD}
+      DatabaseName: ${DB_NAME:-ApecShield}
+      AppPassword: ${SQL_APP_PASSWORD:?set SQL_APP_PASSWORD in .env}
+      MigratorPassword: ${SQL_MIGRATOR_PASSWORD:?set SQL_MIGRATOR_PASSWORD in .env}
+    volumes: ["./sql:/sql:ro"]
+    networks: [data]
+    depends_on:
+      sqlserver: { condition: service_healthy }
+    restart: "no"
+
+  # EF Core migrations bundle; the running API never migrates in production.
+  migrator:
+    build:
+      context: ../apec-shield-backend
+      dockerfile: src/ApecShield.Api/Dockerfile
+      target: migrator
+    image: ${IMAGE_PREFIX:-apec-shield}-migrator:${APP_VERSION:-local}
+    <<: *hardening
+    tmpfs: ["/tmp:size=128m"]         # the single-file bundle extracts itself here
+    environment:
+      DOTNET_BUNDLE_EXTRACT_BASE_DIR: /tmp
+      APECSHIELD_MIGRATIONS_CONNECTION: "Server=sqlserver;Database=${DB_NAME:-ApecShield};User Id=apec_migrator;Password=${SQL_MIGRATOR_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+    networks: [data]
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    restart: "no"
+
+  # Object-level permissions that need the migrated schema (deploy/sql/02_*.sql).
+  db-permissions:
+    image: ${SQLSERVER_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "sqlserver", "-U", "sa", "-b", "-i", "/sql/02_post_migration_permissions.sql"]
+    environment:
+      SQLCMDPASSWORD: ${SQL_SA_PASSWORD}
+      DatabaseName: ${DB_NAME:-ApecShield}
+    volumes: ["./sql:/sql:ro"]
+    networks: [data]
+    depends_on:
+      migrator: { condition: service_completed_successfully }
+    restart: "no"
+
+  api:
+    build:
+      context: ../apec-shield-backend
+      dockerfile: src/ApecShield.Api/Dockerfile
+      target: api
+    image: ${IMAGE_PREFIX:-apec-shield}-api:${APP_VERSION:-local}
+    <<: *hardening
+    tmpfs: ["/tmp:size=64m"]
+    environment:
+      AllowedHosts: ${PUBLIC_HOST:?set PUBLIC_HOST in .env}
+      ConnectionStrings__ApecShield: "Server=sqlserver;Database=${DB_NAME:-ApecShield};User Id=apec_app;Password=${SQL_APP_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env}
+      Jwt__KeyId: ${JWT_KEY_ID:-k1}
+      # Rotation window only (docs/OPERATIONS.md): the previous key still validates tokens issued before the switch.
+      Jwt__PreviousSigningKey: ${JWT_PREVIOUS_SIGNING_KEY:-}
+      Jwt__PreviousKeyId: ${JWT_PREVIOUS_KEY_ID:-}
+      Security__IpHashKey: ${IP_HASH_KEY:?set IP_HASH_KEY in .env}
+      # Needed only until the Admin exists — remove it from .env afterwards (docs/OPERATIONS.md, first run).
+      Bootstrap__AdminSecret: ${BOOTSTRAP_ADMIN_SECRET:-}
+      AiService__BaseUrl: http://ai-service:8000
+      AI_INBOUND_SECRET: ${AI_INBOUND_SECRET:?set AI_INBOUND_SECRET in .env}
+      API_CALLBACK_SECRET: ${API_CALLBACK_SECRET:?set API_CALLBACK_SECRET in .env}
+      PSEUDONYM_PEPPER: ${PSEUDONYM_PEPPER:?set PSEUDONYM_PEPPER in .env}
+      AiService__CallbackKeyId: ${API_CALLBACK_KEY_ID:-ai-1}
+      AiService__PreviousCallbackKeyId: ${API_CALLBACK_PREVIOUS_KEY_ID:-}
+      API_CALLBACK_SECRET_PREVIOUS: ${API_CALLBACK_SECRET_PREVIOUS:-}
+      AiService__CallbackAllowedNetworks__0: 172.31.3.0/24
+      DataProtection__CertificatePath: /run/secrets/dataprotection_cert
+      DataProtection__CertificatePassword: ${DATAPROTECTION_CERT_PASSWORD:?set DATAPROTECTION_CERT_PASSWORD in .env}
+      ForwardedHeaders__KnownProxies__0: 172.31.1.10
+      College__Name: ${COLLEGE_NAME:-APEC Petrotechnic Higher College}
+      College__TimeZone: ${COLLEGE_TIME_ZONE:-Asia/Almaty}
+      RateLimits__LoginPerIp: ${RATE_LIMIT_LOGIN_PER_IP:-20}
+      RateLimits__Api: ${RATE_LIMIT_API:-120}
+      TZ: Asia/Almaty
+    volumes:
+      - storage:/data/storage
+      - dpkeys:/data/keys
+    secrets: [dataprotection_cert]
+    networks:
+      web: {}
+      data: {}
+      ai: { ipv4_address: 172.31.3.20 }
+    depends_on:
+      db-permissions: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  # The Python AI gateway (AI prompts 01–07, not built yet): start it with `--profile ai` once it exists.
+  ai-service:
+    profiles: [ai]
+    build: ../apec-shield-ai
+    image: ${IMAGE_PREFIX:-apec-shield}-ai:${APP_VERSION:-local}
+    <<: *hardening
+    tmpfs: ["/tmp:size=256m"]
+    environment:
+      AI_INBOUND_SECRET: ${AI_INBOUND_SECRET}
+      API_CALLBACK_SECRET: ${API_CALLBACK_SECRET}
+      API_CALLBACK_URL: http://172.31.3.20:8080/api/v1/internal/ai/callbacks
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    networks: [ai, ai-egress]
+    restart: unless-stopped
+
+  nginx:
+    image: ${NGINX_IMAGE:-nginxinc/nginx-unprivileged:stable-alpine}
+    <<: *hardening
+    tmpfs: ["/tmp:size=32m", "/etc/nginx/conf.d"]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+      NGINX_ENVSUBST_FILTER: "^PUBLIC_HOST$$"
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ${TLS_DIR:-./secrets/tls}:/etc/nginx/tls:ro
+    ports:
+      - "${HTTPS_PORT:-443}:8443"
+    networks:
+      public: {}
+      web: { ipv4_address: 172.31.1.10 }
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+networks:
+  public: {}                       # the only network with a published port (nginx)
+  web:                             # nginx ↔ api
+    internal: true
+    ipam: { config: [{ subnet: 172.31.1.0/24 }] }
+  data:                            # api / jobs ↔ SQL Server
+    internal: true
+    ipam: { config: [{ subnet: 172.31.2.0/24 }] }
+  ai:                              # api ↔ AI service (callbacks only from this subnet)
+    internal: true
+    ipam: { config: [{ subnet: 172.31.3.0/24 }] }
+  ai-egress: {}                    # AI service → OpenRouter
+
+volumes:
+  sqldata: {}
+  storage: {}
+  dpkeys: {}
+
+secrets:
+  dataprotection_cert:
+    file: ${DATAPROTECTION_CERT_FILE:-./secrets/dataprotection.pfx}

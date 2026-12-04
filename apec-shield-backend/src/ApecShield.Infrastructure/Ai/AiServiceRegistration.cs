@@ -18,6 +18,7 @@ internal static class AiServiceRegistration
     public const string InboundSecretVariable = "AI_INBOUND_SECRET";
     public const string CallbackSecretVariable = "API_CALLBACK_SECRET";
     public const string PepperVariable = "PSEUDONYM_PEPPER";
+    public const string PreviousCallbackSecretVariable = "API_CALLBACK_SECRET_PREVIOUS";
 
     public static IServiceCollection AddAiGateway(this IServiceCollection services, IConfiguration configuration)
     {
@@ -29,6 +30,7 @@ internal static class AiServiceRegistration
                 options.InboundSecret = configuration[InboundSecretVariable] ?? options.InboundSecret;
                 options.CallbackSecret = configuration[CallbackSecretVariable] ?? options.CallbackSecret;
                 options.PseudonymPepper = configuration[PepperVariable] ?? options.PseudonymPepper;
+                options.PreviousCallbackSecret = configuration[PreviousCallbackSecretVariable] ?? options.PreviousCallbackSecret;
             })
             .ValidateDataAnnotations()
             .ValidateOnStart();

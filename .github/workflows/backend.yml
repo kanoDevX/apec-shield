@@ -1,12 +1,14 @@
-# Backend quality and security gates (backend prompt 08 §7 §8; extended with deployment in prompt 09).
+# Backend quality and security gates (backend prompt 08 §7 §8) and delivery (prompt 09 §3):
+# locked restore → build → unit tests → integration tests (Testcontainers SQL Server 2022) → coverage gate →
+# vulnerable packages → gitleaks → Docker images (pushed to GHCR on main only).
 name: backend
 
 on:
   push:
     branches: [main]
-    paths: ["apec-shield-backend/**", ".github/workflows/backend.yml"]
+    paths: ["apec-shield-backend/**", "deploy/**", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["apec-shield-backend/**", ".github/workflows/backend.yml"]
+    paths: ["apec-shield-backend/**", "deploy/**", ".github/workflows/backend.yml"]
 
 permissions:
   contents: read
@@ -26,7 +28,7 @@ env:
 jobs:
   build-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +37,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: apec-shield-backend/global.json
+          cache: true
+          cache-dependency-path: apec-shield-backend/**/packages.lock.json
 
       - name: Restore (lock files must match — no silent dependency drift)
         run: dotnet restore apec-shield-backend.slnx --locked-mode
@@ -42,27 +46,39 @@ jobs:
       - name: Build (warnings are errors)
         run: dotnet build apec-shield-backend.slnx --no-restore -c Release
 
+      - name: Unit tests (with coverage)
+        run: >
+          dotnet test --project tests/ApecShield.UnitTests --no-build -c Release --
+          --coverlet --coverlet-output-format cobertura --coverlet-file-prefix unit
+          --results-directory "$RUNNER_TEMP/coverage"
+
+      # Testcontainers starts a throw-away SQL Server 2022 (random sa password, removed afterwards), so RLS,
+      # filtered indexes and SESSION_CONTEXT run on the real engine.
+      - name: Integration tests (Testcontainers SQL Server 2022, with coverage)
+        env:
+          APECSHIELD_TEST_CONTAINERS: "1"
+        run: >
+          dotnet test --project tests/ApecShield.IntegrationTests --no-build -c Release --
+          --coverlet --coverlet-output-format cobertura --coverlet-file-prefix integration
+          --results-directory "$RUNNER_TEMP/coverage"
+
+      - name: Coverage ≥ 80 % for Application and Domain (unit + integration merged)
+        run: >
+          python3 tests/coverage/check_coverage.py --min 80
+          --assembly ApecShield.Application --assembly ApecShield.Domain "$RUNNER_TEMP/coverage/*.xml"
+
       - name: Vulnerable packages (direct and transitive) fail the build
         run: |
           dotnet list apec-shield-backend.slnx package --vulnerable --include-transitive --format json > vulnerable.json
           count=$(jq '[.projects[].frameworks[]?.topLevelPackages[]?, .projects[].frameworks[]?.transitivePackages[]?] | length' vulnerable.json)
           if [ "$count" != "0" ]; then jq . vulnerable.json; echo "::error::$count vulnerable package(s)"; exit 1; fi
 
-      - name: Start SQL Server for integration tests (throwaway password, never stored)
-        run: |
-          password="Ci-$(openssl rand -hex 16)-Aa1!"
-          echo "::add-mask::$password"
-          docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" -p 1433:1433 \
-            mcr.microsoft.com/mssql/server:2022-latest
-          echo "APECSHIELD_TEST_SQL=Server=localhost,1433;User Id=sa;Password=$password;TrustServerCertificate=True" >> "$GITHUB_ENV"
-          for i in $(seq 1 60); do
-            docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$password" -Q "select 1" >/dev/null 2>&1 && exit 0
-            sleep 2
-          done
-          echo "::error::SQL Server did not start"; exit 1
-
-      - name: Tests (unit, integration, security sweeps)
-        run: dotnet test --solution apec-shield-backend.slnx --no-build -c Release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage/*.xml
+          retention-days: 14
 
   publish-artifact-checks:
     runs-on: ubuntu-latest
@@ -75,6 +91,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: apec-shield-backend/global.json
+          cache: true
+          cache-dependency-path: apec-shield-backend/**/packages.lock.json
 
       - name: Publish the API (Release, no debug symbols)
         run: dotnet publish src/ApecShield.Api -c Release -o "$RUNNER_TEMP/api"
@@ -86,6 +104,10 @@ jobs:
           if grep -rIl --include='*.js' --include='*.css' 'sourceMappingURL' "$RUNNER_TEMP/api"; then
             echo "::error::sourceMappingURL in the artifact"; exit 1
           fi
+
+      - name: docker compose file is valid with the example environment
+        working-directory: deploy
+        run: docker compose --env-file .env.example config --quiet
 
   secrets-scan:
     runs-on: ubuntu-latest
@@ -102,3 +124,54 @@ jobs:
       - name: gitleaks (whole history, repository config)
         run: |
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --config /repo/.gitleaks.toml --redact --no-banner
+
+  # Images are built on every run (the Dockerfile is tested) and pushed only from main after all gates passed.
+  docker-images:
+    needs: [build-test, publish-artifact-checks, secrets-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write        # only this job, and the push step runs only on main
+    env:
+      REGISTRY: ghcr.io/${{ github.repository_owner }}
+      DOCKER_BUILDKIT: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build API and migrator images
+        run: |
+          owner=$(echo "$REGISTRY" | tr '[:upper:]' '[:lower:]')
+          echo "OWNER=$owner" >> "$GITHUB_ENV"
+          docker build -f src/ApecShield.Api/Dockerfile --target api -t "$owner/apec-shield-api:${GITHUB_SHA::12}" .
+          docker build -f src/ApecShield.Api/Dockerfile --target migrator -t "$owner/apec-shield-migrator:${GITHUB_SHA::12}" .
+
+      - name: No secrets in the image (environment, history, every layer)
+        run: |
+          image="$OWNER/apec-shield-api:${GITHUB_SHA::12}"
+          if docker image inspect "$image" --format '{{range .Config.Env}}{{println .}}{{end}}' \
+              | grep -E -i '(secret|password|signingkey|pepper|apikey)=.+'; then
+            echo "::error::secret-looking environment variable baked into the image"; exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/image" && docker save "$image" | tar -x -C "$RUNNER_TEMP/image"
+          for layer in $(find "$RUNNER_TEMP/image" -name '*.tar' -o -name 'layer.tar'); do
+            mkdir -p "$layer.d" && tar -xf "$layer" -C "$layer.d" 2>/dev/null || true
+          done
+          docker history --no-trunc "$image" > "$RUNNER_TEMP/image/history.txt"
+          docker run --rm -v "$RUNNER_TEMP/image:/scan:ro" -v "$PWD/..:/repo:ro" zricethezav/gitleaks:v8.24.3 \
+            dir /scan --config /repo/.gitleaks.toml --redact --no-banner
+
+      - name: Push to GHCR (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for name in apec-shield-api apec-shield-migrator; do
+            docker tag "$OWNER/$name:${GITHUB_SHA::12}" "$OWNER/$name:main"
+            docker push "$OWNER/$name:${GITHUB_SHA::12}"
+            docker push "$OWNER/$name:main"
+          done
+          docker logout ghcr.io

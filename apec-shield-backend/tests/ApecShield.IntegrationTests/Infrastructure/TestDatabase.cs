@@ -13,7 +13,10 @@ internal static class TestDatabase
 
     public static string ConnectionStringFor(string databaseName)
     {
-        var server = Environment.GetEnvironmentVariable(EnvironmentVariable);
+        var server = SqlServerContainer.Enabled
+            ? SqlServerContainer.ConnectionString
+              ?? throw new InvalidOperationException("The SQL Server test container has not started.")
+            : Environment.GetEnvironmentVariable(EnvironmentVariable);
         var builder = new SqlConnectionStringBuilder(string.IsNullOrWhiteSpace(server) ? LocalDb : server)
         {
             InitialCatalog = databaseName,

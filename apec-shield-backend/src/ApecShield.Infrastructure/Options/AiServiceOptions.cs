@@ -40,6 +40,17 @@ public sealed class AiServiceOptions
     [Sensitive]
     public string CallbackSecret { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Rotation window: the key id of the previous callback secret, still accepted until the AI service signs with the
+    /// new one (docs/OPERATIONS.md). Must differ from <see cref="CallbackKeyId"/>; empty = no previous key.
+    /// </summary>
+    [RegularExpression("^[A-Za-z0-9._-]{1,32}$")]
+    public string? PreviousCallbackKeyId { get; set; }
+
+    /// <summary>Previous callback secret (<c>API_CALLBACK_SECRET_PREVIOUS</c>), only with <see cref="PreviousCallbackKeyId"/>.</summary>
+    [Sensitive]
+    public string? PreviousCallbackSecret { get; set; }
+
     /// <summary>Pepper of the pseudonym HMAC (<c>PSEUDONYM_PEPPER</c>).</summary>
     [Sensitive]
     public string PseudonymPepper { get; set; } = string.Empty;

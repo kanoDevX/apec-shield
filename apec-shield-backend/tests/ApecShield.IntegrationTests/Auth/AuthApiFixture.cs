@@ -70,7 +70,7 @@ public class AuthApiFixture : IAsyncLifetime
     {
         var user = await CreateUserAsync(userName, ApecShield.Application.Common.Abstractions.Roles.Teacher);
         var client = await LoginAsync(userName);
-        await EnrollMfaAsync(client);
+        await EnrollMfaAsync(client, ServerNow());
         return (user, client);
     }
 
@@ -94,25 +94,28 @@ public class AuthApiFixture : IAsyncLifetime
             (await ApiClient.JsonAsync(login)).GetProperty("status").GetString().ShouldBe("MfaEnrollmentRequired");
         }
 
-        await EnrollMfaAsync(client);
+        await EnrollMfaAsync(client, ServerNow());
         return client;
     }
 
-    public static async Task<IReadOnlyList<string>> EnrollMfaAsync(ApiClient client)
+    /// <summary>The host's clock (a <c>FakeTimeProvider</c> in fixtures that move time): TOTP codes must match it.</summary>
+    public DateTimeOffset ServerNow() => Factory.Services.GetRequiredService<TimeProvider>().GetUtcNow();
+
+    public static async Task<IReadOnlyList<string>> EnrollMfaAsync(ApiClient client, DateTimeOffset? serverNow = null)
     {
         ArgumentNullException.ThrowIfNull(client);
         using var setup = await client.PostAsync("/api/v1/auth/mfa/setup");
         setup.StatusCode.ShouldBe(HttpStatusCode.OK);
         var sharedKey = (await ApiClient.JsonAsync(setup)).GetProperty("sharedKey").GetString()!;
 
-        using var enable = await client.PostAsync("/api/v1/auth/mfa/enable", new { code = CurrentCode(sharedKey) });
+        using var enable = await client.PostAsync("/api/v1/auth/mfa/enable", new { code = CurrentCode(sharedKey, serverNow) });
         enable.StatusCode.ShouldBe(HttpStatusCode.OK);
         var body = await ApiClient.JsonAsync(enable);
         return body.GetProperty("recoveryCodes").EnumerateArray().Select(c => c.GetString()!).ToList();
     }
 
-    public static string CurrentCode(string sharedKey) =>
-        Totp.Compute(Base32.Decode(sharedKey), Totp.StepAt(DateTimeOffset.UtcNow));
+    public static string CurrentCode(string sharedKey, DateTimeOffset? now = null) =>
+        Totp.Compute(Base32.Decode(sharedKey), Totp.StepAt(now ?? DateTimeOffset.UtcNow));
 
     public sealed class HostFactory(
         string connectionString,

@@ -32,6 +32,7 @@ using ApecShield.Infrastructure.Identity.Services;
 using ApecShield.Infrastructure.Identity.Tokens;
 using ApecShield.Infrastructure.Options;
 using ApecShield.Infrastructure.Persistence;
+using ApecShield.Infrastructure.Retention;
 using ApecShield.Infrastructure.Persistence.Interceptors;
 using ApecShield.Infrastructure.Persistence.Security;
 using ApecShield.Infrastructure.Persistence.Seeding;
@@ -80,6 +81,13 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<SecurityOptions>, SecurityOptionsValidator>();
+
+        services.AddOptions<RetentionOptions>()
+            .Bind(configuration.GetSection(RetentionOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<DataRetentionJob>();
+        services.AddHostedService<DataRetentionService>();
 
         services.AddPersistence(configuration);
         services.AddIdentityStore();

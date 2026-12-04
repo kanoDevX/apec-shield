@@ -11,6 +11,9 @@ public sealed partial class SupplyChainTests
 {
     private static readonly string Root = FindRepositoryRoot();
 
+    /// <summary>The only socket outside the AI client: the container HEALTHCHECK probe of its own loopback port.</summary>
+    private static readonly string LoopbackHealthProbe = Path.Combine("ApecShield.Api", "Health", "HealthProbe.cs");
+
     /// <summary>Packages whose current versions are commercially licensed (spec §10 #20).</summary>
     private static readonly string[] Forbidden = ["MediatR", "AutoMapper", "MassTransit", "FluentAssertions", "Moq"];
 
@@ -50,11 +53,22 @@ public sealed partial class SupplyChainTests
         var offenders = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
             .Where(p => !p.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(p => !Path.GetRelativePath(src, p).StartsWith(Path.Combine("ApecShield.Infrastructure", "Ai"), StringComparison.Ordinal))
+            .Where(p => !string.Equals(Path.GetRelativePath(src, p), LoopbackHealthProbe, StringComparison.Ordinal))
             .Where(p => OutboundApi().IsMatch(File.ReadAllText(p)))
             .Select(p => Path.GetRelativePath(src, p))
             .ToList();
 
         offenders.ShouldBeEmpty("user-supplied URLs are never fetched (SSRF, spec §10 #05)");
+    }
+
+    /// <summary>The container HEALTHCHECK may open a socket, but only to the fixed loopback address.</summary>
+    [Fact]
+    public void HealthProbe_ConnectsOnlyToLoopback()
+    {
+        var probe = File.ReadAllText(Path.Combine(Root, "src", LoopbackHealthProbe));
+        probe.ShouldContain("ConnectAsync(IPAddress.Loopback, port");
+        Regex.Count(probe, @"ConnectAsync\(", RegexOptions.None, TimeSpan.FromSeconds(1)).ShouldBe(1);
+        probe.ShouldNotContain("HttpClient");
     }
 
     private static string? Value(XDocument document, string name) => document.Descendants(name).FirstOrDefault()?.Value;
