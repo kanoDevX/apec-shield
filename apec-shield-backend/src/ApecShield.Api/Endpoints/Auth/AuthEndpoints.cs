@@ -31,7 +31,8 @@ internal static class AuthEndpoints
         auth.MapPost("/logout", LogoutAsync).AllowAnonymous();
 
         auth.MapGet("/me", GetMeAsync).RequireAuthorization(AuthPolicies.AnySession);
-        auth.MapPatch("/me/preferences", UpdatePreferencesAsync).Validate<UpdatePreferencesRequest>();
+        auth.MapPatch("/me/preferences", UpdatePreferencesAsync).RequireAuthorization(AuthPolicies.FullSession)
+            .Validate<UpdatePreferencesRequest>();
 
         return v1;
     }

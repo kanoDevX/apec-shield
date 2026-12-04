@@ -1,9 +1,10 @@
+using ApecShield.Application.Common.Validation;
 using ApecShield.Domain.Common;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Results;
 
-internal sealed class GradeAttemptRequestValidator : AbstractValidator<GradeAttemptRequest>
+internal sealed class GradeAttemptRequestValidator : RequestValidator<GradeAttemptRequest>
 {
     public GradeAttemptRequestValidator()
     {

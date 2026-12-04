@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Admin.Users;
 
-internal sealed class ReasonRequestValidator : AbstractValidator<ReasonRequest>
+internal sealed class ReasonRequestValidator : RequestValidator<ReasonRequest>
 {
     public ReasonRequestValidator()
     {

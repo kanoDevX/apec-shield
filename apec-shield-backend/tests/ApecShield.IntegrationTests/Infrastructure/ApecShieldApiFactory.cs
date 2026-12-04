@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Serilog.Core;
 
 namespace ApecShield.IntegrationTests.Infrastructure;
 
@@ -20,6 +22,9 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
 
     /// <summary>Uploaded files of this host; deleted when the host is disposed.</summary>
     public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "apec-shield-tests", Guid.NewGuid().ToString("N"));
+
+    /// <summary>Every log event the host writes (spec §10 #19 tests search it for secrets).</summary>
+    public CapturedLogs Logs { get; } = new();
 
     /// <summary>Settings applied on top of appsettings; override to add or remove values.</summary>
     protected virtual IDictionary<string, string?> TestSettings => new Dictionary<string, string?>(StringComparer.Ordinal)
@@ -41,6 +46,11 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
         ["RateLimits:LoginPerIp"] = "10000",
         ["RateLimits:Api"] = "100000",
         ["RateLimits:Ai"] = "10000",
+        ["RateLimits:SetupPerHour"] = "10000",
+        ["RateLimits:Uploads"] = "10000",
+        ["RateLimits:Exports"] = "10000",
+        ["RateLimits:ExamViolations"] = "10000",
+        ["RateLimits:ExamAnswers"] = "10000",
         // The host never opens this database unless a test touches persistence.
         ["ConnectionStrings:ApecShield"] = TestDatabase.ConnectionStringFor("ApecShield_ApiHost"),
     };
@@ -58,6 +68,7 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseEnvironment("Testing");
+        builder.ConfigureServices(services => services.AddSingleton<ILogEventSink>(Logs));
         foreach (var (key, value) in TestSettings)
         {
             builder.UseSetting(key, value);

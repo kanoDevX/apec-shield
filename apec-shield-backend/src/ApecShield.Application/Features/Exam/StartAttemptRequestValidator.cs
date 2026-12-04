@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Exam;
 
-internal sealed class StartAttemptRequestValidator : AbstractValidator<StartAttemptRequest>
+internal sealed class StartAttemptRequestValidator : RequestValidator<StartAttemptRequest>
 {
     public StartAttemptRequestValidator()
     {

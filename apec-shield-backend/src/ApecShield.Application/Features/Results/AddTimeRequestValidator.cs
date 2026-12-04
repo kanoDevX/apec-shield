@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Results;
 
-internal sealed class AddTimeRequestValidator : AbstractValidator<AddTimeRequest>
+internal sealed class AddTimeRequestValidator : RequestValidator<AddTimeRequest>
 {
     public AddTimeRequestValidator()
     {

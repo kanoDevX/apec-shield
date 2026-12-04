@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Results;
 
-internal sealed class RestoreAttemptRequestValidator : AbstractValidator<RestoreAttemptRequest>
+internal sealed class RestoreAttemptRequestValidator : RequestValidator<RestoreAttemptRequest>
 {
     public RestoreAttemptRequestValidator()
     {

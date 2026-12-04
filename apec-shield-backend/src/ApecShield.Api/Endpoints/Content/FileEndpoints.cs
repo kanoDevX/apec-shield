@@ -16,7 +16,8 @@ internal static class FileEndpoints
     {
         var files = v1.MapGroup("/files").WithTags("Files");
 
-        files.MapPost("/question-images", UploadAsync).RequireAuthorization(AuthPolicies.TeacherOnly).DisableAntiforgery();
+        files.MapPost("/question-images", UploadAsync).RequireAuthorization(AuthPolicies.TeacherOnly).DisableAntiforgery()
+            .RequireRateLimiting(RateLimiting.Upload);
 
         // Owner teacher, or a student whose attempt contains the question (checked by the service).
         files.MapGet("/{id:guid}", async (Guid id, HttpContext http, IQuestionImageService service, CancellationToken ct) =>
@@ -30,7 +31,7 @@ internal static class FileEndpoints
             http.Response.Headers.CacheControl = "private, max-age=3600";
             http.Response.Headers[HeaderNames.ContentDisposition] = $"inline; filename=\"{result.Value.DownloadName}\"";
             return TypedResults.Stream(result.Value.Content, result.Value.ContentType);
-        });
+        }).RequireAuthorization(AuthPolicies.FullSession);
     }
 
     private static async Task<IResult> UploadAsync(HttpContext http, IQuestionImageService service, CancellationToken ct)

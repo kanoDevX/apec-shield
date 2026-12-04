@@ -1,3 +1,4 @@
+using ApecShield.Application.Common.Validation;
 using System.Text.RegularExpressions;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Questions;
@@ -7,7 +8,7 @@ using FluentValidation;
 namespace ApecShield.Application.Features.Questions;
 
 /// <summary>Type-specific rules of backend prompt 04 §3 (stricter than the domain invariants).</summary>
-internal sealed partial class SaveQuestionRequestValidator : AbstractValidator<SaveQuestionRequest>
+internal sealed partial class SaveQuestionRequestValidator : RequestValidator<SaveQuestionRequest>
 {
     public const int MinOptions = 2;
     public const int MaxOptions = 10;
@@ -44,7 +45,7 @@ internal sealed partial class SaveQuestionRequestValidator : AbstractValidator<S
             .WithErrorCode("ANSWER_KEY_INVALID");
 
         When(r => r.AnswerKey is ShortAnswerKey, () =>
-            RuleFor(r => ((ShortAnswerKey)r.AnswerKey!).Accepted).Must(a => a.Count is >= 1 and <= 20)
+            RuleFor(r => ((ShortAnswerKey)r.AnswerKey!).Accepted).NotNull().Must(a => a.Count is >= 1 and <= 20)
                 .WithName("answerKey.accepted").WithErrorCode("ACCEPTED_COUNT"));
 
         When(r => r.AnswerKey is NumericKey, () =>
@@ -54,7 +55,7 @@ internal sealed partial class SaveQuestionRequestValidator : AbstractValidator<S
         });
 
         When(r => r.AnswerKey is MatchingKey, () =>
-            RuleFor(r => ((MatchingKey)r.AnswerKey!).Pairs)
+            RuleFor(r => ((MatchingKey)r.AnswerKey!).Pairs).NotNull()
                 .Must(p => p.Count is >= MinOptions and <= MaxOptions).WithErrorCode("PAIRS_COUNT")
                 .Must(p => p.Select(x => x.Left.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == p.Count)
                 .WithErrorCode("PAIR_LEFT_DUPLICATE")

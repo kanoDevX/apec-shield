@@ -6,16 +6,26 @@ using Microsoft.Extensions.Options;
 
 namespace ApecShield.Api.Security;
 
-/// <summary>Named rate-limit policies and the global API budget. Rejections are 429 problems with <c>Retry-After</c>.</summary>
+/// <summary>
+/// Named rate-limit policies and the global API budget (backend prompt 08 §3). Rejections are 429
+/// problems with the code <c>RATE_LIMITED</c> and <c>Retry-After</c>.
+/// </summary>
 internal static class RateLimiting
 {
     public const string Login = "login";
     public const string Mfa = "mfa";
     public const string Setup = "setup";
     public const string ExamAnswer = "exam-answer";
+    public const string ExamViolation = "exam-violation";
+    public const string Upload = "upload";
     public const string Ai = "ai";
+    public const string Export = "export";
 
-    private static readonly TimeSpan Window = TimeSpan.FromMinutes(1);
+    /// <summary>Route value that identifies the attempt in <c>/me/attempts/{id}/…</c>.</summary>
+    private const string AttemptRouteValue = "id";
+
+    private static readonly TimeSpan Minute = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan Hour = TimeSpan.FromHours(1);
 
     public static IServiceCollection AddApecRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
@@ -29,15 +39,18 @@ internal static class RateLimiting
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = OnRejectedAsync;
 
-            options.AddPolicy(Login, http => PerMinute($"login:{ClientKey(http)}", Limits(http).LoginPerIp));
-            options.AddPolicy(Setup, http => PerMinute($"setup:{ClientKey(http)}", Limits(http).Setup));
-            options.AddPolicy(Mfa, http => PerMinute($"mfa:{MfaKey(http)}", Limits(http).Mfa));
-            options.AddPolicy(ExamAnswer, http => PerMinute($"answer:{UserOrClientKey(http)}", Limits(http).ExamAnswers));
-            options.AddPolicy(Ai, http => PerMinute($"ai:{UserOrClientKey(http)}", Limits(http).Ai));
+            options.AddPolicy(Login, http => Fixed($"login:{ClientKey(http)}", Limits(http).LoginPerIp, Minute));
+            options.AddPolicy(Setup, http => Fixed($"setup:{ClientKey(http)}", Limits(http).SetupPerHour, Hour));
+            options.AddPolicy(Mfa, http => Fixed($"mfa:{MfaKey(http)}", Limits(http).Mfa, Minute));
+            options.AddPolicy(ExamAnswer, http => Fixed($"answer:{AttemptKey(http)}", Limits(http).ExamAnswers, Minute));
+            options.AddPolicy(ExamViolation, http => Fixed($"violation:{AttemptKey(http)}", Limits(http).ExamViolations, Minute));
+            options.AddPolicy(Upload, http => Fixed($"upload:{UserOrClientKey(http)}", Limits(http).Uploads, Minute));
+            options.AddPolicy(Ai, http => Fixed($"ai:{UserOrClientKey(http)}", Limits(http).Ai, Minute));
+            options.AddPolicy(Export, http => Fixed($"export:{UserOrClientKey(http)}", Limits(http).Exports, Minute));
 
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
                 http.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
-                    ? PerMinute($"api:{UserOrClientKey(http)}", Limits(http).Api)
+                    ? Fixed($"api:{UserOrClientKey(http)}", Limits(http).Api, Minute)
                     : RateLimitPartition.GetNoLimiter(string.Empty));
         });
     }
@@ -51,7 +64,7 @@ internal static class RateLimiting
 
     private static async ValueTask OnRejectedAsync(OnRejectedContext context, CancellationToken cancellationToken)
     {
-        var retryAfter = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var value) ? value : Window;
+        var retryAfter = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var value) ? value : Minute;
         SetRetryAfter(context.HttpContext.Response, retryAfter);
 
         var problems = context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
@@ -66,11 +79,11 @@ internal static class RateLimiting
         });
     }
 
-    private static RateLimitPartition<string> PerMinute(string key, int permits) =>
+    private static RateLimitPartition<string> Fixed(string key, int permits, TimeSpan window) =>
         RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = permits,
-            Window = Window,
+            Window = window,
             QueueLimit = 0,
             AutoReplenishment = true,
         });
@@ -82,6 +95,12 @@ internal static class RateLimiting
 
     private static string UserOrClientKey(HttpContext http) =>
         http.User.UserId() is { } userId ? $"u:{userId:N}" : $"ip:{ClientKey(http)}";
+
+    /// <summary>The attempt in the route; the caller when the route has none (ownership is checked by the handler).</summary>
+    private static string AttemptKey(HttpContext http) =>
+        http.Request.RouteValues.TryGetValue(AttemptRouteValue, out var id) && Guid.TryParse(id as string, out var attemptId)
+            ? $"a:{attemptId:N}"
+            : UserOrClientKey(http);
 
     /// <summary>The pending login (MFA ticket) when present, otherwise the signed-in user, otherwise the IP.</summary>
     private static string MfaKey(HttpContext http)

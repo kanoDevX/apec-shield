@@ -1,3 +1,4 @@
+using ApecShield.Api.Security;
 using ApecShield.Api.ErrorHandling;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Admin.BulkImport;
@@ -15,7 +16,8 @@ internal static class BulkImportEndpoints
     {
         var import = admin.MapGroup("/students/import");
 
-        import.MapPost("/", PreviewAsync).DisableAntiforgery(); // validated by AntiforgeryFilter like every unsafe call
+        // Antiforgery is validated by AntiforgeryFilter like every unsafe call.
+        import.MapPost("/", PreviewAsync).DisableAntiforgery().RequireRateLimiting(RateLimiting.Upload);
 
         import.MapPost("/{importId:guid}/confirm", async (Guid importId, string? slipLanguage,
                 IBulkStudentImportService service, CancellationToken ct) =>
@@ -31,7 +33,7 @@ internal static class BulkImportEndpoints
 
             http.Response.Headers.CacheControl = "no-store";
             return TypedResults.File(result.Value.Content, result.Value.ContentType, result.Value.FileName);
-        });
+        }).RequireRateLimiting(RateLimiting.Export);
     }
 
     private static async Task<IResult> PreviewAsync(HttpContext http, IBulkStudentImportService service, CancellationToken ct)

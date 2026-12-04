@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Results;
 
-internal sealed class TeacherActionRequestValidator : AbstractValidator<TeacherActionRequest>
+internal sealed class TeacherActionRequestValidator : RequestValidator<TeacherActionRequest>
 {
     public TeacherActionRequestValidator()
     {

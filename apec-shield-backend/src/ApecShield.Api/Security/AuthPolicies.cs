@@ -11,6 +11,9 @@ namespace ApecShield.Api.Security;
 /// </summary>
 internal static class AuthPolicies
 {
+    /// <summary>A full session of any role (same rule as the fallback policy, stated explicitly on shared endpoints).</summary>
+    public const string FullSession = "FullSession";
+
     /// <summary>Any valid access token, including limited sessions (e.g. <c>GET /auth/me</c>).</summary>
     public const string AnySession = "AnySession";
 
@@ -32,6 +35,10 @@ internal static class AuthPolicies
             .RequireAuthenticatedUser()
             .RequireAssertion(context => context.User.IsFullSession())
             .Build();
+
+        options.AddPolicy(FullSession, policy => policy
+            .RequireAuthenticatedUser()
+            .RequireAssertion(context => context.User.IsFullSession()));
 
         options.AddPolicy(AnySession, policy => policy.RequireAuthenticatedUser());
 

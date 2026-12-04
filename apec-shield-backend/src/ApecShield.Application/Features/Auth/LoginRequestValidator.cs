@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Auth;
 
-internal sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
+internal sealed class LoginRequestValidator : RequestValidator<LoginRequest>
 {
     public LoginRequestValidator()
     {

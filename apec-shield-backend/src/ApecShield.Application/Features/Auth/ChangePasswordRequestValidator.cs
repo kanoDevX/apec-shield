@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Auth;
 
-internal sealed class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
+internal sealed class ChangePasswordRequestValidator : RequestValidator<ChangePasswordRequest>
 {
     public ChangePasswordRequestValidator()
     {

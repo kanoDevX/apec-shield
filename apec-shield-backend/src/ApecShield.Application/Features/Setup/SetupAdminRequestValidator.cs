@@ -1,9 +1,10 @@
+using ApecShield.Application.Common.Validation;
 using ApecShield.Application.Common;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Setup;
 
-internal sealed class SetupAdminRequestValidator : AbstractValidator<SetupAdminRequest>
+internal sealed class SetupAdminRequestValidator : RequestValidator<SetupAdminRequest>
 {
     public SetupAdminRequestValidator()
     {

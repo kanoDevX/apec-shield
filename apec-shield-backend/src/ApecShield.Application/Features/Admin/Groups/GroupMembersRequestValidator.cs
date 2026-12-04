@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Admin.Groups;
 
-internal sealed class GroupMembersRequestValidator : AbstractValidator<GroupMembersRequest>
+internal sealed class GroupMembersRequestValidator : RequestValidator<GroupMembersRequest>
 {
     public GroupMembersRequestValidator()
     {

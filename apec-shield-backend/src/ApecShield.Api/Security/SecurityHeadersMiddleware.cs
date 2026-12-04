@@ -1,22 +1,21 @@
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// Baseline security headers on every response. The full policy (CSP with the SignalR origin,
-/// Permissions-Policy, COOP/CORP) is completed in backend prompt 08.
+/// Security headers on every response (spec §10 #02 #18, backend prompt 08 §2). HSTS is added by
+/// <c>UseHsts</c> outside Development (<see cref="SecurityHeaders.ConfigureHsts"/>).
 /// </summary>
-internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
+internal sealed class SecurityHeadersMiddleware(RequestDelegate next, IWebHostEnvironment environment)
 {
+    private readonly bool _development = environment.IsDevelopment();
+
     public Task InvokeAsync(HttpContext context)
     {
         context.Response.OnStarting(static state =>
         {
-            var headers = ((HttpContext)state).Response.Headers;
-            headers.XContentTypeOptions = "nosniff";
-            headers.XFrameOptions = "DENY";
-            headers["Referrer-Policy"] = "no-referrer";
-            headers.Remove("X-Powered-By");
+            var (http, development) = ((HttpContext, bool))state;
+            SecurityHeaders.Apply(http, development);
             return Task.CompletedTask;
-        }, context);
+        }, (context, _development));
 
         return next(context);
     }

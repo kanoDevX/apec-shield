@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Questions;
 
-internal sealed class BulkQuestionsRequestValidator : AbstractValidator<BulkQuestionsRequest>
+internal sealed class BulkQuestionsRequestValidator : RequestValidator<BulkQuestionsRequest>
 {
     public const int MaxPerRequest = 200;
 

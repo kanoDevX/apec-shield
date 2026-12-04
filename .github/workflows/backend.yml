@@ -1,0 +1,104 @@
+# Backend quality and security gates (backend prompt 08 §7 §8; extended with deployment in prompt 09).
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["apec-shield-backend/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["apec-shield-backend/**", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apec-shield-backend
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: apec-shield-backend/global.json
+
+      - name: Restore (lock files must match — no silent dependency drift)
+        run: dotnet restore apec-shield-backend.slnx --locked-mode
+
+      - name: Build (warnings are errors)
+        run: dotnet build apec-shield-backend.slnx --no-restore -c Release
+
+      - name: Vulnerable packages (direct and transitive) fail the build
+        run: |
+          dotnet list apec-shield-backend.slnx package --vulnerable --include-transitive --format json > vulnerable.json
+          count=$(jq '[.projects[].frameworks[]?.topLevelPackages[]?, .projects[].frameworks[]?.transitivePackages[]?] | length' vulnerable.json)
+          if [ "$count" != "0" ]; then jq . vulnerable.json; echo "::error::$count vulnerable package(s)"; exit 1; fi
+
+      - name: Start SQL Server for integration tests (throwaway password, never stored)
+        run: |
+          password="Ci-$(openssl rand -hex 16)-Aa1!"
+          echo "::add-mask::$password"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" -p 1433:1433 \
+            mcr.microsoft.com/mssql/server:2022-latest
+          echo "APECSHIELD_TEST_SQL=Server=localhost,1433;User Id=sa;Password=$password;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          for i in $(seq 1 60); do
+            docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$password" -Q "select 1" >/dev/null 2>&1 && exit 0
+            sleep 2
+          done
+          echo "::error::SQL Server did not start"; exit 1
+
+      - name: Tests (unit, integration, security sweeps)
+        run: dotnet test --solution apec-shield-backend.slnx --no-build -c Release
+
+  publish-artifact-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: apec-shield-backend/global.json
+
+      - name: Publish the API (Release, no debug symbols)
+        run: dotnet publish src/ApecShield.Api -c Release -o "$RUNNER_TEMP/api"
+
+      - name: No source maps, map references or PDBs in the deploy artifact (spec §10 #18)
+        run: |
+          found=$(find "$RUNNER_TEMP/api" -type f \( -name '*.map' -o -name '*.pdb' \))
+          if [ -n "$found" ]; then echo "$found"; echo "::error::source maps or PDBs in the artifact"; exit 1; fi
+          if grep -rIl --include='*.js' --include='*.css' 'sourceMappingURL' "$RUNNER_TEMP/api"; then
+            echo "::error::sourceMappingURL in the artifact"; exit 1
+          fi
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: gitleaks (whole history, repository config)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --config /repo/.gitleaks.toml --redact --no-banner

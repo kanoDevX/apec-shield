@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Auth;
 
-internal sealed class MfaEnableRequestValidator : AbstractValidator<MfaEnableRequest>
+internal sealed class MfaEnableRequestValidator : RequestValidator<MfaEnableRequest>
 {
     public MfaEnableRequestValidator()
     {

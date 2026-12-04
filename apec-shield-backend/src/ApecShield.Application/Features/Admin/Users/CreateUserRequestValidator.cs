@@ -1,10 +1,11 @@
+using ApecShield.Application.Common.Validation;
 using ApecShield.Application.Common;
 using ApecShield.Application.Common.Abstractions;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Admin.Users;
 
-internal sealed class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
+internal sealed class CreateUserRequestValidator : RequestValidator<CreateUserRequest>
 {
     public CreateUserRequestValidator()
     {

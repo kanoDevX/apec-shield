@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Admin.Modules;
 
-internal sealed class TransferModuleRequestValidator : AbstractValidator<TransferModuleRequest>
+internal sealed class TransferModuleRequestValidator : RequestValidator<TransferModuleRequest>
 {
     public TransferModuleRequestValidator()
     {

@@ -1,0 +1,26 @@
+# Dependency updates (spec §10 #20). Security updates are additionally enabled in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /apec-shield-backend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 10
+    groups:
+      microsoft:
+        patterns: ["Microsoft.*", "System.*"]
+      test:
+        patterns: ["xunit*", "Shouldly", "NSubstitute", "coverlet*"]
+
+  - package-ecosystem: npm
+    directory: /apec-shield-frontend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: pip
+    directory: /apec-shield-ai
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }

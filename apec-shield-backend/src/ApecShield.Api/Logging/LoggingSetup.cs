@@ -22,7 +22,10 @@ internal static class LoggingSetup
             .Enrich.FromLogContext()
             .Enrich.WithMachineName()
             .Enrich.WithProperty("Application", "ApecShield.Api")
-            .WriteTo.Console(new RenderedCompactJsonFormatter()));
+            .WriteTo.Console(new RenderedCompactJsonFormatter()),
+            // The host owns its logger; the process-wide static Log.Logger is left alone, so nothing can log
+            // around the configured sinks and enrichers (and test hosts in one process stay separate).
+            preserveStaticLogger: true);
 
         return builder;
     }
@@ -30,6 +33,7 @@ internal static class LoggingSetup
     public static IApplicationBuilder UseApecRequestLogging(this IApplicationBuilder app) =>
         app.UseSerilogRequestLogging(options =>
         {
+            options.Logger = app.ApplicationServices.GetRequiredService<Serilog.ILogger>();
             options.MessageTemplate = "HTTP {RequestMethod} {RouteTemplate} responded {StatusCode} in {Elapsed:0.0} ms";
             options.EnrichDiagnosticContext = (diagnostics, httpContext) =>
             {

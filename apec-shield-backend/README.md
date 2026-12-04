@@ -115,6 +115,14 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `AiService:*` settings) — at least 32 bytes, the two signing secrets different. The OpenRouter key lives only in the
   AI service.
 
+## Security (summary)
+The 20 controls of spec §10, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).
+Production start-up refuses to run without: real host names in `AllowedHosts` (not `*`), `DataProtection:KeysPath`
+(persistent key ring) and, on non-Windows hosts, `DataProtection:CertificatePath` (+ `CertificatePassword` from the
+secret store) to encrypt the keys at rest. CORS exists only in Development (`Cors:DevOrigins`, default
+`https://localhost:5173`). CI (`/.github/workflows/backend.yml`) restores in locked mode, fails on vulnerable
+packages, runs all tests, checks the publish output for source maps/PDBs and scans for secrets with gitleaks.
+
 ## Tests
 ```powershell
 dotnet test --solution apec-shield-backend.slnx

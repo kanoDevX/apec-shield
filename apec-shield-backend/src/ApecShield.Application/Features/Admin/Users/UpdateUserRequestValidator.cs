@@ -1,9 +1,10 @@
+using ApecShield.Application.Common.Validation;
 using ApecShield.Application.Common;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Admin.Users;
 
-internal sealed class UpdateUserRequestValidator : AbstractValidator<UpdateUserRequest>
+internal sealed class UpdateUserRequestValidator : RequestValidator<UpdateUserRequest>
 {
     public UpdateUserRequestValidator()
     {

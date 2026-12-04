@@ -1,10 +1,11 @@
+using ApecShield.Application.Common.Validation;
 using ApecShield.Application.Common;
 using ApecShield.Domain.Common;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Tests;
 
-internal sealed class SaveTestRequestValidator : AbstractValidator<SaveTestRequest>
+internal sealed class SaveTestRequestValidator : RequestValidator<SaveTestRequest>
 {
     public SaveTestRequestValidator()
     {

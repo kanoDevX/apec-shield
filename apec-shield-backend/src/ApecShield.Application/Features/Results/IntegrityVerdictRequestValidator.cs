@@ -1,10 +1,11 @@
+using ApecShield.Application.Common.Validation;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Integrity;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Results;
 
-internal sealed class IntegrityVerdictRequestValidator : AbstractValidator<IntegrityVerdictRequest>
+internal sealed class IntegrityVerdictRequestValidator : RequestValidator<IntegrityVerdictRequest>
 {
     public IntegrityVerdictRequestValidator()
     {

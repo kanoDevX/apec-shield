@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Modules;
 
-internal sealed class AssignStudentsRequestValidator : AbstractValidator<AssignStudentsRequest>
+internal sealed class AssignStudentsRequestValidator : RequestValidator<AssignStudentsRequest>
 {
     public const int MaxPerRequest = 500;
 

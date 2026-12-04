@@ -1,8 +1,9 @@
+using ApecShield.Application.Common.Validation;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Exam;
 
-internal sealed class ReportViolationRequestValidator : AbstractValidator<ReportViolationRequest>
+internal sealed class ReportViolationRequestValidator : RequestValidator<ReportViolationRequest>
 {
     public ReportViolationRequestValidator()
     {

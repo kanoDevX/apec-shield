@@ -38,7 +38,8 @@ internal static class ExamAttemptEndpoints
         attempt.MapPost("/violations", async (Guid id, ReportViolationRequest request, HttpContext http, ExamCallerFactory callers,
                 IExamService exam, CancellationToken ct) =>
                 (await exam.ReportViolationAsync(id, request, callers.Create(http, id), ct)).ToHttp())
-            .Validate<ReportViolationRequest>();
+            .Validate<ReportViolationRequest>()
+            .RequireRateLimiting(RateLimiting.ExamViolation);
 
         attempt.MapPost("/beacon", BeaconAsync)
             .WithMetadata(new SkipAntiforgeryAttribute())

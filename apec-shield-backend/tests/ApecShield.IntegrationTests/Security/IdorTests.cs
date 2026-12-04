@@ -1,0 +1,328 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using ApecShield.IntegrationTests.Exam;
+using ApecShield.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Routing.Patterns;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using SkiaSharp;
+
+namespace ApecShield.IntegrationTests.Security;
+
+/// <summary>
+/// Backend prompt 08 §6 / spec §10 #06: generated from the route table. Every endpoint with an id in its route is
+/// called with ids owned by another teacher (and another student's attempt); the answer must be 404, never data,
+/// 403 or a change. Admin endpoints are global by design and excluded. A new route whose id kind is unknown fails the test.
+/// </summary>
+public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task EveryIdRoute_Returns404_ToAnotherTeacherOrStudent()
+    {
+        var ids = await SeedOwnedResourcesAsync();
+        var (_, otherStudent) = await fixture.NewStudentAsync();
+        var otherTeacher = await fixture.OtherTeacherAsync();
+        var checkedRoutes = new List<string>();
+        var failures = new List<string>();
+
+        foreach (var endpoint in IdEndpoints())
+        {
+            var url = Url(endpoint.RoutePattern, ids, failures);
+            if (url is null)
+            {
+                continue;
+            }
+
+            var method = endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()!.HttpMethods[0];
+            foreach (var caller in Callers(endpoint, otherTeacher, otherStudent))
+            {
+                using var response = await caller.SendAsync(Request(method, url, ids));
+                var body = await response.Content.ReadAsStringAsync(Ct);
+                checkedRoutes.Add($"{method} {endpoint.RoutePattern.RawText}");
+                if (response.StatusCode != HttpStatusCode.NotFound)
+                {
+                    failures.Add($"{method} {url}: {(int)response.StatusCode} {body}");
+                }
+            }
+        }
+
+        failures.ShouldBeEmpty();
+        checkedRoutes.Count.ShouldBeGreaterThan(40, "the sweep must cover the id routes of the API");
+        await OwnedResourcesAreUnchangedAsync(ids);
+    }
+
+    /// <summary>
+    /// Robustness companion of the sweep: an empty JSON object sent by the owner (or the Admin) to every JSON endpoint
+    /// is refused as a client error with a problem document, never a 500 that would log a stack trace.
+    /// </summary>
+    [Fact]
+    public async Task EmptyJsonBodies_AreClientErrors_NeverServerErrors()
+    {
+        var ids = await SeedOwnedResourcesAsync();
+        var callers = new Dictionary<string, ApiClient>(StringComparer.Ordinal)
+        {
+            ["AdminOnly"] = await fixture.CreateAdminSessionAsync("idor.admin"),
+            ["TeacherOnly"] = await fixture.TeacherAsync(),
+            ["StudentOnly"] = (await fixture.NewStudentAsync()).Client,
+            ["Anonymous"] = await fixture.NewClientAsync(),
+            // Session endpoints (logout, MFA set-up, password change) act on a throwaway session, not the fixture's teacher.
+            ["Session"] = (await fixture.CreateTeacherSessionAsync("idor.throwaway")).Client,
+        };
+        var failures = new List<string>();
+        var jsonEndpoints = fixture.Factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Where(e => e.Metadata.GetMetadata<IAcceptsMetadata>() is { } accepts && accepts.ContentTypes.Contains("application/json"))
+            .ToList();
+
+        foreach (var endpoint in jsonEndpoints)
+        {
+            var caller = Caller(endpoint, callers);
+            var url = Url(endpoint.RoutePattern, ids, [], unknownIdsAreRandom: true);
+            var method = endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods[0] ?? "POST";
+            using var request = new HttpRequestMessage(new HttpMethod(method), url) { Content = JsonContent.Create(new { }) };
+            using var response = await caller.SendAsync(request);
+            if ((int)response.StatusCode >= 500 || response.Content.Headers.ContentType?.MediaType is not ("application/problem+json" or "application/json"))
+            {
+                failures.Add($"{method} {url}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync(Ct)}");
+            }
+        }
+
+        failures.ShouldBeEmpty();
+        jsonEndpoints.Count.ShouldBeGreaterThan(30);
+    }
+
+    private static ApiClient Caller(RouteEndpoint endpoint, Dictionary<string, ApiClient> callers)
+    {
+        if (endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+        {
+            return callers["Anonymous"];
+        }
+
+        if (endpoint.RoutePattern.RawText?.StartsWith("/api/v1/auth/", StringComparison.Ordinal) == true)
+        {
+            return callers["Session"];
+        }
+
+        return Policies(endpoint).Select(p => callers.GetValueOrDefault(p)).FirstOrDefault(c => c is not null) ?? callers["TeacherOnly"];
+    }
+
+    /// <summary>Teacher A owns the module, test, question, image, attempt (of student S), AI job and integrity report.</summary>
+    private async Task<Dictionary<string, Guid>> SeedOwnedResourcesAsync()
+    {
+        var (student, studentClient) = await fixture.NewStudentAsync();
+        var testId = await fixture.SeedTestAsync([student.Id],
+            [ExamQuestions.SingleChoice("Q1"), ExamQuestions.AllTypes()[^1]]);
+        var attemptId = await ExamApiFixture.StartAsync(studentClient, testId);
+        using (var submit = await studentClient.PostAsync($"/api/v1/me/attempts/{attemptId}/submit"))
+        {
+            submit.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+
+        await using var db = fixture.Database.AsSystem();
+        var test = await db.Tests.AsNoTracking().Include(t => t.Questions).SingleAsync(t => t.Id == testId, Ct);
+        var teacher = await fixture.TeacherAsync();
+        var (jobId, reportId) = await AnalysedAttemptAsync(teacher, attemptId);
+        return new Dictionary<string, Guid>(StringComparer.Ordinal)
+        {
+            ["module"] = test.ModuleId,
+            ["test"] = testId,
+            ["question"] = test.Questions[0].Id,
+            ["attempt"] = attemptId,
+            ["student"] = student.Id,
+            ["file"] = await UploadImageAsync(teacher),
+            ["job"] = jobId,
+            ["report"] = reportId,
+        };
+    }
+
+    private async Task<(Guid JobId, Guid ReportId)> AnalysedAttemptAsync(ApiClient teacher, Guid attemptId)
+    {
+        using var accepted = await teacher.PostAsync($"/api/v1/ai/analysis/attempts/{attemptId}");
+        accepted.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        var jobId = (await ApiClient.JsonAsync(accepted)).GetProperty("jobId").GetGuid();
+        (await fixture.AiJobs.DispatchAsync(jobId, Ct)).ShouldBeTrue();
+        using var callback = await fixture.SendCallbackAsync(fixture.SignCallback(new
+        {
+            jobId,
+            type = "AttemptAnalysis",
+            status = "Completed",
+            result = new { riskScore = 10, riskLevel = "Low", signals = Array.Empty<object>(), summary = "Nothing unusual." },
+        }));
+        callback.StatusCode.ShouldBe(HttpStatusCode.OK);
+        await using var db = fixture.Database.AsSystem();
+        return (jobId, await db.IntegrityReports.Where(r => r.SourceJobId == jobId).Select(r => r.Id).SingleAsync(Ct));
+    }
+
+    private static async Task<Guid> UploadImageAsync(ApiClient teacher)
+    {
+        using var bitmap = new SKBitmap(8, 8);
+        bitmap.Erase(SKColors.SteelBlue);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var content = new MultipartFormDataContent();
+        var file = new ByteArrayContent(data.ToArray());
+        file.Headers.ContentType = new("image/png");
+        content.Add(file, "file", "diagram.png");
+        using var response = await teacher.PostContentAsync("/api/v1/files/question-images", content);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        return (await ApiClient.JsonAsync(response)).GetProperty("id").GetGuid();
+    }
+
+    private async Task OwnedResourcesAreUnchangedAsync(Dictionary<string, Guid> ids)
+    {
+        await using var db = fixture.Database.AsSystem();
+        (await db.Modules.SingleAsync(m => m.Id == ids["module"], Ct)).IsArchived.ShouldBeFalse("not deleted or archived");
+        var test = await db.Tests.AsNoTracking().Include(t => t.Questions).SingleAsync(t => t.Id == ids["test"], Ct);
+        test.Questions.Count.ShouldBe(2);
+        var attempt = await fixture.AttemptAsync(ids["attempt"]);
+        attempt.RestoreCount.ShouldBe(0);
+        attempt.PendingExtraMinutes.ShouldBe(0);
+        attempt.CheatingSuspected.ShouldBeFalse();
+    }
+
+    private IEnumerable<RouteEndpoint> IdEndpoints() =>
+        fixture.Factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.Parameters.Any(p => p.ParameterPolicies.Any(c => string.Equals(c.Content, "guid", StringComparison.Ordinal))))
+            .Where(e => e.Metadata.GetMetadata<IAllowAnonymous>() is null)
+            .Where(e => !Policies(e).Contains("AdminOnly"))
+            .OrderBy(e => e.RoutePattern.RawText, StringComparer.Ordinal);
+
+    private static List<string> Policies(Endpoint endpoint) =>
+        endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy ?? string.Empty).ToList();
+
+    private static IEnumerable<ApiClient> Callers(Endpoint endpoint, ApiClient otherTeacher, ApiClient otherStudent)
+    {
+        var policies = Policies(endpoint);
+        if (!policies.Contains("StudentOnly"))
+        {
+            yield return otherTeacher;
+        }
+
+        if (!policies.Contains("TeacherOnly"))
+        {
+            yield return otherStudent;
+        }
+    }
+
+    /// <summary>Builds the URL; the id kind comes from the parameter name or, for <c>{id}</c>, the segment before it.</summary>
+    private static string? Url(RoutePattern pattern, Dictionary<string, Guid> ids, List<string> failures,
+        bool unknownIdsAreRandom = false)
+    {
+        var url = new StringBuilder();
+        string? previous = null;
+        foreach (var segment in pattern.PathSegments)
+        {
+            url.Append('/');
+            foreach (var part in segment.Parts)
+            {
+                switch (part)
+                {
+                    case RoutePatternLiteralPart literal:
+                        url.Append(literal.Content);
+                        previous = literal.Content;
+                        break;
+                    case RoutePatternParameterPart { Name: "position" }:
+                        url.Append('1');
+                        break;
+                    case RoutePatternParameterPart parameter when Kind(parameter.Name, previous) is { } kind && ids.TryGetValue(kind, out var id):
+                        url.Append(id);
+                        break;
+                    case RoutePatternParameterPart when unknownIdsAreRandom:
+                        url.Append(Guid.NewGuid());
+                        break;
+                    case RoutePatternParameterPart parameter:
+                        failures.Add($"{pattern.RawText}: unknown id kind for '{{{parameter.Name}}}' — add it to the IDOR sweep");
+                        return null;
+                }
+            }
+        }
+
+        return url.ToString();
+    }
+
+    private static string? Kind(string parameter, string? previousLiteral) => parameter switch
+    {
+        "testId" => "test",
+        "moduleId" => "module",
+        "questionId" => "question",
+        "studentId" => "student",
+        "id" => previousLiteral switch
+        {
+            "modules" => "module",
+            "tests" => "test",
+            "attempts" => "attempt",
+            "jobs" => "job",
+            "integrity-reports" => "report",
+            "files" => "file",
+            _ => null,
+        },
+        _ => null,
+    };
+
+    /// <summary>A valid body for each endpoint that takes one, so the only possible refusal is the ownership check.</summary>
+    private HttpRequestMessage Request(string method, string url, Dictionary<string, Guid> ids)
+    {
+        var request = new HttpRequestMessage(new HttpMethod(method), url);
+        if (method is not ("POST" or "PUT" or "PATCH"))
+        {
+            return request;
+        }
+
+        if (url.EndsWith("/beacon", StringComparison.Ordinal))
+        {
+            request.Headers.Add("Sec-Fetch-Site", "same-origin"); // what a browser sends with navigator.sendBeacon
+            request.Content = new StringContent(
+                JsonSerializer.Serialize(new { attemptId = ids["attempt"], clientTimestamp = fixture.Time.GetUtcNow() }),
+                Encoding.UTF8, "text/plain");
+            return request;
+        }
+
+        request.Content = JsonContent.Create(Body(url, ids) ?? new { });
+        return request;
+    }
+
+    private object? Body(string url, Dictionary<string, Guid> ids)
+    {
+        const string reason = "Fire alarm in the exam room";
+        var question = new
+        {
+            type = "SingleChoice",
+            text = "Porosity is?",
+            points = 1,
+            options = new[] { new { text = "Pore fraction", isCorrect = true }, new { text = "Mass", isCorrect = false } },
+        };
+        var now = fixture.Time.GetUtcNow();
+        var test = new { title = "Midterm", availableFrom = now.AddHours(1), availableUntil = now.AddDays(2) };
+        return Suffix(url) switch
+        {
+            "integrity-verdict" => new { verdict = "Confirmed", note = "copied" },
+            "answer" => new { answer = new { type = "singleChoice", optionId = Guid.NewGuid() }, clientSentAt = now },
+            "violations" => new { type = "TabHidden", clientTimestamp = now },
+            "add-time" or "add-time-all" => new { minutes = 5, reason },
+            "force-end" => new { reason },
+            "grade" => new { items = new[] { new { questionId = ids["question"], points = 1 } } },
+            "restore" => new { mode = "GrantNewAttempt", extraMinutes = 0, reason },
+            "students" => new { studentIds = new[] { ids["student"] } },
+            "add-group" or "sync-group" => new { groupId = Guid.NewGuid() },
+            "questions" => question,
+            "bulk" => new { questions = new[] { question } },
+            "reorder" => new { questionIds = new[] { ids["question"] } },
+            "tests" => test,
+            _ when url.EndsWith(ids["question"].ToString(), StringComparison.Ordinal) => question,
+            _ when url.EndsWith(ids["test"].ToString(), StringComparison.Ordinal) => test,
+            _ when url.EndsWith(ids["module"].ToString(), StringComparison.Ordinal) => new { subjectName = "Drilling", code = "DR-1" },
+            _ => null,
+        };
+    }
+
+    private static string Suffix(string url) => url[(url.LastIndexOf('/') + 1)..];
+}

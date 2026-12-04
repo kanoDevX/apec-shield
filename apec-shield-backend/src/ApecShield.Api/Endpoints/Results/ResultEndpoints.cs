@@ -1,3 +1,4 @@
+using ApecShield.Api.Security;
 using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.ErrorHandling;
 using ApecShield.Application.Common;
@@ -38,7 +39,7 @@ internal static class ResultEndpoints
         tests.MapGet("/statistics", async (Guid id, ITestStatisticsService service, CancellationToken ct) =>
             (await service.GetTestAsync(id, ct)).ToHttp());
 
-        tests.MapGet("/export", ExportAsync);
+        tests.MapGet("/export", ExportAsync).RequireRateLimiting(RateLimiting.Export);
 
         teacher.MapGet("/modules/{id:guid}/statistics", async (Guid id, ITestStatisticsService service, CancellationToken ct) =>
             (await service.GetModuleAsync(id, ct)).ToHttp()).WithTags("Results");

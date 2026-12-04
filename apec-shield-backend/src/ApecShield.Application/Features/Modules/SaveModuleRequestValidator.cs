@@ -1,9 +1,10 @@
+using ApecShield.Application.Common.Validation;
 using ApecShield.Domain.Common;
 using FluentValidation;
 
 namespace ApecShield.Application.Features.Modules;
 
-internal sealed class SaveModuleRequestValidator : AbstractValidator<SaveModuleRequest>
+internal sealed class SaveModuleRequestValidator : RequestValidator<SaveModuleRequest>
 {
     public SaveModuleRequestValidator()
     {

@@ -19,6 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Services
 // ---------------------------------------------------------------------------------------------
 builder.AddApecLogging();
+ProductionGuards.EnsureSafeHostSettings(builder.Configuration, builder.Environment);
 
 builder.WebHost.ConfigureKestrel(kestrel =>
 {
@@ -45,6 +46,9 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddApecAuthentication();
 builder.Services.AddApecAntiforgery();
+builder.Services.AddApecDataProtection(builder.Configuration, builder.Environment);
+builder.Services.AddApecCors(builder.Configuration, builder.Environment);
+builder.Services.AddHsts(SecurityHeaders.ConfigureHsts);
 builder.Services.AddApecRateLimiting(builder.Configuration);
 builder.Services.AddSingleton<ClientContextFactory>();
 builder.Services.AddApecRealtime();
@@ -67,8 +71,8 @@ var app = builder.Build();
 
 // ---------------------------------------------------------------------------------------------
 // HTTP pipeline — order matters:
-// forwarded headers → exception handler → HSTS → HTTPS → security headers → static files →
-// routing → authentication → rate limiter (partitions by user) → authorization → endpoints
+// forwarded headers → exception handler → HSTS → HTTPS → security headers → source-map block →
+// static files → routing → CORS (Development only) → authentication → rate limiter (partitions by user) → authorization → endpoints
 // (CSRF is an endpoint filter on /api/v1) → SPA fallback
 // ---------------------------------------------------------------------------------------------
 app.UseForwardedHeaders();
@@ -84,8 +88,10 @@ app.UseHttpsRedirection();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseApecRequestLogging();
 app.UseReadinessOnlyFromLoopback();
+app.UseMiddleware<SourceMapBlockingMiddleware>();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseApecCors(app.Environment);
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();

@@ -1,0 +1,26 @@
+# Secret scanning (spec §10 #13 #20). Run locally: gitleaks git . --config .gitleaks.toml --redact
+title = "APEC Shield gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "openrouter-api-key"
+description = "OpenRouter API key"
+regex = '''sk-or-(?:v1-)?[a-f0-9]{48,}'''
+keywords = ["sk-or-"]
+
+[[rules]]
+id = "apec-shield-config-secret"
+description = "Non-empty secret value in an appsettings file"
+path = '''appsettings[^/]*\.json$'''
+regex = '''"(?i:SigningKey|InboundSecret|CallbackSecret|PseudonymPepper|AdminSecret|IpHashKey|CertificatePassword|Password)"\s*:\s*"([^"]{8,})"'''
+secretGroup = 1
+keywords = ["signingkey", "secret", "pepper", "iphashkey", "password"]
+
+[allowlist]
+description = "Test-only values generated or fixed inside test code; lock files hold hashes, not secrets"
+paths = [
+  '''apec-shield-backend/tests/''',
+  '''packages\.lock\.json$''',
+]
