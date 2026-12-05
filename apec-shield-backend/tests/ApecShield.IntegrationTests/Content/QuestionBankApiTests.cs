@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using ApecShield.Domain.Academic;
 using ApecShield.Domain.Bank;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Modules;
@@ -303,7 +304,7 @@ public sealed class QuestionBankApiTests(ExamApiFixture fixture) : IClassFixture
     {
         var now = fixture.Time.GetUtcNow();
         await using var db = fixture.Database.AsSystem();
-        var module = Module.Create(fixture.Teacher.Id, "Банк вопросов", $"BK-{Guid.NewGuid():N}"[..12], null);
+        var module = Module.Create(fixture.Teacher.Id, "Банк вопросов", $"BK-{Guid.NewGuid():N}"[..12], null, AcademicDefaults.SemesterId);
         db.Modules.Add(module);
         foreach (var student in students)
         {

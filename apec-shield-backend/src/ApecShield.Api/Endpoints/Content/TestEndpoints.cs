@@ -1,6 +1,8 @@
 using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.ErrorHandling;
+using ApecShield.Application.Common.Access;
 using ApecShield.Application.Features.Tests;
+using ApecShield.Domain.Modules;
 
 namespace ApecShield.Api.Endpoints.Content;
 
@@ -8,7 +10,7 @@ internal static class TestEndpoints
 {
     public static void MapTestEndpoints(this RouteGroupBuilder teacher)
     {
-        var byModule = teacher.MapGroup("/modules/{moduleId:guid}/tests").WithTags("Tests");
+        var byModule = teacher.MapGroup("/modules/{moduleId:guid}/tests").WithTags("Tests").RequireModule(ModuleResource.Module, "moduleId", ModulePermission.View, ModulePermission.EditContent);
 
         byModule.MapGet("/", async (Guid moduleId, bool? includeArchived, ITestService service, CancellationToken ct) =>
             (await service.ListAsync(moduleId, includeArchived ?? false, ct)).ToHttp());
@@ -22,7 +24,7 @@ internal static class TestEndpoints
             })
             .Validate<SaveTestRequest>();
 
-        var tests = teacher.MapGroup("/tests/{id:guid}").WithTags("Tests");
+        var tests = teacher.MapGroup("/tests/{id:guid}").WithTags("Tests").TestContent();
 
         tests.MapGet("/", async (Guid id, ITestService service, CancellationToken ct) => (await service.GetAsync(id, ct)).ToHttp());
 

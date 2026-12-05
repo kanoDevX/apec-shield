@@ -26,7 +26,18 @@ public sealed class DataRetentionJob(IServiceScopeFactory scopes, IOptions<Reten
             .OrderBy(v => v.EnteredAt).Take(settings.BatchSize), cancellationToken);
         var tokens = await PurgeAsync(db => db.RefreshTokens.Where(t => t.ExpiresAt < tokenCutoff)
             .OrderBy(t => t.ExpiresAt).Take(settings.BatchSize), cancellationToken);
-        return new RetentionResult(violations, visits, tokens);
+        var documents = await ExpireDocumentsAsync(now, cancellationToken);
+        return new RetentionResult(violations, visits, tokens, documents);
+    }
+
+    /// <summary>Drops the stored PDF of documents past their 30 days (F12); the record and its hash are kept.</summary>
+    private async Task<int> ExpireDocumentsAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<SystemSessionScope>().Activate();
+        var db = scope.ServiceProvider.GetRequiredService<ApecShieldDbContext>();
+        return await db.IssuedDocuments.Where(d => d.ExpiresAt <= now && d.Content != null)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Content, (byte[]?)null), cancellationToken);
     }
 
     private async Task<int> PurgeAsync<T>(Func<ApecShieldDbContext, IQueryable<T>> batch, CancellationToken cancellationToken)

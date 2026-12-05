@@ -20,6 +20,7 @@ internal static class RateLimiting
     public const string Upload = "upload";
     public const string Ai = "ai";
     public const string Export = "export";
+    public const string DocumentVerify = "document-verify";
 
     /// <summary>Route value that identifies the attempt in <c>/me/attempts/{id}/…</c>.</summary>
     private const string AttemptRouteValue = "id";
@@ -47,6 +48,7 @@ internal static class RateLimiting
             options.AddPolicy(Upload, http => Fixed($"upload:{UserOrClientKey(http)}", Limits(http).Uploads, Minute));
             options.AddPolicy(Ai, http => Fixed($"ai:{UserOrClientKey(http)}", Limits(http).Ai, Minute));
             options.AddPolicy(Export, http => Fixed($"export:{UserOrClientKey(http)}", Limits(http).Exports, Minute));
+            options.AddPolicy(DocumentVerify, http => Fixed($"verify:{ClientKey(http)}", Limits(http).DocumentVerify, Minute));
 
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
                 http.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)

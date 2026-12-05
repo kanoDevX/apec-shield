@@ -46,6 +46,17 @@ public sealed partial class SupplyChainTests
         packages.Where(p => Forbidden.Any(f => p.StartsWith(f, StringComparison.OrdinalIgnoreCase))).ShouldBeEmpty();
     }
 
+    /// <summary>PDFsharp-MigraDoc 6.5.0 and later are AGPL-3.0-only with a runtime license check; 6.2.x is the last MIT line.</summary>
+    [Fact]
+    public void PdfSharp_StaysOnTheMitLicensedLine()
+    {
+        var version = XDocument.Load(Path.Combine(Root, "Directory.Packages.props")).Descendants("PackageVersion")
+            .Single(p => string.Equals(p.Attribute("Include")!.Value, "PDFsharp-MigraDoc", StringComparison.Ordinal))
+            .Attribute("Version")!.Value;
+
+        Version.Parse(version).ShouldBeLessThan(new Version(6, 5), "upgrading needs a license decision (AGPL or commercial)");
+    }
+
     [Fact]
     public void OutboundHttp_IsOnlyMadeByTheAiServiceClient()
     {

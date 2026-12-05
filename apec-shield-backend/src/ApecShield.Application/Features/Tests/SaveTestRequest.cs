@@ -14,6 +14,7 @@ namespace ApecShield.Application.Features.Tests;
 /// <c>Kind</c>: Exam, Quiz or Practice (F10); on create an omitted <c>AntiCheat</c> takes the kind's preset.<br/>
 /// <c>RequireSession</c>: students may start only through an open classroom session (F07).<br/>
 /// <c>AllowedNetworkIds</c>: the test may be taken only from these named networks (F08).<br/>
+/// <c>AppealWindowDays</c>: days students may appeal after the review opens, 0 = no appeals (F13); <c>null</c> keeps the current value (3 on create).<br/>
 /// </remarks>
 public sealed record SaveTestRequest(
     string Title,
@@ -36,4 +37,5 @@ public sealed record SaveTestRequest(
     string? RowVersion = null,
     TestKind Kind = TestKind.Exam,
     bool RequireSession = false,
-    IReadOnlyList<Guid>? AllowedNetworkIds = null);
+    IReadOnlyList<Guid>? AllowedNetworkIds = null,
+    int? AppealWindowDays = null);

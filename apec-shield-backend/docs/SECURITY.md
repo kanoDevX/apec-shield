@@ -86,18 +86,20 @@ which host filtering (`AllowedHosts`) restricts to the configured names. The Dev
 | `exam-violation` | 30/min | attempt | `POST /me/attempts/{id}/violations` |
 | `upload` | 10/min | user | `POST /files/question-images`, `POST /admin/students/import` |
 | `ai` | 10/min + daily quota (100) | teacher | `POST /ai/import`, `/ai/analysis/attempts/{id}`, `/ai/analysis/tests/{id}` |
-| `export` | 5/min | user | `GET /tests/{id}/export`, `GET /admin/students/import/slips/{token}` |
+| `export` | 5/min | user | `GET /tests/{id}/export`, `GET /admin/students/import/slips/{token}`, `GET /modules/{id}/gradebook/export`, the three `POST …/documents/…` PDFs |
+| `document-verify` | 30/min | IP | `GET /documents/verify/{docId}` (anonymous QR check) |
 | `setup` | 3/hour | IP | `POST /setup/admin` |
 
 A rejection is `429` with `Retry-After` and the problem code `RATE_LIMITED`. Limits are configured in the
-`RateLimits` section (`LoginPerIp`, `Mfa`, `Api`, `ExamAnswers`, `ExamViolations`, `Uploads`, `Ai`, `Exports`, `SetupPerHour`).
+`RateLimits` section (`LoginPerIp`, `Mfa`, `Api`, `ExamAnswers`, `ExamViolations`, `Uploads`, `Ai`, `Exports`, `DocumentVerify`, `SetupPerHour`).
 
 ## Anonymous endpoints (reviewed list)
 
 `GET /auth/csrf`, `POST /auth/login`, `POST /auth/mfa/verify` (bound to the protected pending-login cookie),
 `POST /auth/refresh`, `POST /auth/logout`, `GET /setup/status`, `POST /setup/admin` (one-time secret),
-`POST /internal/ai/callbacks` (HMAC), `/health/live`, `/health/ready` (loopback only), and the `/api/{**path}` 404
-fallback. Any other anonymous endpoint fails `EndpointPolicyTests`.
+`POST /internal/ai/callbacks` (HMAC), `GET /documents/verify/{docId}` (BE13 QR check: random v4 id, answers only
+`valid`/`kind`/`issuedAt`, no personal data, rate limited), `/health/live`, `/health/ready` (loopback only), and the
+`/api/{**path}` 404 fallback. Any other anonymous endpoint fails `EndpointPolicyTests`.
 
 ## Logging review (prompt 08 §5)
 

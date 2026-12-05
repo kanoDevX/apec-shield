@@ -1,3 +1,4 @@
+using ApecShield.Domain.Appeals;
 using ApecShield.Domain.Bank;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Questions;
@@ -80,6 +81,9 @@ public sealed class Test : Entity, IAuditable
 
     public DateTimeOffset? PublishedAt { get; private set; }
 
+    /// <summary>Days after the review opens in which students may appeal; 0 disables appeals (F13).</summary>
+    public int AppealWindowDays { get; private set; } = AppealWindow.DefaultDays;
+
     public bool IsArchived { get; private set; }
 
     public DateTimeOffset CreatedAt { get; set; }
@@ -112,6 +116,12 @@ public sealed class Test : Entity, IAuditable
         Guard.That(Status is TestStatus.Draft or TestStatus.Published, "TEST_NOT_EDITABLE",
             "Closed or archived tests cannot be edited.", DomainErrorKind.Conflict);
         Apply(settings);
+    }
+
+    public void SetAppealWindow(int days)
+    {
+        AppealWindow.EnsureValidDays(days);
+        AppealWindowDays = days;
     }
 
     public void SetAccessCodeHash(string? hash) =>

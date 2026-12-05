@@ -1,5 +1,5 @@
-using ApecShield.Application.Common.Validation;
 using ApecShield.Application.Common;
+using ApecShield.Application.Common.Validation;
 using ApecShield.Domain.Common;
 using FluentValidation;
 
@@ -21,6 +21,7 @@ internal sealed class SaveTestRequestValidator : RequestValidator<SaveTestReques
         RuleFor(r => r.NavigationMode).IsInEnum();
         RuleFor(r => r.ResultVisibility).IsInEnum();
         RuleFor(r => r.Kind).IsInEnum();
+        RuleFor(r => r.AppealWindowDays).InclusiveBetween(0, DomainLimits.MaxAppealWindowDays).WithErrorCode("TEST_APPEAL_WINDOW_INVALID");
         RuleFor(r => r.AllowedNetworkIds).Must(n => n is null || (n.Count <= DomainLimits.MaxNetworksPerTest && !n.Contains(Guid.Empty)))
             .WithErrorCode("TEST_NETWORKS_INVALID");
         RuleFor(r => r).Must(r => r.Kind != Domain.Tests.TestKind.Practice || (!r.RequireSession && (r.AllowedNetworkIds?.Count ?? 0) == 0))

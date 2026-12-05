@@ -14,6 +14,7 @@ internal static class AdminEndpoints
         admin.MapAdminGroupEndpoints();
         admin.MapAdminNetworkEndpoints();
         admin.MapAdminOperationsEndpoints();
+        admin.MapAdminAcademicEndpoints();
 
         return v1;
     }

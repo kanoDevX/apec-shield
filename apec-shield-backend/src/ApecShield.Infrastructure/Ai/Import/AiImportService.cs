@@ -4,6 +4,7 @@ using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Ai;
 using ApecShield.Domain.Ai;
 using ApecShield.Domain.Tests;
+using ApecShield.Domain.Modules;
 using ApecShield.Infrastructure.Ai.Contracts;
 using ApecShield.Infrastructure.Content;
 using ApecShield.Infrastructure.Persistence;
@@ -36,7 +37,7 @@ internal sealed class AiImportService(
             return Error.Validation(ValidationFailedCode, [new FieldError("defaultPoints", "OUT_OF_RANGE")]);
         }
 
-        var test = await owned.Tests(includeArchived: false).AsNoTracking()
+        var test = await owned.Tests(ModulePermission.EditContent, includeArchived: false).AsNoTracking()
             .SingleOrDefaultAsync(t => t.Id == request.TestId, cancellationToken);
         if (test is null)
         {

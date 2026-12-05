@@ -70,6 +70,25 @@ predicates compare paths with `LIKE path + '%'` and never walk the tree. Enum co
 The accommodation **note** is readable by teachers at row level but no teacher or student API returns it (only the
 numbers and the "+50 % time" label); see "Answer keys" below for why columns are protected by the API.
 
+## Co-teachers, gradebook, appeals, documents (RowLevelSecurityV5, BE13)
+The V1–V4 functions are schema-bound and frozen, so V5 adds collaborator-aware `*V5` functions and switches every
+existing predicate to them with `ALTER FILTER/BLOCK PREDICATE` (the migration's Down switches back and drops them).
+
+| Table | Admin / System | Teacher (owner or collaborator) | Student |
+|---|---|---|---|
+| Modules | all | read: owner and every collaborator; **write: owner only** (`fn_ModuleWrite` unchanged) | assigned modules |
+| Tests, Questions, QuestionOptions, TestDrawRules, ExamSessions, TestAllowedNetworks, TestOverrides | all | read: any role; write: owner or **Editor** | as before |
+| Attempts and children, ExamSessionParticipants, TestStudentOverrides, IntegrityReports | all | any role (monitoring = Editor and grading = Grader both update attempts; the API checks the exact permission) | own rows |
+| StudentAccommodations | all; write Admin/System | read: students of modules where they have a role | own row |
+| ModuleCollaborators | write: Admin/System | write: owner only; **no filter** (identifiers only, like `ModuleStudents`, read by the predicates themselves) | — |
+| GradebookItems | all | read: any role; write: owner or **Grader** | read (published items are filtered by the API) |
+| GradeAdjustments | all | read: any role; write: owner or Grader | own row |
+| Appeals | all (delete: System only) | read: any role; update: owner or Grader | read own; insert own |
+| IssuedDocuments | all; update/delete: **System only** (30-day retention clears the PDF) | read/insert: any role | — |
+
+Academic years, semesters and grading scales are reference data without personal information and stay outside the
+policy (only Admin endpoints change them).
+
 ## Answer keys are never sent to students
 RLS filters **rows**, not columns. Answer secrecy (`Questions.AnswerKeyJson`,
 `QuestionOptions.IsCorrect`) is enforced by the student API, which projects dedicated DTOs that do
@@ -80,8 +99,8 @@ connection pools for little gain.
 ## Changing the policy
 `RowLevelSecurityV1` is **frozen** — the `InitialCreate` migration depends on its exact text. Add
 `RowLevelSecurityV2` and a new migration that drops the V1 objects and creates V2. The same holds for V2
-(`TestOverrides`), V3 (`QuestionBank`) and V4 (sessions, networks, overrides, accommodations): each version is frozen
-once its migration exists.
+(`TestOverrides`), V3 (`QuestionBank`), V4 (sessions, networks, overrides, accommodations) and V5 (co-teachers,
+gradebook, appeals, documents): each version is frozen once its migration exists.
 
 ## Raw SQL
 Only `FromSql`, `SqlQuery` and `ExecuteSql` with interpolated parameters are allowed.

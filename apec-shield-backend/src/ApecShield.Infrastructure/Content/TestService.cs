@@ -2,6 +2,7 @@ using ApecShield.Application.Common;
 using ApecShield.Application.Common.Auditing;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Tests;
+using ApecShield.Domain.Appeals;
 using ApecShield.Domain.Bank;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Bank;
@@ -61,6 +62,7 @@ internal sealed class TestService(
         }
 
         var test = Test.Create(moduleId, ToSettings(request));
+        test.SetAppealWindow(request.AppealWindowDays ?? AppealWindow.DefaultDays);
         if (!string.IsNullOrWhiteSpace(request.AccessCode))
         {
             test.SetAccessCodeHash(accessCodes.Hash(request.AccessCode));
@@ -102,6 +104,11 @@ internal sealed class TestService(
         }
 
         test.UpdateSettings(settings);
+        if (request.AppealWindowDays is { } appealDays)
+        {
+            test.SetAppealWindow(appealDays);
+        }
+
         if (request.RemoveAccessCode)
         {
             test.SetAccessCodeHash(null);
@@ -192,6 +199,7 @@ internal sealed class TestService(
             : settings.Title;
         var copy = Test.Create(targetModuleId, settings with { Title = title });
         copy.SetAccessCodeHash(source.AccessCodeHash);
+        copy.SetAppealWindow(source.AppealWindowDays);
 
         // Images are immutable stored files, so the copy references them. Exact bank copies stay linked to their
         // version; draw rules are copied (their pools are resolved again when the copy is published).
@@ -388,6 +396,6 @@ internal sealed class TestService(
             Test.AvailableUntil, Test.MaxAttempts, Test.ShuffleQuestions, Test.ShuffleOptions, Test.QuestionsPerAttempt,
             Test.NavigationMode, Test.ResultVisibility, Test.PassingPercent, Test.AntiCheat, Test.AccessCodeHash is not null,
             QuestionCount, MaxScore, AttemptCount, Test.PublishedAt, Test.CreatedAt, RowVersions.Encode(Test.RowVersion),
-            DrawRuleCount, DrawnQuestionCount, Test.Kind, Test.RequireSession, NetworkIds);
+            DrawRuleCount, DrawnQuestionCount, Test.Kind, Test.RequireSession, NetworkIds, Test.AppealWindowDays);
     }
 }

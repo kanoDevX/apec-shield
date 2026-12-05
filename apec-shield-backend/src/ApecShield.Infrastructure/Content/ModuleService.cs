@@ -3,9 +3,12 @@ using ApecShield.Application.Common.Auditing;
 using ApecShield.Application.Common.Paging;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Modules;
+using ApecShield.Domain.Academic;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Groups;
 using ApecShield.Domain.Modules;
+using ApecShield.Infrastructure.Academic;
+using ApecShield.Infrastructure.Access;
 using ApecShield.Infrastructure.Identity;
 using ApecShield.Infrastructure.Persistence;
 using ApecShield.Infrastructure.Persistence.Configurations;
@@ -13,9 +16,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Content;
 
+/// <summary>
+/// Modules the teacher owns or collaborates on (F15) and their access lists. Which role may change what is checked
+/// by the endpoints (<c>ManageModule</c> is owner-only); this service only hides modules the caller has no role in.
+/// </summary>
 internal sealed class ModuleService(
     ApecShieldDbContext db,
     ICurrentUser currentUser,
+    ModuleAccess access,
+    SemesterResolver semesters,
     TimeProvider time,
     IAuditLogger audit) : IModuleService
 {
@@ -28,6 +37,11 @@ internal sealed class ModuleService(
         ArgumentNullException.ThrowIfNull(query);
         var paging = new PageRequest(query.Page, query.PageSize);
         var modules = Owned(query.IncludeArchived == true);
+        if (query.SemesterId is { } semesterId)
+        {
+            modules = modules.Where(m => m.SemesterId == semesterId);
+        }
+
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var term = query.Search.Trim();
@@ -49,7 +63,13 @@ internal sealed class ModuleService(
     public async Task<Result<ModuleDto>> CreateAsync(SaveModuleRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var module = Module.Create(currentUser.RequiredUserId(), request.SubjectName, request.Code, request.Description);
+        var semester = await semesters.ResolveAsync(request.SemesterId, cancellationToken);
+        if (!semester.IsSuccess)
+        {
+            return semester.Error;
+        }
+
+        var module = Module.Create(currentUser.RequiredUserId(), request.SubjectName, request.Code, request.Description, semester.Value);
         db.Modules.Add(module);
         audit.Add(AuditActions.ModuleCreated, "Module", module.Id.ToString(), new { module.Code });
         return await SaveAndGetAsync(module.Id, cancellationToken);
@@ -70,6 +90,17 @@ internal sealed class ModuleService(
         }
 
         module.UpdateDetails(request.SubjectName, request.Code, request.Description);
+        if (request.SemesterId is { } semesterId && semesterId != module.SemesterId)
+        {
+            var semester = await semesters.ResolveAsync(semesterId, cancellationToken);
+            if (!semester.IsSuccess)
+            {
+                return semester.Error;
+            }
+
+            module.MoveToSemester(semester.Value);
+        }
+
         return await SaveAndGetAsync(module.Id, cancellationToken);
     }
 
@@ -106,6 +137,11 @@ internal sealed class ModuleService(
         if (module is null)
         {
             return NotFound;
+        }
+
+        if (await db.Semesters.AnyAsync(s => s.Id == module.SemesterId && s.IsArchived, cancellationToken))
+        {
+            return Error.Conflict(Semester.ArchivedCode, "Modules of an archived semester stay read-only.");
         }
 
         module.Restore();
@@ -258,13 +294,8 @@ internal sealed class ModuleService(
         return Result.Success();
     }
 
-    /// <summary>Modules of the current teacher. Row-level security enforces the same rule in the database.</summary>
-    private IQueryable<Module> Owned(bool includeArchived)
-    {
-        var teacherId = currentUser.RequiredUserId();
-        var modules = includeArchived ? db.Modules.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly) : db.Modules;
-        return modules.Where(m => m.OwnerTeacherId == teacherId);
-    }
+    /// <summary>Modules the teacher has a role in. Row-level security enforces the same rule in the database.</summary>
+    private IQueryable<Module> Owned(bool includeArchived) => access.Modules(ModulePermission.View, includeArchived);
 
     private Task<Module?> LoadWithStudentsAsync(Guid id, CancellationToken cancellationToken) =>
         Owned(includeArchived: false).Include(m => m.Students).SingleOrDefaultAsync(m => m.Id == id, cancellationToken);
@@ -272,6 +303,7 @@ internal sealed class ModuleService(
     private IQueryable<ModuleDto> Project(IQueryable<Module> modules)
     {
         var active = AttemptStatusRules.Active;
+        var teacherId = access.TeacherId;
         return modules.Select(m => new ModuleDto(
             m.Id,
             m.SubjectName,
@@ -283,7 +315,13 @@ internal sealed class ModuleService(
             db.Attempts.Count(a => active.Contains(a.Status)
                 && db.Tests.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly).Any(t => t.Id == a.TestId && t.ModuleId == m.Id)),
             m.CreatedAt,
-            Convert.ToBase64String(m.RowVersion)));
+            Convert.ToBase64String(m.RowVersion),
+            m.SemesterId,
+            db.Semesters.Where(s => s.Id == m.SemesterId).Select(s => s.Name).FirstOrDefault() ?? string.Empty,
+            m.OwnerTeacherId == teacherId
+                ? ModuleRole.Owner
+                : db.ModuleCollaborators.Where(c => c.ModuleId == m.Id && c.TeacherId == teacherId).Select(c => c.Role).FirstOrDefault(),
+            m.GradingScaleId));
     }
 
     private async Task<Result<ModuleDto>> SaveAndGetAsync(Guid id, CancellationToken cancellationToken)

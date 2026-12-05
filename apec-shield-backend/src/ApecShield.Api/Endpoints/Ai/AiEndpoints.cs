@@ -1,8 +1,11 @@
 using System.Globalization;
+using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.ErrorHandling;
 using ApecShield.Api.Security;
+using ApecShield.Application.Common.Access;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Ai;
+using ApecShield.Domain.Modules;
 using Microsoft.AspNetCore.Http.Features;
 
 namespace ApecShield.Api.Endpoints.Ai;
@@ -32,12 +35,12 @@ internal static class AiEndpoints
         ai.MapPost("/analysis/attempts/{id:guid}", async (Guid id, IAiJobService service, CancellationToken ct) =>
                 Accepted(await service.AnalyseAttemptAsync(id, ct)))
             .RequireRateLimiting(RateLimiting.Ai)
-            .AddEndpointFilter<AiQuotaFilter>();
+            .AddEndpointFilter<AiQuotaFilter>().RequireModule(ModuleResource.Attempt, "id", ModulePermission.Monitor, ModulePermission.Monitor);
 
         ai.MapPost("/analysis/tests/{id:guid}", async (Guid id, IAiJobService service, CancellationToken ct) =>
                 Accepted(await service.AnalyseCohortAsync(id, ct)))
             .RequireRateLimiting(RateLimiting.Ai)
-            .AddEndpointFilter<AiQuotaFilter>();
+            .AddEndpointFilter<AiQuotaFilter>().RequireModule(ModuleResource.Test, "id", ModulePermission.Monitor, ModulePermission.Monitor);
 
         var reports = teacher.MapGroup("/integrity-reports").WithTags("AI");
 

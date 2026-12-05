@@ -44,7 +44,7 @@ internal sealed class MonitorHub(IServiceScopeFactory scopes) : Hub<IMonitorClie
         await using var scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<SystemSessionScope>().Activate();
         var monitor = scope.ServiceProvider.GetRequiredService<ILiveMonitorService>();
-        if (!await monitor.IsOwnerAsync(teacherId.Value, testId, Context.ConnectionAborted))
+        if (!await monitor.CanMonitorAsync(teacherId.Value, testId, Context.ConnectionAborted))
         {
             return false;
         }

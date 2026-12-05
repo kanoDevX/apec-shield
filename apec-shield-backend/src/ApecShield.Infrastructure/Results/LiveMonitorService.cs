@@ -3,6 +3,7 @@ using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.Monitoring;
 using ApecShield.Application.Features.Results;
 using ApecShield.Domain.Attempts;
+using ApecShield.Domain.Modules;
 using ApecShield.Infrastructure.Content;
 using ApecShield.Infrastructure.Exam;
 using ApecShield.Infrastructure.Persistence;
@@ -52,10 +53,14 @@ internal sealed class LiveMonitorService(
             latest.Count(a => a.Status.IsFinished()), rows);
     }
 
-    public Task<bool> IsOwnerAsync(Guid teacherId, Guid testId, CancellationToken cancellationToken) =>
-        db.Tests.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly).AnyAsync(t => t.Id == testId
-            && db.Modules.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly)
-                .Any(m => m.Id == t.ModuleId && m.OwnerTeacherId == teacherId), cancellationToken);
+    public Task<bool> CanMonitorAsync(Guid teacherId, Guid testId, CancellationToken cancellationToken)
+    {
+        var roles = ModulePermissions.CollaboratorRolesWith(ModulePermission.Monitor).ToList();
+        return db.Tests.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly).AnyAsync(t => t.Id == testId
+            && db.Modules.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly).Any(m => m.Id == t.ModuleId
+                && (m.OwnerTeacherId == teacherId || db.ModuleCollaborators.Any(c => c.ModuleId == m.Id
+                    && c.TeacherId == teacherId && roles.Contains(c.Role)))), cancellationToken);
+    }
 
     public async Task<LiveAttemptDto?> RowAsync(Guid attemptId, CancellationToken cancellationToken)
     {

@@ -23,6 +23,7 @@ internal static class ApiRoutes
         v1.MapContentEndpoints();
         v1.MapStudentEndpoints();
         v1.MapAiCallbackEndpoints();
+        v1.MapDocumentVerification();
 
         // Unknown API routes return a problem document instead of falling through to the SPA.
         endpoints.MapFallback("/api/{**path}", ResultHttpExtensions.NotFoundProblem).AllowAnonymous();

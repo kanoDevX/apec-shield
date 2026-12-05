@@ -42,4 +42,8 @@ internal sealed class RateLimitOptions
     /// <summary>Exports and printable documents per user.</summary>
     [Range(1, 10_000)]
     public int Exports { get; set; } = 5;
+
+    /// <summary>Anonymous QR checks of issued documents per client IP.</summary>
+    [Range(1, 10_000)]
+    public int DocumentVerify { get; set; } = 30;
 }

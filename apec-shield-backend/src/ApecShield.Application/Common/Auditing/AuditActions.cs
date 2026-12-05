@@ -104,4 +104,29 @@ public static class AuditActions
     public const string TestOverrideCreated = "TEST_OVERRIDE_CREATED";
     public const string TestOverrideUpdated = "TEST_OVERRIDE_UPDATED";
     public const string TestOverrideDeleted = "TEST_OVERRIDE_DELETED";
+
+    // Gradebook, documents, appeals, semesters and co-teachers (BE13)
+    public const string AcademicYearCreated = "ACADEMIC_YEAR_CREATED";
+    public const string AcademicYearUpdated = "ACADEMIC_YEAR_UPDATED";
+    public const string AcademicYearDeleted = "ACADEMIC_YEAR_DELETED";
+    public const string SemesterCreated = "SEMESTER_CREATED";
+    public const string SemesterUpdated = "SEMESTER_UPDATED";
+    public const string SemesterDeleted = "SEMESTER_DELETED";
+    public const string SemesterArchived = "SEMESTER_ARCHIVED";
+    public const string CollaboratorAdded = "COLLABORATOR_ADDED";
+    public const string CollaboratorRoleChanged = "COLLABORATOR_ROLE_CHANGED";
+    public const string CollaboratorRemoved = "COLLABORATOR_REMOVED";
+    public const string GradingScaleCreated = "GRADING_SCALE_CREATED";
+    public const string GradingScaleUpdated = "GRADING_SCALE_UPDATED";
+    public const string GradingScaleDeleted = "GRADING_SCALE_DELETED";
+    public const string GradebookItemsChanged = "GRADEBOOK_ITEMS_CHANGED";
+    public const string GradeAdjusted = "GRADE_ADJUSTED";
+    public const string GradeAdjustmentRemoved = "GRADE_ADJUSTMENT_REMOVED";
+    public const string GradesPublished = "GRADES_PUBLISHED";
+    public const string GradesUnpublished = "GRADES_UNPUBLISHED";
+    public const string GradebookExported = "GRADEBOOK_EXPORTED";
+    public const string DocumentIssued = "DOCUMENT_ISSUED";
+    public const string AppealCreated = "APPEAL_CREATED";
+    public const string AppealResolved = "APPEAL_RESOLVED";
+    public const string AppealAcceptedForAll = "APPEAL_ACCEPTED_FOR_ALL";
 }

@@ -23,6 +23,12 @@ public sealed class Module : Entity, IAuditable
 
     public bool IsArchived { get; private set; }
 
+    /// <summary>The semester the module belongs to (F14).</summary>
+    public Guid SemesterId { get; private set; }
+
+    /// <summary>The grading scale of the gradebook; <c>null</c> uses the default scale (F11).</summary>
+    public Guid? GradingScaleId { get; private set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? UpdatedAt { get; set; }
@@ -31,11 +37,12 @@ public sealed class Module : Entity, IAuditable
 
     public IReadOnlyCollection<ModuleStudent> Students => _students.AsReadOnly();
 
-    public static Module Create(Guid ownerTeacherId, string subjectName, string code, string? description)
+    public static Module Create(Guid ownerTeacherId, string subjectName, string code, string? description, Guid semesterId)
     {
         return new Module
         {
             OwnerTeacherId = Guard.NotEmpty(ownerTeacherId, "MODULE_OWNER_REQUIRED"),
+            SemesterId = Guard.NotEmpty(semesterId, "MODULE_SEMESTER_REQUIRED"),
             SubjectName = Guard.NotBlank(subjectName, "MODULE_SUBJECT_INVALID", DomainLimits.SubjectName),
             Code = Guard.NotBlank(code, "MODULE_CODE_INVALID", DomainLimits.ModuleCode),
             Description = Guard.Optional(description, "MODULE_DESCRIPTION_INVALID", DomainLimits.Description),
@@ -71,6 +78,18 @@ public sealed class Module : Entity, IAuditable
     /// <summary>Admin-only operation (enforced by the application layer).</summary>
     public void TransferOwnership(Guid newOwnerTeacherId) =>
         OwnerTeacherId = Guard.NotEmpty(newOwnerTeacherId, "MODULE_OWNER_REQUIRED");
+
+    public void MoveToSemester(Guid semesterId)
+    {
+        EnsureActive();
+        SemesterId = Guard.NotEmpty(semesterId, "MODULE_SEMESTER_REQUIRED");
+    }
+
+    public void UseGradingScale(Guid? gradingScaleId)
+    {
+        EnsureActive();
+        GradingScaleId = gradingScaleId == Guid.Empty ? null : gradingScaleId;
+    }
 
     public void Archive() => IsArchived = true;
 

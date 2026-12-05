@@ -12,6 +12,8 @@
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
     <PackageReference Include="HtmlSanitizer" />
     <PackageReference Include="ClosedXML" />
+    <PackageReference Include="PDFsharp-MigraDoc" />
+    <PackageReference Include="QRCoder" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
@@ -22,6 +24,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources\common-passwords.txt" />
+    <EmbeddedResource Include="Resources\Fonts\NotoSans-Regular.ttf" LogicalName="Fonts.NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="Resources\Fonts\NotoSans-Bold.ttf" LogicalName="Fonts.NotoSans-Bold.ttf" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ApecShield.UnitTests" />

@@ -1,4 +1,6 @@
+using ApecShield.Domain.Academic;
 using ApecShield.Domain.Common;
+using ApecShield.Domain.Gradebook;
 using ApecShield.Domain.Modules;
 using ApecShield.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +25,10 @@ internal sealed class ModuleConfiguration : IEntityTypeConfiguration<Module>
         builder.HasOne<AppUser>().WithMany().HasForeignKey(m => m.OwnerTeacherId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(m => new { m.OwnerTeacherId, m.IsArchived });
         builder.HasIndex(m => new { m.OwnerTeacherId, m.Code }).IsUnique().HasDatabaseName(UniqueCodeIndex);
+
+        builder.HasOne<Semester>().WithMany().HasForeignKey(m => m.SemesterId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<GradingScale>().WithMany().HasForeignKey(m => m.GradingScaleId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(m => new { m.SemesterId, m.IsArchived });
 
         builder.HasMany(m => m.Students).WithOne().HasForeignKey(s => s.ModuleId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(m => m.Students).UsePropertyAccessMode(PropertyAccessMode.Field);

@@ -14,7 +14,7 @@ internal static class QuestionEndpoints
             .WithTags("Questions")
             .Validate<CalculatedPreviewRequest>();
 
-        var questions = teacher.MapGroup("/tests/{testId:guid}/questions").WithTags("Questions");
+        var questions = teacher.MapGroup("/tests/{testId:guid}/questions").WithTags("Questions").TestContent("testId");
 
         questions.MapGet("/", async (Guid testId, IQuestionService service, CancellationToken ct) =>
             (await service.ListAsync(testId, ct)).ToHttp());

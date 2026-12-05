@@ -48,4 +48,15 @@ public static class DomainLimits
     public const int MaxNetworksPerTest = 10;
     public const int Room = 100;
     public const int AccommodationNote = 500;
+    public const int AcademicYearName = 20;
+    public const int SemesterName = 100;
+    public const int GradingScaleName = 100;
+    public const int GradeLetter = 4;
+    public const int MaxGradeBands = 20;
+    public const int MaxGradebookItems = 50;
+    public const int MaxCollaboratorsPerModule = 20;
+    public const int AdjustmentComment = 500;
+    public const int AppealText = 2000;
+    public const int MaxAppealWindowDays = 30;
+    public const int DocumentNumber = 32;
 }

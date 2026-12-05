@@ -1,4 +1,5 @@
 using ApecShield.Application.Common.Abstractions;
+using ApecShield.Domain.Academic;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Modules;
@@ -39,7 +40,7 @@ public sealed class RowLevelSecurityTests(SqlServerDatabaseFixture database)
         var now = DateTimeOffset.UtcNow;
         await using (var db = database.As(_teacherA, Roles.Teacher))
         {
-            _moduleA = Module.Create(_teacherA.Id, "Drilling", "DR-1", null);
+            _moduleA = Module.Create(_teacherA.Id, "Drilling", "DR-1", null, AcademicDefaults.SemesterId);
             db.Modules.Add(_moduleA);
             _moduleA.AssignStudent(_student.Id, _teacherA.Id, now);
 
@@ -53,7 +54,7 @@ public sealed class RowLevelSecurityTests(SqlServerDatabaseFixture database)
 
         await using (var db = database.As(_teacherB, Roles.Teacher))
         {
-            _moduleB = Module.Create(_teacherB.Id, "Geology", "GE-1", null);
+            _moduleB = Module.Create(_teacherB.Id, "Geology", "GE-1", null, AcademicDefaults.SemesterId);
             db.Modules.Add(_moduleB);
             await db.SaveChangesAsync(Ct);
         }

@@ -120,8 +120,10 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
     private async Task<Dictionary<string, Guid>> SeedOwnedResourcesAsync()
     {
         var (student, studentClient) = await fixture.NewStudentAsync();
+        // A quiz shows its review right after submitting, so the student can appeal at once (BE13).
         var testId = await fixture.SeedTestAsync([student.Id],
-            [ExamQuestions.SingleChoice("Q1"), ExamQuestions.AllTypes()[^1]]);
+            [ExamQuestions.SingleChoice("Q1"), ExamQuestions.AllTypes()[^1]],
+            s => s with { Kind = ApecShield.Domain.Tests.TestKind.Quiz, ResultVisibility = ApecShield.Domain.Tests.ResultVisibility.ScoreAndReview });
         var attemptId = await ExamApiFixture.StartAsync(studentClient, testId);
         using (var submit = await studentClient.PostAsync($"/api/v1/me/attempts/{attemptId}/submit"))
         {
@@ -134,6 +136,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         var (jobId, reportId) = await AnalysedAttemptAsync(teacher, attemptId);
         var (categoryId, bankQuestionId) = await BankAsync(teacher);
         var (sessionId, overrideId) = await SessionAndOverrideAsync(teacher, testId, student.Id);
+        var (appealId, documentId) = await AppealAndDocumentAsync(teacher, studentClient, testId, attemptId, test.Questions[0].Id);
         return new Dictionary<string, Guid>(StringComparer.Ordinal)
         {
             ["category"] = categoryId,
@@ -149,7 +152,23 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             ["report"] = reportId,
             ["session"] = sessionId,
             ["override"] = overrideId,
+            ["appeal"] = appealId,
+            ["document"] = documentId,
         };
+    }
+
+    /// <summary>BE13: the student's open appeal on the first question and an exam record sheet issued by teacher A.</summary>
+    private async Task<(Guid AppealId, Guid DocumentId)> AppealAndDocumentAsync(ApiClient teacher, ApiClient student, Guid testId,
+        Guid attemptId, Guid questionId)
+    {
+        using var appeal = await student.PostAsync($"/api/v1/me/attempts/{attemptId}/appeals",
+            new { questionId, text = "The answer key looks wrong to me, please check it." });
+        appeal.StatusCode.ShouldBe(HttpStatusCode.OK, await appeal.Content.ReadAsStringAsync(Ct));
+        using var document = await teacher.PostAsync($"/api/v1/tests/{testId}/documents/exam-record?lang=kk");
+        document.StatusCode.ShouldBe(HttpStatusCode.OK, await document.Content.ReadAsStringAsync(Ct));
+        await using var db = fixture.Database.AsSystem();
+        return ((await ApiClient.JsonAsync(appeal)).GetProperty("id").GetGuid(),
+            await db.IssuedDocuments.Where(d => d.TestId == testId).OrderByDescending(d => d.IssuedAt).Select(d => d.Id).FirstAsync(Ct));
     }
 
     /// <summary>BE12: a classroom session of the test and a per-student override.</summary>
@@ -245,6 +264,10 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         attempt.RestoreCount.ShouldBe(0);
         attempt.PendingExtraMinutes.ShouldBe(0);
         attempt.CheatingSuspected.ShouldBeFalse();
+        (await db.Appeals.SingleAsync(a => a.Id == ids["appeal"], Ct)).Status.ShouldBe(ApecShield.Domain.Appeals.AppealStatus.Open);
+        (await db.ModuleCollaborators.AnyAsync(c => c.ModuleId == ids["module"], Ct)).ShouldBeFalse();
+        (await db.GradebookItems.AnyAsync(i => i.ModuleId == ids["module"], Ct)).ShouldBeFalse();
+        (await db.GradeAdjustments.AnyAsync(a => a.ModuleId == ids["module"], Ct)).ShouldBeFalse();
     }
 
     private IEnumerable<RouteEndpoint> IdEndpoints() =>
@@ -328,6 +351,8 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             "jobs" => "job",
             "integrity-reports" => "report",
             "files" => "file",
+            "appeals" => "appeal",
+            "documents" => "document",
             _ => null,
         },
         _ => null,
@@ -389,6 +414,13 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             "save-to-bank" => new { categoryId = ids["category"] },
             "sessions" => new { room = "Lab 3", requireSession = false },
             "overrides" => new { reason, studentId = ids["student"], durationMinutes = 55 },
+            "appeals" => new { questionId = ids["question"], text = "The answer key looks wrong to me, please check it." },
+            "collaborators" => new { teacherId = Guid.NewGuid(), role = "Viewer" },
+            "items" => new { items = new[] { new { testId = ids["test"], weight = 100 } } },
+            "accept-for-all" => new { questionId = ids["question"], reply = "Ambiguous wording" },
+            "resolve" => new { decision = "Accept", reply = "Agreed" },
+            _ when url.Contains("/collaborators/", StringComparison.Ordinal) => new { role = "Viewer" },
+            _ when url.Contains("/gradebook/", StringComparison.Ordinal) => new { adjustedPercent = 99, comment = "Oral exam" },
             _ when url.EndsWith(ids["override"].ToString(), StringComparison.Ordinal) =>
                 new { reason, studentId = ids["student"], durationMinutes = 55 },
             _ when url.EndsWith(ids["category"].ToString(), StringComparison.Ordinal) => new { name = "Renamed" },

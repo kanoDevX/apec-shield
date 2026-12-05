@@ -25,6 +25,7 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
         ["GET /api/v1/setup/status"] = "first-run detection",
         ["POST /api/v1/setup/admin"] = "first-run bootstrap, needs the one-time secret (3/hour)",
         ["POST /api/v1/internal/ai/callbacks"] = "AI service callback, HMAC-signed (spec §10 #17)",
+        ["GET /api/v1/documents/verify/{docId:guid}"] = "QR check of an issued PDF: genuine / type / date only (F12, rate limited)",
         ["* /health/live"] = "liveness probe",
         ["* /health/ready"] = "readiness probe, loopback only",
         ["* /api/{**path}"] = "unknown API routes answer 404 problems",
@@ -45,6 +46,11 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
         ["POST /api/v1/ai/analysis/attempts/{id:guid}"] = "ai",
         ["POST /api/v1/ai/analysis/tests/{id:guid}"] = "ai",
         ["GET /api/v1/tests/{id:guid}/export"] = "export",
+        ["GET /api/v1/modules/{id:guid}/gradebook/export"] = "export",
+        ["POST /api/v1/tests/{id:guid}/documents/exam-record"] = "export",
+        ["POST /api/v1/modules/{id:guid}/documents/student-result/{studentId:guid}"] = "export",
+        ["POST /api/v1/attempts/{id:guid}/documents/incident-report"] = "export",
+        ["GET /api/v1/documents/verify/{docId:guid}"] = "document-verify",
         ["GET /api/v1/admin/students/import/slips/{token:guid}"] = "export",
     };
 
@@ -72,6 +78,46 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
         offenders.ShouldBeEmpty();
         Anonymous.Keys.Except(endpoints.Select(e => e.Key), StringComparer.Ordinal).ShouldBeEmpty("stale anonymous entries");
         factory.Services.GetRequiredService<IOptions<AuthorizationOptions>>().Value.FallbackPolicy.ShouldNotBeNull();
+    }
+
+    /// <summary>
+    /// BE13 (F15): every teacher endpoint that addresses a module, test, attempt, appeal or document by id declares the
+    /// module permission it needs, on a parameter of its own route; otherwise a co-teacher's role would not be checked.
+    /// </summary>
+    [Fact]
+    public void EveryTeacherModuleResourceRoute_DeclaresItsModulePermission()
+    {
+        string[] resources = ["modules", "tests", "attempts", "appeals", "documents"];
+        var offenders = new List<string>();
+        var checkedRoutes = 0;
+        foreach (var (key, endpoint) in Endpoints())
+        {
+            var teacherOnly = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>()
+                .Any(a => string.Equals(a.Policy, "TeacherOnly", StringComparison.Ordinal));
+            var segments = endpoint.RoutePattern.PathSegments;
+            var addressesResource = Enumerable.Range(2, Math.Max(0, segments.Count - 3)).Any(i =>
+                segments[i].Parts is [Microsoft.AspNetCore.Routing.Patterns.RoutePatternLiteralPart literal]
+                && resources.Contains(literal.Content, StringComparer.Ordinal)
+                && segments[i + 1].Parts is [Microsoft.AspNetCore.Routing.Patterns.RoutePatternParameterPart]);
+            if (!teacherOnly || !addressesResource)
+            {
+                continue;
+            }
+
+            checkedRoutes++;
+            var rule = endpoint.Metadata.GetMetadata<ApecShield.Api.Endpoints.Filters.ModuleAccessRule>();
+            if (rule is null)
+            {
+                offenders.Add($"{key}: no ModuleAccessRule");
+            }
+            else if (endpoint.RoutePattern.GetParameter(rule.Parameter) is null)
+            {
+                offenders.Add($"{key}: rule parameter '{rule.Parameter}' is not in the route");
+            }
+        }
+
+        offenders.ShouldBeEmpty();
+        checkedRoutes.ShouldBeGreaterThan(60);
     }
 
     [Fact]

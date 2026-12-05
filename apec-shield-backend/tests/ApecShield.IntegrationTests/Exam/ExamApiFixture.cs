@@ -5,20 +5,21 @@ using System.Text;
 using System.Text.Json;
 using ApecShield.Application.Common.Abstractions;
 using ApecShield.Application.Features.Exam;
+using ApecShield.Domain.Academic;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Modules;
 using ApecShield.Domain.Questions;
 using ApecShield.Domain.Tests;
-using ApecShield.Infrastructure.Identity;
 using ApecShield.Infrastructure.Ai;
 using ApecShield.Infrastructure.Ai.Background;
+using ApecShield.Infrastructure.Identity;
 using ApecShield.IntegrationTests.Ai;
 using ApecShield.IntegrationTests.Auth;
 using ApecShield.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
-using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -122,7 +123,7 @@ public sealed class ExamApiFixture : AuthApiFixture
     {
         var now = Time.GetUtcNow();
         await using var db = Database.AsSystem();
-        var module = Module.Create(Teacher.Id, "Drilling", $"DR-{Interlocked.Increment(ref _counter)}", null);
+        var module = Module.Create(Teacher.Id, "Drilling", $"DR-{Interlocked.Increment(ref _counter)}", null, AcademicDefaults.SemesterId);
         db.Modules.Add(module);
         var test = Test.Create(module.Id, new TestSettings("Draft " + _counter, ContentLanguage.Ru, 30, now, now.AddDays(7)));
         db.Tests.Add(test);
@@ -177,7 +178,7 @@ public sealed class ExamApiFixture : AuthApiFixture
     {
         var now = Time.GetUtcNow();
         await using var db = Database.AsSystem();
-        var module = Module.Create(Teacher.Id, "Reservoir engineering", $"EX-{Interlocked.Increment(ref _counter)}", null);
+        var module = Module.Create(Teacher.Id, "Reservoir engineering", $"EX-{Interlocked.Increment(ref _counter)}", null, AcademicDefaults.SemesterId);
         db.Modules.Add(module); // ids are generated when an entity is added
         foreach (var student in students)
         {

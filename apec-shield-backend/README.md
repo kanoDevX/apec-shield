@@ -211,6 +211,70 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `OVERRIDE_EMPTY`, `OVERRIDE_REASON_REQUIRED`, `OVERRIDE_NOT_FOUND`, `OVERRIDE_EXISTS`,
   `OVERRIDE_STUDENT_NOT_ASSIGNED`, `OVERRIDE_GROUP_NOT_FOUND`.
 
+## Gradebook, documents, appeals, co-teachers and semesters (summary, BE13)
+
+- **Semesters (F14)** — Admin: `GET/POST /api/v1/admin/academic-years`, `PUT/DELETE …/{id}`;
+  `GET/POST /api/v1/admin/semesters`, `PUT/DELETE …/{id}`, `POST …/{id}/archive` (archives every module of the
+  semester; archived semesters take no new modules: `SEMESTER_ARCHIVED`). Teachers: `GET /api/v1/semesters`. Every
+  module belongs to a semester (`semesterId` on create/update; default: the open semester containing today);
+  `GET /api/v1/modules?semesterId=` filters. The migration puts existing modules into the seeded "Autumn 2026".
+- **Co-teachers (F15)** — `GET/POST /api/v1/modules/{id}/collaborators`, `PUT/DELETE …/{teacherId}` (owner only,
+  ≤ 20). Roles and permissions:
+
+  | Permission | Owner | Editor | Grader | Viewer |
+  |---|---|---|---|---|
+  | View module / results | ✓ | ✓ | ✓ | ✓ |
+  | Edit content (tests, questions, sessions, overrides) | ✓ | ✓ | | |
+  | Monitor (live, restore, force-end, add time) | ✓ | ✓ | | |
+  | Grade (manual grading, regrade, gradebook, appeals) | ✓ | | ✓ | |
+  | Manage module (edit / archive / delete / grading scale) | ✓ | | | |
+  | Manage collaborators | ✓ | | | |
+
+  Every teacher endpoint declares the permission it needs (`ModuleAccessRule`); `ModuleAccessFilter` answers
+  `403 MODULE_PERMISSION_DENIED` when the caller has a role in the module that lacks it, and a teacher with no role
+  still gets `404`. `ModuleDto.myRole` tells the frontend what to show. Row-level security V5 enforces the same.
+- **Gradebook (F11)** — `GET /api/v1/modules/{id}/gradebook` (ViewResults): students × gradebook items with the
+  counted percentage (`Best` | `Last` | `Average` of finished attempts; missing = 0 %), badges (`Missing`,
+  `InProgress`, `PendingGrading`, `Violation`, `Terminated`, `AppealOpen`), the weighted total
+  (Σ weight × % / Σ weight; a warning `GRADEBOOK_WEIGHTS_NOT_100` while weights do not sum to 100), the teacher
+  adjustment and the final letter / GPA / traditional grade on the module's scale (default: Kazakhstan credit scale,
+  95 → A, 90 → A−, …, 50 → D, < 50 → F). Grade permission: `PUT …/gradebook/items {items:[{testId, weight,
+  aggregation}], gradingScaleId?}` (changing the scale needs the owner), `PUT …/gradebook/{studentId}
+  {adjustedPercent?, comment, remove}`, `POST …/gradebook/items/{testId}/publish|unpublish`. Students see only
+  published items: `GET /api/v1/me/gradebook`. `GET …/gradebook/export?lang=` → XLSX (rate limit `export`).
+  Admin manages scales: `/api/v1/admin/grading-scales` (teachers: `GET /api/v1/grading-scales`).
+- **Official documents (F12)** — PDFs in en/ru/kk (Noto Sans embedded, so Kazakh letters render everywhere):
+  `POST /api/v1/tests/{id}/documents/exam-record?lang=` (exam record sheet with totals and signature lines),
+  `POST /api/v1/modules/{id}/documents/student-result/{studentId}?testId=&lang=` (one test or the whole module with
+  the final grade), `POST /api/v1/attempts/{id}/documents/incident-report?lang=` (timeline, the advisory AI analysis,
+  the teacher's verdict, room for the student's explanation and the commission's signatures). Each PDF has a number
+  (`ERS-yyyyMMdd-XXXXXXXX`), the issuer, the issue time and a QR code to the **anonymous, rate-limited**
+  `GET /api/v1/documents/verify/{docId}` → `{valid, kind, issuedAt}` (nothing else). The PDF is stored with its
+  SHA-256 for 30 days (`GET /api/v1/documents/{id}`; afterwards `DOCUMENT_EXPIRED`); the record and hash stay so the
+  QR keeps verifying. Issuing is audited (`DOCUMENT_ISSUED`).
+- **Appeals (F13)** — student: `POST /api/v1/me/attempts/{id}/appeals {questionId, text ≥ 20}` while the window is
+  open (test `appealWindowDays`, default 3, 0 disables; it opens at the later of the attempt end and the test window
+  end), `GET …/appeals`. Teacher: `GET /api/v1/tests/{id}/appeals?status=Open|Accepted|Rejected` (ViewResults),
+  `POST /api/v1/appeals/{id}/resolve {decision: Accept|Reject, reply, regrade?:{points}}` (a rejection needs a reply;
+  an accepted appeal with `regrade` regrades the attempt) and `POST /api/v1/tests/{id}/appeals/accept-for-all
+  {questionId, reply}` (full credit on that question for every finished attempt, open appeals on it accepted).
+  Students are notified (logged for now; the BE14 notification outbox will deliver them).
+- New codes: `MODULE_PERMISSION_DENIED`, `MODULE_SEMESTER_REQUIRED`, `ACADEMIC_YEAR_DATES_INVALID`,
+  `ACADEMIC_YEAR_IN_USE`, `ACADEMIC_YEAR_NAME_INVALID`, `ACADEMIC_YEAR_NAME_TAKEN`, `ACADEMIC_YEAR_NOT_FOUND`,
+  `SEMESTER_ARCHIVED`, `SEMESTER_DATES_INVALID`, `SEMESTER_IN_USE`, `SEMESTER_NAME_INVALID`, `SEMESTER_NAME_TAKEN`,
+  `SEMESTER_NOT_FOUND`, `SEMESTER_OUTSIDE_YEAR`, `SEMESTER_TERM_INVALID`, `SEMESTER_YEAR_LOCKED`,
+  `SEMESTER_YEAR_REQUIRED`, `COLLABORATOR_EXISTS`, `COLLABORATOR_IS_OWNER`, `COLLABORATOR_LIMIT`,
+  `COLLABORATOR_NOT_FOUND`, `COLLABORATOR_ROLE_INVALID`, `COLLABORATOR_TEACHER_NOT_FOUND`,
+  `COLLABORATOR_TEACHER_REQUIRED`, `GRADEBOOK_ADJUSTMENT_INVALID`, `GRADEBOOK_AGGREGATION_INVALID`,
+  `GRADEBOOK_COMMENT_REQUIRED`, `GRADEBOOK_ITEMS_LIMIT`, `GRADEBOOK_ITEM_NOT_FOUND`,
+  `GRADEBOOK_STUDENT_NOT_IN_MODULE`, `GRADEBOOK_TEST_DUPLICATE`, `GRADEBOOK_TEST_INVALID`, `GRADEBOOK_WEIGHT_INVALID`,
+  `GRADING_SCALE_BANDS_INVALID`, `GRADING_SCALE_IN_USE`, `GRADING_SCALE_IS_DEFAULT`, `GRADING_SCALE_NAME_INVALID`,
+  `GRADING_SCALE_NAME_TAKEN`, `GRADING_SCALE_NOT_FOUND`, `APPEAL_WINDOW_CLOSED`, `APPEALS_DISABLED`,
+  `APPEAL_ALREADY_OPEN`, `APPEAL_ALREADY_RESOLVED`, `APPEAL_NOT_FOUND`, `APPEAL_QUESTION_UNKNOWN`,
+  `APPEAL_REVIEW_NOT_VISIBLE`, `APPEAL_TEXT_INVALID`, `APPEAL_REPLY_REQUIRED`, `APPEAL_REGRADE_ON_REJECT`,
+  `APPEAL_QUERY_INVALID`, `GRADE_POINTS_INVALID`, `TEST_APPEAL_WINDOW_INVALID`, `DOCUMENT_NOT_FOUND`,
+  `DOCUMENT_EXPIRED`, `DOCUMENT_STUDENT_NOT_IN_MODULE`, `DOCUMENT_QUERY_INVALID`.
+
 ## Security (summary)
 The 20 controls of spec §10, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).
 Production start-up refuses to run without: real host names in `AllowedHosts` (not `*`), `DataProtection:KeysPath`

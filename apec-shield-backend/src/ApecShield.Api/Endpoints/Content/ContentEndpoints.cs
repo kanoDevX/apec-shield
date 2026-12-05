@@ -1,4 +1,5 @@
 using ApecShield.Api.Endpoints.Ai;
+using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.Endpoints.Results;
 using ApecShield.Api.Security;
 
@@ -9,7 +10,8 @@ internal static class ContentEndpoints
 {
     public static RouteGroupBuilder MapContentEndpoints(this RouteGroupBuilder v1)
     {
-        var teacher = v1.MapGroup(string.Empty).RequireAuthorization(AuthPolicies.TeacherOnly);
+        var teacher = v1.MapGroup(string.Empty).RequireAuthorization(AuthPolicies.TeacherOnly)
+            .AddEndpointFilter<ModuleAccessFilter>();
 
         teacher.MapModuleEndpoints();
         teacher.MapTestEndpoints();
@@ -19,6 +21,9 @@ internal static class ContentEndpoints
         teacher.MapBankEndpoints();
         teacher.MapDirectoryEndpoints();
         teacher.MapResultEndpoints();
+        teacher.MapGradebookEndpoints();
+        teacher.MapAppealEndpoints();
+        teacher.MapDocumentEndpoints();
         teacher.MapAiEndpoints();
         v1.MapFileEndpoints();
 

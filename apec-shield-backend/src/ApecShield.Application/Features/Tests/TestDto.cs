@@ -33,4 +33,5 @@ public sealed record TestDto(
     int DrawnQuestionCount = 0,
     TestKind Kind = TestKind.Exam,
     bool RequireSession = false,
-    IReadOnlyList<Guid>? AllowedNetworkIds = null);
+    IReadOnlyList<Guid>? AllowedNetworkIds = null,
+    int AppealWindowDays = 3);

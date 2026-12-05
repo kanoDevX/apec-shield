@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using ApecShield.Application.Common.Abstractions;
+using ApecShield.Domain.Academic;
 using ApecShield.Domain.Groups;
 using ApecShield.Domain.Modules;
 using ApecShield.Infrastructure.Identity;
@@ -85,7 +86,7 @@ public static partial class DevelopmentDataSeeder
             group.AddMember(student.Id);
         }
 
-        var module = Module.Create(teachers[0].Id, "Reservoir Engineering (demo)", "RE-101", "Demo module for local development.");
+        var module = Module.Create(teachers[0].Id, "Reservoir Engineering (demo)", "RE-101", "Demo module for local development.", AcademicDefaults.SemesterId);
         db.Modules.Add(module);
         foreach (var student in students)
         {

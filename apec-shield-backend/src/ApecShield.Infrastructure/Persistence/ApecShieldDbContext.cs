@@ -1,8 +1,12 @@
+using ApecShield.Domain.Academic;
 using ApecShield.Domain.Accommodations;
 using ApecShield.Domain.Ai;
+using ApecShield.Domain.Appeals;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Bank;
+using ApecShield.Domain.Documents;
 using ApecShield.Domain.Files;
+using ApecShield.Domain.Gradebook;
 using ApecShield.Domain.Groups;
 using ApecShield.Domain.Integrity;
 using ApecShield.Domain.Modules;
@@ -75,6 +79,22 @@ public sealed class ApecShieldDbContext(DbContextOptions<ApecShieldDbContext> op
     public DbSet<BankQuestionVersion> BankQuestionVersions => Set<BankQuestionVersion>();
 
     public DbSet<BankShare> BankShares => Set<BankShare>();
+
+    public DbSet<AcademicYear> AcademicYears => Set<AcademicYear>();
+
+    public DbSet<Semester> Semesters => Set<Semester>();
+
+    public DbSet<ModuleCollaborator> ModuleCollaborators => Set<ModuleCollaborator>();
+
+    public DbSet<GradingScale> GradingScales => Set<GradingScale>();
+
+    public DbSet<GradebookItem> GradebookItems => Set<GradebookItem>();
+
+    public DbSet<GradeAdjustment> GradeAdjustments => Set<GradeAdjustment>();
+
+    public DbSet<Appeal> Appeals => Set<Appeal>();
+
+    public DbSet<IssuedDocument> IssuedDocuments => Set<IssuedDocument>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 

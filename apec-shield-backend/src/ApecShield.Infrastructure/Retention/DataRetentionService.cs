@@ -28,7 +28,7 @@ internal sealed partial class DataRetentionService(
             try
             {
                 var result = await job.RunAsync(stoppingToken);
-                LogPurged(logger, result.ViolationEvents, result.QuestionVisits, result.RefreshTokens);
+                LogPurged(logger, result.ViolationEvents, result.QuestionVisits, result.RefreshTokens, result.DocumentContents);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -39,8 +39,8 @@ internal sealed partial class DataRetentionService(
     }
 
     [LoggerMessage(Level = LogLevel.Information,
-        Message = "Retention purge: {Violations} violation events, {Visits} question visits, {Tokens} refresh tokens")]
-    private static partial void LogPurged(ILogger logger, int violations, int visits, int tokens);
+        Message = "Retention purge: {Violations} violation events, {Visits} question visits, {Tokens} refresh tokens, {Documents} expired document PDFs")]
+    private static partial void LogPurged(ILogger logger, int violations, int visits, int tokens, int documents);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Retention purge failed; retrying on the next run")]
     private static partial void LogFailed(ILogger logger, Exception exception);

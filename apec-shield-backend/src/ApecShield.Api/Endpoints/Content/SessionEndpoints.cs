@@ -1,8 +1,10 @@
 using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.ErrorHandling;
+using ApecShield.Application.Common.Access;
 using ApecShield.Application.Features.Networks;
 using ApecShield.Application.Features.Overrides;
 using ApecShield.Application.Features.Sessions;
+using ApecShield.Domain.Modules;
 using ApecShield.Domain.Tests;
 
 namespace ApecShield.Api.Endpoints.Content;
@@ -19,8 +21,9 @@ internal static class SessionEndpoints
         teacher.MapGet("/networks", async (INetworkService service, CancellationToken ct) =>
             TypedResults.Ok(await service.ListAsync(ct))).WithTags("Tests");
 
-        MapSessions(teacher.MapGroup("/tests/{id:guid}/sessions").WithTags("Sessions"));
-        MapOverrides(teacher.MapGroup("/tests/{id:guid}").WithTags("Overrides"));
+        MapSessions(teacher.MapGroup("/tests/{id:guid}/sessions").WithTags("Sessions")
+            .RequireModule(ModuleResource.Test, "id", ModulePermission.View, ModulePermission.Monitor));
+        MapOverrides(teacher.MapGroup("/tests/{id:guid}").WithTags("Overrides").TestContent());
     }
 
     private static void MapSessions(RouteGroupBuilder sessions)
@@ -38,7 +41,7 @@ internal static class SessionEndpoints
         sessions.MapGet("/{sessionId:guid}", async (Guid id, Guid sessionId, IExamSessionService service, CancellationToken ct) =>
             (await service.GetAsync(id, sessionId, ct)).ToHttp());
         sessions.MapGet("/{sessionId:guid}/pin", async (Guid id, Guid sessionId, IExamSessionService service, CancellationToken ct) =>
-            (await service.PinAsync(id, sessionId, ct)).ToHttp());
+            (await service.PinAsync(id, sessionId, ct)).ToHttp()).Needs(ModulePermission.Monitor);
         sessions.MapPost("/{sessionId:guid}/start", async (Guid id, Guid sessionId, IExamSessionService service, CancellationToken ct) =>
             (await service.StartAsync(id, sessionId, ct)).ToHttp());
         sessions.MapPost("/{sessionId:guid}/pause", async (Guid id, Guid sessionId, IExamSessionService service, CancellationToken ct) =>

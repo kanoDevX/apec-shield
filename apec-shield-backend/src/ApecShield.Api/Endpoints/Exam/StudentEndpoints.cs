@@ -1,7 +1,9 @@
 using ApecShield.Api.Endpoints.Filters;
 using ApecShield.Api.ErrorHandling;
 using ApecShield.Api.Security;
+using ApecShield.Application.Features.Appeals;
 using ApecShield.Application.Features.Exam;
+using ApecShield.Application.Features.Gradebook;
 using ApecShield.Application.Features.Sessions;
 using ApecShield.Application.Features.StudentResults;
 
@@ -39,6 +41,15 @@ internal static class StudentEndpoints
 
         me.MapGet("/attempts/{id:guid}/result", async (Guid id, HttpContext http, IStudentResultService results, CancellationToken ct) =>
             (await results.GetAsync(http.User.RequiredUserId(), id, ct)).ToHttp());
+
+        // Appeals (F13) and the published gradebook (F11).
+        me.MapPost("/attempts/{id:guid}/appeals", async (Guid id, CreateAppealRequest request, HttpContext http, IAppealService appeals,
+                CancellationToken ct) => (await appeals.CreateAsync(http.User.RequiredUserId(), id, request, ct)).ToHttp())
+            .Validate<CreateAppealRequest>();
+        me.MapGet("/attempts/{id:guid}/appeals", async (Guid id, HttpContext http, IAppealService appeals, CancellationToken ct) =>
+            (await appeals.MineAsync(http.User.RequiredUserId(), id, ct)).ToHttp());
+        me.MapGet("/gradebook", async (HttpContext http, IGradebookService gradebook, CancellationToken ct) =>
+            TypedResults.Ok(await gradebook.MineAsync(http.User.RequiredUserId(), ct)));
 
         me.MapExamAttemptEndpoints();
         return me;
