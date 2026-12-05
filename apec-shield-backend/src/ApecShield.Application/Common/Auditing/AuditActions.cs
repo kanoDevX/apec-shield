@@ -129,4 +129,20 @@ public static class AuditActions
     public const string AppealCreated = "APPEAL_CREATED";
     public const string AppealResolved = "APPEAL_RESOLVED";
     public const string AppealAcceptedForAll = "APPEAL_ACCEPTED_FOR_ALL";
+
+    // Settings, feature flags and compliance (BE14)
+    public const string SettingChanged = "SETTING_CHANGED";
+    public const string FeatureFlagChanged = "FEATURE_FLAG_CHANGED";
+    public const string ConsentAccepted = "CONSENT_ACCEPTED";
+    public const string LegalDocumentSaved = "LEGAL_DOCUMENT_SAVED";
+    public const string DataRequestCreated = "DATA_REQUEST_CREATED";
+    public const string DataRequestProcessed = "DATA_REQUEST_PROCESSED";
+    public const string DataRequestRejected = "DATA_REQUEST_REJECTED";
+    public const string DataExportDownloaded = "DATA_EXPORT_DOWNLOADED";
+
+    /// <summary>Someone opened another person's results (attempt review) — F19 access accountability.</summary>
+    public const string ResultViewed = "RESULT_VIEWED";
+
+    /// <summary>Someone opened an AI integrity (incident) report about a student.</summary>
+    public const string IncidentReportViewed = "INCIDENT_REPORT_VIEWED";
 }

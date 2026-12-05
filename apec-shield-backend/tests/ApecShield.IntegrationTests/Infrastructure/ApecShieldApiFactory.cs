@@ -48,6 +48,7 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
         ["AiService:BackgroundEnabled"] = "false",
         ["AiService:HttpRetryBaseDelayMilliseconds"] = "0",
         ["Retention:BackgroundEnabled"] = "false",
+        ["Notifications:BackgroundEnabled"] = "false",
         // All test requests share one client address; the per-user login throttle (5/min) stays active.
         ["RateLimits:LoginPerIp"] = "10000",
         ["RateLimits:Api"] = "100000",

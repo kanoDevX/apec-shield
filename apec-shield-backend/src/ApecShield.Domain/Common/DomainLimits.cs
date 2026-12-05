@@ -59,4 +59,13 @@ public static class DomainLimits
     public const int AppealText = 2000;
     public const int MaxAppealWindowDays = 30;
     public const int DocumentNumber = 32;
+    public const int EventType = 64;
+    public const int TraceParent = 64;
+    public const int OutboxError = 512;
+    public const int OutboxPayload = 64_000;
+    public const int SettingKey = 64;
+    public const int SettingValue = 2000;
+    public const int LegalTitle = 200;
+    public const int LegalBody = 100_000;
+    public const int DataRequestNote = 1000;
 }

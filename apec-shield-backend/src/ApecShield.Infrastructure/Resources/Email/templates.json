@@ -1,0 +1,44 @@
+{
+  "en": {
+    "_footer": { "subject": "", "body": "This message was sent automatically by APEC Shield. You can turn e-mail notifications off in your notification settings." },
+    "_default": { "subject": "New notification", "body": "You have a new notification. Sign in to see it." },
+    "GradesPublished": { "subject": "Grades published", "body": "New grades have been published in one of your modules. Sign in to see them." },
+    "AppealCreated": { "subject": "New appeal", "body": "A student submitted an appeal on a test in one of your modules. Sign in to review it." },
+    "AppealResolved": { "subject": "Your appeal was reviewed", "body": "Your teacher has reviewed your appeal. Sign in to see the decision." },
+    "AttemptTerminated": { "subject": "An attempt was ended", "body": "An attempt on a test in one of your modules was ended early. Sign in to see the details." },
+    "AccessRestored": { "subject": "Access restored", "body": "Your teacher restored your access to a test. Sign in to continue." },
+    "TestOpened": { "subject": "New test available", "body": "A new test has been published in one of your modules. Sign in to see when it is open." },
+    "AiJobCompleted": { "subject": "AI task finished", "body": "An AI task you started has finished. Sign in to see the result." },
+    "AccountCreated": { "subject": "Your account is ready", "body": "An account has been created for you. Your administrator will give you your sign-in details in person." },
+    "DataRequestCompleted": { "subject": "Your data request was processed", "body": "Your personal data request has been processed. Sign in to see the outcome." },
+    "ViolationAlert": { "subject": "Violation alert", "body": "A student received an anti-cheat warning on a test in one of your modules. Sign in to see the details." }
+  },
+  "ru": {
+    "_footer": { "subject": "", "body": "Это письмо отправлено автоматически системой APEC Shield. Отключить уведомления по почте можно в настройках уведомлений." },
+    "_default": { "subject": "Новое уведомление", "body": "У вас новое уведомление. Войдите в систему, чтобы его посмотреть." },
+    "GradesPublished": { "subject": "Оценки опубликованы", "body": "В одном из ваших модулей опубликованы новые оценки. Войдите в систему, чтобы их посмотреть." },
+    "AppealCreated": { "subject": "Новая апелляция", "body": "Студент подал апелляцию по тесту в одном из ваших модулей. Войдите в систему, чтобы её рассмотреть." },
+    "AppealResolved": { "subject": "Ваша апелляция рассмотрена", "body": "Преподаватель рассмотрел вашу апелляцию. Войдите в систему, чтобы узнать решение." },
+    "AttemptTerminated": { "subject": "Попытка прервана", "body": "Попытка по тесту в одном из ваших модулей была досрочно завершена. Подробности — в системе." },
+    "AccessRestored": { "subject": "Доступ восстановлен", "body": "Преподаватель восстановил вам доступ к тесту. Войдите в систему, чтобы продолжить." },
+    "TestOpened": { "subject": "Доступен новый тест", "body": "В одном из ваших модулей опубликован новый тест. Войдите в систему, чтобы узнать сроки." },
+    "AiJobCompleted": { "subject": "Задача ИИ завершена", "body": "Запущенная вами задача ИИ завершена. Войдите в систему, чтобы посмотреть результат." },
+    "AccountCreated": { "subject": "Ваша учётная запись создана", "body": "Для вас создана учётная запись. Данные для входа вам лично передаст администратор." },
+    "DataRequestCompleted": { "subject": "Ваш запрос о данных обработан", "body": "Ваш запрос о персональных данных обработан. Войдите в систему, чтобы узнать результат." },
+    "ViolationAlert": { "subject": "Нарушение на тесте", "body": "Студент получил предупреждение антисписывания на тесте в одном из ваших модулей. Подробности — в системе." }
+  },
+  "kk": {
+    "_footer": { "subject": "", "body": "Бұл хат APEC Shield жүйесімен автоматты түрде жіберілді. Пошта хабарламаларын хабарлама баптауларында өшіруге болады." },
+    "_default": { "subject": "Жаңа хабарлама", "body": "Сізге жаңа хабарлама келді. Көру үшін жүйеге кіріңіз." },
+    "GradesPublished": { "subject": "Бағалар жарияланды", "body": "Модульдеріңіздің бірінде жаңа бағалар жарияланды. Көру үшін жүйеге кіріңіз." },
+    "AppealCreated": { "subject": "Жаңа апелляция", "body": "Студент модульдеріңіздің біріндегі тест бойынша апелляция берді. Қарау үшін жүйеге кіріңіз." },
+    "AppealResolved": { "subject": "Апелляцияңыз қаралды", "body": "Оқытушы апелляцияңызды қарады. Шешімді білу үшін жүйеге кіріңіз." },
+    "AttemptTerminated": { "subject": "Әрекет тоқтатылды", "body": "Модульдеріңіздің біріндегі тест бойынша әрекет мерзімінен бұрын аяқталды. Толығырақ жүйеде." },
+    "AccessRestored": { "subject": "Қолжетімділік қалпына келтірілді", "body": "Оқытушы тестке қолжетімділігіңізді қалпына келтірді. Жалғастыру үшін жүйеге кіріңіз." },
+    "TestOpened": { "subject": "Жаңа тест қолжетімді", "body": "Модульдеріңіздің бірінде жаңа тест жарияланды. Мерзімін білу үшін жүйеге кіріңіз." },
+    "AiJobCompleted": { "subject": "ЖИ тапсырмасы аяқталды", "body": "Сіз іске қосқан ЖИ тапсырмасы аяқталды. Нәтижені көру үшін жүйеге кіріңіз." },
+    "AccountCreated": { "subject": "Тіркелгіңіз дайын", "body": "Сізге тіркелгі жасалды. Кіру деректерін әкімші сізге жеке береді." },
+    "DataRequestCompleted": { "subject": "Деректер сұрауыңыз өңделді", "body": "Дербес деректер туралы сұрауыңыз өңделді. Нәтижені білу үшін жүйеге кіріңіз." },
+    "ViolationAlert": { "subject": "Тесттегі бұзушылық", "body": "Студент модульдеріңіздің біріндегі тестте көшіруге қарсы ескерту алды. Толығырақ жүйеде." }
+  }
+}

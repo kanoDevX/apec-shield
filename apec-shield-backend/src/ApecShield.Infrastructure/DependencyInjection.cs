@@ -14,6 +14,7 @@ using ApecShield.Application.Features.Appeals;
 using ApecShield.Application.Features.Auth;
 using ApecShield.Application.Features.Bank;
 using ApecShield.Application.Features.Collaborators;
+using ApecShield.Application.Features.Compliance;
 using ApecShield.Application.Features.Documents;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.Export;
@@ -23,10 +24,12 @@ using ApecShield.Application.Features.Interop;
 using ApecShield.Application.Features.Modules;
 using ApecShield.Application.Features.Monitoring;
 using ApecShield.Application.Features.Networks;
+using ApecShield.Application.Features.Notifications;
 using ApecShield.Application.Features.Overrides;
 using ApecShield.Application.Features.Questions;
 using ApecShield.Application.Features.Results;
 using ApecShield.Application.Features.Sessions;
+using ApecShield.Application.Features.Settings;
 using ApecShield.Application.Features.Setup;
 using ApecShield.Application.Features.Statistics;
 using ApecShield.Application.Features.StudentResults;
@@ -39,6 +42,7 @@ using ApecShield.Infrastructure.Ai;
 using ApecShield.Infrastructure.Appeals;
 using ApecShield.Infrastructure.Auditing;
 using ApecShield.Infrastructure.Bank;
+using ApecShield.Infrastructure.Compliance;
 using ApecShield.Infrastructure.Content;
 using ApecShield.Infrastructure.Documents;
 using ApecShield.Infrastructure.Exam;
@@ -56,6 +60,7 @@ using ApecShield.Infrastructure.Interop.Gift;
 using ApecShield.Infrastructure.Interop.Moodle;
 using ApecShield.Infrastructure.Interop.Qti;
 using ApecShield.Infrastructure.Notifications;
+using ApecShield.Infrastructure.Notifications.Email;
 using ApecShield.Infrastructure.Options;
 using ApecShield.Infrastructure.Persistence;
 using ApecShield.Infrastructure.Persistence.Interceptors;
@@ -65,12 +70,14 @@ using ApecShield.Infrastructure.Results;
 using ApecShield.Infrastructure.Retention;
 using ApecShield.Infrastructure.Security;
 using ApecShield.Infrastructure.Sessions;
+using ApecShield.Infrastructure.Settings;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Microsoft.FeatureManagement;
 
 namespace ApecShield.Infrastructure;
 
@@ -124,8 +131,44 @@ public static class DependencyInjection
         services.AddExamServices();
         services.AddResultsServices();
         services.AddAiGateway(configuration);
+        services.AddPlatformServices(configuration);
 
         return services;
+    }
+
+    /// <summary>BE14: notifications (outbox, in-app, e-mail), settings and feature flags, consent and data requests (F16–F19).</summary>
+    private static void AddPlatformServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<NotificationOptions>().Bind(configuration.GetSection(NotificationOptions.SectionName))
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<SmtpOptions>().Bind(configuration.GetSection(SmtpOptions.SectionName))
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<SmtpOptions>, SmtpOptionsValidator>();
+        services.AddOptions<SettingsOptions>().Bind(configuration.GetSection(SettingsOptions.SectionName))
+            .ValidateDataAnnotations().ValidateOnStart();
+
+        services.AddSingleton<SettingsCache>();
+        services.AddSingleton<ISystemSettings, SystemSettings>();
+        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddSingleton<IFeatureDefinitionProvider, DatabaseFeatureDefinitionProvider>();
+        services.AddFeatureManagement();
+        services.AddScoped<IFeatureFlagService, FeatureFlagService>();
+
+        services.AddScoped<INotificationPublisher, OutboxNotificationPublisher>();
+        services.AddScoped<NotificationRecipients>();
+        services.AddScoped<INotificationChannel, InAppNotificationChannel>();
+        services.AddScoped<INotificationChannel, EmailNotificationChannel>();
+        services.TryAddSingleton<IEmailSender, SmtpEmailSender>();
+        services.TryAddSingleton<INotificationRealtime, NullNotificationRealtime>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddSingleton<OutboxDispatcher>();
+        services.AddHostedService<OutboxDispatcherService>();
+
+        services.AddScoped<IConsentService, ConsentService>();
+        services.AddScoped<ILegalDocumentService, LegalDocumentService>();
+        services.AddScoped<AccountEraser>();
+        services.AddScoped<PersonalDataExporter>();
+        services.AddScoped<IDataRequestService, DataRequestService>();
     }
 
     private static void AddAuthServices(this IServiceCollection services)
@@ -190,7 +233,6 @@ public static class DependencyInjection
         services.AddScoped<DocumentDataLoader>();
         services.AddScoped<IncidentDataLoader>();
         services.AddScoped<IDocumentService, DocumentService>();
-        services.TryAddSingleton<INotificationPublisher, LoggingNotificationPublisher>();
     }
 
     private static void AddBankServices(this IServiceCollection services)

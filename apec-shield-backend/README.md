@@ -258,7 +258,7 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `POST /api/v1/appeals/{id}/resolve {decision: Accept|Reject, reply, regrade?:{points}}` (a rejection needs a reply;
   an accepted appeal with `regrade` regrades the attempt) and `POST /api/v1/tests/{id}/appeals/accept-for-all
   {questionId, reply}` (full credit on that question for every finished attempt, open appeals on it accepted).
-  Students are notified (logged for now; the BE14 notification outbox will deliver them).
+  Students are notified through the notification outbox (BE14).
 - New codes: `MODULE_PERMISSION_DENIED`, `MODULE_SEMESTER_REQUIRED`, `ACADEMIC_YEAR_DATES_INVALID`,
   `ACADEMIC_YEAR_IN_USE`, `ACADEMIC_YEAR_NAME_INVALID`, `ACADEMIC_YEAR_NAME_TAKEN`, `ACADEMIC_YEAR_NOT_FOUND`,
   `SEMESTER_ARCHIVED`, `SEMESTER_DATES_INVALID`, `SEMESTER_IN_USE`, `SEMESTER_NAME_INVALID`, `SEMESTER_NAME_TAKEN`,
@@ -274,6 +274,54 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `APPEAL_REVIEW_NOT_VISIBLE`, `APPEAL_TEXT_INVALID`, `APPEAL_REPLY_REQUIRED`, `APPEAL_REGRADE_ON_REJECT`,
   `APPEAL_QUERY_INVALID`, `GRADE_POINTS_INVALID`, `TEST_APPEAL_WINDOW_INVALID`, `DOCUMENT_NOT_FOUND`,
   `DOCUMENT_EXPIRED`, `DOCUMENT_STUDENT_NOT_IN_MODULE`, `DOCUMENT_QUERY_INVALID`.
+
+## Notifications, settings, observability and compliance (summary, BE14)
+
+- **Notifications (F16)** — events are written to `OutboxMessages` in the same transaction as the change that raised
+  them (`INotificationPublisher.Publish` before `SaveChanges`). `OutboxDispatcherService` delivers them at least once
+  (every 2 s, batches of 50, back-off 2ⁿ s up to 1 h, dead-letter after 10 failures); consumers are idempotent
+  (unique `(SourceMessageId, UserId)` for in-app rows, `NotificationDeliveries` for e-mail), so a repeated dispatch
+  never duplicates. Events: `GradesPublished`, `AppealCreated`, `AppealResolved`, `AttemptTerminated`,
+  `AccessRestored`, `TestOpened`, `AiJobCompleted`, `AccountCreated`, `DataRequestCompleted`, `ViolationAlert`.
+  Payloads carry ids only. Channels: in-app (SignalR `/hubs/notifications` → `Notification(dto, unread)`,
+  `Unread(n)`) and e-mail (MailKit, en/ru/kk text + HTML, no tracking; needs the `EmailNotifications` flag, the
+  `Email.Enabled` setting and an `Smtp` section). `GET /api/v1/me/notifications?page&pageSize&unreadOnly`,
+  `POST …/{id}/read`, `POST …/read-all`, `GET|PUT /api/v1/me/notification-preferences` (in-app on by default except
+  `ViolationAlert`; e-mail opt-in).
+- **Settings and feature flags (F17)** — Admin: `GET /api/v1/admin/settings`, `PUT …/{key} {value}` (empty value →
+  default), `GET /api/v1/admin/features`, `PUT …/{name} {enabled}`; both audited with before/after
+  (`SETTING_CHANGED`, `FEATURE_FLAG_CHANGED`). Keys: `College.*` (name, legal name, address, BIN, contacts, logo,
+  time zone), `Grading.DefaultScaleId`, `Retention.*`, `Ai.Enabled`, `Ai.DailyQuotaPerTeacher`,
+  `Exam.DefaultHeartbeatTimeout`, `Privacy.PolicyVersion`, `Email.Enabled`. Flags (Microsoft.FeatureManagement with a
+  database provider): `AiQuestionGeneration`, `AiTranslation`, `AiQualityReview`, `AiEssayAssist` (off),
+  `ExamSessions`, `QtiImport`, `EmailNotifications` (off). A disabled feature answers `403 FEATURE_DISABLED`;
+  `Ai.Enabled=false` switches off every AI endpoint and AI flag. `GET /api/v1/features` lists the enabled ones;
+  anonymous `GET /api/v1/about` gives the public business details.
+- **Observability (F18)** — OpenTelemetry traces (ASP.NET Core, HttpClient incl. the AI service, SqlClient,
+  SignalR), metrics (`apec_attempts_active`, `apec_attempts_terminated{reason}`, `apec_violations{type}`,
+  `apec_answer_save_duration_ms`, `apec_ai_jobs{status}`, `apec_notifications_delivered{channel}`,
+  `apec_outbox_failures{dead}` plus runtime/HTTP) and logs over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` (or
+  `Observability:OtlpEndpoint`) is set. The outbox stores the W3C `traceparent`, so a delivery continues the trace of
+  the request that raised it. Dev: Aspire dashboard (`deploy/docker-compose.override.yml`); production:
+  `deploy/observability/` (collector, Prometheus, Tempo, Loki, Grafana with 2 dashboards and 5 alert rules).
+- **Compliance (F19)** — [docs/COMPLIANCE.md](docs/COMPLIANCE.md). Privacy notice per version and language
+  (Admin `GET /api/v1/admin/legal/privacy`, `PUT …/{version}/{language} {title, body}`, frozen once anyone consented;
+  public `GET /api/v1/legal/privacy?lang&version`). When `Privacy.PolicyVersion` is raised every user gets
+  `403 CONSENT_REQUIRED` until `POST /api/v1/me/consent {version, language}` (exam-taking routes are exempt so a
+  running exam is never interrupted). Data requests: `GET|POST /api/v1/me/data-requests {kind: Export|Erase}`, Admin
+  `POST /api/v1/admin/users/{id}/data-requests`, `GET /api/v1/admin/data-requests?status`, `POST …/{id}/process`,
+  `POST …/{id}/reject {reason}`. An export is a zip (`data.json`, `summary.pdf`, `README.txt`) behind a one-time
+  token link `GET /api/v1/data-exports/{token}` (the person or the Admin, 24 h). Erasure anonymises the identity, or is
+  completed as `Restricted` when exam records the college must keep refer to the person. All steps are audited, as
+  are views of another person's results (`RESULT_VIEWED`) and incident reports (`INCIDENT_REPORT_VIEWED`).
+- New codes: `FEATURE_DISABLED`, `FEATURE_NOT_FOUND`, `FEATURE_NAME_INVALID`, `SETTING_NOT_FOUND`,
+  `SETTING_KEY_INVALID`, `SETTING_VALUE_INVALID`, `SETTING_VALUE_OUT_OF_RANGE`, `SETTING_VALUE_TOO_LONG`,
+  `SETTING_GRADING_SCALE_UNKNOWN`, `PRIVACY_POLICY_TEXT_MISSING`, `PRIVACY_POLICY_NOT_PUBLISHED`, `CONSENT_REQUIRED`,
+  `CONSENT_VERSION_MISMATCH`, `CONSENT_VERSION_INVALID`, `LANGUAGE_UNSUPPORTED`, `LEGAL_DOCUMENT_NOT_FOUND`,
+  `LEGAL_VERSION_IN_USE`, `LEGAL_VERSION_INVALID`, `LEGAL_LANGUAGE_INVALID`, `LEGAL_TITLE_INVALID`,
+  `LEGAL_BODY_INVALID`, `NOTIFICATION_NOT_FOUND`, `NOTIFICATION_TYPE_UNKNOWN`, `NOTIFICATION_PREFERENCES_DUPLICATE`,
+  `NOTIFICATION_PREFERENCES_TOO_MANY`, `DATA_REQUEST_NOT_FOUND`, `DATA_REQUEST_NOT_PENDING`,
+  `DATA_REQUEST_ALREADY_OPEN`, `DATA_EXPORT_UNAVAILABLE`, `DATA_ERASE_ADMIN_FORBIDDEN`.
 
 ## Security (summary)
 The 20 controls of spec §10, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).

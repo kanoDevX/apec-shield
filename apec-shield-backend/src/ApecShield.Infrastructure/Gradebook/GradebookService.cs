@@ -144,13 +144,13 @@ internal sealed class GradebookService(
 
         audit.Add(publish ? AuditActions.GradesPublished : AuditActions.GradesUnpublished, Entity, moduleId.ToString(),
             new { testId, students = students.Count });
-        await db.SaveChangesAsync(cancellationToken);
         if (students.Count > 0)
         {
-            await notifications.PublishAsync(new NotificationMessage(NotificationTypes.GradesPublished, students,
-                new Dictionary<string, string>(StringComparer.Ordinal) { ["moduleId"] = moduleId.ToString(), ["testId"] = testId.ToString() }),
-                cancellationToken);
+            notifications.Publish(new NotificationMessage(NotificationTypes.GradesPublished, [],
+                NotificationPayload.Of(("moduleId", moduleId), ("testId", testId)), NotificationAudience.StudentsOfModule));
         }
+
+        await db.SaveChangesAsync(cancellationToken);
 
         return new PublishResultDto(testId, item.GradesPublishedAt, students.Count);
     }

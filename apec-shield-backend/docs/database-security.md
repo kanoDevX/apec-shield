@@ -89,6 +89,20 @@ existing predicate to them with `ALTER FILTER/BLOCK PREDICATE` (the migration's 
 Academic years, semesters and grading scales are reference data without personal information and stay outside the
 policy (only Admin endpoints change them).
 
+## Notifications and compliance (RowLevelSecurityV6, BE14)
+
+| Table | Read | Insert | Update | Delete |
+|---|---|---|---|---|
+| `OutboxMessages` | System | anyone (written in the same transaction as the change) | System | System |
+| `Notifications` | owner, System | System (dispatcher) | owner (mark read), System | System (retention, erasure) |
+| `NotificationPreferences` | owner, System | owner | owner | owner, System |
+| `NotificationDeliveries` | System | System | System | System |
+| `ConsentRecords` | owner, Admin, System | owner | System | System |
+| `DataRequests` | owner, Admin, System | owner, Admin | owner (one-time download), Admin | System |
+
+New functions `fn_OwnRow(@UserId)` and `fn_OwnOrAdminRow(@UserId)`. `SystemSettings`, `FeatureFlags` and
+`LegalDocuments` contain no personal data and stay outside the policy (Admin-only API).
+
 ## Answer keys are never sent to students
 RLS filters **rows**, not columns. Answer secrecy (`Questions.AnswerKeyJson`,
 `QuestionOptions.IsCorrect`) is enforced by the student API, which projects dedicated DTOs that do

@@ -4,6 +4,7 @@ using ApecShield.Application.Common.Access;
 using ApecShield.Application.Features.Networks;
 using ApecShield.Application.Features.Overrides;
 using ApecShield.Application.Features.Sessions;
+using ApecShield.Application.Features.Settings;
 using ApecShield.Domain.Modules;
 using ApecShield.Domain.Tests;
 
@@ -21,7 +22,7 @@ internal static class SessionEndpoints
         teacher.MapGet("/networks", async (INetworkService service, CancellationToken ct) =>
             TypedResults.Ok(await service.ListAsync(ct))).WithTags("Tests");
 
-        MapSessions(teacher.MapGroup("/tests/{id:guid}/sessions").WithTags("Sessions")
+        MapSessions(teacher.MapGroup("/tests/{id:guid}/sessions").WithTags("Sessions").RequireFeature(FeatureNames.ExamSessions)
             .RequireModule(ModuleResource.Test, "id", ModulePermission.View, ModulePermission.Monitor));
         MapOverrides(teacher.MapGroup("/tests/{id:guid}").WithTags("Overrides").TestContent());
     }

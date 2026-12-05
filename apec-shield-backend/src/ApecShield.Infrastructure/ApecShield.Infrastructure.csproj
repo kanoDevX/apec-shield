@@ -17,6 +17,8 @@
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+    <PackageReference Include="Microsoft.FeatureManagement" />
+    <PackageReference Include="MailKit" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ApecShield.Application\ApecShield.Application.csproj" />
@@ -26,6 +28,7 @@
     <EmbeddedResource Include="Resources\common-passwords.txt" />
     <EmbeddedResource Include="Resources\Fonts\NotoSans-Regular.ttf" LogicalName="Fonts.NotoSans-Regular.ttf" />
     <EmbeddedResource Include="Resources\Fonts\NotoSans-Bold.ttf" LogicalName="Fonts.NotoSans-Bold.ttf" />
+    <EmbeddedResource Include="Resources\Email\templates.json" LogicalName="Email.templates.json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ApecShield.UnitTests" />

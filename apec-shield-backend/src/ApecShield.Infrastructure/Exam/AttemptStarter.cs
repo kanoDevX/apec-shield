@@ -137,6 +137,7 @@ internal sealed class AttemptStarter(
             IsPractice: test.IsPractice, ExamSessionId: seat?.Session.Id, TimeMultiplier: studentTerms.TimeMultiplier,
             AccommodationMinutes: studentTerms.AccommodationMinutes, HasOverride: studentTerms.HasOverride));
         db.Attempts.Add(attempt);
+        Observability.ApecTelemetry.AttemptsActive.Add(1);
         seat?.Participant.LinkAttempt(attempt.Id);
         audit.Add(AuditActions.AttemptStarted, "Attempt", attempt.Id.ToString(),
             new { attempt.TestId, attempt.AttemptNumber, request.ClientInfo }, caller.StudentId);

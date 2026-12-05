@@ -4,6 +4,7 @@ using ApecShield.Domain.Ai;
 using ApecShield.Domain.Appeals;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Bank;
+using ApecShield.Domain.Compliance;
 using ApecShield.Domain.Documents;
 using ApecShield.Domain.Files;
 using ApecShield.Domain.Gradebook;
@@ -11,9 +12,11 @@ using ApecShield.Domain.Groups;
 using ApecShield.Domain.Integrity;
 using ApecShield.Domain.Modules;
 using ApecShield.Domain.Networks;
+using ApecShield.Domain.Notifications;
 using ApecShield.Domain.Questions;
 using ApecShield.Domain.Security;
 using ApecShield.Domain.Sessions;
+using ApecShield.Domain.Settings;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -95,6 +98,24 @@ public sealed class ApecShieldDbContext(DbContextOptions<ApecShieldDbContext> op
     public DbSet<Appeal> Appeals => Set<Appeal>();
 
     public DbSet<IssuedDocument> IssuedDocuments => Set<IssuedDocument>();
+
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+
+    public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
+
+    public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+
+    public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
+
+    public DbSet<LegalDocument> LegalDocuments => Set<LegalDocument>();
+
+    public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
+
+    public DbSet<DataRequest> DataRequests => Set<DataRequest>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 

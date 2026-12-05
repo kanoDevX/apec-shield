@@ -1,10 +1,11 @@
 namespace ApecShield.Application.Common.Notifications;
 
 /// <summary>
-/// Publishes user notifications (grades published, appeal resolved, …). Backend prompt 14 replaces the logging
-/// implementation with the outbox, in-app and e-mail channels; callers do not change. Payloads hold identifiers only.
+/// Raises a user notification (F16). The event is added to the caller's unit of work as an outbox message, so it is
+/// saved in the same transaction as the change that caused it — call it before <c>SaveChanges</c>. Payloads hold
+/// identifiers only, never names, scores or answers.
 /// </summary>
 public interface INotificationPublisher
 {
-    Task PublishAsync(NotificationMessage message, CancellationToken cancellationToken);
+    void Publish(NotificationMessage message);
 }

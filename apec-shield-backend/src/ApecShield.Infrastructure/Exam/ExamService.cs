@@ -38,7 +38,18 @@ internal sealed class ExamService(
         CancellationToken cancellationToken) =>
         LockedAsync(attemptId, ct => viewer.GetAsync(attemptId, position, caller, ct), cancellationToken);
 
-    public Task<Result<SaveAnswerResultDto>> SaveAnswerAsync(Guid attemptId, int position, SaveAnswerRequest request,
+    public async Task<Result<SaveAnswerResultDto>> SaveAnswerAsync(Guid attemptId, int position, SaveAnswerRequest request,
+        ExamCaller caller, CancellationToken cancellationToken)
+    {
+        using var activity = Observability.ApecTelemetry.Source.StartActivity("exam.answer.save");
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var result = await SaveAnswerLockedAsync(attemptId, position, request, caller, cancellationToken);
+        Observability.ApecTelemetry.AnswerSaveDuration.Record(System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds,
+            new KeyValuePair<string, object?>("outcome", result.IsSuccess ? "saved" : "rejected"));
+        return result;
+    }
+
+    private Task<Result<SaveAnswerResultDto>> SaveAnswerLockedAsync(Guid attemptId, int position, SaveAnswerRequest request,
         ExamCaller caller, CancellationToken cancellationToken) =>
         LockedAsync(attemptId, async ct =>
         {

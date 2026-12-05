@@ -1,5 +1,6 @@
 using System.Text.Json;
 using ApecShield.Application.Common.Auditing;
+using ApecShield.Application.Common.Notifications;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Tests;
@@ -21,6 +22,7 @@ internal sealed class ViolationPolicy(
     LogOnlyEventLimiter limiter,
     IAuditLogger audit,
     ExamPushes pushes,
+    INotificationPublisher notifications,
     TimeProvider time) : IViolationPolicy
 {
     public async Task<ViolationOutcomeDto> ApplyAsync(Attempt attempt, AntiCheatSettings rules, ViolationReport report,
@@ -64,6 +66,9 @@ internal sealed class ViolationPolicy(
                 new { Type = type.ToString(), attempt.WarningCount }, attempt.StudentId);
             var outcome = Outcome(attempt, rules, ViolationAction.Warned);
             pushes.Warning(attempt.Id, type, outcome.WarningsLeft);
+            notifications.Publish(new NotificationMessage(NotificationTypes.ViolationAlert, [],
+                NotificationPayload.Of(("testId", attempt.TestId), ("attemptId", attempt.Id), ("type", type), ("action", ViolationAction.Warned)),
+                NotificationAudience.TeachersOfTest));
             return outcome;
         }
 
@@ -101,5 +106,6 @@ internal sealed class ViolationPolicy(
         db.ViolationEvents.Add(ViolationEvent.Record(attempt.Id, type, now, action, report.ClientTimestamp, report.DurationMs,
             details is { Length: > Domain.Common.DomainLimits.SmallJson } ? null : details));
         pushes.MonitorViolation(attempt, type, action, now);
+        Observability.ApecTelemetry.Violations.Add(1, new KeyValuePair<string, object?>("type", type.ToString()));
     }
 }

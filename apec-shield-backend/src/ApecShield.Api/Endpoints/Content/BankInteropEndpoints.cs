@@ -2,6 +2,7 @@ using ApecShield.Api.ErrorHandling;
 using ApecShield.Api.Security;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Interop;
+using ApecShield.Application.Features.Settings;
 using Microsoft.AspNetCore.Http.Features;
 
 namespace ApecShield.Api.Endpoints.Content;
@@ -74,6 +75,12 @@ internal static class BankInteropEndpoints
         if (Parse(format) is not { } parsed)
         {
             return FormatError();
+        }
+
+        if (parsed == QuestionFormat.Qti21
+            && !await http.RequestServices.GetRequiredService<IFeatureFlagService>().IsEnabledAsync(FeatureNames.QtiImport, ct))
+        {
+            return Error.Forbidden(FeatureNames.DisabledCode); // F17: QTI import switched off
         }
 
         if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } sizeFeature)

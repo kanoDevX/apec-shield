@@ -4,6 +4,7 @@ using ApecShield.Api.Endpoints.Auth;
 using ApecShield.Api.Endpoints.Content;
 using ApecShield.Api.Endpoints.Exam;
 using ApecShield.Api.Endpoints.Filters;
+using ApecShield.Api.Endpoints.Platform;
 using ApecShield.Api.ErrorHandling;
 
 namespace ApecShield.Api.Endpoints;
@@ -24,6 +25,8 @@ internal static class ApiRoutes
         v1.MapStudentEndpoints();
         v1.MapAiCallbackEndpoints();
         v1.MapDocumentVerification();
+        v1.MapMeEndpoints();
+        v1.MapPublicEndpoints();
 
         // Unknown API routes return a problem document instead of falling through to the SPA.
         endpoints.MapFallback("/api/{**path}", ResultHttpExtensions.NotFoundProblem).AllowAnonymous();

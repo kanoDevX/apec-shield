@@ -86,20 +86,32 @@ which host filtering (`AllowedHosts`) restricts to the configured names. The Dev
 | `exam-violation` | 30/min | attempt | `POST /me/attempts/{id}/violations` |
 | `upload` | 10/min | user | `POST /files/question-images`, `POST /admin/students/import` |
 | `ai` | 10/min + daily quota (100) | teacher | `POST /ai/import`, `/ai/analysis/attempts/{id}`, `/ai/analysis/tests/{id}` |
-| `export` | 5/min | user | `GET /tests/{id}/export`, `GET /admin/students/import/slips/{token}`, `GET /modules/{id}/gradebook/export`, the three `POST …/documents/…` PDFs |
+| `export` | 5/min | user | `GET /data-exports/{token}`, `GET /tests/{id}/export`, `GET /admin/students/import/slips/{token}`, `GET /modules/{id}/gradebook/export`, the three `POST …/documents/…` PDFs |
 | `document-verify` | 30/min | IP | `GET /documents/verify/{docId}` (anonymous QR check) |
 | `setup` | 3/hour | IP | `POST /setup/admin` |
+| `public-info` | 60/min | IP | `GET /about`, `GET /legal/privacy` (anonymous, BE14) |
 
 A rejection is `429` with `Retry-After` and the problem code `RATE_LIMITED`. Limits are configured in the
-`RateLimits` section (`LoginPerIp`, `Mfa`, `Api`, `ExamAnswers`, `ExamViolations`, `Uploads`, `Ai`, `Exports`, `DocumentVerify`, `SetupPerHour`).
+`RateLimits` section (`LoginPerIp`, `Mfa`, `Api`, `ExamAnswers`, `ExamViolations`, `Uploads`, `Ai`, `Exports`, `DocumentVerify`, `PublicInfo`, `SetupPerHour`).
 
 ## Anonymous endpoints (reviewed list)
 
 `GET /auth/csrf`, `POST /auth/login`, `POST /auth/mfa/verify` (bound to the protected pending-login cookie),
 `POST /auth/refresh`, `POST /auth/logout`, `GET /setup/status`, `POST /setup/admin` (one-time secret),
 `POST /internal/ai/callbacks` (HMAC), `GET /documents/verify/{docId}` (BE13 QR check: random v4 id, answers only
-`valid`/`kind`/`issuedAt`, no personal data, rate limited), `/health/live`, `/health/ready` (loopback only), and the
+`valid`/`kind`/`issuedAt`, no personal data, rate limited), `GET /about` and `GET /legal/privacy` (BE14: business
+details and the privacy notice must be readable before login; configured text only, rate limited), `/health/live`, `/health/ready` (loopback only), and the
 `/api/{**path}` 404 fallback. Any other anonymous endpoint fails `EndpointPolicyTests`.
+
+## Consent gate and feature gates (BE14)
+
+`ConsentGateMiddleware` runs after authorization: while `Privacy.PolicyVersion` > 0 and the signed-in user has not
+accepted that version, every API call answers `403 CONSENT_REQUIRED` except `/auth`, `/setup`, `/me/consent`,
+`/legal`, `/about`, `/features`, `/data-exports`, the AI callback and the exam-taking routes `/me/attempts/…` (a
+running exam is never interrupted). Disabled features answer `403 FEATURE_DISABLED` from an endpoint filter before
+the handler runs. The notification hub joins only the caller's own group (`user:{id}`), so there is nothing to
+subscribe to by id. Data exports are one-time links: the token (32 random bytes) is shown once, only its SHA-256 is
+stored, the file is deleted after the download or after 24 h, and the link works only for the person or an Admin.
 
 ## Logging review (prompt 08 §5)
 

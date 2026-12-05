@@ -1,3 +1,4 @@
+using ApecShield.Application.Common.Auditing;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Ai;
 using ApecShield.Application.Features.Results;
@@ -10,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Ai;
 
 /// <summary>Integrity reports of the teacher's own tests (row-level security enforces the same rule in SQL Server).</summary>
-internal sealed class IntegrityReportService(ApecShieldDbContext db, OwnedContent owned) : IIntegrityReportService
+internal sealed class IntegrityReportService(ApecShieldDbContext db, OwnedContent owned, IAuditLogger audit) : IIntegrityReportService
 {
     private const int MaxReports = 1000;
 
@@ -31,7 +32,14 @@ internal sealed class IntegrityReportService(ApecShieldDbContext db, OwnedConten
         var tests = owned.Tests();
         var report = await db.IntegrityReports.AsNoTracking()
             .SingleOrDefaultAsync(r => r.Id == reportId && tests.Any(t => t.Id == r.TestId), cancellationToken);
-        return report is null ? Error.NotFound(AiErrors.ReportNotFound) : ToDetail(report);
+        if (report is null)
+        {
+            return Error.NotFound(AiErrors.ReportNotFound);
+        }
+
+        await audit.WriteAsync(AuditActions.IncidentReportViewed, nameof(IntegrityReport), report.Id.ToString(),
+            new { report.TestId, report.AttemptId }, cancellationToken: cancellationToken);
+        return ToDetail(report);
     }
 
     private static IntegrityReportDetailDto ToDetail(IntegrityReport report) =>

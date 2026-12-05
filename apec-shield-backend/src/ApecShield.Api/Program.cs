@@ -4,6 +4,7 @@ using ApecShield.Api.ErrorHandling;
 using ApecShield.Api.Health;
 using ApecShield.Api.Hubs;
 using ApecShield.Api.Logging;
+using ApecShield.Api.Observability;
 using ApecShield.Api.Security;
 using ApecShield.Application;
 using ApecShield.Application.Common.Abstractions;
@@ -25,6 +26,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Services
 // ---------------------------------------------------------------------------------------------
 builder.AddApecLogging();
+builder.AddApecTelemetry();
 ProductionGuards.EnsureSafeHostSettings(builder.Configuration, builder.Environment);
 
 builder.WebHost.ConfigureKestrel(kestrel =>
@@ -78,7 +80,8 @@ var app = builder.Build();
 // ---------------------------------------------------------------------------------------------
 // HTTP pipeline — order matters:
 // forwarded headers → exception handler → HSTS → HTTPS → security headers → source-map block →
-// static files → routing → CORS (Development only) → authentication → rate limiter (partitions by user) → authorization → endpoints
+// static files → routing → CORS (Development only) → authentication → rate limiter (partitions by user) → authorization →
+// consent gate (F19) → endpoints
 // (CSRF is an endpoint filter on /api/v1) → SPA fallback
 // ---------------------------------------------------------------------------------------------
 app.UseForwardedHeaders();
@@ -101,6 +104,7 @@ app.UseApecCors(app.Environment);
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
+app.UseMiddleware<ConsentGateMiddleware>();
 
 app.MapApecHealthChecks();
 app.MapApiV1();

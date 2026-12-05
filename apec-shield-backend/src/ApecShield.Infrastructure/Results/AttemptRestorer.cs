@@ -1,5 +1,6 @@
-using ApecShield.Application.Common.Results;
 using ApecShield.Application.Common.Auditing;
+using ApecShield.Application.Common.Notifications;
+using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Results;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Tests;
@@ -24,7 +25,8 @@ internal sealed class AttemptRestorer(
     ApecShieldDbContext db,
     OwnedAttempts owned,
     ExamPushes pushes,
-    AttemptControlContext context)
+    AttemptControlContext context,
+    INotificationPublisher notifications)
 {
     public async Task<Result<RestoreResultDto>> RestoreAsync(Guid attemptId, RestoreAttemptRequest request,
         CancellationToken cancellationToken)
@@ -50,6 +52,8 @@ internal sealed class AttemptRestorer(
             a.Id == r.AttemptId && a.TestId == attempt.TestId && a.StudentId == attempt.StudentId), cancellationToken);
         context.Audit.Add(AuditActions.AttemptRestored, "Attempt", attempt.Id.ToString(),
             new { attempt.TestId, attempt.StudentId, Mode = request.Mode.ToString(), request.ExtraMinutes, Restorations = total });
+        notifications.Publish(new NotificationMessage(NotificationTypes.AccessRestored, [attempt.StudentId],
+            NotificationPayload.Of(("testId", attempt.TestId), ("attemptId", attempt.Id), ("mode", request.Mode))));
 
         await PushAsync(attempt, now, cancellationToken);
         return new RestoreResultDto(attempt.Id, attempt.Status, attempt.RemainingSeconds(now), attempt.RestoreCount,

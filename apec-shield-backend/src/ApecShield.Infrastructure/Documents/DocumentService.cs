@@ -5,11 +5,13 @@ using ApecShield.Application.Common.Options;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Documents;
 using ApecShield.Application.Features.Files;
+using ApecShield.Application.Features.Settings;
 using ApecShield.Domain.Documents;
 using ApecShield.Infrastructure.Content;
 using ApecShield.Infrastructure.Documents.Pdf;
 using ApecShield.Infrastructure.Persistence;
 using ApecShield.Infrastructure.Persistence.Security;
+using ApecShield.Infrastructure.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -26,6 +28,7 @@ internal sealed class DocumentService(
     IncidentDataLoader incidents,
     ICurrentUser currentUser,
     IOptions<CollegeOptions> college,
+    ISystemSettings settings,
     TimeProvider time,
     IAuditLogger audit,
     IServiceScopeFactory scopes) : IDocumentService
@@ -113,8 +116,8 @@ internal sealed class DocumentService(
             ?? string.Empty;
         var document = IssuedDocument.Reserve(kind, subject, text.Language, issuerId, time.GetUtcNow());
         var options = college.Value;
-        var stamp = new DocumentStamp(options.Name, document.Number, VerifyUrl(options.PlatformUrl, document.Id), document.IssuedAt,
-            issuer, TimeZoneInfo.TryFindSystemTimeZoneById(options.TimeZone, out var zone) ? zone : TimeZoneInfo.Utc);
+        var stamp = new DocumentStamp(await settings.CollegeNameAsync(options, cancellationToken), document.Number,
+            VerifyUrl(options.PlatformUrl, document.Id), document.IssuedAt, issuer, await settings.TimeZoneAsync(options, cancellationToken));
         var content = render(stamp, text);
         var sha256 = Convert.ToHexStringLower(SHA256.HashData(content));
         document.Attach(content, sha256);

@@ -26,6 +26,8 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
         ["POST /api/v1/setup/admin"] = "first-run bootstrap, needs the one-time secret (3/hour)",
         ["POST /api/v1/internal/ai/callbacks"] = "AI service callback, HMAC-signed (spec §10 #17)",
         ["GET /api/v1/documents/verify/{docId:guid}"] = "QR check of an issued PDF: genuine / type / date only (F12, rate limited)",
+        ["GET /api/v1/about"] = "college business details for the footer and imprint (BE14 F17, rate limited)",
+        ["GET /api/v1/legal/privacy"] = "privacy notice readable before login (BE14 F19, rate limited)",
         ["* /health/live"] = "liveness probe",
         ["* /health/ready"] = "readiness probe, loopback only",
         ["* /api/{**path}"] = "unknown API routes answer 404 problems",
@@ -52,6 +54,9 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
         ["POST /api/v1/attempts/{id:guid}/documents/incident-report"] = "export",
         ["GET /api/v1/documents/verify/{docId:guid}"] = "document-verify",
         ["GET /api/v1/admin/students/import/slips/{token:guid}"] = "export",
+        ["GET /api/v1/about"] = "public-info",
+        ["GET /api/v1/legal/privacy"] = "public-info",
+        ["GET /api/v1/data-exports/{token}"] = "export",
     };
 
     [Fact]

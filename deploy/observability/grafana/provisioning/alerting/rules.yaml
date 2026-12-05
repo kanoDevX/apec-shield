@@ -1,0 +1,117 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: apec-shield
+    folder: APEC Shield
+    interval: 1m
+    rules:
+      - uid: apec-answer-save-p95
+        title: Answer save p95 above 500 ms
+        condition: C
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: Saving answers is slow (p95 {{ $values.A }} ms). SLO is 300 ms; check SQL Server and lock waits.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: histogram_quantile(0.95, sum by (le) (rate(apec_answer_save_duration_ms_bucket[5m])))
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [500] }
+      - uid: apec-5xx-rate
+        title: 5xx responses above 1 %
+        condition: C
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: More than 1 % of API requests fail with a server error.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: >-
+                sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m]))
+                / clamp_min(sum(rate(http_server_request_duration_seconds_count[5m])), 1e-9)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.01] }
+      - uid: apec-connection-lost
+        title: Many attempts lost their connection
+        condition: C
+        for: 0s
+        labels: { severity: critical }
+        annotations:
+          summary: More than 5 attempts ended with ConnectionLost in 2 minutes — likely a network problem in a lab.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: sum(increase(apec_attempts_terminated_total{reason="ConnectionLost"}[2m]))
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [5] }
+      - uid: apec-ai-job-failures
+        title: AI job failure rate above 20 %
+        condition: C
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: More than 20 % of AI jobs fail — check the AI service and OpenRouter.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 1800, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: >-
+                sum(increase(apec_ai_jobs_total{status="Failed"}[15m]))
+                / clamp_min(sum(increase(apec_ai_jobs_total[15m])), 1)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.2] }
+      - uid: apec-llm-budget
+        title: LLM daily budget below 10 %
+        condition: C
+        for: 0s
+        labels: { severity: warning }
+        annotations:
+          summary: Less than 10 % of today's LLM budget is left (metric exported by the AI service).
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: min(apec_llm_daily_budget_remaining)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [0.1] }

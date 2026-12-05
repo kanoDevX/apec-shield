@@ -154,7 +154,17 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             ["override"] = overrideId,
             ["appeal"] = appealId,
             ["document"] = documentId,
+            ["notification"] = await NotificationAsync(db, student.Id),
         };
+    }
+
+    /// <summary>BE14 (F16): an unread in-app notification of the student (written as the outbox dispatcher would).</summary>
+    private async Task<Guid> NotificationAsync(ApecShield.Infrastructure.Persistence.ApecShieldDbContext db, Guid studentId)
+    {
+        var notification = ApecShield.Domain.Notifications.Notification.Create(studentId, "GradesPublished", "{}", Guid.NewGuid(), fixture.Time.GetUtcNow());
+        db.Notifications.Add(notification);
+        await db.SaveChangesAsync(Ct);
+        return notification.Id;
     }
 
     /// <summary>BE13: the student's open appeal on the first question and an exam record sheet issued by teacher A.</summary>
@@ -265,6 +275,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         attempt.PendingExtraMinutes.ShouldBe(0);
         attempt.CheatingSuspected.ShouldBeFalse();
         (await db.Appeals.SingleAsync(a => a.Id == ids["appeal"], Ct)).Status.ShouldBe(ApecShield.Domain.Appeals.AppealStatus.Open);
+        (await db.Notifications.SingleAsync(n => n.Id == ids["notification"], Ct)).ReadAt.ShouldBeNull("not marked read by another user");
         (await db.ModuleCollaborators.AnyAsync(c => c.ModuleId == ids["module"], Ct)).ShouldBeFalse();
         (await db.GradebookItems.AnyAsync(i => i.ModuleId == ids["module"], Ct)).ShouldBeFalse();
         (await db.GradeAdjustments.AnyAsync(a => a.ModuleId == ids["module"], Ct)).ShouldBeFalse();
@@ -353,6 +364,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             "files" => "file",
             "appeals" => "appeal",
             "documents" => "document",
+            "notifications" => "notification",
             _ => null,
         },
         _ => null,

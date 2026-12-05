@@ -5,6 +5,7 @@ using ApecShield.Application.Features.Appeals;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.Gradebook;
 using ApecShield.Application.Features.Sessions;
+using ApecShield.Application.Features.Settings;
 using ApecShield.Application.Features.StudentResults;
 
 namespace ApecShield.Api.Endpoints.Exam;
@@ -31,9 +32,10 @@ internal static class StudentEndpoints
         // Classroom sessions (F07): join by the room PIN (rate-limited per student in the service), then wait in the lobby.
         me.MapPost("/sessions/join", async (JoinSessionRequest request, HttpContext http, IStudentSessionService sessions,
                 CancellationToken ct) => (await sessions.JoinAsync(http.User.RequiredUserId(), request, ct)).ToHttp())
-            .Validate<JoinSessionRequest>();
+            .RequireFeature(FeatureNames.ExamSessions).Validate<JoinSessionRequest>();
         me.MapGet("/sessions/{sessionId:guid}", async (Guid sessionId, HttpContext http, IStudentSessionService sessions,
-            CancellationToken ct) => (await sessions.GetAsync(http.User.RequiredUserId(), sessionId, ct)).ToHttp());
+            CancellationToken ct) => (await sessions.GetAsync(http.User.RequiredUserId(), sessionId, ct)).ToHttp())
+            .RequireFeature(FeatureNames.ExamSessions);
 
         me.MapPost("/tests/{testId:guid}/attempts", StartAsync)
             .Validate<StartAttemptRequest>()

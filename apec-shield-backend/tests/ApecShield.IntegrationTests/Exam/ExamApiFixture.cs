@@ -228,6 +228,19 @@ public sealed class ExamApiFixture : AuthApiFixture
         return await db.QuestionVisits.AsNoTracking().Where(v => v.AttemptId == attemptId).ToListAsync();
     }
 
+    /// <summary>BE14: runs the outbox dispatcher once (its background loop is off in tests).</summary>
+    public async Task<int> DispatchOutboxAsync() =>
+        await Factory.Services.GetRequiredService<ApecShield.Infrastructure.Notifications.OutboxDispatcher>()
+            .DispatchDueAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>BE14: the types of the caller's in-app notifications, newest first.</summary>
+    public static async Task<IReadOnlyList<string>> NotificationTypesAsync(ApiClient client)
+    {
+        using var response = await client.GetAsync("/api/v1/me/notifications?pageSize=100");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        return [.. (await ApiClient.JsonAsync(response)).GetProperty("items").EnumerateArray().Select(n => n.GetProperty("type").GetString()!)];
+    }
+
     public static async Task<Guid> StartAsync(ApiClient student, Guid testId)
     {
         using var response = await student.PostAsync($"/api/v1/me/tests/{testId}/attempts", new { });
@@ -248,6 +261,9 @@ public sealed class ExamApiFixture : AuthApiFixture
 
     /// <summary>The teacher's monitor hub connection.</summary>
     public HubConnection MonitorHub(ApiClient teacher) => HubAt(teacher, "https://localhost/hubs/monitor");
+
+    /// <summary>BE14: the notification centre hub of any signed-in user.</summary>
+    public HubConnection NotificationHub(ApiClient client) => HubAt(client, "https://localhost/hubs/notifications");
 
     private HubConnection HubAt(ApiClient client, string url)
     {

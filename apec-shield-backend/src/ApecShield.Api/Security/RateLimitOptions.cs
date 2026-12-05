@@ -46,4 +46,8 @@ internal sealed class RateLimitOptions
     /// <summary>Anonymous QR checks of issued documents per client IP.</summary>
     [Range(1, 10_000)]
     public int DocumentVerify { get; set; } = 30;
+
+    /// <summary>Anonymous reads of the privacy notice and business details per client IP.</summary>
+    [Range(1, 10_000)]
+    public int PublicInfo { get; set; } = 60;
 }

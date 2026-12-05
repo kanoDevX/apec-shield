@@ -5,6 +5,7 @@ using ApecShield.Api.Security;
 using ApecShield.Application.Common.Access;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Ai;
+using ApecShield.Application.Features.Settings;
 using ApecShield.Domain.Modules;
 using Microsoft.AspNetCore.Http.Features;
 
@@ -22,9 +23,10 @@ internal static class AiEndpoints
 
     public static void MapAiEndpoints(this RouteGroupBuilder teacher)
     {
-        var ai = teacher.MapGroup("/ai").WithTags("AI");
+        var ai = teacher.MapGroup("/ai").WithTags("AI").AddEndpointFilter<AiSwitchFilter>();
 
         ai.MapPost("/import", ImportAsync)
+            .RequireFeature(FeatureNames.AiQuestionGeneration)
             .RequireRateLimiting(RateLimiting.Ai)
             .AddEndpointFilter<AiQuotaFilter>()
             .DisableAntiforgery(); // the form-binding check; the API's own CSRF filter still applies

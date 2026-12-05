@@ -106,6 +106,13 @@ Use `FULL` recovery so you can take log backups (run once):
 | Refresh tokens | until 30 days after expiry (`Retention:RefreshTokenDaysAfterExpiry`) | same job |
 | AI import files | 24 h (`AiService:ImportFileRetentionHours`) | `AiImportFileCleaner`: the blob first, then its row |
 | Attempts, scores, audit log | not deleted automatically | the audit log is append-only for `apec_app` |
+| Notifications, e-mail delivery records | 180 days (`Retention.NotificationDays` setting, 7–3650) | same job (BE14) |
+| Outbox messages | processed: 7 days; dead-lettered: 30 days | same job |
+| Data export files | until downloaded, at most 24 h | same job |
+| Deactivated accounts | anonymised after 5 years (`Retention.DeactivatedAccountYears`, 200 per run) | same job; records the college must keep stay, linked to "Deleted user" |
+
+BE14 moved the evidence period to the `Retention.ExamEvidenceYears` setting (Admin → settings); the configuration
+value is the fallback. See [COMPLIANCE.md](COMPLIANCE.md).
 
 The purge job runs as role `System`, because row-level security allows only that role to delete exam evidence. Its
 log line is `Retention purge: {Violations} violation events, {Visits} question visits, {Tokens} refresh tokens`.
@@ -205,6 +212,16 @@ in SQL Server, and the sweep picks up any deadlines that passed while the server
     (password guessing), and `Exam sweep failed`.
 - **Disk.** Watch the `sqldata` and `storage` volumes and `BACKUP_DIR`. SQL Server Express stops at 10 GB per
   database.
+
+- **Telemetry (BE14).** Set `OTEL_EXPORTER_OTLP_ENDPOINT` for the API and start `deploy/observability/`
+  (see its README): Grafana on `127.0.0.1:3000` with the dashboards "exam operations" and "platform and AI" and
+  alerts for terminations, 5xx, answer-save latency, outbox dead letters and AI failures. Without an endpoint
+  nothing is exported.
+- **Notification outbox.** Dead letters: `SELECT Id, Type, Attempts, LastError FROM OutboxMessages WHERE
+  DeadLetteredAt IS NOT NULL` (as `sa`; RLS shows the table only to the System role). Fix the cause (e.g. SMTP), then
+  reset `DeadLetteredAt`, `Attempts` and `NextAttemptAt` to retry; delivery is idempotent.
+- **E-mail.** Configure `SMTP_*` in `.env`, then enable `Email.Enabled` (settings) and `EmailNotifications`
+  (features). `Smtp:Security=None` is allowed only for a localhost relay.
 
 ## 9. Load check before a big exam session
 

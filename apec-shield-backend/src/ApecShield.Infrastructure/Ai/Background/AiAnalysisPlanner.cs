@@ -1,3 +1,4 @@
+using ApecShield.Application.Features.Settings;
 using ApecShield.Domain.Ai;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Tests;
@@ -18,6 +19,7 @@ internal sealed class AiAnalysisPlanner(
     ApecShieldDbContext db,
     AiJobRegistry registry,
     IOptions<AiServiceOptions> options,
+    ISystemSettings settings,
     TimeProvider time)
 {
     private const int BatchSize = 50;
@@ -25,6 +27,11 @@ internal sealed class AiAnalysisPlanner(
 
     public async Task<int> PlanAsync(CancellationToken cancellationToken)
     {
+        if (!await settings.GetBoolAsync(SettingKeys.AiEnabled, cancellationToken))
+        {
+            return 0; // Ai.Enabled = false (F17): no automatic analysis
+        }
+
         var now = time.GetUtcNow();
         var since = now.AddDays(-options.Value.AutomaticAnalysisLookbackDays);
         var created = 0;

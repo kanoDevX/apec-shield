@@ -17,6 +17,12 @@ public sealed class AppUser : IdentityUser<Guid>, IAuditable
 
     public DateTimeOffset? LastLoginAt { get; set; }
 
+    /// <summary>When the account was last deactivated; retention anonymises it after <c>Retention.DeactivatedAccountYears</c>.</summary>
+    public DateTimeOffset? DeactivatedAt { get; set; }
+
+    /// <summary>Set once the personal data was erased (data request or retention); the row stays for official records.</summary>
+    public DateTimeOffset? AnonymisedAt { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? UpdatedAt { get; set; }

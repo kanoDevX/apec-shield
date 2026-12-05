@@ -1,6 +1,8 @@
 using ApecShield.Application.Common.Auditing;
+using ApecShield.Application.Common.Notifications;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Domain.Attempts;
+using ApecShield.Infrastructure.Observability;
 
 namespace ApecShield.Infrastructure.Exam;
 
@@ -13,7 +15,8 @@ internal sealed class AttemptFinalizer(
     AttemptGrader grader,
     IAttemptAnalysisScheduler analysis,
     IAuditLogger audit,
-    ExamPushes pushes)
+    ExamPushes pushes,
+    INotificationPublisher notifications)
 {
     public Task FinishAsync(Attempt attempt, AttemptEnding ending, DateTimeOffset now, ViolationType? violation,
         CancellationToken cancellationToken) =>
@@ -57,9 +60,19 @@ internal sealed class AttemptFinalizer(
             new { attempt.TestId, Status = attempt.Status.ToString(), Reason = attempt.EndedReason, Note = note }, actor);
         analysis.Enqueue(attempt.Id);
         pushes.MonitorEnded(attempt);
+        ApecTelemetry.AttemptsActive.Add(-1);
         if (ending != AttemptEnding.Submit)
         {
             pushes.Terminated(attempt.Id, attempt.Status, attempt.EndedReason ?? attempt.Status.ToString());
+            ApecTelemetry.AttemptsTerminated.Add(1, new KeyValuePair<string, object?>("reason",
+                ending == AttemptEnding.Timeout ? "Timeout" : ApecTelemetry.Reason(attempt.Status.ToString())));
+        }
+
+        if (attempt.Status.IsTerminated())
+        {
+            notifications.Publish(new NotificationMessage(NotificationTypes.AttemptTerminated, [],
+                NotificationPayload.Of(("testId", attempt.TestId), ("attemptId", attempt.Id), ("status", attempt.Status)),
+                NotificationAudience.TeachersOfTest));
         }
     }
 }

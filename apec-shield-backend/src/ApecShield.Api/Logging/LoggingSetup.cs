@@ -13,7 +13,9 @@ internal static class LoggingSetup
 {
     public static WebApplicationBuilder AddApecLogging(this WebApplicationBuilder builder)
     {
+        var otlp = Observability.TelemetrySetup.OtlpEndpoint(builder.Configuration);
         builder.Services.AddSerilog((services, configuration) => configuration
+            .WriteTo.Logger(sink => ExportToOtlp(sink, otlp))
             .ReadFrom.Configuration(builder.Configuration)
             .ReadFrom.Services(services)
             .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
@@ -28,6 +30,25 @@ internal static class LoggingSetup
             preserveStaticLogger: true);
 
         return builder;
+    }
+
+    /// <summary>Logs go to the OTLP collector too (correlated with traces) when one is configured (F18).</summary>
+    private static void ExportToOtlp(LoggerConfiguration sink, Uri? endpoint)
+    {
+        if (endpoint is null)
+        {
+            return;
+        }
+
+        sink.WriteTo.OpenTelemetry(options =>
+        {
+            options.Endpoint = endpoint.ToString();
+            options.Protocol = Serilog.Sinks.OpenTelemetry.OtlpProtocol.Grpc;
+            options.ResourceAttributes = new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["service.name"] = Observability.TelemetrySetup.ServiceName,
+            };
+        });
     }
 
     public static IApplicationBuilder UseApecRequestLogging(this IApplicationBuilder app) =>

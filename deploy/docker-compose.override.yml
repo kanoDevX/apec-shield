@@ -1,0 +1,29 @@
+# Development / single-host diagnostics (backend prompt 14, F18): the .NET Aspire dashboard receives traces, metrics and
+# logs over OTLP and shows them live. `docker compose up` merges this file automatically; for production use
+# deploy/observability/ (Grafana stack) instead and start with `-f docker-compose.yml` only.
+#
+# The dashboard UI is published on 127.0.0.1 only and asks for the login token it prints in its log
+# (`docker compose logs aspire-dashboard`). OTLP is accepted only from the internal `telemetry` network.
+services:
+  api:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+    networks:
+      telemetry: {}
+
+  aspire-dashboard:
+    image: ${ASPIRE_DASHBOARD_IMAGE:-mcr.microsoft.com/dotnet/aspire-dashboard:9.5}
+    environment:
+      DASHBOARD__OTLP__AUTHMODE: Unsecured        # reachable only on the internal telemetry network
+      DASHBOARD__TELEMETRYLIMITS__MAXLOGCOUNT: "10000"
+    ports:
+      - "127.0.0.1:18888:18888"                   # UI (login token in the container log)
+    networks:
+      telemetry: {}
+      dashboard: {}
+    restart: unless-stopped
+
+networks:
+  telemetry:
+    internal: true
+  dashboard: {}

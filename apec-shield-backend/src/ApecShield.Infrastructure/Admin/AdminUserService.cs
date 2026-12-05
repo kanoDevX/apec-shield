@@ -1,6 +1,7 @@
 using ApecShield.Application.Common;
 using ApecShield.Application.Common.Abstractions;
 using ApecShield.Application.Common.Auditing;
+using ApecShield.Application.Common.Notifications;
 using ApecShield.Application.Common.Paging;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Common.Text;
@@ -23,9 +24,17 @@ internal sealed class AdminUserService(
     RefreshTokenService refreshTokens,
     MfaStore mfa,
     IAuditLogger audit,
+    INotificationPublisher notifications,
     TimeProvider time) : IAdminUserService
 {
     private const string Entity = "User";
+
+    /// <summary>Audit record and the welcome notification (outbox) of a new account, saved with it.</summary>
+    private void RecordCreated(Guid userId, string role)
+    {
+        audit.Add(AuditActions.UserCreated, Entity, userId.ToString(), new { role });
+        notifications.Publish(new NotificationMessage(NotificationTypes.AccountCreated, [userId], NotificationPayload.Of(("role", role))));
+    }
 
     public async Task<PagedResult<AdminUserDto>> ListAsync(UserListQuery query, CancellationToken cancellationToken)
     {
@@ -120,7 +129,7 @@ internal sealed class AdminUserService(
 
             await users.AddToRoleAsync(user, request.Role);
             group?.AddMember(user.Id);
-            audit.Add(AuditActions.UserCreated, Entity, user.Id.ToString(), new { role = request.Role });
+            RecordCreated(user.Id, request.Role);
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();
@@ -175,6 +184,7 @@ internal sealed class AdminUserService(
         }
 
         user!.IsActive = isActive;
+        user.DeactivatedAt = isActive ? null : time.GetUtcNow();
         await users.UpdateAsync(user);
         if (!isActive)
         {

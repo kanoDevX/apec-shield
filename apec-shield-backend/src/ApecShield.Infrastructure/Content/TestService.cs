@@ -1,5 +1,6 @@
 using ApecShield.Application.Common;
 using ApecShield.Application.Common.Auditing;
+using ApecShield.Application.Common.Notifications;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Tests;
 using ApecShield.Domain.Appeals;
@@ -19,7 +20,8 @@ internal sealed class TestService(
     TimeProvider time,
     IAuditLogger audit,
     DrawPoolResolver drawPools,
-    NetworkGuard networks) : ITestService
+    NetworkGuard networks,
+    INotificationPublisher notifications) : ITestService
 {
     public const string NotFoundCode = "TEST_NOT_FOUND";
     public const string LockedCode = "TEST_LOCKED_HAS_ATTEMPTS";
@@ -154,6 +156,8 @@ internal sealed class TestService(
         }
 
         test.Publish(time.GetUtcNow(), pools);
+        notifications.Publish(new NotificationMessage(NotificationTypes.TestOpened, [],
+            NotificationPayload.Of(("moduleId", test.ModuleId), ("testId", test.Id)), NotificationAudience.StudentsOfModule));
         return await TransitionSavedAsync(test, AuditActions.TestPublished, cancellationToken);
     }
 

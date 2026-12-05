@@ -91,7 +91,8 @@ public sealed class GradebookAppealsDocumentsTests(ExamApiFixture fixture) : ICl
         }
 
         (await StudentItemsAsync(exam.Student)).ShouldBe(1);
-        fixture.Factory.Logs.Text().ShouldContain("GradesPublished", Case.Insensitive);
+        await fixture.DispatchOutboxAsync();
+        (await ExamApiFixture.NotificationTypesAsync(exam.Student)).ShouldContain("GradesPublished");
 
         using var export = await owner.GetAsync($"/api/v1/modules/{exam.ModuleId}/gradebook/export?lang=kk");
         export.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -115,7 +116,8 @@ public sealed class GradebookAppealsDocumentsTests(ExamApiFixture fixture) : ICl
         (await fixture.AttemptAsync(exam.AttemptId)).Score.ShouldBe(before + 1);
         await using var db = fixture.Database.AsSystem();
         (await db.Appeals.SingleAsync(a => a.Id == appealId, Ct)).Status.ShouldBe(AppealStatus.Accepted);
-        fixture.Factory.Logs.Text().ShouldContain("AppealResolved", Case.Insensitive);
+        await fixture.DispatchOutboxAsync();
+        (await ExamApiFixture.NotificationTypesAsync(exam.Student)).ShouldContain("AppealResolved");
     }
 
     [Fact]

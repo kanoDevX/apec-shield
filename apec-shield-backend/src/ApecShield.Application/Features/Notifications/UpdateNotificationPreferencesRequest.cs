@@ -1,0 +1,3 @@
+namespace ApecShield.Application.Features.Notifications;
+
+public sealed record UpdateNotificationPreferencesRequest(IReadOnlyList<NotificationPreferenceDto> Preferences);

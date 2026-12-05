@@ -65,6 +65,9 @@ internal sealed class AppealService(
         var appeal = Appeal.Create(attempt.Id, test.Id, request.QuestionId, studentId, request.Text);
         db.Appeals.Add(appeal);
         audit.Add(AuditActions.AppealCreated, Entity, appeal.Id.ToString(), new { attemptId, appeal.TestId, appeal.QuestionId });
+        notifications.Publish(new NotificationMessage(NotificationTypes.AppealCreated, [],
+            NotificationPayload.Of(("appealId", appeal.Id), ("testId", appeal.TestId), ("attemptId", appeal.AttemptId)),
+            NotificationAudience.TeachersOfTest));
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -122,7 +125,6 @@ internal sealed class AppealService(
             return resolved.Error;
         }
 
-        await NotifyAsync([resolved.Value], cancellationToken);
         return (await reader.ListAsync(resolved.Value.TestId, null, cancellationToken)).Single(a => a.Id == appealId);
     }
 
@@ -163,6 +165,7 @@ internal sealed class AppealService(
         appeal.Resolve(request.Decision == AppealDecision.Accept, request.Reply, owned.TeacherId, clock.Now, before, after);
         audit.Add(AuditActions.AppealResolved, Entity, appeal.Id.ToString(),
             new { appeal.AttemptId, appeal.TestId, appeal.QuestionId, decision = request.Decision.ToString(), before, after });
+        Notify(appeal);
     }
 
     public async Task<Result<AcceptForAllResultDto>> AcceptForAllAsync(Guid testId, AcceptForAllRequest request,
@@ -200,12 +203,12 @@ internal sealed class AppealService(
         {
             var (before, after) = points.GetValueOrDefault(appeal.AttemptId);
             appeal.Resolve(accept: true, request.Reply, owned.TeacherId, clock.Now, before, after);
+            Notify(appeal);
         }
 
         audit.Add(AuditActions.AppealAcceptedForAll, "Test", testId.ToString(),
             new { request.QuestionId, attempts = attemptIds.Count, changed, appeals = open.Count });
         await db.SaveChangesAsync(cancellationToken);
-        await NotifyAsync(open, cancellationToken);
         return new AcceptForAllResultDto(attemptIds.Count, changed, open.Count);
     }
 
@@ -230,17 +233,8 @@ internal sealed class AppealService(
         return clock.Now > AppealWindow.ClosesAt(ended, test.AvailableUntil, test.AppealWindowDays) ? AppealErrors.WindowClosed : null;
     }
 
-    private async Task NotifyAsync(IReadOnlyList<Appeal> appeals, CancellationToken cancellationToken)
-    {
-        foreach (var appeal in appeals)
-        {
-            await notifications.PublishAsync(new NotificationMessage(NotificationTypes.AppealResolved, [appeal.StudentId],
-                new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["appealId"] = appeal.Id.ToString(),
-                    ["attemptId"] = appeal.AttemptId.ToString(),
-                    ["status"] = appeal.Status.ToString(),
-                }), cancellationToken);
-        }
-    }
+    /// <summary>Queued in the same transaction as the resolution (outbox).</summary>
+    private void Notify(Appeal appeal) =>
+        notifications.Publish(new NotificationMessage(NotificationTypes.AppealResolved, [appeal.StudentId],
+            NotificationPayload.Of(("appealId", appeal.Id), ("attemptId", appeal.AttemptId), ("status", appeal.Status))));
 }
