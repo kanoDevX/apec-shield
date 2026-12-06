@@ -19,8 +19,8 @@ namespace ApecShield.Api.Security;
 internal static class CsrfProtection
 {
     public const string HeaderName = "X-XSRF-TOKEN";
-    public const string CookieTokenName = "as_csrf_c";
-    public const string RequestTokenCookieName = "XSRF-TOKEN";
+    public const string CookieTokenName = Application.Features.Compliance.CookieRegistry.CsrfCookie;
+    public const string RequestTokenCookieName = Application.Features.Compliance.CookieRegistry.CsrfRequestToken;
 
     private static readonly ClaimsPrincipal Unbound = new(new ClaimsIdentity());
 

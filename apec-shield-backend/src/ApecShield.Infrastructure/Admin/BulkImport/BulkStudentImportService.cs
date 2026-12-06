@@ -70,6 +70,11 @@ internal sealed class BulkStudentImportService(
                 errors.Add("GROUP_NAME_TOO_LONG");
             }
 
+            if (row.IsMinor is null)
+            {
+                errors.Add("IS_MINOR_INVALID");
+            }
+
             var language = row.PreferredLanguage ?? LanguageCodes.English;
             if (!LanguageCodes.IsSupported(language))
             {
@@ -83,7 +88,7 @@ internal sealed class BulkStudentImportService(
                 taken.Add(userName);
             }
 
-            rows.Add(new BulkImportRowDto(row.RowNumber, row.FullName, row.GroupName, language, userName, errors));
+            rows.Add(new BulkImportRowDto(row.RowNumber, row.FullName, row.GroupName, language, userName, errors, row.IsMinor == true));
         }
 
         var newGroups = rows.Where(r => r.Errors.Count == 0 && r.GroupName is not null && !existingGroups.Contains(r.GroupName))
@@ -146,6 +151,7 @@ internal sealed class BulkStudentImportService(
                 NormalizedUserName = normalizer.NormalizeName(userName),
                 FullName = row.FullName,
                 PreferredLanguage = LanguageCodes.ToContentLanguage(row.PreferredLanguage),
+                IsMinor = row.IsMinor,
                 MustChangePassword = true,
                 LockoutEnabled = true,
                 SecurityStamp = Guid.NewGuid().ToString("N"),

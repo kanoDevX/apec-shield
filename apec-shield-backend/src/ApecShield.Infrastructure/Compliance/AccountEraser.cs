@@ -4,10 +4,11 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Compliance;
 
 /// <summary>
-/// Erasure and anonymisation of an account (F19). Must run under the System session. Notifications, preferences, sessions
-/// and sign-in data are always deleted. The identity (name, user name, e-mail, phone) is anonymised unless official
-/// records the college must keep — attempts and grades, appeals, issued documents, owned modules — still refer to the
-/// person; then the request is completed as restricted and lists what was kept. Consent records are kept as proof.
+/// Erasure and anonymisation of an account (F19, spec §14 #20). Must run under the System session. Notifications,
+/// preferences, sessions and sign-in data are deleted and the identity (name, user name, e-mail, phone) is anonymised.
+/// Official records the college must keep — attempts and grades, appeals, issued documents, owned modules — stay, linked to
+/// the anonymised account; the request is then completed as restricted and lists what was kept. Consent and guardian
+/// consent records are kept as proof.
 /// </summary>
 internal sealed class AccountEraser(ApecShieldDbContext db, TimeProvider time)
 {
@@ -15,15 +16,14 @@ internal sealed class AccountEraser(ApecShieldDbContext db, TimeProvider time)
 
     public async Task<ErasureOutcome> EraseAsync(Guid userId, CancellationToken cancellationToken)
     {
-        await DeleteAuxiliaryAsync(userId, cancellationToken);
         var kept = await KeptRecordsAsync(userId, cancellationToken);
         if (kept.Count == 0)
         {
             await db.Set<Domain.Groups.StudentGroupMember>().Where(m => m.StudentId == userId).ExecuteDeleteAsync(cancellationToken);
             await db.ModuleStudents.Where(m => m.StudentId == userId).ExecuteDeleteAsync(cancellationToken);
-            await AnonymiseAsync(userId, cancellationToken);
         }
 
+        await AnonymiseAsync(userId, cancellationToken);
         return new ErasureOutcome(kept.Count > 0, kept);
     }
 

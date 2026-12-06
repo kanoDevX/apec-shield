@@ -21,6 +21,7 @@ public sealed class AuditLog
 
     public string? EntityId { get; private set; }
 
+    [PersonalData(Purpose = "Accountability: keyed hash of the client address", Retention = "append-only audit log: not deleted automatically")]
     public string? IpHash { get; private set; }
 
     public DateTimeOffset At { get; private set; }

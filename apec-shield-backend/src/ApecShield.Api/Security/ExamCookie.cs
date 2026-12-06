@@ -9,7 +9,7 @@ namespace ApecShield.Api.Security;
 /// </summary>
 internal static class ExamCookie
 {
-    public const string Name = "as_exam";
+    public const string Name = Application.Features.Compliance.CookieRegistry.Exam;
 
     public static void Write(HttpResponse response, ExamSessionTicket ticket)
     {

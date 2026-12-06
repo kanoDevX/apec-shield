@@ -119,6 +119,11 @@ public sealed class Question : Entity, IAuditable
     /// <summary>Returns the first problem that prevents publishing, or <c>null</c> when the question is valid.</summary>
     public string? Validate()
     {
+        if (!QuestionImageRules.HasUsableAltText(ImageFileId, ImageAltText))
+        {
+            return QuestionImageRules.AltTextRequiredCode;
+        }
+
         if (QuestionTypeRules.UsesOptions(Type))
         {
             if (_options.Count < 2)

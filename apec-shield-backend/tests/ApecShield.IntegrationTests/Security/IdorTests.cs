@@ -276,6 +276,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         var file = new ByteArrayContent(data.ToArray());
         file.Headers.ContentType = new("image/png");
         content.Add(file, "file", "diagram.png");
+        content.Add(new StringContent("true"), "rightsConfirmed");
         using var response = await teacher.PostContentAsync("/api/v1/files/question-images", content);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
         return (await ApiClient.JsonAsync(response)).GetProperty("id").GetGuid();

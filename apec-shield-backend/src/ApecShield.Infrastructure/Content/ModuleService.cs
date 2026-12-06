@@ -175,7 +175,8 @@ internal sealed class ModuleService(
 
         var total = await rows.CountAsync(cancellationToken);
         var items = await rows.OrderBy(r => r.u.FullName).Skip(paging.Skip).Take(paging.SafePageSize)
-            .Select(r => new ModuleStudentDto(r.u.Id, r.u.FullName, r.u.UserName!, r.GroupName, r.s.AssignedAt, r.s.SourceGroupId))
+            .Select(r => new ModuleStudentDto(r.u.Id, r.u.FullName, r.u.UserName!, r.GroupName, r.s.AssignedAt, r.s.SourceGroupId,
+                r.u.IsActive && (!r.u.IsMinor || r.u.GuardianConsentOnFile)))
             .ToListAsync(cancellationToken);
         return new PagedResult<ModuleStudentDto>(items, paging.SafePage, paging.SafePageSize, total);
     }

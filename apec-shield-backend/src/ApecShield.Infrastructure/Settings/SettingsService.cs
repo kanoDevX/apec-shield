@@ -71,6 +71,7 @@ internal sealed class SettingsService(
             row.Set(value, by, time.GetUtcNow());
         }
 
+        await MarkLegalVersionPublishedAsync(key, value, by, cancellationToken);
         audit.Add(AuditActions.SettingChanged, "Setting", key, new { before, after = value.Length > 0 ? value : definition.Default });
         await db.SaveChangesAsync(cancellationToken);
         settings.Invalidate();
@@ -85,7 +86,33 @@ internal sealed class SettingsService(
             await Get(SettingKeys.CollegeAddress), await Get(SettingKeys.CollegeBin), await Get(SettingKeys.CollegeContactEmail),
             await Get(SettingKeys.CollegeContactPhone), await Get(SettingKeys.CollegeDataProtectionContact),
             logo.Length > 0 ? logo : null, await settings.TimeZoneIdAsync(college.Value, cancellationToken),
-            await settings.GetIntAsync(SettingKeys.PrivacyPolicyVersion, cancellationToken) ?? 0);
+            await settings.GetIntAsync(SettingKeys.PrivacyPolicyVersion, cancellationToken) ?? 0,
+            await Get(SettingKeys.CollegeShortName), await Get(SettingKeys.CollegeDpoName), await Get(SettingKeys.CollegeDpoEmail),
+            await Get(SettingKeys.CollegeSupportEmail), await settings.GetIntAsync(SettingKeys.TermsVersion, cancellationToken) ?? 0);
+    }
+
+    /// <summary>Which legal text a version setting puts in force, if the key is one.</summary>
+    private static LegalDocumentKind? LegalKindOf(string key) => key switch
+    {
+        SettingKeys.PrivacyPolicyVersion => LegalDocumentKind.Privacy,
+        SettingKeys.TermsVersion => LegalDocumentKind.Terms,
+        SettingKeys.CookiesVersion => LegalDocumentKind.Cookies,
+        _ => null,
+    };
+
+    /// <summary>Putting a version in force publishes (and so freezes) its texts.</summary>
+    private async Task MarkLegalVersionPublishedAsync(string key, string value, Guid? by, CancellationToken cancellationToken)
+    {
+        if (LegalKindOf(key) is not { } kind || value.Length == 0 || string.Equals(value, "0", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var version = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var document in await db.LegalDocuments.Where(d => d.Kind == kind && d.Version == version).ToListAsync(cancellationToken))
+        {
+            document.MarkPublished(by, time.GetUtcNow());
+        }
     }
 
     /// <summary>A default grading scale must exist; a privacy version can be put in force only once its text is written.</summary>
@@ -97,10 +124,10 @@ internal sealed class SettingsService(
             return await db.GradingScales.AnyAsync(s => s.Id == id, cancellationToken) ? null : ScaleUnknownCode;
         }
 
-        if (string.Equals(key, SettingKeys.PrivacyPolicyVersion, StringComparison.Ordinal) && !string.Equals(value, "0", StringComparison.Ordinal))
+        if (LegalKindOf(key) is { } kind && !string.Equals(value, "0", StringComparison.Ordinal))
         {
             var version = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
-            return await db.LegalDocuments.AnyAsync(d => d.Kind == LegalDocumentKind.Privacy && d.Version == version, cancellationToken)
+            return await db.LegalDocuments.AnyAsync(d => d.Kind == kind && d.Version == version, cancellationToken)
                 ? null
                 : PolicyTextMissingCode;
         }

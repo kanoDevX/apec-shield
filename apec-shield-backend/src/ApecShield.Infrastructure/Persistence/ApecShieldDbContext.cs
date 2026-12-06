@@ -121,6 +121,8 @@ public sealed class ApecShieldDbContext(DbContextOptions<ApecShieldDbContext> op
 
     public DbSet<DataRequest> DataRequests => Set<DataRequest>();
 
+    public DbSet<GuardianConsent> GuardianConsents => Set<GuardianConsent>();
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();

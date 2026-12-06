@@ -6,6 +6,7 @@ using ApecShield.Application.Common.Notifications;
 using ApecShield.Application.Common.Paging;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Compliance;
+using ApecShield.Application.Features.Settings;
 using ApecShield.Domain.Compliance;
 using ApecShield.Infrastructure.Persistence;
 using ApecShield.Infrastructure.Persistence.Security;
@@ -21,9 +22,11 @@ internal sealed class DataRequestService(
     IAuditLogger audit,
     INotificationPublisher notifications,
     IServiceScopeFactory scopes,
+    ISystemSettings settings,
     TimeProvider time) : IDataRequestService
 {
     private const string Entity = "DataRequest";
+    private static readonly TimeSpan SelfServiceInterval = TimeSpan.FromDays(1);
 
     public async Task<Result<DataRequestDto>> CreateAsync(Guid userId, CreateDataRequestRequest request, CancellationToken cancellationToken)
     {
@@ -39,17 +42,30 @@ internal sealed class DataRequestService(
             return Error.Conflict(ComplianceErrors.RequestAlreadyOpen);
         }
 
+        var now = time.GetUtcNow();
         var by = currentUser.UserId ?? userId;
-        var created = DataRequest.Create(userId, request.Kind, by, time.GetUtcNow());
+        var since = now - SelfServiceInterval;
+        if (by == userId && await db.DataRequests.AnyAsync(r => r.UserId == userId && r.RequestedBy == userId && r.RequestedAt > since,
+                cancellationToken))
+        {
+            return Error.TooManyRequests(ComplianceErrors.RequestRateLimited); // self-service: one request a day
+        }
+
+        var dueDays = await settings.GetIntAsync(SettingKeys.DataRequestDueWorkingDays, cancellationToken) ?? 10;
+        var created = DataRequest.Create(userId, request.Kind, by, now, DataRequestTexts.AddWorkingDays(now, dueDays),
+            string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim());
         db.DataRequests.Add(created);
         audit.Add(AuditActions.DataRequestCreated, Entity, created.Id.ToString(), new { kind = request.Kind.ToString(), userId });
         await db.SaveChangesAsync(cancellationToken);
-        return ToDto(created);
+        return ToDto(created, await LanguageOfAsync(userId, cancellationToken));
     }
 
-    public async Task<IReadOnlyList<DataRequestDto>> MineAsync(Guid userId, CancellationToken cancellationToken) =>
-        (await db.DataRequests.AsNoTracking().Where(r => r.UserId == userId).OrderByDescending(r => r.RequestedAt)
-            .ToListAsync(cancellationToken)).Select(ToDto).ToList();
+    public async Task<IReadOnlyList<DataRequestDto>> MineAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var language = await LanguageOfAsync(userId, cancellationToken);
+        return (await db.DataRequests.AsNoTracking().Where(r => r.UserId == userId).OrderByDescending(r => r.RequestedAt)
+            .ToListAsync(cancellationToken)).Select(r => ToDto(r, language)).ToList();
+    }
 
     public async Task<PagedResult<DataRequestDto>> ListAsync(DataRequestStatus? status, PageRequest page, CancellationToken cancellationToken)
     {
@@ -63,7 +79,7 @@ internal sealed class DataRequestService(
         var total = await query.CountAsync(cancellationToken);
         var rows = await query.OrderBy(r => r.Status).ThenBy(r => r.RequestedAt).Skip(page.Skip).Take(page.SafePageSize)
             .ToListAsync(cancellationToken);
-        return new PagedResult<DataRequestDto>(rows.Select(ToDto).ToList(), page.SafePage, page.SafePageSize, total);
+        return new PagedResult<DataRequestDto>(rows.Select(r => ToDto(r)).ToList(), page.SafePage, page.SafePageSize, total);
     }
 
     public async Task<Result<DataRequestProcessedDto>> ProcessAsync(Guid requestId, CancellationToken cancellationToken)
@@ -97,7 +113,8 @@ internal sealed class DataRequestService(
             var outcome = await InSystemScopeAsync((sp, ct) => sp.GetRequiredService<AccountEraser>().EraseAsync(request.UserId, ct),
                 cancellationToken);
             request.CompleteErasure(outcome.Restricted,
-                outcome.Restricted ? $"Kept (records the college must keep): {string.Join(", ", outcome.Kept)}" : null, admin, time.GetUtcNow());
+                outcome.Restricted ? $"Anonymised. Kept (records the college must keep): {string.Join(", ", outcome.Kept)}" : null, admin,
+                time.GetUtcNow());
         }
 
         audit.Add(AuditActions.DataRequestProcessed, Entity, request.Id.ToString(),
@@ -105,7 +122,7 @@ internal sealed class DataRequestService(
         notifications.Publish(new NotificationMessage(NotificationTypes.DataRequestCompleted, [request.UserId],
             NotificationPayload.Of(("requestId", request.Id), ("kind", request.Kind), ("status", request.Status))));
         await db.SaveChangesAsync(cancellationToken);
-        return new DataRequestProcessedDto(ToDto(request), token);
+        return new DataRequestProcessedDto(ToDto(request, await LanguageOfAsync(request.UserId, cancellationToken)), token);
     }
 
     public async Task<Result<DataRequestDto>> RejectAsync(Guid requestId, RejectDataRequestRequest request, CancellationToken cancellationToken)
@@ -127,7 +144,7 @@ internal sealed class DataRequestService(
         notifications.Publish(new NotificationMessage(NotificationTypes.DataRequestCompleted, [row.UserId],
             NotificationPayload.Of(("requestId", row.Id), ("kind", row.Kind), ("status", row.Status))));
         await db.SaveChangesAsync(cancellationToken);
-        return ToDto(row);
+        return ToDto(row, await LanguageOfAsync(row.UserId, cancellationToken));
     }
 
     public async Task<Result<DataExportFile>> DownloadAsync(string token, CancellationToken cancellationToken)
@@ -172,7 +189,12 @@ internal sealed class DataRequestService(
 
     private static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
-    private DataRequestDto ToDto(DataRequest r) =>
+    private async Task<string> LanguageOfAsync(Guid userId, CancellationToken cancellationToken) =>
+        LanguageCodes.FromContentLanguage(await db.Users.Where(u => u.Id == userId).Select(u => u.PreferredLanguage).SingleOrDefaultAsync(cancellationToken));
+
+    /// <summary>The explanation is given in the person's language when it is known (their own list, their request).</summary>
+    private DataRequestDto ToDto(DataRequest r, string? language = null) =>
         new(r.Id, r.UserId, r.Kind, r.Status, r.RequestedAt, r.ProcessedAt, r.Note,
-            r.ExportContent is not null && r.DownloadExpiresAt > time.GetUtcNow(), r.DownloadExpiresAt);
+            r.ExportContent is not null && r.DownloadExpiresAt > time.GetUtcNow(), r.DownloadExpiresAt, r.DueAt, r.RequestNote,
+            language is null ? null : DataRequestTexts.Explain(r, language, DataRequestTexts.KeptFrom(r.Note)));
 }

@@ -12,6 +12,8 @@ internal static class FileEndpoints
     /// <summary>Envelope limit for a 2 MB image plus multipart overhead; the service enforces the exact limit.</summary>
     private const long MaxRequestBytes = 3 * 1024 * 1024;
 
+    public const string RightsConfirmationRequired = "RIGHTS_CONFIRMATION_REQUIRED";
+
     public static void MapFileEndpoints(this RouteGroupBuilder v1)
     {
         var files = v1.MapGroup("/files").WithTags("Files");
@@ -50,6 +52,12 @@ internal static class FileEndpoints
         if (form.Files.GetFile("file") is not { } file)
         {
             return Error.Validation("FILE_REQUIRED", [new FieldError("file", "REQUIRED")]).ToProblem();
+        }
+
+        // Spec §14 #19: the teacher confirms having the right to use the image (never pre-ticked in the UI).
+        if (!bool.TryParse(form["rightsConfirmed"], out var confirmed) || !confirmed)
+        {
+            return Error.Validation(RightsConfirmationRequired, [new FieldError("rightsConfirmed", RightsConfirmationRequired)]).ToProblem();
         }
 
         await using var stream = file.OpenReadStream();

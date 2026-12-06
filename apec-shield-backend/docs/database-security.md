@@ -112,6 +112,15 @@ New functions `fn_OwnRow(@UserId)` and `fn_OwnOrAdminRow(@UserId)`. `SystemSetti
 
 Uses the existing `fn_TeacherOfTestV5`, `fn_TestGradeWrite` and `fn_SystemOnly`; no new functions.
 
+## Guardian consents (RowLevelSecurityV8, BE16)
+
+| Table | Read | Insert | Update | Delete |
+|---|---|---|---|---|
+| `GuardianConsents` | the student themself, Admin, System (`fn_OwnOrAdminRow`) | Admin, System (`fn_AdminWrite`) | Admin, System | Admin, System |
+
+Teachers cannot read the table at all; they see only the derived `canSignIn` flag of a module student
+(`AspNetUsers.IsMinor` / `GuardianConsentOnFile`, denormalised so the login check needs no System session).
+
 ## Answer keys are never sent to students
 RLS filters **rows**, not columns. Answer secrecy (`Questions.AnswerKeyJson`,
 `QuestionOptions.IsCorrect`) is enforced by the student API, which projects dedicated DTOs that do

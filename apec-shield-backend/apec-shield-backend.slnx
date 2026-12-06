@@ -9,4 +9,7 @@
     <Project Path="tests/ApecShield.IntegrationTests/ApecShield.IntegrationTests.csproj" />
     <Project Path="tests/ApecShield.UnitTests/ApecShield.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/DataInventory/DataInventory.csproj" />
+  </Folder>
 </Solution>

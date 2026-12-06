@@ -40,6 +40,7 @@ public sealed class AttemptQuestion
     /// <summary>Per-question time limit: set when the question is first served (F06); later answers are refused.</summary>
     public DateTimeOffset? QuestionDeadlineAt { get; private set; }
 
+    [PersonalData(Purpose = "Assessment: the student's answer", Retention = "official record of the college: not deleted automatically")]
     public QuestionAnswer? Answer { get; private set; }
 
     public DateTimeOffset? AnsweredAt { get; private set; }
@@ -56,6 +57,7 @@ public sealed class AttemptQuestion
 
     public decimal? PointsAwarded { get; private set; }
 
+    [PersonalData(Purpose = "Assessment: feedback to the student", Retention = "official record of the college: not deleted automatically")]
     public string? TeacherComment { get; private set; }
 
     /// <summary>A teacher set the points; automatic grading (also a regrade) leaves them alone.</summary>

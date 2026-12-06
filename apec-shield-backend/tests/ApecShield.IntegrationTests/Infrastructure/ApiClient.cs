@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using ApecShield.Application.Features.Compliance;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Net.Http.Headers;
 
@@ -7,7 +8,8 @@ namespace ApecShield.IntegrationTests.Infrastructure;
 
 /// <summary>
 /// Browser-like test client over HTTPS: keeps its own cookie jar (so tests can inspect and replay
-/// cookies) and sends the CSRF header on every request, like the SPA does.
+/// cookies) and sends the CSRF header on every request, like the SPA does. Any response that sets a cookie missing from
+/// <see cref="CookieRegistry"/> fails the test (backend prompt 16 §1).
 /// </summary>
 public sealed class ApiClient : IDisposable
 {
@@ -73,6 +75,14 @@ public sealed class ApiClient : IDisposable
         }
 
         var response = await _http.SendAsync(request);
+        var unregistered = CookieRegistry.Unregistered(SetCookieHeaders(response));
+        if (unregistered.Count > 0)
+        {
+            // Spec §14 #04: every cookie the API sets is in the cookie registry (and so in the cookie policy).
+            throw new InvalidOperationException(
+                $"{request.Method} {request.RequestUri} set unregistered cookie(s): {string.Join(", ", unregistered)}. Add them to CookieRegistry.");
+        }
+
         foreach (var header in SetCookieHeaders(response))
         {
             var cookie = SetCookieHeaderValue.Parse(header);

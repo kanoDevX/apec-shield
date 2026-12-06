@@ -159,6 +159,8 @@ public static class DependencyInjection
         services.AddScoped<INotificationChannel, InAppNotificationChannel>();
         services.AddScoped<INotificationChannel, EmailNotificationChannel>();
         services.TryAddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddSingleton<UnsubscribeTokens>();
+        services.AddScoped<IEmailUnsubscribeService, EmailUnsubscribeService>();
         services.TryAddSingleton<INotificationRealtime, NullNotificationRealtime>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddSingleton<OutboxDispatcher>();
@@ -166,6 +168,7 @@ public static class DependencyInjection
 
         services.AddScoped<IConsentService, ConsentService>();
         services.AddScoped<ILegalDocumentService, LegalDocumentService>();
+        services.AddScoped<IGuardianConsentService, GuardianConsentService>();
         services.AddScoped<AccountEraser>();
         services.AddScoped<PersonalDataExporter>();
         services.AddScoped<IDataRequestService, DataRequestService>();
@@ -186,6 +189,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ISetupService, SetupService>();
         services.AddHostedService<AdminPresenceCheck>();
+        services.AddHostedService<Compliance.Legal.LegalStartupService>();
     }
 
     private static void AddAdminServices(this IServiceCollection services)

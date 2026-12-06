@@ -1,0 +1,34 @@
+# Phrases that over-promise what the platform does (PROJECT_SPEC §14 #09 #11 #12, docs/UX_COPY_RULES.md).
+# One phrase per line, matched case-insensitively as a substring. Lines starting with # are comments.
+# English
+cheat-proof
+cheatproof
+100% secure
+100% safe
+impossible to cheat
+cannot cheat
+can't cheat
+unhackable
+AI detects cheating
+AI catches cheaters
+guaranteed detection
+detects all cheating
+fully anonymous
+military-grade
+# Русский
+невозможно списать
+списать невозможно
+100% защита
+100% безопасно
+полная защита от списывания
+ИИ обнаруживает списывание
+ИИ ловит списывающих
+гарантированное обнаружение
+невозможно взломать
+# Қазақша
+көшіру мүмкін емес
+көшіруге болмайды
+100% қорғаныс
+100% қауіпсіз
+ЖИ көшіруді анықтайды
+бұзу мүмкін емес

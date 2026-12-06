@@ -19,10 +19,12 @@ public sealed class StudentAccommodation
     public Guid StudentId { get; private set; }
 
     /// <summary>1.0–3.0, two decimals (1.5 = +50 %).</summary>
+    [PersonalData(Purpose = "Exam accommodation (extra time; no medical details)", Retention = "while the accommodation applies")]
     public decimal? TimeMultiplier { get; private set; }
 
     public int? ExtraMinutes { get; private set; }
 
+    [PersonalData(Purpose = "Exam accommodation note for the Admin (no medical details)", Retention = "while the accommodation applies")]
     public string? Note { get; private set; }
 
     public Guid UpdatedBy { get; private set; }

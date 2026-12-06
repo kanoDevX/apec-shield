@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Writes docs/DATA_INVENTORY.md from the [PersonalData] attributes (spec §14 #07). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ApecShield.Tools.DataInventory</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ApecShield.Infrastructure\ApecShield.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

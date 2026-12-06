@@ -20,6 +20,7 @@ public sealed class ViolationEvent : Entity
     public int? DurationMs { get; private set; }
 
     /// <summary>Small, sanitized JSON with context (never free text from the client).</summary>
+    [PersonalData(Purpose = "Exam integrity: what happened (event details, no screen content)", Retention = "Retention.ExamEvidenceYears (default 3 years)")]
     public string? DetailsJson { get; private set; }
 
     public ViolationAction ActionTaken { get; private set; }

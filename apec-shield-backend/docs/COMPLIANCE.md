@@ -32,15 +32,22 @@ college's own rules before go-live.
 | Consent | accepted policy version, language, time, hashed IP | proof of consent |
 | Security log | audit log (who did what and when) | accountability, investigation |
 
-## 3. Consent and the privacy notice
+## 3. Consent and the legal documents (BE14, extended in BE16)
 
-- The Admin writes the privacy notice per **version** and **language** (en / ru / kk): Admin → legal,
-  `PUT /api/v1/admin/legal/privacy/{version}/{language}`. HTML is sanitised. A version becomes **frozen** as soon as
-  anyone has consented to it (`LEGAL_VERSION_IN_USE`); changes need a new version.
-- Publishing: set `Privacy.PolicyVersion` to the new version (only possible when its text exists). From then on every
-  user — including the Admin — must read and accept it (`POST /api/v1/me/consent`) before using the platform; until
-  then the API answers `403 CONSENT_REQUIRED`. Exam-taking routes are exempt, so a running exam is never interrupted.
-- The notice is public (`GET /api/v1/legal/privacy?lang=`), so it can be read before signing in.
+- Three documents — **Privacy**, **Terms**, **Cookies** — per **version** and **language** (en / ru / kk), written in
+  Markdown: Admin → legal, `PUT /api/v1/admin/legal/{kind}/{version}/{language} {title, body}`. The server renders
+  them to sanitised HTML (raw HTML disabled, allow-listed tags, https/mailto links only). A version is **frozen** once
+  published or once anyone has consented to it (`LEGAL_VERSION_IN_USE`); changes need a new version.
+- Version 1 of each document is seeded on first start as an unpublished **draft template** with placeholders filled
+  from settings (`{{College.LegalName}}`, `{{College.Address}}`, `{{College.Bin}}`, `{{College.DpoContact}}`, retention
+  periods, the cookie table, the academic-integrity rules generated from the anti-cheat defaults). Empty settings show
+  as `[not set: …]`. **Have these texts reviewed by the college's lawyer before publishing them.**
+- Publishing: `POST /api/v1/admin/legal/{kind}/{version}/publish` (or setting `Privacy.PolicyVersion` /
+  `Terms.Version` / `Cookies.Version`). For Privacy and Terms every user — including the Admin — must then accept the
+  new version (`POST /api/v1/me/consent {version, language, kind}`); until then the API answers
+  `403 CONSENT_REQUIRED`. Exam-taking routes are exempt, so a running exam is never interrupted. Cookies needs no
+  acceptance (strictly necessary cookies only). Audited `LEGAL_DOCUMENT_PUBLISHED`.
+- Documents are public and cacheable: `GET /api/v1/legal/{kind}?lang=` and `GET /api/v1/legal/{kind}/versions`.
 - Each acceptance is stored as a `ConsentRecord` (user, version, language, time, hashed IP) and audited
   (`CONSENT_ACCEPTED`). Consent records are kept as proof, also after erasure.
 
@@ -69,13 +76,15 @@ or rejects it (with a reason) in Admin → data requests; the person is notified
   notifications, consents, own activity), `summary.pdf` (readable summary in the person's language) and
   `README.txt`. The download link `GET /api/v1/data-exports/{token}` is shown once to the Admin, works once, for the
   person or an Admin only, and expires after 24 h; only a SHA-256 hash of the token is stored.
-- **Erasure.** Notifications, preferences, sessions and sign-in data are always deleted. The identity (name, user
-  name, e-mail, phone) is replaced by "Deleted user" and the account closed — unless exam records the college must keep
-  (attempts and grades, appeals, issued documents, owned modules) still refer to the person. Then the request is
-  completed as **Restricted** with a note listing what was kept. Deactivate the account; once
-  `Retention.DeactivatedAccountYears` has passed the retention job anonymises the identity while the records stay. Admin accounts cannot be erased this way
+- **Erasure.** Notifications, preferences, sessions and sign-in data are always deleted and the identity (name, user
+  name, e-mail, phone) is always replaced by "Deleted user" (BE16). Exam records the college must keep (attempts and
+  grades, appeals, issued documents, owned modules) stay, linked to the anonymous identity; the request is then
+  completed as **Restricted** with a note "Anonymised. Kept (records the college must keep): …" and the person gets
+  the explanation in their language. Consent records are kept as proof. Admin accounts cannot be erased this way
   (`DATA_ERASE_ADMIN_FORBIDDEN`): transfer the role first.
-- Deadlines: answer requests within the period the law sets; the request list shows when each request was made.
+- Self-service requests may carry a `note` and are limited to **one a day** (`429 DATA_REQUEST_RATE_LIMITED`).
+- **Deadline:** `dueAt` = request time + `Privacy.DataRequestDueWorkingDays` working days (default 10, Monday–Friday;
+  public holidays are not known to the platform). Confirm the legal deadline with the college's lawyer.
 
 ## 6. Audit
 
@@ -91,3 +100,47 @@ and `INCIDENT_REPORT_VIEWED`. The audit log is append-only for the application's
 2. Investigate with the audit log, the application logs and traces (`deploy/observability/`).
 3. Inform the college's data protection contact (`College.DataProtectionContact`, shown on `/about`), who decides on
    notifying the authorities and the people concerned within the legally required time.
+
+## 8. Business details (BE16)
+
+Settings `College.LegalName`, `College.ShortName`, `College.Address`, `College.Bin` (12 digits), `College.ContactEmail`,
+`College.ContactPhone`, `College.DpoName`, `College.DpoEmail`, `College.SupportEmail`. They fill the legal templates,
+the e-mail footer and `GET /api/v1/about`. While a required one is empty the API logs a warning at start-up and the
+Admin overview lists it (`missingBusinessDetails`).
+
+## 9. Minors and guardian consent (BE16)
+
+No birth date is stored: the Admin marks a student as a minor (`isMinor` on create/edit, CSV column `IsMinor`). A minor
+without recorded guardian consent cannot sign in (`403 GUARDIAN_CONSENT_REQUIRED`; the page tells them to contact the
+college office; audited `LOGIN_BLOCKED_GUARDIAN_CONSENT`). The Admin records the signed paper form
+(`PUT /api/v1/admin/guardian-consents/{studentId} {documentRef}`), revokes it with a reason (sessions end), lists
+missing consents and records many at once from CSV — all audited. Teachers never see guardian documents, only whether a
+student can sign in (`canSignIn`). Row-level security: `RowLevelSecurityV8` (see database-security.md).
+
+## 10. Data minimisation (BE16)
+
+Every personal field carries `[PersonalData(Purpose, Retention)]`; [DATA_INVENTORY.md](DATA_INVENTORY.md) is generated
+from them (`dotnet run --project tools/DataInventory`). Unit tests fail when the file is stale or when an entity
+property matches `Birth|Iin|Phone|Address|Passport|Photo|Location` without an allow-list entry (only the unused
+Identity columns `PhoneNumber`/`PhoneNumberConfirmed` are allowed).
+
+## 11. E-mail (BE16)
+
+Notification e-mails carry `List-Unsubscribe: <https://…/api/v1/email/unsubscribe?t=…>, <mailto:…>` and
+`List-Unsubscribe-Post: List-Unsubscribe=One-Click`, plus a localised footer with the college details, "Manage
+notifications" and an unsubscribe link. The token is HMAC-signed `{userId, eventType|*, exp}` (60 days, key derived
+from `Security:IpHashKey`). `GET` only shows a confirmation page (mail scanners prefetch links); `POST` unsubscribes
+without login, idempotently, audited `EMAIL_UNSUBSCRIBED`. Transactional e-mails (account created, data request
+completed) carry only the manage link.
+
+## 12. Third parties, licences, wording and accessibility (BE16)
+
+- Sub-processors and what each receives: [SUBPROCESSORS.md](SUBPROCESSORS.md).
+- CI produces CycloneDX SBOMs, runs the licence gate (allow-list; exceptions with justification in
+  [LICENSE_EXCEPTIONS.md](LICENSE_EXCEPTIONS.md)) and regenerates `THIRD_PARTY_NOTICES.md`
+  (`GET /api/v1/legal/third-party`).
+- Cookies: strictly necessary only (`GET /api/v1/legal/cookies/registry`); no consent banner is needed — adding any
+  other category fails the tests until an opt-in mechanism exists.
+- Wording: [UX_COPY_RULES.md](UX_COPY_RULES.md); CI fails on banned phrases ("cheat-proof", "100% защита", …).
+- Image uploads need the teacher's rights confirmation (`rightsConfirmed=true`); question images need alt text
+  (5–250 characters) before a test can be published.

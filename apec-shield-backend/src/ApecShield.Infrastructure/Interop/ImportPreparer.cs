@@ -83,12 +83,17 @@ internal sealed class ImportPreparer(
 
         var request = new SaveQuestionRequest(q.Type, q.Text, points, q.Difficulty,
             q.Options?.Select(o => new OptionInput(o.Text, o.IsCorrect)).ToList(), q.AnswerKey, q.Explanation,
-            ImageAltText: q.Image?.AltText is { Length: > 0 } alt ? alt[..Math.Min(alt.Length, DomainLimits.AltText)] : null,
+            ImageAltText: q.Image?.AltText is { Length: > 0 } alt ? alt.Trim()[..Math.Min(alt.Trim().Length, QuestionImageRules.MaxAltText)] : null,
             TimeLimitSeconds: q.TimeLimitSeconds);
         var validation = validator.Validate(request);
         if (!validation.IsValid)
         {
             return Rejected(index, item.Title, q.Type, validation.Errors[0].ErrorCode);
+        }
+
+        if (q.Image is not null && !QuestionImageRules.IsUsable(request.ImageAltText))
+        {
+            notes.Add(QuestionImageRules.AltTextMissingNote); // a placeholder is stored; the teacher must write the text
         }
 
         var content = mapper.Sanitize(request, QuestionSource.FileImport);

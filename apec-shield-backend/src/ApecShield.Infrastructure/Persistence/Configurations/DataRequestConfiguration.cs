@@ -14,6 +14,7 @@ internal sealed class DataRequestConfiguration : IEntityTypeConfiguration<DataRe
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Id).ValueGeneratedNever();
         builder.Property(r => r.Note).HasMaxLength(DomainLimits.DataRequestNote);
+        builder.Property(r => r.RequestNote).HasMaxLength(DomainLimits.DataRequestNote);
         builder.Property(r => r.DownloadTokenHash).HasMaxLength(DomainLimits.HashHex).IsUnicode(false).IsFixedLength();
         builder.HasIndex(r => r.DownloadTokenHash).IsUnique().HasFilter("[DownloadTokenHash] IS NOT NULL");
         builder.HasIndex(r => new { r.UserId, r.Status });

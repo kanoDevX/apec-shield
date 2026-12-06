@@ -3,8 +3,9 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Compliance;
 
 /// <summary>
-/// The text of a legal document (privacy notice) in one language and version, written by the Admin. Users consent to
-/// the version named by the <c>Privacy.PolicyVersion</c> setting.
+/// One language of one version of a legal text, written in Markdown by the Admin (or seeded from a draft template). A
+/// version is put in force by publishing it; once published or accepted by anybody it is frozen and edits go into a new
+/// version. The text may contain placeholders such as <c>{{College.LegalName}}</c>, filled from the settings when shown.
 /// </summary>
 public sealed class LegalDocument : Entity
 {
@@ -12,7 +13,7 @@ public sealed class LegalDocument : Entity
     {
         Language = string.Empty;
         Title = string.Empty;
-        Body = string.Empty;
+        BodyMarkdown = string.Empty;
     }
 
     public LegalDocumentKind Kind { get; private set; }
@@ -23,16 +24,26 @@ public sealed class LegalDocument : Entity
 
     public string Title { get; private set; }
 
-    /// <summary>Sanitised rich text.</summary>
-    public string Body { get; private set; }
+    public string BodyMarkdown { get; private set; }
+
+    /// <summary>Seeded draft that nobody has edited yet: the college's lawyer still has to review it.</summary>
+    public bool IsTemplate { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    public Guid UpdatedBy { get; private set; }
+    /// <summary>The Admin who last edited the text; <see langword="null"/> for a seeded template.</summary>
+    public Guid? UpdatedBy { get; private set; }
 
-    public static LegalDocument Create(LegalDocumentKind kind, int version, string language, string title, string body, Guid by,
-        DateTimeOffset now)
+    public DateTimeOffset? PublishedAt { get; private set; }
+
+    public Guid? PublishedBy { get; private set; }
+
+    public bool IsPublished => PublishedAt is not null;
+
+    public static LegalDocument Create(LegalDocumentKind kind, int version, string language, string title, string bodyMarkdown, Guid? by,
+        DateTimeOffset now, bool isTemplate = false)
     {
+        Guard.That(Enum.IsDefined(kind), "LEGAL_KIND_INVALID");
         Guard.That(version > 0, "LEGAL_VERSION_INVALID");
         var document = new LegalDocument
         {
@@ -41,15 +52,28 @@ public sealed class LegalDocument : Entity
             Version = version,
             Language = Guard.NotBlank(language, "LEGAL_LANGUAGE_INVALID", 5),
         };
-        document.Update(title, body, by, now);
+        document.Update(title, bodyMarkdown, by, now);
+        document.IsTemplate = isTemplate;
         return document;
     }
 
-    public void Update(string title, string body, Guid by, DateTimeOffset now)
+    public void Update(string title, string bodyMarkdown, Guid? by, DateTimeOffset now)
     {
+        Guard.That(!IsPublished, "LEGAL_VERSION_IN_USE");
         Title = Guard.NotBlank(title, "LEGAL_TITLE_INVALID", DomainLimits.LegalTitle);
-        Body = Guard.NotBlank(body, "LEGAL_BODY_INVALID", DomainLimits.LegalBody);
+        BodyMarkdown = Guard.NotBlank(bodyMarkdown, "LEGAL_BODY_INVALID", DomainLimits.LegalBody);
+        IsTemplate = false;
         UpdatedBy = by;
         UpdatedAt = now;
+    }
+
+    /// <summary>Idempotent: the first publication is the one that counts.</summary>
+    public void MarkPublished(Guid? by, DateTimeOffset now)
+    {
+        if (PublishedAt is null)
+        {
+            PublishedAt = now;
+            PublishedBy = by;
+        }
     }
 }

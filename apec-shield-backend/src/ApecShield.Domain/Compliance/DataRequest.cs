@@ -25,6 +25,13 @@ public sealed class DataRequest : Entity
 
     public DateTimeOffset RequestedAt { get; private set; }
 
+    /// <summary>By when the college should answer (stated to the user; spec §14 #20).</summary>
+    public DateTimeOffset DueAt { get; private set; }
+
+    /// <summary>Optional note written by the person making the request.</summary>
+    [PersonalData(Purpose = "Explain a data subject request", Retention = "with the request")]
+    public string? RequestNote { get; private set; }
+
     public Guid? ProcessedBy { get; private set; }
 
     public DateTimeOffset? ProcessedAt { get; private set; }
@@ -40,9 +47,11 @@ public sealed class DataRequest : Entity
 
     public DateTimeOffset? DownloadedAt { get; private set; }
 
-    public static DataRequest Create(Guid userId, DataRequestKind kind, Guid requestedBy, DateTimeOffset now)
+    public static DataRequest Create(Guid userId, DataRequestKind kind, Guid requestedBy, DateTimeOffset now, DateTimeOffset? dueAt = null,
+        string? requestNote = null)
     {
         Guard.That(Enum.IsDefined(kind), "DATA_REQUEST_KIND_INVALID");
+        Guard.That(dueAt is null || dueAt >= now, "DATA_REQUEST_DUE_INVALID");
         return new DataRequest
         {
             Id = Guid.NewGuid(),
@@ -51,6 +60,8 @@ public sealed class DataRequest : Entity
             Status = DataRequestStatus.Pending,
             RequestedBy = Guard.NotEmpty(requestedBy, "DATA_REQUEST_USER_REQUIRED"),
             RequestedAt = now,
+            DueAt = dueAt ?? now,
+            RequestNote = Guard.Optional(requestNote, "DATA_REQUEST_NOTE_TOO_LONG", DomainLimits.DataRequestNote),
         };
     }
 

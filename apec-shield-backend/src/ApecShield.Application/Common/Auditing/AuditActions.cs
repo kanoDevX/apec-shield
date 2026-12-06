@@ -138,6 +138,12 @@ public static class AuditActions
     public const string FeatureFlagChanged = "FEATURE_FLAG_CHANGED";
     public const string ConsentAccepted = "CONSENT_ACCEPTED";
     public const string LegalDocumentSaved = "LEGAL_DOCUMENT_SAVED";
+    public const string LegalDocumentPublished = "LEGAL_DOCUMENT_PUBLISHED";
+    public const string GuardianConsentRecorded = "GUARDIAN_CONSENT_RECORDED";
+    public const string GuardianConsentRevoked = "GUARDIAN_CONSENT_REVOKED";
+    public const string GuardianConsentImported = "GUARDIAN_CONSENT_IMPORTED";
+    public const string LoginBlockedGuardianConsent = "LOGIN_BLOCKED_GUARDIAN_CONSENT";
+    public const string EmailUnsubscribed = "EMAIL_UNSUBSCRIBED";
     public const string DataRequestCreated = "DATA_REQUEST_CREATED";
     public const string DataRequestProcessed = "DATA_REQUEST_PROCESSED";
     public const string DataRequestRejected = "DATA_REQUEST_REJECTED";

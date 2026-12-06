@@ -47,6 +47,8 @@ internal static class SettingValues
                 return null;
             case SettingKind.TimeZone:
                 return TimeZoneInfo.TryFindSystemTimeZoneById(normalized, out _) ? null : InvalidCode;
+            case SettingKind.Bin:
+                return normalized.Length == 12 && normalized.All(char.IsAsciiDigit) ? null : InvalidCode;
             case SettingKind.Email:
                 return MailAddress.TryCreate(normalized, out var address) && string.Equals(address.Address, normalized, StringComparison.Ordinal)
                     ? null

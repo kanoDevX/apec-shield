@@ -146,6 +146,7 @@ internal sealed class TestService(
         problems.AddRange(DrawPoolResolver.Problems(candidates));
         var pools = problems.Count == 0 ? await drawPools.LoadAsync(candidates, cancellationToken) : [];
         problems.AddRange(DrawPoolResolver.PointProblems(problems.Count == 0 ? candidates : [], pools));
+        problems.AddRange(DrawPoolResolver.AltTextProblems(pools.Count > 0 ? candidates : [], pools));
         if (problems.Count > 0)
         {
             var tooSmall = problems.Find(p => string.Equals(p.Code, DrawPoolResolver.PoolTooSmallCode, StringComparison.Ordinal));

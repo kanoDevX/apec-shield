@@ -6,4 +6,5 @@ public sealed record ModuleStudentDto(
     string UserName,
     string? GroupName,
     DateTimeOffset AssignedAt,
-    Guid? SourceGroupId);
+    Guid? SourceGroupId,
+    bool CanSignIn = true);

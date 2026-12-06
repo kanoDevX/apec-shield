@@ -7,4 +7,5 @@ public sealed record CreateUserRequest(
     string FullName,
     string? UserName = null,
     string PreferredLanguage = LanguageCodes.English,
-    Guid? GroupId = null);
+    Guid? GroupId = null,
+    bool IsMinor = false);

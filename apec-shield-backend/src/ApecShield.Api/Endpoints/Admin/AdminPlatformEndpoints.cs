@@ -8,7 +8,8 @@ using ApecShield.Domain.Compliance;
 namespace ApecShield.Api.Endpoints.Admin;
 
 /// <summary>
-/// <c>/admin/settings</c>, <c>/admin/features</c> (F17, audited with old and new values), <c>/admin/legal</c> and
+/// <c>/admin/settings</c>, <c>/admin/features</c> (F17, audited with old and new values), <c>/admin/legal</c> (see
+/// <see cref="AdminComplianceEndpoints"/>) and
 /// <c>/admin/data-requests</c> (F19).
 /// </summary>
 internal static class AdminPlatformEndpoints
@@ -25,13 +26,7 @@ internal static class AdminPlatformEndpoints
         features.MapPut("/{name}", async (string name, UpdateFeatureFlagRequest request, IFeatureFlagService service, CancellationToken ct) =>
             (await service.SetAsync(name, request, ct)).ToHttp());
 
-        var legal = admin.MapGroup("/legal/privacy").WithTags("Admin compliance");
-        legal.MapGet("/", async (ILegalDocumentService service, CancellationToken ct) =>
-            TypedResults.Ok(await service.ListAsync(LegalDocumentKind.Privacy, ct)));
-        legal.MapPut("/{version:int}/{language}", async (int version, string language, SaveLegalDocumentRequest request,
-                ILegalDocumentService service, CancellationToken ct) =>
-                (await service.SaveAsync(LegalDocumentKind.Privacy, version, language, request, ct)).ToHttp())
-            .Validate<SaveLegalDocumentRequest>();
+        admin.MapAdminComplianceEndpoints();
 
         var requests = admin.MapGroup("/data-requests").WithTags("Admin compliance");
         requests.MapGet("/", async (DataRequestStatus? status, int? page, int? pageSize, IDataRequestService service, CancellationToken ct) =>

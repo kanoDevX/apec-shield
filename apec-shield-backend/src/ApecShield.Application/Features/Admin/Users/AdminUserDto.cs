@@ -13,4 +13,7 @@ public sealed record AdminUserDto(
     Guid? GroupId,
     string? GroupName,
     DateTimeOffset CreatedAt,
-    DateTimeOffset? LastLoginAt);
+    DateTimeOffset? LastLoginAt,
+    bool IsMinor = false,
+    bool GuardianConsentOnFile = false,
+    bool CanSignIn = true);

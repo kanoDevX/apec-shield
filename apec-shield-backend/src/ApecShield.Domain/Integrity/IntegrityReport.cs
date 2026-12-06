@@ -23,6 +23,7 @@ public sealed class IntegrityReport : Entity
 
     public string SignalsJson { get; private set; }
 
+    [PersonalData(Purpose = "Exam integrity: AI summary of recorded events for the teacher (a hint, not proof)", Retention = "Retention.ExamEvidenceYears (default 3 years)")]
     public string SummaryText { get; private set; }
 
     public ContentLanguage Language { get; private set; }

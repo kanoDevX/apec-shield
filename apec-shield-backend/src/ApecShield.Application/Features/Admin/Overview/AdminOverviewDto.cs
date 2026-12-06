@@ -9,4 +9,6 @@ public sealed record AdminOverviewDto(
     int AiJobsQueued,
     int AiJobsProcessing,
     int AiJobsFailedLast24Hours,
-    DateTimeOffset GeneratedAt);
+    DateTimeOffset GeneratedAt,
+    IReadOnlyList<string>? MissingBusinessDetails = null,
+    int MinorsWithoutGuardianConsent = 0);

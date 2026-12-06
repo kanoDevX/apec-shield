@@ -30,4 +30,8 @@
     <InternalsVisibleTo Include="ApecShield.IntegrationTests" />
     <InternalsVisibleTo Include="ApecShield.UnitTests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Served at /api/v1/legal/third-party; CI regenerates the file from the SBOMs before building the image. -->
+    <EmbeddedResource Include="..\..\THIRD_PARTY_NOTICES.md" LogicalName="Legal.THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.md" />
+  </ItemGroup>
 </Project>

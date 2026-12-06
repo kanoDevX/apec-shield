@@ -44,6 +44,7 @@ public sealed class Attempt : Entity, IAuditable
     /// <summary>Machine-readable reason, e.g. the violation type that terminated the attempt.</summary>
     public string? EndedReason { get; private set; }
 
+    [PersonalData(Purpose = "Assessment result", Retention = "official record of the college: not deleted automatically")]
     public decimal? Score { get; private set; }
 
     public decimal? MaxScore { get; private set; }
@@ -54,8 +55,10 @@ public sealed class Attempt : Entity, IAuditable
 
     public string ExamSessionTokenHash { get; private set; }
 
+    [PersonalData(Purpose = "Exam integrity: keyed hash of the address the attempt started from", Retention = "Retention.ExamEvidenceYears (default 3 years)")]
     public string? StartIpHash { get; private set; }
 
+    [PersonalData(Purpose = "Exam integrity: shortened browser description", Retention = "Retention.ExamEvidenceYears (default 3 years)")]
     public string? StartUserAgent { get; private set; }
 
     public DateTimeOffset? LastHeartbeatAt { get; private set; }

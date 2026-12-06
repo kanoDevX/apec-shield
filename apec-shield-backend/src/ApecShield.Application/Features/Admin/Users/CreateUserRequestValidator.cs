@@ -15,5 +15,7 @@ internal sealed class CreateUserRequestValidator : RequestValidator<CreateUserRe
             .When(r => !string.IsNullOrEmpty(r.UserName));
         RuleFor(r => r.PreferredLanguage).Must(LanguageCodes.IsSupported).WithErrorCode("LANGUAGE_UNSUPPORTED");
         RuleFor(r => r.GroupId).Null().When(r => !string.Equals(r.Role, Roles.Student, StringComparison.Ordinal)).WithErrorCode("GROUP_ONLY_FOR_STUDENTS");
+        RuleFor(r => r.IsMinor).Equal(false).When(r => !string.Equals(r.Role, Roles.Student, StringComparison.Ordinal))
+            .WithErrorCode("MINOR_ONLY_FOR_STUDENTS");
     }
 }

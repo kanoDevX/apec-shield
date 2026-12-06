@@ -138,7 +138,17 @@ internal sealed class QuestionInteropService(
 
         using var stream = new MemoryStream(image.Bytes, writable: false);
         var uploaded = await images.UploadAsync(stream, image.FileName, image.Bytes.Length, cancellationToken);
-        return uploaded.IsSuccess ? content with { ImageFileId = uploaded.Value.Id } : content with { ImageAltText = null };
+        if (!uploaded.IsSuccess)
+        {
+            return content with { ImageAltText = null };
+        }
+
+        // Without usable alternative text the question gets a placeholder; publishing stays blocked until it is replaced.
+        return content with
+        {
+            ImageFileId = uploaded.Value.Id,
+            ImageAltText = QuestionImageRules.IsUsable(content.ImageAltText) ? content.ImageAltText : QuestionImageRules.AltTextPlaceholder,
+        };
     }
 
     private ImportPreviewItemDto ToPreview(ImportCandidate c)

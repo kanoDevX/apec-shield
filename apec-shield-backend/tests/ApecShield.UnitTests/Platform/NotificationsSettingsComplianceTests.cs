@@ -99,7 +99,9 @@ public sealed class NotificationsSettingsComplianceTests
     {
         foreach (var type in NotificationTypes.All)
         {
-            var mail = EmailTemplates.Render(type, language, "student@example.test", "College <b>", "https://exam.example.test");
+            var footer = new EmailFooter("College LLP · BIN 123456789012", "https://exam.example.test/profile/notifications",
+                "https://exam.example.test/api/v1/email/unsubscribe?t=abc", "mailto:support@example.test?subject=unsubscribe");
+            var mail = EmailTemplates.Render(type, language, "student@example.test", "College <b>", "https://exam.example.test", footer);
 
             mail.Subject.ShouldStartWith("College <b>: ");
             mail.Text.ShouldContain("https://exam.example.test");
@@ -107,6 +109,20 @@ public sealed class NotificationsSettingsComplianceTests
             mail.Html.ShouldNotContain("College <b>", Case.Sensitive, "nothing unencoded reaches the HTML part");
             mail.Html.ShouldNotContain("<img", Case.Insensitive, "no tracking pixels");
             mail.Html.ShouldNotContain("utm_", Case.Insensitive);
+            mail.Text.ShouldContain("BIN 123456789012", Case.Sensitive, "business details in every footer (spec §14 #16)");
+            mail.Html.ShouldContain("https://exam.example.test/profile/notifications");
+            if (EmailTemplates.IsTransactional(type))
+            {
+                mail.Headers.ShouldNotBeNull().ShouldNotContainKey(EmailTemplates.ListUnsubscribe);
+                mail.Html.ShouldNotContain("unsubscribe?t=", Case.Sensitive, "transactional mails only link to the settings");
+            }
+            else
+            {
+                mail.Headers.ShouldNotBeNull()[EmailTemplates.ListUnsubscribe]
+                    .ShouldBe("<https://exam.example.test/api/v1/email/unsubscribe?t=abc>, <mailto:support@example.test?subject=unsubscribe>");
+                mail.Headers[EmailTemplates.ListUnsubscribePost].ShouldBe("List-Unsubscribe=One-Click");
+                mail.Html.ShouldContain("unsubscribe?t=abc");
+            }
         }
     }
 }

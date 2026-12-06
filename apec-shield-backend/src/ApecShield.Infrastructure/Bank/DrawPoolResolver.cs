@@ -1,5 +1,6 @@
 using ApecShield.Application.Common.Results;
 using ApecShield.Domain.Common;
+using ApecShield.Domain.Questions;
 using ApecShield.Domain.Tests;
 using ApecShield.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -84,6 +85,17 @@ internal sealed class DrawPoolResolver(ApecShieldDbContext db, IBankAccessPolicy
         return pools.Select(p => new DrawPool(p.Rule.Id, p.Candidates
                 .Select(c => new DrawPoolItem(versions[c.VersionId].ToContent(), BankMapper.RefOf(versions[c.VersionId])))
                 .ToList()))
+            .ToList();
+    }
+
+    /// <summary>Every bank question a rule may draw must have real alternative text for its image (spec §14 #13).</summary>
+    public static List<FieldError> AltTextProblems(IReadOnlyList<RulePool> pools, IReadOnlyList<DrawPool> loaded)
+    {
+        ArgumentNullException.ThrowIfNull(pools);
+        ArgumentNullException.ThrowIfNull(loaded);
+        return pools.Where(p => loaded.Single(l => l.RuleId == p.Rule.Id).Items
+                .Any(i => !QuestionImageRules.HasUsableAltText(i.Content.ImageFileId, i.Content.ImageAltText)))
+            .Select(p => new FieldError($"drawRules[{p.Index}]", QuestionImageRules.AltTextRequiredCode))
             .ToList();
     }
 

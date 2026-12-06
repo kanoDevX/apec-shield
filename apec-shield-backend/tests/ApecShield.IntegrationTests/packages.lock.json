@@ -1336,6 +1336,7 @@
           "ClosedXML": "[0.105.1, )",
           "HtmlSanitizer": "[11.0.74, )",
           "MailKit": "[5.0.0, )",
+          "Markdig": "[1.6.0, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.15, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, )",
           "Microsoft.Extensions.Http.Resilience": "[10.11.1, )",
@@ -1394,6 +1395,12 @@
         "dependencies": {
           "MimeKit.Core": "5.0.0"
         }
+      },
+      "Markdig": {
+        "type": "CentralTransitive",
+        "requested": "[1.6.0, )",
+        "resolved": "1.6.0",
+        "contentHash": "rJEpDfPM8wrfXUgkNejjg2bJN9bciy44uVyRwKUI+92CnSmbaLeJTLPYcCdvgM4RFsKrhs8d2H2hO78yZpMl3g=="
       },
       "Microsoft.AspNetCore.Authentication.JwtBearer": {
         "type": "CentralTransitive",

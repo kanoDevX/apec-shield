@@ -228,3 +228,16 @@ in SQL Server, and the sweep picks up any deadlines that passed while the server
 `tests/load/exam-load.js` (k6) runs 300 students with heartbeats every 5 s against a staging instance. The target is
 p95 answer save < 200 ms. See [tests/load/README.md](../tests/load/README.md). Never run it against production: it
 creates accounts.
+
+## 10. Legal go-live checklist (BE16)
+
+1. Admin → settings: fill `College.LegalName`, `ShortName`, `Address`, `Bin` (12 digits), `ContactEmail`,
+   `ContactPhone`, `DpoName`, `DpoEmail`, `SupportEmail`. The start-up log and the Admin overview list what is missing.
+2. Admin → legal: review the seeded drafts (Privacy, Terms, Cookies × en/ru/kk); **have them reviewed by the
+   college's lawyer**, correct them, then publish (`POST /api/v1/admin/legal/{kind}/{version}/publish`). Publishing
+   Privacy or Terms makes everyone accept again on their next request — publish outside exam sessions.
+3. Fill in the hosting and SMTP provider in `docs/SUBPROCESSORS.md` and publish it with the Privacy Policy.
+4. Mark minors (`isMinor`) and record the signed guardian forms (`/admin/guardian-consents`, CSV import for many);
+   minors without a form cannot sign in.
+5. Check `Privacy.DataRequestDueWorkingDays` against the legal deadline the lawyer confirms.
+6. After a dependency change, take `THIRD_PARTY_NOTICES.md` from the `sbom-and-notices` CI artifact and commit it.

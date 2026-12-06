@@ -99,19 +99,30 @@ A rejection is `429` with `Retry-After` and the problem code `RATE_LIMITED`. Lim
 `GET /auth/csrf`, `POST /auth/login`, `POST /auth/mfa/verify` (bound to the protected pending-login cookie),
 `POST /auth/refresh`, `POST /auth/logout`, `GET /setup/status`, `POST /setup/admin` (one-time secret),
 `POST /internal/ai/callbacks` (HMAC), `GET /documents/verify/{docId}` (BE13 QR check: random v4 id, answers only
-`valid`/`kind`/`issuedAt`, no personal data, rate limited), `GET /about` and `GET /legal/privacy` (BE14: business
-details and the privacy notice must be readable before login; configured text only, rate limited), `/health/live`, `/health/ready` (loopback only), and the
+`valid`/`kind`/`issuedAt`, no personal data, rate limited), `GET /about`, `GET /legal/{kind}`,
+`GET /legal/{kind}/versions`, `GET /legal/cookies/registry`, `GET /legal/third-party` (BE14/BE16: business details and
+legal texts must be readable before login; published text only, rate limited, cacheable), `GET|POST /email/unsubscribe`
+(BE16: HMAC token, GET never changes anything, POST is CSRF-exempt by design for RFC 8058 one-click),
+`/health/live`, `/health/ready` (loopback only), and the
 `/api/{**path}` 404 fallback. Any other anonymous endpoint fails `EndpointPolicyTests`.
 
 ## Consent gate and feature gates (BE14)
 
-`ConsentGateMiddleware` runs after authorization: while `Privacy.PolicyVersion` > 0 and the signed-in user has not
-accepted that version, every API call answers `403 CONSENT_REQUIRED` except `/auth`, `/setup`, `/me/consent`,
+`ConsentGateMiddleware` runs after authorization: while `Privacy.PolicyVersion` or `Terms.Version` > 0 and the
+signed-in user has not accepted that version, every API call answers `403 CONSENT_REQUIRED` except `/auth`, `/setup`, `/me/consent`,
 `/legal`, `/about`, `/features`, `/data-exports`, the AI callback and the exam-taking routes `/me/attempts/…` (a
 running exam is never interrupted). Disabled features answer `403 FEATURE_DISABLED` from an endpoint filter before
 the handler runs. The notification hub joins only the caller's own group (`user:{id}`), so there is nothing to
 subscribe to by id. Data exports are one-time links: the token (32 random bytes) is shown once, only its SHA-256 is
 stored, the file is deleted after the download or after 24 h, and the link works only for the person or an Admin.
+
+## Minors, cookies and uploads (BE16)
+
+A minor without recorded guardian consent is refused at the password step (`403 GUARDIAN_CONSENT_REQUIRED`, audited)
+and on refresh; revoking consent rotates the security stamp and revokes refresh tokens. Every cookie the API sets is
+in `CookieRegistry` (strictly necessary only); integration tests fail on any other `Set-Cookie`. Image uploads require
+`rightsConfirmed=true`. Legal Markdown is rendered with raw HTML disabled and sanitised again (allow-listed tags,
+https/mailto links only).
 
 ## AI data flow (BE15)
 

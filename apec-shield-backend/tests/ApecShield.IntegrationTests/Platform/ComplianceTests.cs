@@ -137,7 +137,7 @@ public sealed class ComplianceTests(ExamApiFixture fixture) : IClassFixture<Exam
     }
 
     [Fact]
-    public async Task Erase_AnonymisesAnAccountWithoutRecords_AndIsRestrictedWhereRecordsMustBeKept()
+    public async Task Erase_Anonymises_AndKeepsOfficialRecordsLinkedToTheAnonymousIdentity()
     {
         var admin = await fixture.AdminAsync();
         var (examinee, examineeClient) = await fixture.NewStudentAsync();
@@ -152,7 +152,11 @@ public sealed class ComplianceTests(ExamApiFixture fixture) : IClassFixture<Exam
 
         await using var db = fixture.Database.AsSystem();
         var kept = await db.Users.AsNoTracking().SingleAsync(u => u.Id == examinee.Id, Ct);
-        kept.AnonymisedAt.ShouldBeNull("exam records are kept by law; access is restricted instead");
+        // Backend prompt 16 §6: the person is anonymised in every case; official records stay, linked to the anonymous identity.
+        kept.AnonymisedAt.ShouldNotBeNull();
+        kept.UserName.ShouldNotBe(examinee.UserName);
+        kept.FullName.ShouldNotBe(examinee.FullName);
+        (await db.Attempts.CountAsync(a => a.StudentId == examinee.Id, Ct)).ShouldBe(1, "the exam record is kept");
         (await db.DataRequests.SingleAsync(r => r.UserId == examinee.Id, Ct)).Note.ShouldNotBeNull().ShouldContain("Kept");
         var gone = await db.Users.AsNoTracking().SingleAsync(u => u.Id == newcomer.Id, Ct);
         gone.AnonymisedAt.ShouldNotBeNull();

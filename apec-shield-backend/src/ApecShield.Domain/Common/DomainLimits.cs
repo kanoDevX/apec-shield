@@ -72,4 +72,5 @@ public static class DomainLimits
     public const int LegalTitle = 200;
     public const int LegalBody = 100_000;
     public const int DataRequestNote = 1000;
+    public const int GuardianDocumentRef = 100;
 }

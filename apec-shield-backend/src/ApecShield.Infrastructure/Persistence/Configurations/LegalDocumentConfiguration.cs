@@ -15,7 +15,8 @@ internal sealed class LegalDocumentConfiguration : IEntityTypeConfiguration<Lega
         builder.Property(d => d.Id).ValueGeneratedNever();
         builder.Property(d => d.Language).HasMaxLength(5).IsUnicode(false).IsRequired();
         builder.Property(d => d.Title).HasMaxLength(DomainLimits.LegalTitle).IsRequired();
-        builder.Property(d => d.Body).HasMaxLength(DomainLimits.LegalBody).IsRequired();
+        builder.Property(d => d.BodyMarkdown).HasMaxLength(DomainLimits.LegalBody).IsRequired();
+        builder.Ignore(d => d.IsPublished);
         builder.HasIndex(d => new { d.Kind, d.Version, d.Language }).IsUnique();
         builder.HasOne<AppUser>().WithMany().HasForeignKey(d => d.UpdatedBy).OnDelete(DeleteBehavior.NoAction);
     }

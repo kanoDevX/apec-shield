@@ -23,6 +23,7 @@ public sealed class RefreshToken : Entity
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    [PersonalData(Purpose = "Session security: keyed hash of the client address", Retention = "30 days after the session expires")]
     public string? CreatedIpHash { get; private set; }
 
     public DateTimeOffset? RevokedAt { get; private set; }

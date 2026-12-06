@@ -1,0 +1,87 @@
+# Third-party & licence audit and truthful wording (backend prompt 16 §7 §8, PROJECT_SPEC §14 #08 #09 #19):
+# CycloneDX SBOMs for .NET / npm / Python → licence gate (allow-list + docs/LICENSE_EXCEPTIONS.md) →
+# THIRD_PARTY_NOTICES.md regenerated from the SBOMs → banned-phrase scan of user-facing texts.
+name: compliance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compliance-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  sbom-licences:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: apec-shield-backend/global.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: SBOM – .NET (CycloneDX, shipped dependencies only)
+        working-directory: apec-shield-backend
+        run: |
+          dotnet tool install --global CycloneDX --version "5.*"
+          dotnet restore apec-shield-backend.slnx --locked-mode
+          mkdir -p "$GITHUB_WORKSPACE/sbom"
+          dotnet CycloneDX src/ApecShield.Api/ApecShield.Api.csproj --exclude-dev \
+            --output-format Json -o "$GITHUB_WORKSPACE/sbom" -fn backend.cdx.json
+
+      - name: SBOM – frontend (npm, production dependencies)
+        if: hashFiles('apec-shield-frontend/package-lock.json') != ''
+        working-directory: apec-shield-frontend
+        run: |
+          npm ci --ignore-scripts
+          npx --yes @cyclonedx/cyclonedx-npm --omit dev --output-format JSON \
+            --output-file "$GITHUB_WORKSPACE/sbom/frontend.cdx.json"
+
+      - name: SBOM – AI service (Python)
+        if: hashFiles('apec-shield-ai/requirements*.txt', 'apec-shield-ai/pyproject.toml') != ''
+        working-directory: apec-shield-ai
+        run: |
+          python -m venv .sbom-venv && . .sbom-venv/bin/activate
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; else pip install .; fi
+          pip install cyclonedx-bom
+          cyclonedx-py environment --of JSON -o "$GITHUB_WORKSPACE/sbom/ai.cdx.json" .sbom-venv
+
+      - name: Licence gate (a GPL or unlicensed dependency fails the build)
+        run: python3 tools/licence_gate.py --exceptions apec-shield-backend/docs/LICENSE_EXCEPTIONS.md 'sbom/*.json'
+
+      - name: THIRD_PARTY_NOTICES.md from the SBOMs
+        run: |
+          python3 tools/third_party_notices.py --notices apec-shield-backend/THIRD_PARTY_NOTICES.md 'sbom/*.json'
+          cp apec-shield-backend/THIRD_PARTY_NOTICES.md sbom/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-and-notices
+          path: sbom/
+          retention-days: 90
+
+  banned-phrases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: No over-promising wording in user-facing texts (docs/UX_COPY_RULES.md)
+        run: python3 tools/banned_phrases.py apec-shield-backend/src apec-shield-frontend/src apec-shield-ai

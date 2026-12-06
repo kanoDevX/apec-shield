@@ -108,13 +108,7 @@ internal sealed class AdminUserService(
         }
 
         var password = TemporaryPasswords.Generate();
-        var user = new AppUser
-        {
-            UserName = userName,
-            FullName = request.FullName.Trim(),
-            PreferredLanguage = LanguageCodes.ToContentLanguage(request.PreferredLanguage),
-            MustChangePassword = true,
-        };
+        var user = NewUser(request, userName);
 
         var strategy = db.Database.CreateExecutionStrategy();
         var result = await strategy.ExecuteAsync(async () =>
@@ -144,6 +138,15 @@ internal sealed class AdminUserService(
         return new CreatedUserResponse(dto.Value, password);
     }
 
+    private static AppUser NewUser(CreateUserRequest request, string userName) => new()
+    {
+        UserName = userName,
+        FullName = request.FullName.Trim(),
+        PreferredLanguage = LanguageCodes.ToContentLanguage(request.PreferredLanguage),
+        IsMinor = request.IsMinor,
+        MustChangePassword = true,
+    };
+
     public async Task<Result<AdminUserDto>> UpdateAsync(Guid id, UpdateUserRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -155,6 +158,21 @@ internal sealed class AdminUserService(
 
         user!.FullName = request.FullName.Trim();
         user.PreferredLanguage = LanguageCodes.ToContentLanguage(request.PreferredLanguage);
+        if (request.IsMinor is { } isMinor && isMinor != user.IsMinor)
+        {
+            if (!string.Equals(role, Roles.Student, StringComparison.Ordinal))
+            {
+                return Error.Validation("MINOR_ONLY_FOR_STUDENTS", [new FieldError("isMinor", "MINOR_ONLY_FOR_STUDENTS")]);
+            }
+
+            user.IsMinor = isMinor;
+            if (user.BlockedByGuardianConsent)
+            {
+                // A student marked as a minor without a guardian consent on file must not stay signed in.
+                await users.UpdateSecurityStampAsync(user);
+                await refreshTokens.RevokeAllForUserAsync(user.Id, cancellationToken);
+            }
+        }
 
         if (string.Equals(role, Roles.Student, StringComparison.Ordinal))
         {
@@ -327,6 +345,8 @@ internal sealed class AdminUserService(
             GroupName = g == null ? null : g.Name,
             CreatedAt = u.CreatedAt,
             LastLoginAt = u.LastLoginAt,
+            IsMinor = u.IsMinor,
+            GuardianConsentOnFile = u.GuardianConsentOnFile,
         };
 
     /// <summary>Flat projection; a class with init members so EF Core can filter and sort on it.</summary>
@@ -358,7 +378,12 @@ internal sealed class AdminUserService(
 
         public DateTimeOffset? LastLoginAt { get; init; }
 
+        public required bool IsMinor { get; init; }
+
+        public required bool GuardianConsentOnFile { get; init; }
+
         public AdminUserDto ToDto() => new(Id, UserName, FullName, Role, LanguageCodes.FromContentLanguage(PreferredLanguage),
-            IsActive, IsLockedOut, MfaEnabled, MustChangePassword, GroupId, GroupName, CreatedAt, LastLoginAt);
+            IsActive, IsLockedOut, MfaEnabled, MustChangePassword, GroupId, GroupName, CreatedAt, LastLoginAt, IsMinor,
+            GuardianConsentOnFile, IsActive && (!IsMinor || GuardianConsentOnFile));
     }
 }

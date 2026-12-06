@@ -21,6 +21,7 @@ public sealed class Appeal : Entity, IAuditable
 
     public Guid StudentId { get; private set; }
 
+    [PersonalData(Purpose = "Appeal against a result", Retention = "official record of the college: not deleted automatically")]
     public string Text { get; private set; }
 
     public AppealStatus Status { get; private set; }

@@ -1,4 +1,5 @@
 using ApecShield.Application.Features.Auth;
+using ApecShield.Application.Features.Compliance;
 
 namespace ApecShield.Api.Security;
 
@@ -8,9 +9,9 @@ namespace ApecShield.Api.Security;
 /// </summary>
 internal static class AuthCookies
 {
-    public const string Access = "as_access";
-    public const string Refresh = "as_refresh";
-    public const string MfaTicket = "as_mfa";
+    public const string Access = CookieRegistry.Access;
+    public const string Refresh = CookieRegistry.Refresh;
+    public const string MfaTicket = CookieRegistry.MfaTicket;
 
     /// <summary>The refresh token and MFA ticket are only sent to the auth endpoints.</summary>
     public const string AuthPath = "/api/v1/auth";

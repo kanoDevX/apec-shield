@@ -4,6 +4,7 @@ using ApecShield.Application.Common.Auditing;
 using ApecShield.Application.Common.Options;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Auth;
+using ApecShield.Application.Features.Compliance;
 using ApecShield.Infrastructure.Identity.Mfa;
 using ApecShield.Infrastructure.Identity.Tokens;
 using ApecShield.Infrastructure.Options;
@@ -223,6 +224,11 @@ internal sealed partial class AuthService(
                 return null;
             }
 
+            if (user.BlockedByGuardianConsent)
+            {
+                return null;
+            }
+
             userRole = await RoleOfAsync(user);
             var staff = userRole is Roles.Admin or Roles.Teacher;
             return staff && !user.TwoFactorEnabled ? null : userRole;
@@ -283,6 +289,15 @@ internal sealed partial class AuthService(
         if (role is null)
         {
             return Error.Unauthorized(InvalidCredentials);
+        }
+
+        if (user.BlockedByGuardianConsent)
+        {
+            // The password was right, so saying why is no account-enumeration leak; the page tells the student to contact
+            // the college office.
+            await audit.WriteAsync(AuditActions.LoginBlockedGuardianConsent, "User", user.Id.ToString(), actorId: user.Id,
+                cancellationToken: cancellationToken);
+            return Error.Forbidden(ComplianceErrors.GuardianConsentRequired);
         }
 
         if (user.TwoFactorEnabled && !mfaVerified)

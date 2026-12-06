@@ -19,6 +19,7 @@ internal sealed class EmailNotificationChannel(
     IFeatureFlagService features,
     ISystemSettings settings,
     IEmailSender sender,
+    UnsubscribeTokens unsubscribeTokens,
     IOptions<CollegeOptions> college,
     TimeProvider time) : INotificationChannel
 {
@@ -38,13 +39,33 @@ internal sealed class EmailNotificationChannel(
             .Where(d => d.MessageId == message.Id && d.Channel == NotificationChannel.Email).Select(d => d.UserId)
             .ToListAsync(cancellationToken);
         var collegeName = await settings.CollegeNameAsync(college.Value, cancellationToken);
+        var business = await BusinessDetailsAsync(collegeName, cancellationToken);
+        var support = await settings.GetAsync(SettingKeys.CollegeSupportEmail, cancellationToken);
+        var platform = college.Value.PlatformUrl.TrimEnd('/');
         foreach (var recipient in wanted.Where(r => !sent.Contains(r.UserId)))
         {
+            var token = Uri.EscapeDataString(unsubscribeTokens.Create(recipient.UserId, message.Type, time.GetUtcNow()));
+            var footer = new EmailFooter(business, $"{platform}/profile/notifications", $"{platform}/api/v1/email/unsubscribe?t={token}",
+                support.Length > 0 ? $"mailto:{support}?subject=unsubscribe" : null);
             await sender.SendAsync(EmailTemplates.Render(message.Type, recipient.Language, recipient.Email!, collegeName,
-                college.Value.PlatformUrl), cancellationToken);
+                college.Value.PlatformUrl, footer), cancellationToken);
             db.NotificationDeliveries.Add(NotificationDelivery.Create(message.Id, recipient.UserId, NotificationChannel.Email, time.GetUtcNow()));
             await db.SaveChangesAsync(cancellationToken);
             Observability.ApecTelemetry.NotificationsDelivered.Add(1, new KeyValuePair<string, object?>("channel", "Email"));
         }
+    }
+
+    /// <summary>One line of the college's business details as configured by the Admin (nothing invented when empty).</summary>
+    private async Task<string> BusinessDetailsAsync(string collegeName, CancellationToken cancellationToken)
+    {
+        var legalName = await settings.GetAsync(SettingKeys.CollegeLegalName, cancellationToken);
+        var parts = new[]
+        {
+            legalName.Length > 0 ? legalName : collegeName,
+            await settings.GetAsync(SettingKeys.CollegeAddress, cancellationToken),
+            await settings.GetAsync(SettingKeys.CollegeBin, cancellationToken) is { Length: > 0 } bin ? $"BIN {bin}" : string.Empty,
+            await settings.GetAsync(SettingKeys.CollegeContactEmail, cancellationToken),
+        };
+        return string.Join(" · ", parts.Where(p => p.Length > 0));
     }
 }

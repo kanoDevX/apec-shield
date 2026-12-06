@@ -111,6 +111,51 @@ public sealed class ContentApiTests(ContentApiFixture fixture) : IClassFixture<C
     }
 
     [Fact]
+    public async Task ImageUpload_RequiresTheRightsConfirmation()
+    {
+        using var bitmap = new SKBitmap(4, 4);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var content = new MultipartFormDataContent();
+        var file = new ByteArrayContent(data.ToArray());
+        file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        content.Add(file, "file", "unconfirmed.png");
+
+        using var response = await A.PostContentAsync("/api/v1/files/question-images", content);
+
+        var text = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest, text);
+        text.ShouldContain("RIGHTS_CONFIRMATION_REQUIRED");
+    }
+
+    [Fact]
+    public async Task QuestionWithImage_NeedsAltTextOfFiveTo250Characters()
+    {
+        var (_, testId, _) = await CreateContentAsync("PET-ALT");
+        var fileId = await UploadImageAsync(A);
+        object WithImage(string? alt) => new
+        {
+            type = "TrueFalse",
+            text = "The diagram shows a pump.",
+            points = 1,
+            answerKey = new { type = "trueFalse", value = true },
+            imageFileId = fileId,
+            imageAltText = alt,
+        };
+
+        foreach (var alt in new[] { null, "Pump", "[Describe this image]" })
+        {
+            using var rejected = await A.PostAsync($"/api/v1/tests/{testId}/questions", WithImage(alt));
+            var text = await rejected.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+            rejected.StatusCode.ShouldBe(HttpStatusCode.BadRequest, text);
+            text.ShouldContain("IMAGE_ALT_TEXT_REQUIRED");
+        }
+
+        using var accepted = await A.PostAsync($"/api/v1/tests/{testId}/questions", WithImage("Centrifugal pump cross-section"));
+        accepted.StatusCode.ShouldBe(HttpStatusCode.Created, await DescribeAsync(accepted));
+    }
+
+    [Fact]
     public async Task PublishingAnInvalidTest_ListsEveryProblem()
     {
         var (_, testId, _) = await CreateContentAsync("PET-PUB");
@@ -274,6 +319,7 @@ public sealed class ContentApiTests(ContentApiFixture fixture) : IClassFixture<C
         var file = new ByteArrayContent(bytes);
         file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         content.Add(file, "file", fileName);
+        content.Add(new StringContent("true"), "rightsConfirmed");
         return client.PostContentAsync("/api/v1/files/question-images", content);
     }
 

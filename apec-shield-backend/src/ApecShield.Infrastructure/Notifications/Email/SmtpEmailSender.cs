@@ -25,6 +25,11 @@ internal sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSen
         mime.From.Add(new MailboxAddress(settings.FromName, from));
         mime.To.Add(MailboxAddress.Parse(message.To));
         mime.Subject = message.Subject;
+        foreach (var (name, value) in message.Headers ?? new Dictionary<string, string>(StringComparer.Ordinal))
+        {
+            mime.Headers.Add(name, value);
+        }
+
         mime.Body = new BodyBuilder { TextBody = message.Text, HtmlBody = message.Html }.ToMessageBody();
 
         using var client = new SmtpClient { Timeout = settings.TimeoutSeconds * 1000 };

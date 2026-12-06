@@ -10,5 +10,6 @@ internal sealed class AcceptConsentRequestValidator : RequestValidator<AcceptCon
     {
         RuleFor(r => r.Version).GreaterThan(0).WithErrorCode("CONSENT_VERSION_INVALID");
         RuleFor(r => r.Language).NotEmpty().Must(LanguageCodes.IsSupported).WithErrorCode("LANGUAGE_UNSUPPORTED");
+        RuleFor(r => r.Kind).Must(LegalKinds.NeedsAcceptance).WithErrorCode("CONSENT_KIND_INVALID");
     }
 }

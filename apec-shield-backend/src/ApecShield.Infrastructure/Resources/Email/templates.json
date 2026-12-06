@@ -1,6 +1,9 @@
 {
   "en": {
     "_footer": { "subject": "", "body": "This message was sent automatically by APEC Shield. You can turn e-mail notifications off in your notification settings." },
+    "_transactional": { "subject": "", "body": "This is a service message about your account, sent automatically by APEC Shield." },
+    "_manage": { "subject": "", "body": "Manage notifications" },
+    "_unsubscribe": { "subject": "", "body": "Unsubscribe from these e-mails" },
     "_default": { "subject": "New notification", "body": "You have a new notification. Sign in to see it." },
     "GradesPublished": { "subject": "Grades published", "body": "New grades have been published in one of your modules. Sign in to see them." },
     "AppealCreated": { "subject": "New appeal", "body": "A student submitted an appeal on a test in one of your modules. Sign in to review it." },
@@ -15,6 +18,9 @@
   },
   "ru": {
     "_footer": { "subject": "", "body": "Это письмо отправлено автоматически системой APEC Shield. Отключить уведомления по почте можно в настройках уведомлений." },
+    "_transactional": { "subject": "", "body": "Это служебное письмо о вашей учётной записи, отправленное автоматически системой APEC Shield." },
+    "_manage": { "subject": "", "body": "Настроить уведомления" },
+    "_unsubscribe": { "subject": "", "body": "Отписаться от этих писем" },
     "_default": { "subject": "Новое уведомление", "body": "У вас новое уведомление. Войдите в систему, чтобы его посмотреть." },
     "GradesPublished": { "subject": "Оценки опубликованы", "body": "В одном из ваших модулей опубликованы новые оценки. Войдите в систему, чтобы их посмотреть." },
     "AppealCreated": { "subject": "Новая апелляция", "body": "Студент подал апелляцию по тесту в одном из ваших модулей. Войдите в систему, чтобы её рассмотреть." },
@@ -29,6 +35,9 @@
   },
   "kk": {
     "_footer": { "subject": "", "body": "Бұл хат APEC Shield жүйесімен автоматты түрде жіберілді. Пошта хабарламаларын хабарлама баптауларында өшіруге болады." },
+    "_transactional": { "subject": "", "body": "Бұл APEC Shield жүйесі автоматты түрде жіберген тіркелгіңіз туралы қызметтік хат." },
+    "_manage": { "subject": "", "body": "Хабарламаларды баптау" },
+    "_unsubscribe": { "subject": "", "body": "Бұл хаттардан бас тарту" },
     "_default": { "subject": "Жаңа хабарлама", "body": "Сізге жаңа хабарлама келді. Көру үшін жүйеге кіріңіз." },
     "GradesPublished": { "subject": "Бағалар жарияланды", "body": "Модульдеріңіздің бірінде жаңа бағалар жарияланды. Көру үшін жүйеге кіріңіз." },
     "AppealCreated": { "subject": "Жаңа апелляция", "body": "Студент модульдеріңіздің біріндегі тест бойынша апелляция берді. Қарау үшін жүйеге кіріңіз." },
