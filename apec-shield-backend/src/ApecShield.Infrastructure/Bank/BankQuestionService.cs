@@ -50,7 +50,7 @@ internal sealed class BankQuestionService(
             return Error.Validation(BankCategoryService.NotFoundCode, [new FieldError("categoryId", BankCategoryService.NotFoundCode)]);
         }
 
-        var source = request.Question.AiConfidence is null ? QuestionSource.Manual : QuestionSource.AiImport;
+        var source = request.Source ?? (request.Question.AiConfidence is null ? QuestionSource.Manual : QuestionSource.AiImport);
         var content = await questions.ToContentAsync(request.Question, access.TeacherId, source, cancellationToken);
         if (!content.IsSuccess)
         {

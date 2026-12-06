@@ -66,6 +66,9 @@ public static class AuditActions
     // AI gateway (backend prompt 07)
     public const string AiImportRequested = "AI_IMPORT_REQUESTED";
     public const string AiAnalysisRequested = "AI_ANALYSIS_REQUESTED";
+    public const string AiRequested = "AI_REQUESTED";
+    public const string AiTranslationApplied = "AI_TRANSLATION_APPLIED";
+    public const string EssaySuggestionAccepted = "ESSAY_SUGGESTION_ACCEPTED";
     public const string AiJobCompleted = "AI_JOB_COMPLETED";
     public const string AiJobFailed = "AI_JOB_FAILED";
 

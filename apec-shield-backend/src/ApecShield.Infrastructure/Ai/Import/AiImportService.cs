@@ -60,6 +60,7 @@ internal sealed class AiImportService(
         var parameters = new ImportParameters(request.SuggestAnswers, request.DefaultPoints, stored.Value.OriginalFileName);
         var job = AiJob.QueueImport(teacherId, test.Id, stored.Value.Id, JsonSerializer.Serialize(parameters, AiJson.Options),
             language, time.GetUtcNow());
+        db.AiJobs.Add(job); // assigns the id the audit record refers to
         audit.Add(AuditActions.AiImportRequested, nameof(AiJob), job.Id.ToString(),
             new { TestId = test.Id, FileId = stored.Value.Id, stored.Value.SizeBytes, stored.Value.DetectedContentType });
         try

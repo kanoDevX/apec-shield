@@ -1,3 +1,4 @@
+using ApecShield.Infrastructure.Ai.Assist;
 using ApecShield.Application.Features.Ai;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Infrastructure.Ai.Background;
@@ -59,6 +60,13 @@ internal static class AiServiceRegistration
         services.AddScoped<IAiJobService, AiJobService>();
         services.AddScoped<IIntegrityReportService, IntegrityReportService>();
         services.AddScoped<IAiQuota, AiQuota>();
+        services.AddScoped<AiAssistResults>();
+        services.AddScoped<QualityReviewBuilder>();
+        services.AddScoped<EssayAssistBuilder>();
+        services.AddScoped<IAiAssistService, AiAssistService>();
+        services.AddScoped<ITranslatedTestService, TranslatedTestService>();
+        services.AddScoped<IQualityReportService, QualityReportService>();
+        services.AddScoped<IEssaySuggestionService, EssaySuggestionService>();
 
         services.AddHostedService<AiDispatchService>();
         services.AddHostedService<AiMaintenanceService>();

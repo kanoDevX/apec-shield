@@ -323,6 +323,45 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `NOTIFICATION_PREFERENCES_TOO_MANY`, `DATA_REQUEST_NOT_FOUND`, `DATA_REQUEST_NOT_PENDING`,
   `DATA_REQUEST_ALREADY_OPEN`, `DATA_EXPORT_UNAVAILABLE`, `DATA_ERASE_ADMIN_FORBIDDEN`.
 
+## AI gateway extensions (summary, BE15)
+
+Five more AI job types on the same queue, HMAC signing, callback and pseudonymiser as BE07. Every endpoint is
+Teacher + MFA, behind its feature flag (`403 FEATURE_DISABLED`), the `ai` rate limit and the daily quota, and only
+queues a job: `202 {jobId, quotaUnits}` with `Location: /api/v1/ai/jobs/{id}`. Results are suggestions a teacher
+reviews; nothing is inserted or graded automatically.
+
+| Endpoint | Flag | Permission | Sent to the AI service | Result |
+|---|---|---|---|---|
+| `POST /ai/generate-questions` (multipart: `file` ≤ 10 MB PDF/DOCX/TXT, `testId` or `bankCategoryId`, `count` 1–50, `types`, `difficultyMix` JSON `{easy, medium, hard}` = 100, `language`, `topicHint` ≤ 200) | `AiQuestionGeneration` | EditContent (draft test without attempts) or an editable bank category | the file and the parameters | §12.4 draft with `sourceQuote` and `bloomLevel` per question |
+| `POST /ai/translate {testId \| questionIds[], targetLanguage}` | `AiTranslation` | EditContent | question content only (no draw-pool questions) | draft in the target language; `POST /ai/jobs/{id}/translated-test {title?, questions}` creates a NEW draft test |
+| `POST /ai/quality-review {testId}` | `AiQualityReview` | ViewResults | questions + aggregated item statistics (p, D, point-biserial, option counts, median time) | `QualityReport`: `GET /tests/{id}/quality-reports`, `GET /quality-reports/{id}` |
+| `POST /ai/essay-assist {testId, questionId, attemptIds?}` | `AiEssayAssist` (off by default) | Grade | the question, its rubric and scrubbed, pseudonymised essays (≤ 100) | `EssaySuggestion`s: `GET /tests/{id}/essay-suggestions?questionId`, `POST /essay-suggestions/{id}/accept {points?, comment?}` |
+| `POST /ai/calculated-variants {questionId}` | `AiQuestionGeneration` | EditContent | the numeric question (text, value, tolerance, unit) | a validated calculated definition; preview it with `POST /questions/calculated/preview` |
+
+- **Quota units** — generation and translation use 1 unit per started 10 questions, essay assist 1 per started 5
+  essays, everything else 1; the daily budget (`Ai.DailyQuotaPerTeacher`, default 100) is the sum of units. Every
+  answer of an AI endpoint carries `X-AI-Quota-Remaining`; a request larger than what is left is refused with
+  `429 AI_QUOTA_INSUFFICIENT` (`AI_QUOTA_EXCEEDED` when nothing is left).
+- **Request bodies** of JSON jobs are built in the teacher's own request (permissions and row-level security apply,
+  essays already scrubbed), stored in `AiJobs.RequestJson` until dispatch and erased when the job ends.
+- **Generated and translated questions** go through `POST /tests/{id}/questions/bulk {questions, source}` (source
+  `AiImport`, `AiGenerated` or `AiTranslated`) or a bank insert with `source`, with the full question validation;
+  `Question.Source` records where each one came from.
+- **Translation** cannot change scoring: type, points, difficulty, which options are correct and every answer key
+  without text come from the original (warnings `OPTIONS_NOT_TRANSLATED`, `ANSWER_KEY_NOT_TRANSLATED`,
+  `PLACEHOLDERS_MISSING`). The source test is never changed.
+- **Essay assist** — see [docs/COMPLIANCE.md](docs/COMPLIANCE.md) §1. Suggested points are clamped to
+  `[0, max]` and rounded to 0.5; justifications ≤ 600 characters, plain text. Accepting runs the normal manual
+  grading with the teacher's points and the teacher's own comment (never the AI justification), once
+  (`ESSAY_SUGGESTION_ALREADY_ACCEPTED`), audited `ESSAY_SUGGESTION_ACCEPTED`.
+- **Audit** — every request is audited as `AI_REQUESTED` with the type, target, size and units, never the content;
+  `AI_TRANSLATION_APPLIED` when a translation becomes a test.
+- New codes: `AI_QUOTA_INSUFFICIENT`, `AI_TARGET_REQUIRED`, `AI_TARGET_NOT_FOUND`, `AI_DIFFICULTY_MIX_INVALID`,
+  `AI_QUESTION_NOT_FOUND`, `AI_QUESTIONS_MIXED_TESTS`, `AI_NOTHING_TO_TRANSLATE`, `AI_TRANSLATION_SAME_LANGUAGE`,
+  `AI_QUESTION_NOT_ESSAY`, `AI_NO_ESSAYS`, `AI_TOO_MANY_ESSAYS`, `AI_QUESTION_NOT_NUMERIC`, `AI_TEST_HAS_NO_QUESTIONS`,
+  `AI_JOB_NOT_READY`, `AI_JOB_TYPE_MISMATCH`, `QUALITY_REPORT_NOT_FOUND`, `ESSAY_SUGGESTION_NOT_FOUND`,
+  `ESSAY_SUGGESTION_ALREADY_ACCEPTED`, `ESSAY_SUGGESTION_POINTS_INVALID`, `QUESTION_SOURCE_INVALID`.
+
 ## Security (summary)
 The 20 controls of spec §10, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).
 Production start-up refuses to run without: real host names in `AllowedHosts` (not `*`), `DataProtection:KeysPath`

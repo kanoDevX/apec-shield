@@ -13,7 +13,10 @@ college's own rules before go-live.
 - **What leaves the server.** Only the AI service sends text to an external model provider (OpenRouter), and only
   pseudonymised content: question text, answers and anonymous ids (HMAC with `PSEUDONYM_PEPPER`), never names, user
   names, e-mail addresses or IP addresses. AI features can be switched off entirely (`Ai.Enabled = false`) or per
-  feature (Admin → features). E-mail notifications (off by default) go through the college's SMTP server and contain
+  feature (Admin → features). Essay assist (BE15, off by default) sends students' essays for suggested grades:
+  each essay goes with its attempt's pseudonym only, and e-mail addresses, links, IINs, phone numbers and the names
+  and user names of the test's students and teacher are replaced by placeholders before it is sent. The AI only
+  suggests a grade; a teacher confirms every one. Every AI request is audited without its content. E-mail notifications (off by default) go through the college's SMTP server and contain
   no scores or names of other people.
 - **Telemetry.** Traces, metrics and logs go only to the college's own collector (`deploy/observability/`). Logs
   contain no passwords, tokens, cookies or answers; IP addresses are stored only as HMAC hashes.

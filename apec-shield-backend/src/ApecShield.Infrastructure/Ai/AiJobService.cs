@@ -39,7 +39,8 @@ internal sealed class AiJobService(
 
         JsonElement? result = null;
         IReadOnlyList<Guid>? reportIds = null;
-        if (job.Type == AiJobType.QuestionImport)
+        if (job.Type is AiJobType.QuestionImport or AiJobType.QuestionGeneration or AiJobType.Translation
+            or AiJobType.CalculatedVariants)
         {
             if (job.Status == AiJobStatus.Completed && job.ResultJson is { } json)
             {
@@ -49,13 +50,20 @@ internal sealed class AiJobService(
         }
         else
         {
-            reportIds = await db.IntegrityReports.Where(r => r.SourceJobId == job.Id).Select(r => r.Id)
-                .ToListAsync(cancellationToken);
+            reportIds = await ReportIdsAsync(job, cancellationToken);
         }
 
         return new AiJobDto(job.Id, job.Type, job.Status, job.TestId, job.TargetId, job.IsAutomatic, job.CreatedAt,
             job.CompletedAt, job.ErrorCode, job.ModelUsed, result, reportIds);
     }
+
+    /// <summary>Integrity reports of analyses, the quality report of a review, the suggestions of essay assist.</summary>
+    private Task<List<Guid>> ReportIdsAsync(AiJob job, CancellationToken cancellationToken) => job.Type switch
+    {
+        AiJobType.QualityReview => db.QualityReports.Where(r => r.SourceJobId == job.Id).Select(r => r.Id).ToListAsync(cancellationToken),
+        AiJobType.EssayAssist => db.EssaySuggestions.Where(s => s.SourceJobId == job.Id).Select(s => s.Id).ToListAsync(cancellationToken),
+        _ => db.IntegrityReports.Where(r => r.SourceJobId == job.Id).Select(r => r.Id).ToListAsync(cancellationToken),
+    };
 
     public async Task<Result<AiJobAcceptedDto>> AnalyseAttemptAsync(Guid attemptId, CancellationToken cancellationToken)
     {
@@ -107,6 +115,7 @@ internal sealed class AiJobService(
 
     private async Task<AiJobAcceptedDto> QueueAsync(AiJob job, CancellationToken cancellationToken)
     {
+        db.AiJobs.Add(job); // assigns the id the audit record refers to
         audit.Add(AuditActions.AiAnalysisRequested, nameof(AiJob), job.Id.ToString(),
             new { Type = job.Type.ToString(), job.TestId, job.TargetId });
         return new AiJobAcceptedDto(await registry.AddAsync(job, cancellationToken));

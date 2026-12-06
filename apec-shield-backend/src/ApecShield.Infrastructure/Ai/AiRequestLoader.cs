@@ -27,32 +27,50 @@ internal sealed class AiRequestLoader(ApecShieldDbContext db, IPseudonymizer pse
         {
             AiJobType.QuestionImport => ImportAsync(job, cancellationToken),
             AiJobType.AttemptAnalysis => AttemptAsync(job, cancellationToken),
-            _ => CohortAsync(job, cancellationToken),
+            AiJobType.CohortAnalysis => CohortAsync(job, cancellationToken),
+            AiJobType.QuestionGeneration => GenerationAsync(job, cancellationToken),
+            _ => Task.FromResult(Prepared(job)),
         };
     }
 
-    private async Task<PreparedAiRequest?> ImportAsync(AiJob job, CancellationToken cancellationToken)
+    /// <summary>JSON jobs carry the body built in the teacher's request; it is sent as it is.</summary>
+    private static PreparedAiRequest? Prepared(AiJob job) =>
+        job is { RequestJson: { } body, PseudonymMapJson: { } map }
+            ? new PreparedAiRequest(map, (client, ct) => client.SubmitPreparedAsync(job.Type, job.Id, body, ct))
+            : null;
+
+    private async Task<PreparedAiRequest?> GenerationAsync(AiJob job, CancellationToken cancellationToken)
+    {
+        var parameters = JsonSerializer.Deserialize<GenerationParameters>(job.ParametersJson ?? "null", AiJson.Options);
+        if (parameters is null || await ReadInputAsync(job, cancellationToken) is not { } input)
+        {
+            return null;
+        }
+
+        var meta = new GenerationMeta(job.Id, parameters.Language, parameters.Count, parameters.Types, parameters.DifficultyMix,
+            parameters.TopicHint, parameters.FileName);
+        return new PreparedAiRequest(EmptyMap,
+            (client, ct) => client.SubmitGenerationAsync(meta, input.Bytes, input.ContentType, ct));
+    }
+
+    /// <summary>The uploaded file of an import or generation job, or <c>null</c> when retention already deleted it.</summary>
+    private async Task<(byte[] Bytes, string ContentType)?> ReadInputAsync(AiJob job, CancellationToken cancellationToken)
     {
         var file = job.InputFileId is { } fileId
             ? await db.StoredFiles.AsNoTracking()
                 .SingleOrDefaultAsync(f => f.Id == fileId && f.Purpose == FilePurpose.AiImport, cancellationToken)
             : null;
-        var testLanguage = await db.Tests.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly)
-            .Where(t => t.Id == job.TestId).Select(t => (Domain.Common.ContentLanguage?)t.Language)
-            .SingleOrDefaultAsync(cancellationToken);
-        var parameters = JsonSerializer.Deserialize<ImportParameters>(job.ParametersJson ?? "null", AiJson.Options);
-        if (file is null || testLanguage is null || parameters is null)
+        if (file is null)
         {
             return null;
         }
 
-        byte[] bytes;
         try
         {
             await using var stream = storage.OpenRead(file.StoredName);
             using var buffer = new MemoryStream((int)file.SizeBytes);
             await stream.CopyToAsync(buffer, cancellationToken);
-            bytes = buffer.ToArray();
+            return (buffer.ToArray(), file.DetectedContentType);
         }
         catch (FileNotFoundException)
         {
@@ -62,12 +80,24 @@ internal sealed class AiRequestLoader(ApecShieldDbContext db, IPseudonymizer pse
         {
             return null;
         }
+    }
+
+    private async Task<PreparedAiRequest?> ImportAsync(AiJob job, CancellationToken cancellationToken)
+    {
+        var testLanguage = await db.Tests.IgnoreQueryFilters(QueryFilters.SoftDeleteOnly)
+            .Where(t => t.Id == job.TestId).Select(t => (Domain.Common.ContentLanguage?)t.Language)
+            .SingleOrDefaultAsync(cancellationToken);
+        var parameters = JsonSerializer.Deserialize<ImportParameters>(job.ParametersJson ?? "null", AiJson.Options);
+        if (testLanguage is null || parameters is null || await ReadInputAsync(job, cancellationToken) is not { } input)
+        {
+            return null;
+        }
 
         var meta = new ImportMeta(job.Id, LanguageCodes.FromContentLanguage(job.Language),
             LanguageCodes.FromContentLanguage(testLanguage.Value), parameters.SuggestAnswers, parameters.DefaultPoints,
             parameters.FileName);
         return new PreparedAiRequest(EmptyMap,
-            (client, ct) => client.SubmitImportAsync(meta, bytes, file.DetectedContentType, ct));
+            (client, ct) => client.SubmitImportAsync(meta, input.Bytes, input.ContentType, ct));
     }
 
     private async Task<PreparedAiRequest?> AttemptAsync(AiJob job, CancellationToken cancellationToken)

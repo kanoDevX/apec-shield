@@ -40,7 +40,7 @@ internal sealed class QuestionMapper(ImageAccess images, IRichTextSanitizer sani
             request.ImageFileId,
             request.ImageAltText is null ? null : sanitizer.ToPlainText(request.ImageAltText),
             source,
-            source == QuestionSource.AiImport ? request.AiConfidence : null,
+            source.IsAi() ? request.AiConfidence : null,
             request.TimeLimitSeconds);
     }
 

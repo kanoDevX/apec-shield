@@ -103,6 +103,15 @@ policy (only Admin endpoints change them).
 New functions `fn_OwnRow(@UserId)` and `fn_OwnOrAdminRow(@UserId)`. `SystemSettings`, `FeatureFlags` and
 `LegalDocuments` contain no personal data and stay outside the policy (Admin-only API).
 
+## AI quality reports and essay suggestions (RowLevelSecurityV7, BE15)
+
+| Table | Read | Insert | Update | Delete |
+|---|---|---|---|---|
+| `QualityReports` | the test's teachers (owner, collaborators), Admin, System | System (AI result applier) | System | System |
+| `EssaySuggestions` | the test's teachers, Admin, System | System (AI result applier) | owner or Grader of the test (accept), System | System |
+
+Uses the existing `fn_TeacherOfTestV5`, `fn_TestGradeWrite` and `fn_SystemOnly`; no new functions.
+
 ## Answer keys are never sent to students
 RLS filters **rows**, not columns. Answer secrecy (`Questions.AnswerKeyJson`,
 `QuestionOptions.IsCorrect`) is enforced by the student API, which projects dedicated DTOs that do

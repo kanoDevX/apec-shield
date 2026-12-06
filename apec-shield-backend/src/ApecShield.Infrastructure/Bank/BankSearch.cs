@@ -89,7 +89,8 @@ internal sealed class BankSearch(ApecShieldDbContext db, IBankAccessPolicy acces
 
         if (request.CreatedByAi is { } ai)
         {
-            questions = ai ? questions.Where(q => q.Source == QuestionSource.AiImport) : questions.Where(q => q.Source != QuestionSource.AiImport);
+            var aiSources = QuestionSourceRules.Ai;
+            questions = ai ? questions.Where(q => aiSources.Contains(q.Source)) : questions.Where(q => !aiSources.Contains(q.Source));
         }
 
         return questions;

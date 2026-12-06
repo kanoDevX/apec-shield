@@ -15,6 +15,7 @@ namespace ApecShield.Infrastructure.Ai.Results;
 internal sealed partial class AiResultApplier(
     ApecShieldDbContext db,
     IAiTextSanitizer text,
+    AiAssistResults assist,
     AiJobEvents events,
     TimeProvider time,
     ILogger<AiResultApplier> logger)
@@ -39,7 +40,19 @@ internal sealed partial class AiResultApplier(
         }
         else
         {
-            reports = envelope.Result is { } result ? Complete(job, result, AiResultParser.ModelName(envelope.ModelUsed), now) : -1;
+            var model = AiResultParser.ModelName(envelope.ModelUsed);
+            if (envelope.Result is not { } result)
+            {
+                reports = -1;
+            }
+            else if (AiAssistResults.Handles(job.Type))
+            {
+                reports = await assist.CompleteAsync(job, result, model, now, cancellationToken);
+            }
+            else
+            {
+                reports = Complete(job, result, model, now);
+            }
             if (reports < 0)
             {
                 LogInvalid(logger, job.Id, job.Type);

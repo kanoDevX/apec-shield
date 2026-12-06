@@ -22,6 +22,10 @@ public static class DomainLimits
     public const int UserAgent = 512;
     public const int EndedReason = 64;
     public const int SmallJson = 4000;
+
+    /// <summary>Validated AI results stored with reports and suggestions.</summary>
+    public const int AiResultJson = 64_000;
+    public const int MaxAiQuotaUnits = 100;
     public const int FileName = 255;
     public const int ContentType = 100;
     public const int ErrorCode = 64;

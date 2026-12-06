@@ -26,6 +26,7 @@ internal sealed class AiJobConfiguration : IEntityTypeConfiguration<AiJob>
         builder.Property(j => j.ErrorCode).HasMaxLength(DomainLimits.ErrorCode).IsUnicode(false);
         builder.Property(j => j.ModelUsed).HasMaxLength(DomainLimits.ModelName);
         builder.Property(j => j.ParametersJson).HasMaxLength(DomainLimits.SmallJson);
+        builder.Property(j => j.QuotaUnits).HasDefaultValue(1).HasSentinel(0);
 
         builder.HasIndex(j => new { j.RequestedById, j.CreatedAt });
         builder.HasIndex(j => new { j.Status, j.NextDispatchAt });

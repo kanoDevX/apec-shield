@@ -137,7 +137,7 @@ internal sealed class QuestionService(
         var created = new List<Question>();
         for (var i = 0; i < request.Questions.Count; i++)
         {
-            var content = await mapper.ToContentAsync(request.Questions[i], owned.TeacherId, QuestionSource.AiImport, cancellationToken);
+            var content = await mapper.ToContentAsync(request.Questions[i], owned.TeacherId, request.Source, cancellationToken);
             if (!content.IsSuccess)
             {
                 problems.Add(new FieldError($"questions[{i}]", content.Error.Code));
@@ -160,7 +160,7 @@ internal sealed class QuestionService(
             return Error.Validation("QUESTIONS_INVALID", problems);
         }
 
-        audit.Add(AuditActions.QuestionsImported, "Test", testId.ToString(), new { count = created.Count });
+        audit.Add(AuditActions.QuestionsImported, "Test", testId.ToString(), new { count = created.Count, source = request.Source.ToString() });
         await db.SaveChangesAsync(cancellationToken);
         return new BulkQuestionsResultDto(created.ConvertAll(q => q.Id));
     }

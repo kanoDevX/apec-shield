@@ -44,6 +44,9 @@ internal static class AiEndpoints
             .RequireRateLimiting(RateLimiting.Ai)
             .AddEndpointFilter<AiQuotaFilter>().RequireModule(ModuleResource.Test, "id", ModulePermission.Monitor, ModulePermission.Monitor);
 
+        ai.MapAiAssistEndpoints();
+        teacher.MapAiAssistResultEndpoints();
+
         var reports = teacher.MapGroup("/integrity-reports").WithTags("AI");
 
         reports.MapGet("/", async (Guid? testId, IIntegrityReportService service, CancellationToken ct) =>

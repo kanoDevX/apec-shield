@@ -85,7 +85,7 @@ which host filtering (`AllowedHosts`) restricts to the configured names. The Dev
 | `exam-answer` | 60/min | attempt | `PUT /me/attempts/{id}/questions/{position}/answer` |
 | `exam-violation` | 30/min | attempt | `POST /me/attempts/{id}/violations` |
 | `upload` | 10/min | user | `POST /files/question-images`, `POST /admin/students/import` |
-| `ai` | 10/min + daily quota (100) | teacher | `POST /ai/import`, `/ai/analysis/attempts/{id}`, `/ai/analysis/tests/{id}` |
+| `ai` | 10/min + daily quota (100 units) | teacher | `POST /ai/import`, `/ai/analysis/attempts/{id}`, `/ai/analysis/tests/{id}`, `/ai/generate-questions`, `/ai/translate`, `/ai/quality-review`, `/ai/essay-assist`, `/ai/calculated-variants` |
 | `export` | 5/min | user | `GET /data-exports/{token}`, `GET /tests/{id}/export`, `GET /admin/students/import/slips/{token}`, `GET /modules/{id}/gradebook/export`, the three `POST …/documents/…` PDFs |
 | `document-verify` | 30/min | IP | `GET /documents/verify/{docId}` (anonymous QR check) |
 | `setup` | 3/hour | IP | `POST /setup/admin` |
@@ -112,6 +112,24 @@ running exam is never interrupted). Disabled features answer `403 FEATURE_DISABL
 the handler runs. The notification hub joins only the caller's own group (`user:{id}`), so there is nothing to
 subscribe to by id. Data exports are one-time links: the token (32 random bytes) is shown once, only its SHA-256 is
 stored, the file is deleted after the download or after 24 h, and the link works only for the person or an Admin.
+
+## AI data flow (BE15)
+
+Only the AI service talks to the model provider, and only with what each job needs:
+
+- **Generation**: the uploaded lecture file (inspected like an import: type sniffing, zip-bomb and macro checks, 10 MB)
+  and the parameters. **Translation** and **calculated variants**: question content only. **Quality review**: question
+  content and aggregated item statistics — never a student's own answer text.
+- **Essay assist** (off by default): each essay is referenced by its attempt's HMAC pseudonym (`a_…`) and scrubbed
+  before it leaves the server by `EssayPiiScrubber`: e-mail addresses → `[EMAIL]`, links → `[URL]`, 12-digit IINs →
+  `[IIN]`, phone numbers → `[PHONE]`, and the names and user names of the test's students and of the teacher
+  (also inflected forms) → `[NAME]`; at most 5000 characters per essay. An integration test seeds all of these and
+  checks the signed body the stub AI service received.
+- Request bodies are built in the teacher's own request scope (module permissions and row-level security apply) and
+  kept in `AiJobs.RequestJson` only until the job ends. Results are validated against the contracts; unknown refs,
+  out-of-range values or wrong shapes fail the job (`AI_RESULT_INVALID`); AI text is reduced to plain text and cut to
+  size. Suggestions never change data by themselves: a teacher inserts, saves or accepts them.
+- Each request is audited (`AI_REQUESTED`: type, target, size, units), never its content.
 
 ## Logging review (prompt 08 §5)
 

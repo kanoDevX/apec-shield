@@ -3,7 +3,7 @@ using ApecShield.Domain.Questions;
 
 namespace ApecShield.Infrastructure.Ai.Contracts;
 
-/// <summary>One detected question. <see cref="AnswerKey"/> follows the answer-key shapes of spec §5 for non-choice types.</summary>
+/// <summary>One detected (import), generated (F21, with <see cref="SourceQuote"/>) or translated (F22) question. <see cref="AnswerKey"/> follows the answer-key shapes of spec §5 for non-choice types.</summary>
 internal sealed record DraftQuestion(
     string ClientRef,
     QuestionType Type,
@@ -16,4 +16,6 @@ internal sealed record DraftQuestion(
     JsonElement? AnswerKey = null,
     string? Explanation = null,
     IReadOnlyList<string>? Warnings = null,
-    int? SourcePage = null);
+    int? SourcePage = null,
+    string? SourceQuote = null,
+    string? BloomLevel = null);

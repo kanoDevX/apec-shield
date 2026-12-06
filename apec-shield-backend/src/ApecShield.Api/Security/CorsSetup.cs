@@ -41,6 +41,7 @@ internal static class CorsSetup
             .WithOrigins(origins)
             .WithMethods(Methods)
             .WithHeaders(Headers)
+            .WithExposedHeaders(Endpoints.Ai.AiQuotaFilter.RemainingHeader)
             .AllowCredentials()));
     }
 

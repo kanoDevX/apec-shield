@@ -1,3 +1,4 @@
+using ApecShield.Domain.Ai;
 using ApecShield.Infrastructure.Ai.Contracts;
 
 namespace ApecShield.Infrastructure.Ai;
@@ -7,6 +8,12 @@ internal interface IAiServiceClient
 {
     Task<AiSubmitOutcome> SubmitImportAsync(ImportMeta meta, ReadOnlyMemory<byte> file, string contentType,
         CancellationToken cancellationToken);
+
+    Task<AiSubmitOutcome> SubmitGenerationAsync(GenerationMeta meta, ReadOnlyMemory<byte> file, string contentType,
+        CancellationToken cancellationToken);
+
+    /// <summary>Sends a JSON body built when the job was queued (translation, quality review, essay assist, calculated variants).</summary>
+    Task<AiSubmitOutcome> SubmitPreparedAsync(AiJobType type, Guid jobId, string requestJson, CancellationToken cancellationToken);
 
     Task<AiSubmitOutcome> SubmitAttemptAnalysisAsync(AttemptAnalysisRequest request, CancellationToken cancellationToken);
 

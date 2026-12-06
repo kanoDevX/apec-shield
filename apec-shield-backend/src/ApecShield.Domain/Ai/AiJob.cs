@@ -32,6 +32,15 @@ public sealed class AiJob : Entity
     /// <summary>Language of AI-written text (the requesting teacher's UI language).</summary>
     public ContentLanguage Language { get; private set; }
 
+    /// <summary>Units of the teacher's daily AI budget this job uses (BE15: 1 per 10 questions, 1 per 5 essays).</summary>
+    public int QuotaUnits { get; private set; } = 1;
+
+    /// <summary>
+    /// The request body of a JSON job, built in the teacher's own request (permissions and row-level security apply,
+    /// essays already scrubbed). Erased as soon as the job is final.
+    /// </summary>
+    public string? RequestJson { get; private set; }
+
     public AiJobStatus Status { get; private set; }
 
     public Guid? InputFileId { get; private set; }
@@ -68,6 +77,39 @@ public sealed class AiJob : Entity
         job.InputFileId = Guard.NotEmpty(inputFileId, "AI_JOB_INPUT_FILE_REQUIRED");
         job.ParametersJson = Guard.NotBlank(parametersJson, "AI_JOB_PARAMETERS_INVALID", DomainLimits.SmallJson);
         return job;
+    }
+
+    /// <summary>Question generation from an uploaded lecture file (F21), into a test or (no test) a bank category.</summary>
+    public static AiJob QueueGeneration(Guid requestedById, Guid? testId, Guid inputFileId, string parametersJson, int quotaUnits,
+        ContentLanguage language, DateTimeOffset now)
+    {
+        var job = New(AiJobType.QuestionGeneration, requestedById, testId, language, now);
+        job.InputFileId = Guard.NotEmpty(inputFileId, "AI_JOB_INPUT_FILE_REQUIRED");
+        job.ParametersJson = Guard.NotBlank(parametersJson, "AI_JOB_PARAMETERS_INVALID", DomainLimits.SmallJson);
+        job.QuotaUnits = Units(quotaUnits);
+        return job;
+    }
+
+    /// <summary>A JSON job (translation, quality review, essay assist, calculated variants); call <see cref="Prepare"/> next.</summary>
+    public static AiJob QueuePrepared(AiJobType type, Guid requestedById, Guid testId, Guid? targetId, int quotaUnits,
+        ContentLanguage language, DateTimeOffset now, string? parametersJson = null)
+    {
+        Guard.That(type is AiJobType.Translation or AiJobType.QualityReview or AiJobType.EssayAssist or AiJobType.CalculatedVariants,
+            "AI_JOB_TYPE_INVALID");
+        var job = New(type, requestedById, testId, language, now);
+        job.TargetId = targetId;
+        job.QuotaUnits = Units(quotaUnits);
+        job.ParametersJson = Guard.Optional(parametersJson, "AI_JOB_PARAMETERS_INVALID", DomainLimits.SmallJson);
+        return job;
+    }
+
+    /// <summary>Stores the request body and its pseudonym map (built with this job's id).</summary>
+    public void Prepare(string requestJson, string pseudonymMapJson)
+    {
+        Guard.That(Status == AiJobStatus.Queued && RequestJson is null, "AI_JOB_NOT_QUEUED", "The job is not waiting for dispatch.",
+            DomainErrorKind.Conflict);
+        RequestJson = Guard.NotBlank(requestJson, "AI_JOB_REQUEST_INVALID", int.MaxValue);
+        PseudonymMapJson = Guard.NotBlank(pseudonymMapJson, "AI_JOB_PSEUDONYM_MAP_INVALID", int.MaxValue);
     }
 
     public static AiJob QueueAttemptAnalysis(Guid requestedById, Guid testId, Guid attemptId, bool automatic,
@@ -128,6 +170,7 @@ public sealed class AiJob : Entity
         EnsureNotFinal();
         ResultJson = Guard.NotBlank(resultJson, "AI_JOB_RESULT_REQUIRED", int.MaxValue);
         ModelUsed = Guard.Optional(modelUsed, "AI_JOB_MODEL_INVALID", DomainLimits.ModelName);
+        RequestJson = null;
         Status = AiJobStatus.Completed;
         CompletedAt = now;
     }
@@ -136,6 +179,7 @@ public sealed class AiJob : Entity
     {
         EnsureNotFinal();
         ErrorCode = Guard.NotBlank(errorCode, "AI_JOB_ERROR_CODE_INVALID", DomainLimits.ErrorCode);
+        RequestJson = null;
         Status = AiJobStatus.Failed;
         CompletedAt = now;
         NextDispatchAt = null;
@@ -144,12 +188,15 @@ public sealed class AiJob : Entity
     /// <summary>The uploaded file was deleted by the retention job.</summary>
     public void ReleaseInputFile() => InputFileId = null;
 
-    private static AiJob New(AiJobType type, Guid requestedById, Guid testId, ContentLanguage language, DateTimeOffset now) =>
+    private static int Units(int units) =>
+        units is >= 1 and <= DomainLimits.MaxAiQuotaUnits ? units : throw new DomainException("AI_JOB_QUOTA_UNITS_INVALID", "Invalid quota units.");
+
+    private static AiJob New(AiJobType type, Guid requestedById, Guid? testId, ContentLanguage language, DateTimeOffset now) =>
         new()
         {
             Type = type,
             RequestedById = Guard.NotEmpty(requestedById, "AI_JOB_REQUESTER_REQUIRED"),
-            TestId = Guard.NotEmpty(testId, "TEST_ID_REQUIRED"),
+            TestId = testId is { } id ? Guard.NotEmpty(id, "TEST_ID_REQUIRED") : null,
             Language = language,
             Status = AiJobStatus.Queued,
             CreatedAt = now,

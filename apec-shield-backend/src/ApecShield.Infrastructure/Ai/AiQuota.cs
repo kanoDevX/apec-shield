@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.Infrastructure.Ai;
 
 /// <summary>
-/// Counts the teacher's own (non-automatic) AI jobs since local midnight in the college time zone. The check runs
+/// Sums the quota units of the teacher's own (non-automatic) AI jobs since local midnight in the college time zone. The check runs
 /// before the request is accepted, so concurrent requests at the limit may exceed it by one — a soft budget.
 /// </summary>
 internal sealed class AiQuota(
@@ -23,8 +23,8 @@ internal sealed class AiQuota(
     public async Task<AiQuotaStatus> GetAsync(Guid teacherId, CancellationToken cancellationToken)
     {
         var (start, reset) = DayWindow(time.GetUtcNow(), await settings.TimeZoneAsync(college.Value, cancellationToken));
-        var used = await db.AiJobs.CountAsync(
-            j => j.RequestedById == teacherId && !j.IsAutomatic && j.CreatedAt >= start, cancellationToken);
+        var used = await db.AiJobs.Where(j => j.RequestedById == teacherId && !j.IsAutomatic && j.CreatedAt >= start)
+            .SumAsync(j => j.QuotaUnits, cancellationToken);
         var limit = await settings.GetIntAsync(SettingKeys.AiDailyQuotaPerTeacher, cancellationToken) ?? options.Value.DailyQuotaPerTeacher;
         return new AiQuotaStatus(used, limit, reset);
     }

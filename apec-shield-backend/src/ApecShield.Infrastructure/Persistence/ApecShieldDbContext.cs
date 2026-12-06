@@ -69,6 +69,10 @@ public sealed class ApecShieldDbContext(DbContextOptions<ApecShieldDbContext> op
 
     public DbSet<IntegrityReport> IntegrityReports => Set<IntegrityReport>();
 
+    public DbSet<QualityReport> QualityReports => Set<QualityReport>();
+
+    public DbSet<EssaySuggestion> EssaySuggestions => Set<EssaySuggestion>();
+
     public DbSet<AiJob> AiJobs => Set<AiJob>();
 
     public DbSet<StoredFile> StoredFiles => Set<StoredFile>();

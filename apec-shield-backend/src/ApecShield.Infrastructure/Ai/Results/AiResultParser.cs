@@ -21,25 +21,33 @@ internal static partial class AiResultParser
     private const int MaxWarnings = 50;
     private const int MaxEvidenceProperties = 20;
     private const int MaxEvidenceString = 64;
-    private const int MaxAnswerKeyLength = 20_000;
+    internal const int MaxAnswerKeyLength = 20_000;
+    private const int MaxSourceQuote = 300;
 
     private static readonly HashSet<string> AnswerSources = new(["Marked", "AiSuggested", "Missing"], StringComparer.Ordinal);
     private static readonly HashSet<string> SummarySources = new(["llm", "template"], StringComparer.Ordinal);
 
     /// <summary>The draft re-serialized from the typed contract (unknown members dropped).</summary>
-    public static string? ParseImport(JsonElement result)
+    public static string? ParseImport(JsonElement result) =>
+        ParseDraft(result) is { } draft ? JsonSerializer.Serialize(draft, AiJson.Options) : null;
+
+    /// <summary>A validated draft of import, generation or translation (spec §12.4 shape).</summary>
+    public static ImportDraft? ParseDraft(JsonElement result)
     {
         var draft = Deserialize<ImportDraft>(result);
         if (draft is null || draft.Questions.Count > DomainLimits.MaxQuestionsPerTest
             || !Codes(draft.Warnings) || (draft.DetectedLanguage is { } language && !LanguageCodes.IsSupported(language))
             || draft.Stats is { } stats && (stats.Pages < 0 || stats.Characters < 0 || stats.QuestionsFound < 0 || stats.Chunks < 0)
-            || !draft.Questions.All(IsValid))
+            || !draft.Questions.All(IsValid) || draft.Questions.DistinctBy(q => q.ClientRef, StringComparer.Ordinal).Count() != draft.Questions.Count)
         {
             return null;
         }
 
-        return JsonSerializer.Serialize(draft, AiJson.Options);
+        return draft;
     }
+
+    /// <summary>Whether <paramref name="code"/> looks like an error or warning code (<c>UPPER_SNAKE</c>).</summary>
+    public static bool IsCode(string? code) => code is not null && CodePattern().IsMatch(code);
 
     public static ParsedFindings? ParseAttempt(JsonElement result, PseudonymMap map, IAiTextSanitizer text)
     {
@@ -133,6 +141,8 @@ internal static partial class AiResultParser
         && question.Confidence is >= 0 and <= 1
         && Codes(question.Warnings)
         && question.SourcePage is null or (>= 1 and <= 10_000)
+        && (question.SourceQuote?.Length ?? 0) <= MaxSourceQuote
+        && (question.BloomLevel is null || BloomPattern().IsMatch(question.BloomLevel))
         && (question.AnswerKey is not { } key || key.ValueKind is JsonValueKind.Object or JsonValueKind.Null
             && key.GetRawText().Length <= MaxAnswerKeyLength);
 
@@ -179,7 +189,7 @@ internal static partial class AiResultParser
         return true;
     }
 
-    private static T? Deserialize<T>(JsonElement element)
+    internal static T? Deserialize<T>(JsonElement element)
         where T : class
     {
         if (element.ValueKind != JsonValueKind.Object)
@@ -205,4 +215,7 @@ internal static partial class AiResultParser
 
     [GeneratedRegex("^[A-Za-z0-9_-]{1,32}$", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex ClientRefPattern();
+
+    [GeneratedRegex("^[A-Za-z]{1,20}$", RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex BloomPattern();
 }

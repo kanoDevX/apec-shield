@@ -155,7 +155,30 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             ["appeal"] = appealId,
             ["document"] = documentId,
             ["notification"] = await NotificationAsync(db, student.Id),
+            ["qualityReport"] = await QualityReportAsync(db, testId, jobId),
+            ["essaySuggestion"] = await EssaySuggestionAsync(db, testId, attemptId, test.Questions[0].Id, jobId),
         };
+    }
+
+    /// <summary>BE15 (F23): a stored quality report of the owned test (written as the AI result applier would).</summary>
+    private async Task<Guid> QualityReportAsync(ApecShield.Infrastructure.Persistence.ApecShieldDbContext db, Guid testId, Guid jobId)
+    {
+        var report = ApecShield.Domain.Ai.QualityReport.Create(testId, "[]", 0, "No issues.", ApecShield.Domain.Common.ContentLanguage.En,
+            null, jobId, fixture.Time.GetUtcNow());
+        db.QualityReports.Add(report);
+        await db.SaveChangesAsync(Ct);
+        return report.Id;
+    }
+
+    /// <summary>BE15 (F24): an essay suggestion nobody accepted yet.</summary>
+    private async Task<Guid> EssaySuggestionAsync(ApecShield.Infrastructure.Persistence.ApecShieldDbContext db, Guid testId, Guid attemptId,
+        Guid questionId, Guid jobId)
+    {
+        var suggestion = ApecShield.Domain.Ai.EssaySuggestion.Create(testId, attemptId, questionId, 0.5m, 1, "Partly right.", "[]", null,
+            jobId, fixture.Time.GetUtcNow());
+        db.EssaySuggestions.Add(suggestion);
+        await db.SaveChangesAsync(Ct);
+        return suggestion.Id;
     }
 
     /// <summary>BE14 (F16): an unread in-app notification of the student (written as the outbox dispatcher would).</summary>
@@ -276,6 +299,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         attempt.CheatingSuspected.ShouldBeFalse();
         (await db.Appeals.SingleAsync(a => a.Id == ids["appeal"], Ct)).Status.ShouldBe(ApecShield.Domain.Appeals.AppealStatus.Open);
         (await db.Notifications.SingleAsync(n => n.Id == ids["notification"], Ct)).ReadAt.ShouldBeNull("not marked read by another user");
+        (await db.EssaySuggestions.SingleAsync(s => s.Id == ids["essaySuggestion"], Ct)).AcceptedAt.ShouldBeNull("not accepted by another teacher");
         (await db.ModuleCollaborators.AnyAsync(c => c.ModuleId == ids["module"], Ct)).ShouldBeFalse();
         (await db.GradebookItems.AnyAsync(i => i.ModuleId == ids["module"], Ct)).ShouldBeFalse();
         (await db.GradeAdjustments.AnyAsync(a => a.ModuleId == ids["module"], Ct)).ShouldBeFalse();
@@ -365,6 +389,8 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             "appeals" => "appeal",
             "documents" => "document",
             "notifications" => "notification",
+            "quality-reports" => "qualityReport",
+            "essay-suggestions" => "essaySuggestion",
             _ => null,
         },
         _ => null,
@@ -431,6 +457,8 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             "items" => new { items = new[] { new { testId = ids["test"], weight = 100 } } },
             "accept-for-all" => new { questionId = ids["question"], reply = "Ambiguous wording" },
             "resolve" => new { decision = "Accept", reply = "Agreed" },
+            "translated-test" => new { title = "Copy", questions = new[] { question } },
+            "accept" => new { points = 1, comment = "Fine" },
             _ when url.Contains("/collaborators/", StringComparison.Ordinal) => new { role = "Viewer" },
             _ when url.Contains("/gradebook/", StringComparison.Ordinal) => new { adjustedPercent = 99, comment = "Oral exam" },
             _ when url.EndsWith(ids["override"].ToString(), StringComparison.Ordinal) =>
