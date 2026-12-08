@@ -32,7 +32,7 @@ jobs:
         with:
           global-json-file: apec-shield-backend/global.json
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
