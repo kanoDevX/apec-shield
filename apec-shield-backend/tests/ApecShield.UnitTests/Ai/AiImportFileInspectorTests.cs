@@ -82,7 +82,47 @@ public sealed class AiImportFileInspectorTests
         AiImportFileInspector.Inspect("%PDF-1.7"u8, name).Error!.Code.ShouldBe(AiImportFileInspector.TypeNotAllowed);
 
     [Fact]
-    public void InvalidUtf8_IsRejectedAsEncodingError() =>
-        AiImportFileInspector.Inspect(new byte[] { 0x41, 0xC3, 0x28 }, "bad.txt").Error!.Code
+    public void InvalidUtf8_ThatIsNotLegibleText_IsRejectedAsEncodingError() =>
+        AiImportFileInspector.Inspect(new byte[] { 0x41, 0xC3, 0x28, 0x01, 0x02 }, "bad.txt").Error!.Code
             .ShouldBe(AiImportFileInspector.EncodingInvalid);
+
+    [Theory]
+    [InlineData("q.txt", "text/plain")]
+    [InlineData("q.csv", "text/csv")]
+    public void Windows1251Text_IsAccepted(string name, string contentType)
+    {
+        // What Notepad on a Russian-locale Windows saves as "ANSI"; the AI service decodes it as CP1251.
+        var cp1251 = CodePagesEncodingProvider.Instance.GetEncoding(1251)!;
+        var content = cp1251.GetBytes("1. Что такое нефть?\r\nа) Білім беру\tб) Ёмкость «№ 5»\r\n");
+        Should.Throw<DecoderFallbackException>(() => new UTF8Encoding(false, true).GetString(content));
+
+        var result = AiImportFileInspector.Inspect(content, name);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ContentType.ShouldBe(contentType);
+    }
+
+    [Theory]
+    [MemberData(nameof(BinaryContent))]
+    public void BinaryContent_IsStillRejectedAsText(byte[] content) =>
+        AiImportFileInspector.Inspect(content, "questions.txt").Error!.Code
+            .ShouldBe(AiImportFileInspector.EncodingInvalid);
+
+    public static TheoryData<byte[]> BinaryContent()
+    {
+        var noise = new byte[4096];
+        new Random(1251).NextBytes(noise);
+        for (var i = 0; i < noise.Length; i++)
+        {
+            noise[i] = noise[i] == 0 ? (byte)0xFF : noise[i]; // no NUL bytes: the control-character check must catch it
+        }
+
+        return new TheoryData<byte[]>
+        {
+            noise,
+            new byte[] { 0x4D, 0x5A, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x00 }, // PE/MZ header
+            new byte[] { 0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03 }, // gzip header
+            new byte[] { 0xCF, 0xF0, 0xE8, 0x98, 0xE2, 0xE5, 0xF2 }, // 0x98 is unassigned in CP1251
+        };
+    }
 }

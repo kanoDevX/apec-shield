@@ -8,7 +8,8 @@ namespace ApecShield.Infrastructure.Ai.Import;
 
 /// <summary>
 /// Decides what an AI import upload really is (spec BE07 §1.2). The extension must be allowed <b>and</b> agree with the
-/// content: PDF magic, PNG/JPEG signatures, strict UTF-8/UTF-16 text without NUL characters, or an Office Open XML
+/// content: PDF magic, PNG/JPEG signatures, strict UTF-8/UTF-16 text without NUL characters (or, failing UTF-8,
+/// Windows-1251 text without control characters, as the AI service also decodes it), or an Office Open XML
 /// package whose <c>[Content_Types].xml</c> declares the expected main part. Packages are rejected before any parsing if
 /// they look like zip bombs (entry count, entry/total uncompressed size, compression ratio) or carry macros.
 /// </summary>
@@ -31,6 +32,11 @@ internal static class AiImportFileInspector
 
     private static readonly byte[] Pdf = "%PDF-"u8.ToArray();
     private static readonly byte[] Zip = [0x50, 0x4B, 0x03, 0x04];
+
+    // Part of the shared framework (no package); used directly, so the process-wide encoding registry is left alone.
+    private static readonly Lazy<Encoding> Cp1251 = new(() =>
+        CodePagesEncodingProvider.Instance.GetEncoding(1251, EncoderFallback.ExceptionFallback,
+            DecoderFallback.ExceptionFallback)!);
 
     public static IReadOnlyList<string> AllowedExtensions { get; } =
         [".pdf", ".docx", ".txt", ".xlsx", ".csv", ".png", ".jpg", ".jpeg"];
@@ -75,14 +81,11 @@ internal static class AiImportFileInspector
             _ => new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true),
         };
 
-        string text;
-        try
+        // Same order as the AI service's decode_text: UTF-16 with BOM, UTF-8, then legacy Windows-1251 (Cyrillic "ANSI").
+        var text = TryDecode(encoding, content) ?? (encoding is UTF8Encoding ? LegibleCp1251(content) : null);
+        if (text is null)
         {
-            text = encoding.GetString(content);
-        }
-        catch (DecoderFallbackException)
-        {
-            return Error.Validation(EncodingInvalid, detail: "Save the file as UTF-8 or UTF-16 text.");
+            return Error.Validation(EncodingInvalid, detail: "Save the file as UTF-8, UTF-16 or Windows-1251 text.");
         }
 
         if (text.Contains('\0', StringComparison.Ordinal))
@@ -92,6 +95,30 @@ internal static class AiImportFileInspector
 
         return new InspectedAiFile(string.Equals(extension, ".csv", StringComparison.Ordinal) ? "text/csv" : "text/plain",
             extension);
+    }
+
+    private static string? TryDecode(Encoding encoding, ReadOnlySpan<byte> content)
+    {
+        try
+        {
+            return encoding.GetString(content);
+        }
+        catch (DecoderFallbackException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The content as Windows-1251 text, or <c>null</c> unless every byte maps to a character and the only control
+    /// characters are tab, line feed, form feed and carriage return. Binary data almost always fails the second rule.
+    /// </summary>
+    private static string? LegibleCp1251(ReadOnlySpan<byte> content)
+    {
+        var text = TryDecode(Cp1251.Value, content);
+        return text is not null && !text.Any(c => char.IsControl(c) && c is not ('\t' or '\n' or '\f' or '\r'))
+            ? text
+            : null;
     }
 
     private static Result<InspectedAiFile> Package(byte[] content, string expectedMain, string extension, string contentType)
