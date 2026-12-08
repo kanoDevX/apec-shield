@@ -72,6 +72,21 @@ Secrets are held as `SecretStr` and never printed.
   input.
 - The file type is detected from its magic bytes and must match the extension.
 
+## Integrity analysis (AI prompt 04)
+
+Jobs `AttemptAnalysis` (spec §12.5) and `CohortAnalysis` (§12.6), in `app/integrity/`. The model, thresholds and
+calibration results are in [docs/INTEGRITY_MODEL.md](docs/INTEGRITY_MODEL.md).
+
+- The result is a hint for the teacher, never a verdict. Signals, score and pairs are deterministic and every signal
+  carries its numbers (ms, rates, counts).
+- Attempt: ten signals, score = sum of the weights (max 100), Low < 30 ≤ Medium < 60 ≤ High. With fewer than 5
+  attempts in the cohort only absolute thresholds apply and the score stays below High unless there are violations.
+- Cohort: shared rare wrong answers (Poisson test), answer synchronisation (Poisson test against the class) and
+  essay similarity (char n-grams + rapidfuzz, computed locally).
+- Summary: the LLM rewrites it from numbers only (no refs, answers or essay text). `INTEGRITY_LLM_SUMMARY=false`, a
+  quota or an outage gives the en/ru/kk template instead; `summarySource` says which.
+- Calibration: `uv run python scripts/calibrate.py [--honest 2000] [--cheaters 500] [--seed 7]`.
+
 ## Question import (AI prompt 03)
 
 Code: `app/importer/`. Supported files: DOCX, PDF, XLSX, CSV, TXT, PNG and JPEG. The result is the §12.4 draft; the

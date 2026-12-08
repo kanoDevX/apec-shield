@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     openrouter_timeout_seconds: float = Field(default=90, gt=0, le=600)
     openrouter_models_refresh_hours: float = Field(default=6, gt=0, le=168)
     openrouter_app_url: str | None = None  # optional HTTP-Referer attribution
+    integrity_llm_summary: bool = True  # False: integrity summaries always use the templates
 
     ai_inbound_key_id: str = Field(default="api-1", min_length=1, max_length=64)
     ai_inbound_secret: SecretStr

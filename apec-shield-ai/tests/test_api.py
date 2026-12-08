@@ -105,16 +105,36 @@ def test_callback_is_signed_retried_and_verifiable(app_overrides, recorder):
     assert "durationMs" in recorder.received[0]
 
 
-def test_job_without_handler_fails_with_internal_and_body_too_large_is_413(signed, recorder):
-    body = analysis_request()
-    assert signed.post_json("/v1/jobs/attempt-analysis", body).status_code == 202
-    finished = signed.wait_finished(body["jobId"])
-    assert finished["status"] == "Failed"
-    assert finished["error"]["code"] == "INTERNAL"
+def test_unexpected_handler_error_fails_with_internal_and_body_too_large_is_413(app_overrides, recorder):
+    async def broken(_job):
+        raise RuntimeError("secret detail that must not leak")
 
-    big = b"x" * (11 * 1024 * 1024)
-    response = signed.client.post("/v1/jobs/attempt-analysis", content=big, headers={"Content-Type": "application/json"})
-    assert response.status_code == 413
+    app_overrides.handlers = {JobType.ATTEMPT_ANALYSIS: broken}
+    with TestClient(create_app(make_settings(), app_overrides)) as client:
+        signed = SignedClient(client)
+        body = analysis_request()
+        assert signed.post_json("/v1/jobs/attempt-analysis", body).status_code == 202
+        finished = signed.wait_finished(body["jobId"])
+        assert finished["status"] == "Failed"
+        assert finished["error"] == {"code": "INTERNAL", "message": "The job failed."}
+
+        big = b"x" * (11 * 1024 * 1024)
+        response = client.post("/v1/jobs/attempt-analysis", content=big, headers={"Content-Type": "application/json"})
+        assert response.status_code == 413
+
+
+def test_attempt_analysis_end_to_end_uses_the_template_without_llm(app_overrides, recorder):
+    app_overrides.llm = FakeLlmClient([])  # an LLM call would fail: summaries must fall back
+    with TestClient(create_app(make_settings(integrity_llm_summary=False), app_overrides)) as client:
+        signed = SignedClient(client)
+        body = analysis_request()
+        assert signed.post_json("/v1/jobs/attempt-analysis", body).status_code == 202
+        finished = signed.wait_finished(body["jobId"])
+    assert finished["status"] == "Completed", finished
+    assert finished["result"]["summarySource"] == "template" and finished["result"]["summary"]
+    assert 0 <= finished["result"]["riskScore"] <= 100
+
+
 
 
 def test_health_is_public_and_minimal(signed):

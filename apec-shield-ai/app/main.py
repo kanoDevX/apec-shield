@@ -21,6 +21,7 @@ from app.api.auth import UnauthorizedError
 from app.api.limits import MULTIPART_OVERHEAD, BodySizeLimitMiddleware
 from app.config import Settings
 from app.importer.pipeline import QuestionImportHandler
+from app.integrity.handlers import AttemptAnalysisHandler, CohortAnalysisHandler
 from app.jobs.callback import CallbackClient
 from app.jobs.contracts import JobType
 from app.jobs.queue import JobHandler, JobQueue, JobRegistry
@@ -45,7 +46,12 @@ class Overrides:
 
 
 def default_handlers(settings: Settings, llm: LlmClient) -> dict[JobType, JobHandler]:
-    return {JobType.QUESTION_IMPORT: QuestionImportHandler(settings, llm)}
+    summaries = llm if settings.integrity_llm_summary else None
+    return {
+        JobType.QUESTION_IMPORT: QuestionImportHandler(settings, llm),
+        JobType.ATTEMPT_ANALYSIS: AttemptAnalysisHandler(summaries),
+        JobType.COHORT_ANALYSIS: CohortAnalysisHandler(summaries),
+    }
 
 
 def create_app(settings: Settings | None = None, overrides: Overrides | None = None) -> FastAPI:
