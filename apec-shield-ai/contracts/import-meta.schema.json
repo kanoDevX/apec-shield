@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "defaultPoints": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "default": "1",
+      "title": "Defaultpoints"
+    },
+    "fileName": {
+      "maxLength": 100000,
+      "title": "Filename",
+      "type": "string"
+    },
+    "jobId": {
+      "format": "uuid",
+      "title": "Jobid",
+      "type": "string"
+    },
+    "suggestAnswers": {
+      "default": false,
+      "title": "Suggestanswers",
+      "type": "boolean"
+    },
+    "targetTestLanguage": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Targettestlanguage",
+      "type": "string"
+    },
+    "teacherLanguage": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Teacherlanguage",
+      "type": "string"
+    }
+  },
+  "required": [
+    "jobId",
+    "teacherLanguage",
+    "targetTestLanguage",
+    "fileName"
+  ],
+  "title": "ImportMeta",
+  "type": "object"
+}

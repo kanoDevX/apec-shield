@@ -30,9 +30,7 @@ def _safe_file_name(value: str) -> str:
 
 
 class ContractModel(BaseModel):
-    model_config = ConfigDict(
-        alias_generator=to_camel, populate_by_name=True, extra="forbid", frozen=True, str_max_length=100_000
-    )
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid", frozen=True, str_max_length=100_000)
 
 
 class JobType(StrEnum):

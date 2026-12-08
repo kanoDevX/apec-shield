@@ -13,9 +13,7 @@ from dataclasses import dataclass, field
 
 _PAGE = re.compile(r"^\[PAGE (\d+)\]$")
 _DECOR = re.compile(r"^(?:\*\*|==)+|(?:\*\*|==)+$")
-_QUESTION_WORD = re.compile(
-    r"^(?:вопрос|сұрақ|question|задание|тапсырма)\s*№?\s*(\d{1,3})\s*[.):\-–]?\s*(.*)$", re.IGNORECASE
-)
+_QUESTION_WORD = re.compile(r"^(?:вопрос|сұрақ|question|задание|тапсырма)\s*№?\s*(\d{1,3})\s*[.):\-–]?\s*(.*)$", re.IGNORECASE)
 _QUESTION_NUMBER = re.compile(r"^№\s*(\d{1,3})\s*[.):\-–]?\s*(.*)$|^(\d{1,3})\s*([.)])\s+(.+)$")
 _OPTION_LETTER = re.compile(r"^([A-Ja-jА-Иа-иӘәІі])\s*[).]\s*(.+)$")
 _BULLET = re.compile(r"^(?:[-•–]|\*(?!\*))\s+(.+)$")
@@ -238,8 +236,6 @@ def _kind(question: QuestionHint) -> str | None:
         return "FillInTheBlanks"
     if len(question.options) == 2 and all(_TRUE_FALSE.fullmatch(o.text.strip(" .")) for o in question.options):
         return "TrueFalse"
-    if not question.options and (
-        _TF_PROMPT.search(text) or (question.answer and _TRUE_FALSE.fullmatch(question.answer.strip(" ."))) is not None
-    ):
+    if not question.options and (_TF_PROMPT.search(text) or (question.answer and _TRUE_FALSE.fullmatch(question.answer.strip(" ."))) is not None):
         return "TrueFalse"
     return None

@@ -67,4 +67,4 @@ def similarity_matrix(texts: list[str], common_share: float = 0.8) -> np.ndarray
     tokens = process.cdist(normalised, normalised, scorer=fuzz.token_set_ratio, dtype=np.float32) / 100
     result = COSINE_WEIGHT * cosine + (1 - COSINE_WEIGHT) * tokens
     np.fill_diagonal(result, 0)
-    return result
+    return np.asarray(result, dtype=np.float64)

@@ -34,7 +34,7 @@ class Submission:
 
 
 class JobRegistry:
-    def __init__(self, ttl_seconds: float, clock=time.monotonic) -> None:
+    def __init__(self, ttl_seconds: float, clock: Callable[[], float] = time.monotonic) -> None:
         self._jobs: dict[UUID, Job] = {}
         self._ttl = ttl_seconds
         self._clock = clock
@@ -63,8 +63,7 @@ class JobRegistry:
         expired = [
             job_id
             for job_id, job in self._jobs.items()
-            if (job.finished_at or job.created_at) + self._ttl <= now
-            and (job.is_finished or job.created_at + 2 * self._ttl <= now)
+            if (job.finished_at or job.created_at) + self._ttl <= now and (job.is_finished or job.created_at + 2 * self._ttl <= now)
         ]
         for job_id in expired:
             self._jobs[job_id].release_payload()
@@ -141,7 +140,7 @@ class JobQueue:
                 await self.process(job)
             except asyncio.CancelledError:
                 raise
-            except Exception as error:  # never let one job kill the worker
+            except Exception as error:  # noqa: BLE001 — never let one job kill the worker
                 log.error("job.worker_error", job_id=str(job.job_id), exception_type=type(error).__name__, worker=index)
             finally:
                 self._queue.task_done()
@@ -164,7 +163,7 @@ class JobQueue:
             job.error, job.status = JobError(ErrorCode.LLM_QUOTA_EXCEEDED), JobStatus.FAILED
         except LlmUnavailableError:
             job.error, job.status = JobError(ErrorCode.LLM_UNAVAILABLE), JobStatus.FAILED
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 — any bug becomes INTERNAL, never a crash
             log.error("job.unexpected_error", job_id=str(job.job_id), exception_type=type(error).__name__)
             job.error, job.status = JobError(ErrorCode.INTERNAL), JobStatus.FAILED
         finally:

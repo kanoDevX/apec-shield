@@ -42,9 +42,7 @@ def check_office_zip(path: str, main_part: str) -> None:
                 raise JobError(ErrorCode.FILE_UNSUPPORTED)
             total += entry.file_size
             ratio = entry.file_size / max(entry.compress_size, 1)
-            if entry.file_size > MAX_ZIP_ENTRY_BYTES or total > MAX_ZIP_TOTAL_BYTES or (
-                entry.file_size > 1024 * 1024 and ratio > MAX_ZIP_RATIO
-            ):
+            if entry.file_size > MAX_ZIP_ENTRY_BYTES or total > MAX_ZIP_TOTAL_BYTES or (entry.file_size > 1024 * 1024 and ratio > MAX_ZIP_RATIO):
                 raise JobError(ErrorCode.FILE_TOO_LARGE)
         if main_part not in names:
             raise JobError(ErrorCode.FILE_CORRUPT)
@@ -62,7 +60,7 @@ def _check_xml(data: bytes) -> None:
         fromstring(data, forbid_dtd=True, forbid_entities=True, forbid_external=True)
     except DefusedXmlException:
         raise JobError(ErrorCode.FILE_UNSUPPORTED) from None
-    except Exception:  # malformed XML: the type only, never the content
+    except Exception:  # noqa: BLE001 — malformed XML: the type only, never the content
         raise JobError(ErrorCode.FILE_CORRUPT) from None
 
 

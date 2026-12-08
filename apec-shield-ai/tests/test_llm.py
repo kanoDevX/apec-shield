@@ -36,7 +36,7 @@ class Answer(BaseModel):
 MESSAGES = [system_message("Extract things."), {"role": "user", "content": wrap_document("text")}]
 
 
-def model_entry(model_id: str, *, structured: bool = True, vision: bool = False, context: int = 131_072) -> dict:
+def model_entry(model_id: str, *, structured: bool = True, vision: bool = False, context: int = 131_072) -> dict[str, Any]:
     params = ["max_tokens", "temperature", *(["response_format", "structured_outputs"] if structured else [])]
     return {
         "id": model_id,
@@ -72,7 +72,7 @@ class FakeOpenRouter:
         return responses.pop(0) if len(responses) > 1 else responses[0]
 
 
-def make_client(script: dict[str, list[httpx.Response]], models: list[str], catalog_entries: list[dict] | None = None, **kwargs):
+def make_client(script: dict[str, list[httpx.Response]], models: list[str], catalog_entries: list[dict[str, Any]] | None = None, **kwargs):
     fake = FakeOpenRouter(script)
     settings = make_settings(openrouter_models=models)
     http = create_http_client(settings, httpx.MockTransport(fake.handler))
@@ -89,7 +89,7 @@ def make_client(script: dict[str, list[httpx.Response]], models: list[str], cata
 
 async def test_fallback_when_first_model_is_rate_limited_reports_second_model():
     limited = httpx.Response(429, headers={"Retry-After": "2"}, json={"error": {"code": 429, "message": "Rate limit exceeded"}})
-    client, fake, sleeps = make_client({"a/one:free": [limited], "b/two:free": [completion(GOOD)]}, ["a/one:free", "b/two:free"])
+    client, _fake, sleeps = make_client({"a/one:free": [limited], "b/two:free": [completion(GOOD)]}, ["a/one:free", "b/two:free"])
 
     result = await client.complete_json("test", MESSAGES, Answer, priority=Priority.INTERACTIVE)
 
@@ -131,7 +131,7 @@ async def test_schema_violations_on_every_model_fail_cleanly():
 
 
 async def test_bad_request_moves_to_next_model_without_retry():
-    client, fake, sleeps = make_client(
+    client, _fake, sleeps = make_client(
         {"a/one:free": [httpx.Response(400, json={"error": {"code": 400, "message": "bad"}})], "b/two:free": [completion(GOOD)]},
         ["a/one:free", "b/two:free"],
     )
@@ -287,9 +287,7 @@ async def test_fake_client_returns_canned_answers_and_errors():
     assert [c.task for c in fake.calls] == ["t", "t"]
 
 
-@pytest.mark.parametrize(
-    ("error", "code"), [(LlmQuotaExceededError("q"), "LLM_QUOTA_EXCEEDED"), (LlmUnavailableError("u"), "LLM_UNAVAILABLE")]
-)
+@pytest.mark.parametrize(("error", "code"), [(LlmQuotaExceededError("q"), "LLM_QUOTA_EXCEEDED"), (LlmUnavailableError("u"), "LLM_UNAVAILABLE")])
 def test_llm_errors_become_job_error_codes(app_overrides, error, code):
     async def handler(_job):
         raise error

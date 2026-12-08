@@ -66,8 +66,8 @@ class CallbackClient:
                     return True
         except RetryError as error:
             last = error.last_attempt.exception()
-            status = last.status if isinstance(last, _RetryableCallbackError) else None
-            log.warning("callback.gave_up", job_id=str(job.job_id), attempts=self._attempts, last_status=status)
+            last_status = last.status if isinstance(last, _RetryableCallbackError) else None
+            log.warning("callback.gave_up", job_id=str(job.job_id), attempts=self._attempts, last_status=last_status)
         except OutboundHostNotAllowedError:
             log.error("callback.host_not_allowed", job_id=str(job.job_id))
         return False

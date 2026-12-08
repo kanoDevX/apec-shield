@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
@@ -119,13 +119,9 @@ SUGGEST_RULES = {
 }
 
 
-def build_messages(chunk: str, hints_summary: str, suggest_answers: bool, target_language: str) -> list[dict]:
+def build_messages(chunk: str, hints_summary: str, suggest_answers: bool, target_language: str) -> list[dict[str, Any]]:
     system = SYSTEM_PROMPT.replace("{suggest_rule}", SUGGEST_RULES[suggest_answers])
-    user = (
-        f"Target test language: {target_language}.\n"
-        f"{hints_summary}\n"
-        "Extract every question in this part of the document:\n" + wrap_document(chunk)
-    )
+    user = f"Target test language: {target_language}.\n{hints_summary}\nExtract every question in this part of the document:\n" + wrap_document(chunk)
     return [system_message(system), user_message(user)]
 
 
@@ -301,9 +297,9 @@ def cross_check(candidate: Candidate, hint: QuestionHint | None, suggest_answers
                 candidate.warn("LOW_CONFIDENCE")
             candidate.true_false, candidate.answer_source = value, "Marked"
     elif candidate.type == QuestionType.NUMERIC and hint.answer and candidate.numeric is None:
-        value = parse_number(hint.answer.split()[0])
-        if value is not None:
-            candidate.numeric, candidate.answer_source = (value, 0.0, None), "Marked"
+        number = parse_number(hint.answer.split()[0])
+        if number is not None:
+            candidate.numeric, candidate.answer_source = (number, 0.0, None), "Marked"
 
 
 def ordering_from_hint(candidate: Candidate, hint: QuestionHint | None) -> None:

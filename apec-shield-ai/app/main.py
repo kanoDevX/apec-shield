@@ -55,16 +55,14 @@ def default_handlers(settings: Settings, llm: LlmClient) -> dict[JobType, JobHan
 
 
 def create_app(settings: Settings | None = None, overrides: Overrides | None = None) -> FastAPI:
-    settings = settings or Settings()  # type: ignore[call-arg]  # fails fast on missing or weak configuration
+    settings = settings or Settings()  # fails fast on missing or weak configuration
     overrides = overrides or Overrides()
     configure_logging(settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         http = create_http_client(settings, overrides.transport)
-        callbacks = CallbackClient(
-            settings, http, attempts=overrides.callback_attempts, initial_wait=overrides.callback_initial_wait
-        )
+        callbacks = CallbackClient(settings, http, attempts=overrides.callback_attempts, initial_wait=overrides.callback_initial_wait)
         llm = overrides.llm or OpenRouterClient(settings, http)
         refresher = (
             asyncio.create_task(_refresh_models(llm, settings.openrouter_models_refresh_hours), name="ai-models-refresh")

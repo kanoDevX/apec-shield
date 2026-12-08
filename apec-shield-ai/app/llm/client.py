@@ -158,7 +158,7 @@ class OpenRouterClient:
         self.limiter = limiter or RateLimiter(settings.openrouter_rpm)
         self.budget = budget or DailyBudget(settings.openrouter_daily_budget)
         self._sleep = sleep
-        self._rng = rng or random.Random()  # noqa: S311 - jitter, not security
+        self._rng = rng or random.Random()
         self._base = settings.openrouter_base_url.rstrip("/")
         self._recent: deque[bool] = deque(maxlen=5)  # outcome of the last calls, for /health
 
@@ -303,9 +303,7 @@ class OpenRouterClient:
 
     # ----- HTTP -----------------------------------------------------------------------------------------------------
 
-    async def _send_with_retries(
-        self, task: str, model: str, body: dict[str, Any], priority: Priority
-    ) -> tuple[_Completion, int]:
+    async def _send_with_retries(self, task: str, model: str, body: dict[str, Any], priority: Priority) -> tuple[_Completion, int]:
         attempts = 0
         retrying = AsyncRetrying(
             stop=stop_after_attempt(MAX_TRIES_PER_MODEL),
@@ -328,8 +326,8 @@ class OpenRouterClient:
     def _wait(self, state: RetryCallState) -> float:
         error = state.outcome.exception() if state.outcome else None
         if isinstance(error, _RetryableError) and error.retry_after is not None:
-            return error.retry_after
-        backoff = min(30.0, 1.0 * 2 ** (state.attempt_number - 1))
+            return float(error.retry_after)
+        backoff = min(30.0, 2.0 ** (state.attempt_number - 1))
         return backoff + self._rng.uniform(0, 1.0)
 
     async def _send_once(self, task: str, model: str, body: dict[str, Any], priority: Priority) -> _Completion:

@@ -1,4 +1,5 @@
-# AI service quality and security gates (AI prompts 01 §7 and 05): locked install → tests → pip-audit → Docker image.
+# AI service quality and security gates (AI prompts 01 §7 and 05): locked install → ruff → mypy --strict → tests with
+# coverage ≥ 85 % (no live LLM; includes the contract-schema drift check) → pip-audit → gitleaks → Docker image.
 name: ai-service
 
 on:
@@ -37,16 +38,39 @@ jobs:
       - name: Install (uv.lock must match pyproject.toml — no silent dependency drift)
         run: uv sync --locked
 
-      - name: Tests
-        run: uv run pytest
+      - name: Lint and format (ruff)
+        run: |
+          uv run ruff check --output-format=github .
+          uv run ruff format --check .
+
+      - name: Types (mypy --strict)
+        run: uv run mypy
+
+      - name: Tests with coverage (no live LLM calls; fails under 85 %)
+        run: uv run pytest --cov --cov-report=term
+
+      - name: Contract schemas are up to date (the backend checks its DTOs against contracts/)
+        run: uv run python scripts/export_schemas.py --check
 
       - name: Known vulnerabilities in the locked dependencies (pip-audit)
         run: |
           uv export --locked --no-dev --no-hashes --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
           uvx pip-audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/requirements.txt"
 
+  secrets-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks (whole history, repository config)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --config /repo/.gitleaks.toml --redact --no-banner
+
   docker-image:
-    needs: test
+    needs: [test, secrets-scan]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -62,3 +86,15 @@ jobs:
             echo "::error::secret-looking environment variable in the image"; exit 1
           fi
           test "$(docker image inspect apec-shield-ai:ci --format '{{.Config.User}}')" = "10001:10001"
+      - name: Starts read-only as non-root and answers /health
+        run: |
+          docker run -d --name ai --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true             -e AI_INBOUND_SECRET="$(openssl rand -hex 32)" -e API_CALLBACK_SECRET="$(openssl rand -hex 32)"             -e API_CALLBACK_URL=http://api.invalid/api/v1/internal/ai/callbacks -e OUTBOUND_ALLOWED_HOSTS=openrouter.ai,api.invalid             -e OPENROUTER_API_KEY="sk-or-v1-$(openssl rand -hex 32)" -e OPENROUTER_MODELS=ci/model:free             apec-shield-ai:ci
+          for i in $(seq 1 30); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' ai)"
+            [ "$status" = healthy ] && break
+            [ "$(docker inspect --format '{{.State.Running}}' ai)" = true ] || { docker logs ai; exit 1; }
+            sleep 2
+          done
+          docker logs ai
+          test "$(docker inspect --format '{{.State.Health.Status}}' ai)" = healthy
+          test "$(docker exec ai id -u)" = 10001

@@ -36,6 +36,7 @@ def detect_kind(data: bytes, file_name: str) -> FileKind:
     if expected is None:
         raise JobError(ErrorCode.FILE_UNSUPPORTED)
     head = data[:8]
+    actual: FileKind | None
     if head.startswith(b"%PDF-"):
         actual = FileKind.PDF
     elif head.startswith(b"PK\x03\x04"):

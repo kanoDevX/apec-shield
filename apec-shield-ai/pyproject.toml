@@ -27,9 +27,13 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.170.34",
+    "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
     "reportlab>=5.1.3",
+    "ruff>=0.17.6",
 ]
 
 [tool.uv]
@@ -46,3 +50,56 @@ filterwarnings = [
     "error::DeprecationWarning:app.*",
     "ignore:Using `httpx` with `starlette.testclient` is deprecated",
 ]
+
+[tool.ruff]
+line-length = 150
+target-version = "py312"
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "BLE", "C4", "SIM", "RUF", "LOG", "G"]
+ignore = [
+    "E501",   # the formatter wraps code; long prompt and template strings stay on one line
+    "S101",   # asserts narrow types after validation; the service never runs with -O
+    "S311",   # random is used for simulation and jitter, never for secrets
+    "RUF001", # Cyrillic and Kazakh text in prompts and templates is intended
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S603", "S607"]
+"scripts/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app", "scripts", "tests"]
+explicit_package_bases = true
+exclude = ["tests/fixtures/"]
+
+[[tool.mypy.overrides]]
+module = ["docx.*", "pdfplumber.*", "openpyxl.*", "defusedxml.*", "reportlab.*", "pypdfium2.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+concurrency = ["thread", "multiprocessing"]
+parallel = true
+patch = ["subprocess"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+# test functions need no annotations; their bodies are still type-checked
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+warn_return_any = false

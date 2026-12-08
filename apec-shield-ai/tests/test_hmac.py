@@ -19,9 +19,7 @@ VECTORS = json.loads((Path(__file__).parent / "hmac_vectors.json").read_text(enc
 @pytest.mark.parametrize("vector", VECTORS, ids=[v["name"] for v in VECTORS])
 def test_signature_matches_shared_vector(vector):
     body = base64.b64decode(vector["bodyBase64"])
-    signature = compute_signature(
-        vector["secret"], vector["timestamp"], vector["nonce"], vector["method"], vector["path"], body
-    )
+    signature = compute_signature(vector["secret"], vector["timestamp"], vector["nonce"], vector["method"], vector["path"], body)
     assert signature == vector["signature"]
 
 

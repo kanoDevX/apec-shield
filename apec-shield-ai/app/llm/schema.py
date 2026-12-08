@@ -49,13 +49,12 @@ def _strict(node: Any) -> Any:
             result[key] = _strict(value)
     if result.get("type") == "object" and "properties" in result:
         required = set(node.get("required", []))
-        result["properties"] = {
-            name: (prop if name in required else _nullable(prop)) for name, prop in result["properties"].items()
-        }
+        result["properties"] = {name: (prop if name in required else _nullable(prop)) for name, prop in result["properties"].items()}
         result["required"] = list(result["properties"])
         result["additionalProperties"] = False
     return result
 
 
 def strict_json_schema(model: type[BaseModel]) -> dict[str, Any]:
-    return _strict(model.model_json_schema())
+    schema: dict[str, Any] = _strict(model.model_json_schema())
+    return schema

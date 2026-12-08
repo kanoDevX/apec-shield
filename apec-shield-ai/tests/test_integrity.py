@@ -201,9 +201,7 @@ def test_small_cohort_uses_absolute_thresholds_and_is_capped_below_high():
 
 def test_signals_are_sorted_and_score_bounded():
     questions = [question(i, difficulty="Hard", totalTimeMs=3000) for i in range(1, 13)]
-    violations = [{"type": "MultipleSessions", "offsetMs": 1, "action": "Terminated"}] + [
-        {"type": "NetworkChanged", "offsetMs": 2, "action": "Logged"}
-    ]
+    violations = [{"type": "MultipleSessions", "offsetMs": 1, "action": "Terminated"}, {"type": "NetworkChanged", "offsetMs": 2, "action": "Logged"}]
     findings = analyse_attempt(attempt(questions, violations=violations))
     weights = [s.weight for s in findings.signals]
     assert weights == sorted(weights, reverse=True) and findings.score == 100
@@ -392,6 +390,8 @@ async def test_cohort_job_never_sends_essays_answers_or_refs_to_the_llm():
 
 
 async def test_cohort_template_in_kazakh_without_llm():
-    request = CohortAnalysisRequest.model_validate({**cohort_request(random_class(random.Random(6), size=5)).model_dump(by_alias=True, mode="json"), "language": "kk"})
+    request = CohortAnalysisRequest.model_validate(
+        {**cohort_request(random_class(random.Random(6), size=5)).model_dump(by_alias=True, mode="json"), "language": "kk"}
+    )
     outcome = await CohortAnalysisHandler(None)(_job(JobType.COHORT_ANALYSIS, request))
     assert outcome.result["summarySource"] == "template" and outcome.result["summary"] == "Әдеттен тыс ұқсас әрекет жұптары табылмады."

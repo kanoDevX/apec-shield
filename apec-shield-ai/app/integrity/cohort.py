@@ -160,9 +160,7 @@ def analyse_cohort(request: CohortAnalysisRequest, thresholds: Thresholds = DEFA
     sync = np.divide(m.synced, m.common, out=np.zeros((n, n)), where=m.common > 0)
     upper = np.triu(np.ones((n, n), dtype=bool), k=1)
     pairs: list[Pair] = []
-    candidates = upper & (
-        (m.shared_rare >= t.shared_wrong_min) | (m.synced >= t.sync_min) | (np.nan_to_num(essays) >= t.essay_flag * 0.9)
-    )
+    candidates = upper & ((m.shared_rare >= t.shared_wrong_min) | (m.synced >= t.sync_min) | (np.nan_to_num(essays) >= t.essay_flag * 0.9))
     for i, j in zip(*np.nonzero(candidates), strict=True):
         pair = _pair(m, i, j, sync[i, j], essays[i, j], int(essay_flags[i, j]), t)
         if pair is not None:
@@ -172,9 +170,7 @@ def analyse_cohort(request: CohortAnalysisRequest, thresholds: Thresholds = DEFA
     return pairs[:MAX_PAIRS]
 
 
-def _pair(
-    m: _Matrices, i: int, j: int, sync: float, essay: float, essay_flags: int, t: Thresholds
-) -> Pair | None:
+def _pair(m: _Matrices, i: int, j: int, sync: float, essay: float, essay_flags: int, t: Thresholds) -> Pair | None:
     shared, rare, common = int(m.shared_wrong[i, j]), int(m.shared_rare[i, j]), int(m.common[i, j])
     mean = float(m.expected[i, j])
     p_value = poisson_tail(rare, mean)

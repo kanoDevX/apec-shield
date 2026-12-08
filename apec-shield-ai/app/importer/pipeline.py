@@ -97,9 +97,7 @@ class QuestionImportHandler:
             path = workdir / f"upload.{kind.value}"
             path.write_bytes(data)
             del data
-            document: DocumentModel = await run_isolated(
-                extract_document, str(path), kind.value, timeout=self._settings.parse_timeout_seconds
-            )
+            document: DocumentModel = await run_isolated(extract_document, str(path), kind.value, timeout=self._settings.parse_timeout_seconds)
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
 
@@ -149,7 +147,7 @@ class QuestionImportHandler:
                 run.warn("TRUNCATED_INPUT")
                 break
             url = "data:image/png;base64," + base64.b64encode(image.png).decode()
-            messages = [
+            messages: list[dict[str, Any]] = [
                 system_message(OCR_PROMPT),
                 {"role": "user", "content": [{"type": "text", "text": "Page image:"}, {"type": "image_url", "image_url": {"url": url}}]},
             ]
@@ -195,9 +193,7 @@ class QuestionImportHandler:
         run.model = run.model or result.model_used
         return result.data
 
-    async def _recover_missing(
-        self, candidates: list[Candidate], markup: str, hints: Hints, meta: ImportMeta, run: _Run
-    ) -> list[Candidate]:
+    async def _recover_missing(self, candidates: list[Candidate], markup: str, hints: Hints, meta: ImportMeta, run: _Run) -> list[Candidate]:
         """Fewer questions than the numbering shows → re-run the missing ones once, then warn."""
         expected = hints.expected_count
         if not expected or len(candidates) >= expected * COUNT_TOLERANCE:
@@ -210,7 +206,7 @@ class QuestionImportHandler:
             parts = []
             for question in missing.questions:
                 end = next((i for i in range(question.line + 1, len(lines)) if i in starts), len(lines))
-                parts.append("\n".join(lines[question.line:end]))
+                parts.append("\n".join(lines[question.line : end]))
             key = "\n".join(lines[i] for i in hints.key_lines)
             chunk = Chunk("\n".join([*parts, key]).strip(), [q.number for q in missing.questions if q.number is not None])
             extraction = await self._call(chunk, missing, meta, run, partial=True)
@@ -233,7 +229,7 @@ class QuestionImportHandler:
         run: _Run,
         language: str | None,
     ) -> JobOutcome:
-        questions = []
+        questions: list[dict[str, Any]] = []
         for candidate in candidates:
             question = finalize(candidate, len(questions) + 1, meta.default_points, meta.suggest_answers)
             if question is not None:

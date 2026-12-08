@@ -7,21 +7,51 @@ processes them in the background and returns results through a signed callback (
 | Prompt | Contents | Status |
 |---|---|---|
 | AI 01 | Service, configuration, HMAC signatures, job queue, callbacks, logging | ✅ |
-| AI 02 | OpenRouter client (free models, limits, fallback) | — |
-| AI 03 | Question import from PDF/DOCX/XLSX/TXT/images | — (TXT intake only) |
-| AI 04 | Integrity analysis (attempt, cohort) | — |
+| AI 02 | OpenRouter client (free models, limits, fallback) | ✅ |
+| AI 03 | Question import from PDF/DOCX/XLSX/CSV/TXT/images | ✅ |
+| AI 04 | Integrity analysis (attempt, cohort) | ✅ |
+| AI 05 | Tests, quality gates, Docker, CI | ✅ |
 
 ## Running
 
 ```bash
 uv sync                      # .venv from uv.lock (Python 3.13)
-uv run pytest                # tests
+uv run pytest                # tests (no live LLM calls)
 # local run: variables as in .env.example (ENVIRONMENT=development enables /docs)
 uv run uvicorn --factory app.main:create_app --port 8000
 ```
 
 In production it runs through `deploy/docker-compose.yml`, profile `ai` (`docker compose --profile ai up -d`).
-The image runs as a non-root user (uid 10001) and uses only locked dependencies.
+
+- The image runs as a non-root user (uid 10001) with a read-only root filesystem. `/tmp` is a tmpfs.
+- It uses only locked dependencies and has a `HEALTHCHECK` on `/health`.
+- It runs one uvicorn worker, because the job queue lives in memory.
+- No ports are published: the service is reachable only from the API on the internal `ai` network, and its only
+  egress is to OpenRouter.
+- The base image is `python:3.13-slim`. The prompt names 3.12; 3.13 is what `.python-version` and the lock use, and
+  `requires-python` still allows 3.12.
+
+## Quality gates (AI prompt 05)
+
+Run all of these before a commit. CI (`.github/workflows/ai.yml`) runs the same gates, then pip-audit, gitleaks and
+an image build. The image is started read-only and must report `healthy` as uid 10001.
+
+```bash
+uv run ruff check . && uv run ruff format --check .
+uv run mypy                                        # --strict (tests: bodies checked, annotations optional)
+uv run pytest --cov                                # fails under 85 % line+branch coverage
+uv run python scripts/export_schemas.py --check    # contracts/ matches the Pydantic models
+```
+
+- **Contract.** `contracts/*.schema.json` is the API ↔ AI contract (spec §12), exported from the Pydantic models.
+  - Regenerate it with `uv run python scripts/export_schemas.py` after changing a contract model.
+  - The backend test `ContractSchemaTests` walks the .NET DTOs against these files: member names,
+    required/optional and enum values. Backend CI runs it whenever `contracts/` changes.
+- **HMAC.** `tests/hmac_vectors.json` holds signature vectors shared with the .NET tests.
+- **Robustness.** `tests/test_robustness.py` feeds the parsers mutated and random files (hypothesis). The only
+  allowed outcomes are a document or a documented error code.
+- **Live smoke test.** The manual workflow `ai-live-smoke` runs `pytest -m live` with the repository secret
+  `OPENROUTER_API_KEY`. It never runs on push or pull requests.
 
 ## Configuration
 
@@ -170,10 +200,51 @@ Code: `app/llm/`. Handlers use the `LlmClient` interface (`complete_json(task, m
 - **Prompt injection:** document text is DATA. The system message says so (`DATA_GUARD`), the text is wrapped in
   `<document>…</document>` and look-alike delimiters inside are neutralised. No tools, functions or plugins are sent;
   temperature is 0.1.
-- **Privacy:** free endpoints may log prompts. The API sends pseudonymised data only and never essays.
+- **Privacy:** free endpoints may log prompts; see *Privacy statement* for what is sent.
   `OPENROUTER_DATA_COLLECTION=deny` limits routing to providers that do not store data.
 - **Live smoke test:** `OPENROUTER_API_KEY=... uv run pytest -m live` sends one synthetic question. It is skipped by
-  default and in CI.
+  default and in CI; the manual workflow `ai-live-smoke` runs it.
+
+## OpenRouter key
+
+1. Create an account at openrouter.ai, then create an API key under *Keys*. Put it only in the server's
+   `deploy/.env` as `OPENROUTER_API_KEY`. It is never committed and never passed to the API or the browser.
+2. Without credits, free models allow **50 requests per day**. A **one-time top-up of $10** raises this to **1000
+   per day** for free models; the credits themselves are not spent on `:free` models. After the top-up, set
+   `OPENROUTER_DAILY_BUDGET=950` to stay below the provider's limit.
+3. Choose models: `uv run python scripts/list_free_models.py`, then copy the suggested `OPENROUTER_MODELS=` (and
+   `OPENROUTER_VISION_MODELS=` for scanned pages) into `deploy/.env`. The free list changes; recheck it every few
+   weeks.
+4. Optional: `OPENROUTER_DATA_COLLECTION=deny` routes only to providers that do not store prompts. Fewer free models
+   are then available.
+
+## Privacy statement
+
+**Sent to OpenRouter (and the model provider it routes to).** Free providers may log prompts.
+
+- **Question import:** the text of the document a teacher uploaded. For scanned pages, the page image.
+- **Integrity summaries:** numbers only — risk score, signal codes, weights, counts, durations and rates.
+
+**Never sent to OpenRouter:**
+
+- student or teacher names, logins, e-mail addresses, IP addresses or user agents;
+- database ids, attempt or question references;
+- answer content or answer tokens;
+- essays.
+
+Essays reach the AI service only for cohort similarity and are compared locally. The API pseudonymises everything
+before it reaches this service (spec §12.7). This service keeps no data after a job ends: results are held in memory
+for `JOB_TTL_MINUTES`, and files only in a private temporary directory during parsing.
+
+## Runbook
+
+| Situation | What you see | What to do |
+|---|---|---|
+| **Daily quota used up** | Imports fail with `LLM_QUOTA_EXCEEDED`; `/health` shows `degraded`. Integrity jobs still complete with template summaries (`summarySource: template`). | Wait until 00:00 UTC (05:00 Almaty), when the quota resets. For more than 50 requests a day, top up $10 once and raise `OPENROUTER_DAILY_BUDGET` to 950. |
+| **A model was removed from the free list** | Logs show `MODEL_UNAVAILABLE` for that model; the next model in `OPENROUTER_MODELS` is used. If none is left, `/health` shows `degraded`. | Run `scripts/list_free_models.py`, update `OPENROUTER_MODELS` in `deploy/.env`, then `docker compose --profile ai up -d ai-service`. |
+| **OpenRouter outage or a revoked key** | Imports fail with `LLM_UNAVAILABLE`. The tabular fast path (XLSX/CSV with columns) still works without the LLM. Integrity analysis continues with template summaries. | Check status.openrouter.ai. For 401/403, create a new key and restart the service. Teachers can retry the import later; nothing is lost. |
+| **Integrity summaries must not use the LLM** | — | Set `INTEGRITY_LLM_SUMMARY=false`. Numbers and signals are unchanged; only the wording comes from the en/ru/kk templates. |
+| **The service does not start** | The container exits at once; the log names the setting. | Usually a missing or short secret, equal inbound and callback secrets, or a host missing from `OUTBOUND_ALLOWED_HOSTS` (see *Configuration*). |
 
 ## Security
 
@@ -184,6 +255,8 @@ Code: `app/llm/`. Handlers use the `LlmClient` interface (`complete_json(task, m
   - Keys like `authorization|api_key|secret|signature|password|text|content|prompt|answer|essay` are redacted at any
     nesting depth.
   - For exceptions, only the type is logged.
+  - Document parsers (pypdf, pdfminer, openpyxl, …) quote file bytes in their own warnings. Their loggers are
+    silenced, and the isolated parsing process disables stdlib logging entirely.
   - The access log is turned off.
 - **Dependencies:** `uv.lock` is used with `--locked` in CI, plus `pip-audit`, Dependabot (ecosystem `uv`) and a
   CycloneDX SBOM with the licence gate (`compliance.yml`).

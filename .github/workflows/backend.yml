@@ -6,9 +6,9 @@ name: backend
 on:
   push:
     branches: [main]
-    paths: ["apec-shield-backend/**", "deploy/**", ".github/workflows/backend.yml"]
+    paths: ["apec-shield-backend/**", "deploy/**", "apec-shield-ai/contracts/**", "apec-shield-ai/tests/hmac_vectors.json", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["apec-shield-backend/**", "deploy/**", ".github/workflows/backend.yml"]
+    paths: ["apec-shield-backend/**", "deploy/**", "apec-shield-ai/contracts/**", "apec-shield-ai/tests/hmac_vectors.json", ".github/workflows/backend.yml"]
 
 permissions:
   contents: read

@@ -10,7 +10,7 @@ from app.jobs.contracts import JobType
 from app.jobs.model import JobOutcome
 from app.llm.fake import FakeLlmClient
 from app.logging import configure_logging
-from app.main import Overrides, create_app
+from app.main import create_app
 from app.security.hmac import sign_headers
 from tests.conftest import INBOUND_SECRET, SignedClient, analysis_request, make_settings
 
@@ -90,9 +90,7 @@ def test_callback_is_signed_retried_and_verifiable(app_overrides, recorder):
     with TestClient(create_app(make_settings(), app_overrides)) as client:
         signed = SignedClient(client)
         job_id = str(uuid.uuid4())
-        response = signed.post_json(
-            "/v1/jobs/cohort-analysis", {"jobId": job_id, "testRef": "t_1", "language": "kk", "attempts": [], "essays": []}
-        )
+        response = signed.post_json("/v1/jobs/cohort-analysis", {"jobId": job_id, "testRef": "t_1", "language": "kk", "attempts": [], "essays": []})
         assert response.status_code == 202
         deadline = time.monotonic() + 10
         while not recorder.received and time.monotonic() < deadline:
@@ -135,8 +133,6 @@ def test_attempt_analysis_end_to_end_uses_the_template_without_llm(app_overrides
     assert 0 <= finished["result"]["riskScore"] <= 100
 
 
-
-
 def test_health_is_public_and_minimal(signed):
     response = signed.client.get("/health")
     assert response.status_code == 200
@@ -151,9 +147,7 @@ def test_docs_are_disabled_outside_development(signed):
 def test_import_job_logs_contain_no_document_text(app_overrides, recorder):
     stream = io.StringIO()
     secret_text = "СЕКРЕТНЫЙ-ВОПРОС-42 What is the bubble point pressure?"
-    app_overrides.llm = FakeLlmClient([
-        {"questions": [{"type": "Essay", "text": secret_text, "answerSource": "Missing", "confidence": 0.9}]}
-    ])
+    app_overrides.llm = FakeLlmClient([{"questions": [{"type": "Essay", "text": secret_text, "answerSource": "Missing", "confidence": 0.9}]}])
     app = create_app(make_settings(log_level="DEBUG"), app_overrides)
     configure_logging("DEBUG", stream)  # capture exactly what the service prints
     with TestClient(app) as client:

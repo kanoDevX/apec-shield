@@ -86,14 +86,10 @@ class SignedClient:
         return self.client.post(path, content=body, headers={**signed, "Content-Type": "application/json", **(headers or {})})
 
     def post_multipart(self, path: str, meta: dict[str, Any], file_name: str, data: bytes) -> httpx.Response:
-        request = self.client.build_request(
-            "POST", path, files={"meta": (None, json.dumps(meta), "application/json"), "file": (file_name, data)}
-        )
+        request = self.client.build_request("POST", path, files={"meta": (None, json.dumps(meta), "application/json"), "file": (file_name, data)})
         body = request.read()
         signed = sign_headers(self.key_id, self.secret, "POST", path, body)
-        return self.client.post(
-            path, content=body, headers={**signed, "Content-Type": request.headers["Content-Type"]}
-        )
+        return self.client.post(path, content=body, headers={**signed, "Content-Type": request.headers["Content-Type"]})
 
     def get(self, path: str) -> httpx.Response:
         return self.client.get(path, headers=sign_headers(self.key_id, self.secret, "GET", path, b""))
@@ -115,9 +111,7 @@ def recorder() -> CallbackRecorder:
 
 @pytest.fixture
 def app_overrides(recorder: CallbackRecorder) -> Overrides:
-    return Overrides(
-        transport=httpx.MockTransport(recorder.handler), callback_initial_wait=0.01, llm=FakeLlmClient()
-    )
+    return Overrides(transport=httpx.MockTransport(recorder.handler), callback_initial_wait=0.01, llm=FakeLlmClient())
 
 
 @pytest.fixture

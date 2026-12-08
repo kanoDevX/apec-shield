@@ -7,3 +7,5 @@
 *.docx binary
 *.xlsx binary
 apec-shield-ai/tests/fixtures/** -text
+apec-shield-ai/contracts/*.json text eol=lf
+apec-shield-ai/tests/hmac_vectors.json text eol=lf

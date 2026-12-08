@@ -13,6 +13,7 @@ import hmac
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -61,7 +62,7 @@ class NonceCache(Protocol):
 class InMemoryNonceCache:
     """Nonces seen in the last `ttl_seconds`, bounded so a flood cannot exhaust memory."""
 
-    def __init__(self, ttl_seconds: int = NONCE_TTL_SECONDS, max_entries: int = 100_000, clock=time.monotonic) -> None:
+    def __init__(self, ttl_seconds: int = NONCE_TTL_SECONDS, max_entries: int = 100_000, clock: Callable[[], float] = time.monotonic) -> None:
         self._ttl = ttl_seconds
         self._max = max_entries
         self._clock = clock
@@ -104,7 +105,7 @@ class SignedRequest:
 class HmacVerifier:
     """Verifies inbound requests: key id, ±300 s clock window, signature, then the nonce (recorded only when valid)."""
 
-    def __init__(self, key_id: str, secret: str, nonces: NonceCache, clock=time.time) -> None:
+    def __init__(self, key_id: str, secret: str, nonces: NonceCache, clock: Callable[[], float] = time.time) -> None:
         self._key_id = key_id
         self._secret = secret
         self._nonces = nonces

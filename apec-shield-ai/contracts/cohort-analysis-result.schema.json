@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "PairResult": {
+      "additionalProperties": false,
+      "properties": {
+        "answerSyncScore": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Answersyncscore",
+          "type": "number"
+        },
+        "attemptRefA": {
+          "title": "Attemptrefa",
+          "type": "string"
+        },
+        "attemptRefB": {
+          "title": "Attemptrefb",
+          "type": "string"
+        },
+        "essaySimilarity": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Essaysimilarity"
+        },
+        "evidence": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxProperties": 20,
+          "title": "Evidence",
+          "type": "object"
+        },
+        "level": {
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "sharedWrongAnswers": {
+          "minimum": 0,
+          "title": "Sharedwronganswers",
+          "type": "integer"
+        },
+        "sharedWrongRate": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Sharedwrongrate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "attemptRefA",
+        "attemptRefB",
+        "level",
+        "sharedWrongAnswers",
+        "sharedWrongRate",
+        "answerSyncScore",
+        "evidence"
+      ],
+      "title": "PairResult",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "pairs": {
+      "items": {
+        "$ref": "#/$defs/PairResult"
+      },
+      "maxItems": 5000,
+      "title": "Pairs",
+      "type": "array"
+    },
+    "summary": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "summarySource": {
+      "enum": [
+        "llm",
+        "template"
+      ],
+      "title": "Summarysource",
+      "type": "string"
+    }
+  },
+  "required": [
+    "pairs",
+    "summary",
+    "summarySource"
+  ],
+  "title": "CohortResult",
+  "type": "object"
+}

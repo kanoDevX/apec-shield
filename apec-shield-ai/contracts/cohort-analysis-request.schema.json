@@ -1,0 +1,158 @@
+{
+  "$defs": {
+    "CohortAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "answerToken": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Answertoken",
+          "type": "string"
+        },
+        "answeredAtEpochMs": {
+          "minimum": 0,
+          "title": "Answeredatepochms",
+          "type": "integer"
+        },
+        "isCorrect": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Iscorrect"
+        },
+        "questionRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Questionref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "questionRef",
+        "answerToken",
+        "answeredAtEpochMs"
+      ],
+      "title": "CohortAnswer",
+      "type": "object"
+    },
+    "CohortAttempt": {
+      "additionalProperties": false,
+      "properties": {
+        "answers": {
+          "items": {
+            "$ref": "#/$defs/CohortAnswer"
+          },
+          "maxItems": 1000,
+          "title": "Answers",
+          "type": "array"
+        },
+        "attemptRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Attemptref",
+          "type": "string"
+        },
+        "startedAtEpochMs": {
+          "minimum": 0,
+          "title": "Startedatepochms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attemptRef",
+        "startedAtEpochMs",
+        "answers"
+      ],
+      "title": "CohortAttempt",
+      "type": "object"
+    },
+    "CohortEssay": {
+      "additionalProperties": false,
+      "properties": {
+        "attemptRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Attemptref",
+          "type": "string"
+        },
+        "questionRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Questionref",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 50000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attemptRef",
+        "questionRef",
+        "text"
+      ],
+      "title": "CohortEssay",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "attempts": {
+      "items": {
+        "$ref": "#/$defs/CohortAttempt"
+      },
+      "maxItems": 2000,
+      "title": "Attempts",
+      "type": "array"
+    },
+    "essays": {
+      "items": {
+        "$ref": "#/$defs/CohortEssay"
+      },
+      "maxItems": 20000,
+      "title": "Essays",
+      "type": "array"
+    },
+    "jobId": {
+      "format": "uuid",
+      "title": "Jobid",
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "testRef": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_\\-]+$",
+      "title": "Testref",
+      "type": "string"
+    }
+  },
+  "required": [
+    "jobId",
+    "testRef",
+    "language",
+    "attempts"
+  ],
+  "title": "CohortAnalysisRequest",
+  "type": "object"
+}

@@ -29,15 +29,10 @@ def user_message(content: str) -> dict[str, str]:
 
 def schema_instruction(schema: dict[str, Any]) -> str:
     """For models without structured outputs: the JSON Schema the answer must match."""
-    return (
-        "Return ONLY one JSON object, without markdown fences or commentary, that matches this JSON Schema:\n"
-        + json.dumps(schema, ensure_ascii=False, separators=(",", ":"))
+    return "Return ONLY one JSON object, without markdown fences or commentary, that matches this JSON Schema:\n" + json.dumps(
+        schema, ensure_ascii=False, separators=(",", ":")
     )
 
 
 def repair_instruction(errors: list[str]) -> str:
-    return (
-        "Your previous answer did not match the schema. Problems: "
-        + "; ".join(errors[:10])
-        + ". Return only JSON matching the schema."
-    )
+    return "Your previous answer did not match the schema. Problems: " + "; ".join(errors[:10]) + ". Return only JSON matching the schema."

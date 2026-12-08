@@ -1,0 +1,40 @@
+# Manual smoke test of the AI service against the real OpenRouter API (AI prompt 05 §3). Never runs on push or PR:
+# it spends free-tier quota. The key comes from the repository secret OPENROUTER_API_KEY and is never printed.
+name: ai-live-smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apec-shield-ai
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: openrouter   # optional protection rule: require a reviewer before the key is exposed to the job
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.x"
+          enable-cache: true
+          cache-dependency-glob: apec-shield-ai/uv.lock
+
+      - run: uv sync --locked
+
+      - name: Live tests (pytest -m live)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODELS: ${{ vars.OPENROUTER_MODELS || 'meta-llama/llama-3.3-70b-instruct:free' }}
+        run: |
+          if [ -z "$OPENROUTER_API_KEY" ]; then echo "::error::set the OPENROUTER_API_KEY repository secret"; exit 1; fi
+          export AI_INBOUND_SECRET="$(openssl rand -hex 32)" API_CALLBACK_SECRET="$(openssl rand -hex 32)"
+          uv run pytest -m live -p no:cacheprovider

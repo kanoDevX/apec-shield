@@ -213,7 +213,7 @@ def truth_value(text: str) -> bool | None:
 
 
 def _short_answer(c: Candidate) -> dict[str, Any] | None:
-    accepted = []
+    accepted: list[str] = []
     for answer in c.accepted:
         value = clean(answer, MAX_SHORT_ANSWER)
         if value and value.lower() not in (a.lower() for a in accepted):
@@ -241,7 +241,9 @@ def _blanks(c: Candidate) -> dict[str, Any] | None:
         counter = iter(range(1, 100))
         c.text = _BLANK_GAP.sub(lambda _m: f"[[b{next(counter)}]]", c.text)
     in_text = _BLANK_TOKEN.findall(c.text)
-    blanks = [(blank_id, [clean(a, MAX_SHORT_ANSWER) for a in accepted if clean(a, MAX_SHORT_ANSWER)][:MAX_ACCEPTED]) for blank_id, accepted in c.blanks]
+    blanks = [
+        (blank_id, [clean(a, MAX_SHORT_ANSWER) for a in accepted if clean(a, MAX_SHORT_ANSWER)][:MAX_ACCEPTED]) for blank_id, accepted in c.blanks
+    ]
     if len(blanks) == len(in_text) and [b for b, _ in blanks] != in_text:
         blanks = [(token, accepted) for token, (_, accepted) in zip(in_text, blanks, strict=True)]  # renumber in order
     ids = [blank_id for blank_id, _ in blanks]
@@ -271,7 +273,7 @@ def _matching(c: Candidate) -> dict[str, Any] | None:
         c.warn("OPTIONS_INCOMPLETE")
         c.answer_source = "Missing"
         return None
-    return {"type": "matching", "pairs": [{"id": f"p{i}", "left": l, "right": r} for i, (l, r) in enumerate(pairs, 1)]}
+    return {"type": "matching", "pairs": [{"id": f"p{i}", "left": left, "right": right} for i, (left, right) in enumerate(pairs, 1)]}
 
 
 def detect_language(text: str) -> str:

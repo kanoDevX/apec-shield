@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "SignalResult": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "evidence": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxProperties": 20,
+          "title": "Evidence",
+          "type": "object"
+        },
+        "questionRefs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Questionrefs"
+        },
+        "severity": {
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "weight": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Weight",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "weight",
+        "evidence"
+      ],
+      "title": "SignalResult",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "riskLevel": {
+      "enum": [
+        "Low",
+        "Medium",
+        "High"
+      ],
+      "title": "Risklevel",
+      "type": "string"
+    },
+    "riskScore": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Riskscore",
+      "type": "integer"
+    },
+    "signals": {
+      "items": {
+        "$ref": "#/$defs/SignalResult"
+      },
+      "maxItems": 50,
+      "title": "Signals",
+      "type": "array"
+    },
+    "summary": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "summarySource": {
+      "enum": [
+        "llm",
+        "template"
+      ],
+      "title": "Summarysource",
+      "type": "string"
+    }
+  },
+  "required": [
+    "riskScore",
+    "riskLevel",
+    "signals",
+    "summary",
+    "summarySource"
+  ],
+  "title": "AttemptResult",
+  "type": "object"
+}

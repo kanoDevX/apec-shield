@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import re
 import sys
+from collections.abc import MutableMapping
 from typing import Any, TextIO
 
 import orjson
@@ -29,14 +30,14 @@ def _redact(value: Any, depth: int = 0) -> Any:
     return value
 
 
-def redact_processor(_logger: Any, _method: str, event_dict: dict[str, Any]) -> dict[str, Any]:
+def redact_processor(_logger: Any, _method: str, event_dict: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
     return {
         key: (REDACTED if key not in ("event", "level", "timestamp") and SENSITIVE_KEY.search(key) else _redact(value))
         for key, value in event_dict.items()
     }
 
 
-def _drop_exception_text(_logger: Any, _method: str, event_dict: dict[str, Any]) -> dict[str, Any]:
+def _drop_exception_text(_logger: Any, _method: str, event_dict: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
     """Exception messages can quote input (a parser echoing a line): keep only the exception type."""
     exc = event_dict.pop("exc_info", None)
     if exc:
@@ -48,6 +49,9 @@ def _drop_exception_text(_logger: Any, _method: str, event_dict: dict[str, Any])
 
 def _dumps(value: Any, **_: Any) -> str:
     return orjson.dumps(value, default=str).decode()
+
+
+PARSER_LOGGERS = ("pypdf", "pdfminer", "pdfplumber", "openpyxl", "docx", "PIL")
 
 
 def configure_logging(level: str = "INFO", stream: TextIO | None = None) -> None:
@@ -67,7 +71,11 @@ def configure_logging(level: str = "INFO", stream: TextIO | None = None) -> None
     # Third-party loggers (uvicorn, httpx) must not print URLs with bodies or headers; keep them at warnings.
     for name in ("httpx", "httpcore", "uvicorn.access"):
         logging.getLogger(name).setLevel(logging.WARNING)
+    # Document parsers quote file content in their warnings: silenced (they also run only in the isolated child).
+    for name in PARSER_LOGGERS:
+        logging.getLogger(name).setLevel(logging.CRITICAL + 1)
 
 
 def get_logger(name: str) -> structlog.typing.FilteringBoundLogger:
-    return structlog.get_logger(name)
+    logger: structlog.typing.FilteringBoundLogger = structlog.get_logger(name)
+    return logger

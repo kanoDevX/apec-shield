@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import itertools
 import json
 import re
 import uuid
@@ -173,7 +174,7 @@ async def test_mixed_document_covers_every_type_and_flags_the_image():
     assert keys["Matching"]["pairs"][0] == {"id": "p1", "left": "Пористость", "right": "φ"}
     assert keys["Essay"] == {"type": "essay", "maxWords": 300}
     assert "[[b1]]" in result["questions"][5]["text"]
-    assert [o["text"] for o in result["questions"][7]["options"]][0] == "Бурение ствола", "ordering from 'Ответ: B, A, C'"
+    assert next(o["text"] for o in result["questions"][7]["options"]) == "Бурение ствола", "ordering from 'Ответ: B, A, C'"
     assert "IMAGE_REFERENCED_NOT_IMPORTED" in result["warnings"]
 
 
@@ -264,12 +265,12 @@ def test_chunks_split_on_question_boundaries_with_overlap_and_the_key():
     hints = parse_hints(markup)
     chunks = make_chunks(markup, hints)
     assert len(chunks) > 2 and all(len(c.text) <= CHUNK_CHARS * 2 for c in chunks)
-    for previous, chunk in zip(chunks, chunks[1:], strict=False):
+    for previous, chunk in itertools.pairwise(chunks):
         assert chunk.numbers[0] == previous.numbers[-1], "one-question overlap"
     for chunk in chunks:
         assert "Answers:" in chunk.text and "60-A" in chunk.text
         for number in chunk.numbers:
-            assert f"{number}. Question number {number}" in chunk.text and f"\nA) Yes" in chunk.text
+            assert f"{number}. Question number {number}" in chunk.text and "\nA) Yes" in chunk.text
 
 
 async def test_missing_questions_are_requested_again_once():
@@ -341,9 +342,9 @@ async def test_image_is_transcribed_by_the_vision_model_then_extracted():
 
 
 async def test_scanned_pdf_uses_ocr_and_says_so():
+    from PIL import Image
     from reportlab.lib.utils import ImageReader
     from reportlab.pdfgen import canvas
-    from PIL import Image
 
     buffer = io.BytesIO()
     pdf = canvas.Canvas(buffer)

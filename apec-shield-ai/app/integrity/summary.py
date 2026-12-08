@@ -84,9 +84,21 @@ TEMPLATES: dict[str, dict[str, str]] = {
 }
 
 OPENING = {
-    "en": {Level.LOW: "No notable timing patterns (risk {score}/100).", Level.MEDIUM: "Some patterns are worth a look (risk {score}/100).", Level.HIGH: "Several patterns stand out (risk {score}/100)."},
-    "ru": {Level.LOW: "Заметных особенностей нет (риск {score}/100).", Level.MEDIUM: "Есть особенности, на которые стоит взглянуть (риск {score}/100).", Level.HIGH: "Выделяется несколько особенностей (риск {score}/100)."},
-    "kk": {Level.LOW: "Елеулі ерекшеліктер жоқ (тәуекел {score}/100).", Level.MEDIUM: "Назар аударуға тұрарлық ерекшеліктер бар (тәуекел {score}/100).", Level.HIGH: "Бірнеше ерекшелік байқалады (тәуекел {score}/100)."},
+    "en": {
+        Level.LOW: "No notable timing patterns (risk {score}/100).",
+        Level.MEDIUM: "Some patterns are worth a look (risk {score}/100).",
+        Level.HIGH: "Several patterns stand out (risk {score}/100).",
+    },
+    "ru": {
+        Level.LOW: "Заметных особенностей нет (риск {score}/100).",
+        Level.MEDIUM: "Есть особенности, на которые стоит взглянуть (риск {score}/100).",
+        Level.HIGH: "Выделяется несколько особенностей (риск {score}/100).",
+    },
+    "kk": {
+        Level.LOW: "Елеулі ерекшеліктер жоқ (тәуекел {score}/100).",
+        Level.MEDIUM: "Назар аударуға тұрарлық ерекшеліктер бар (тәуекел {score}/100).",
+        Level.HIGH: "Бірнеше ерекшелік байқалады (тәуекел {score}/100).",
+    },
 }
 CLOSING = {
     "en": "This is a hint, not a conclusion: please review the timeline.",
@@ -110,7 +122,7 @@ COHORT_NONE = {
 }
 
 
-class _Default(dict):
+class _Default(dict[str, object]):
     def __missing__(self, key: str) -> str:
         return "?"
 
@@ -140,9 +152,9 @@ LANGUAGE_NAMES = {"en": "English", "ru": "Russian", "kk": "Kazakh (Cyrillic scri
 
 SYSTEM = (
     "You write a short, neutral note for a teacher about computed exam-integrity signals. 2–4 sentences, at most "
-    "500 characters. Mention the 1–3 strongest signals with their numbers. Use neutral words such as \"unusually "
-    "fast\" or \"worth reviewing\". Never say or imply that the student cheated: the signals are hints only. End by "
-    "recommending a review of the timeline. Write in {language}. Return JSON {{\"summary\": \"...\"}}."
+    '500 characters. Mention the 1–3 strongest signals with their numbers. Use neutral words such as "unusually '
+    'fast" or "worth reviewing". Never say or imply that the student cheated: the signals are hints only. End by '
+    'recommending a review of the timeline. Write in {language}. Return JSON {{"summary": "..."}}.'
 )
 
 

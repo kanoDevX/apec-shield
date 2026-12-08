@@ -1,0 +1,452 @@
+{
+  "$defs": {
+    "AnalysisQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "answerChangeCount": {
+          "minimum": 0,
+          "title": "Answerchangecount",
+          "type": "integer"
+        },
+        "answeredOffsetMs": {
+          "anyOf": [
+            {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answeredoffsetms"
+        },
+        "difficulty": {
+          "$ref": "#/$defs/Difficulty"
+        },
+        "firstViewedOffsetMs": {
+          "anyOf": [
+            {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Firstviewedoffsetms"
+        },
+        "isCorrect": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Iscorrect"
+        },
+        "optionCount": {
+          "minimum": 0,
+          "title": "Optioncount",
+          "type": "integer"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "maximum": 1000.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Points"
+        },
+        "pointsAwarded": {
+          "anyOf": [
+            {
+              "maximum": 1000.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pointsawarded"
+        },
+        "position": {
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "questionRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Questionref",
+          "type": "string"
+        },
+        "timeLimitMs": {
+          "anyOf": [
+            {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timelimitms"
+        },
+        "totalTimeMs": {
+          "maximum": 604800000,
+          "minimum": 0,
+          "title": "Totaltimems",
+          "type": "integer"
+        },
+        "type": {
+          "$ref": "#/$defs/QuestionType"
+        },
+        "visitCount": {
+          "minimum": 0,
+          "title": "Visitcount",
+          "type": "integer"
+        },
+        "wordCount": {
+          "minimum": 0,
+          "title": "Wordcount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "questionRef",
+        "position",
+        "type",
+        "difficulty",
+        "wordCount",
+        "optionCount",
+        "points",
+        "totalTimeMs",
+        "visitCount",
+        "answerChangeCount"
+      ],
+      "title": "AnalysisQuestion",
+      "type": "object"
+    },
+    "AnalysisViolation": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/ViolationAction"
+        },
+        "durationMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Durationms"
+        },
+        "offsetMs": {
+          "maximum": 604800000,
+          "minimum": 0,
+          "title": "Offsetms",
+          "type": "integer"
+        },
+        "type": {
+          "$ref": "#/$defs/ViolationType"
+        }
+      },
+      "required": [
+        "type",
+        "offsetMs",
+        "action"
+      ],
+      "title": "AnalysisViolation",
+      "type": "object"
+    },
+    "AnalysisVisit": {
+      "additionalProperties": false,
+      "properties": {
+        "enteredOffsetMs": {
+          "maximum": 604800000,
+          "minimum": 0,
+          "title": "Enteredoffsetms",
+          "type": "integer"
+        },
+        "leftOffsetMs": {
+          "anyOf": [
+            {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Leftoffsetms"
+        },
+        "questionRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Questionref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "questionRef",
+        "enteredOffsetMs"
+      ],
+      "title": "AnalysisVisit",
+      "type": "object"
+    },
+    "AttemptStatus": {
+      "enum": [
+        "InProgress",
+        "Paused",
+        "Submitted",
+        "AutoSubmittedTimeout",
+        "TerminatedViolation",
+        "TerminatedConnectionLost",
+        "TerminatedByTeacher",
+        "ResumeAllowed",
+        "Voided"
+      ],
+      "title": "AttemptStatus",
+      "type": "string"
+    },
+    "CohortBaseline": {
+      "additionalProperties": false,
+      "properties": {
+        "attemptsCount": {
+          "minimum": 0,
+          "title": "Attemptscount",
+          "type": "integer"
+        },
+        "perQuestion": {
+          "items": {
+            "$ref": "#/$defs/CohortQuestionStats"
+          },
+          "maxItems": 1000,
+          "title": "Perquestion",
+          "type": "array"
+        }
+      },
+      "required": [
+        "attemptsCount",
+        "perQuestion"
+      ],
+      "title": "CohortBaseline",
+      "type": "object"
+    },
+    "CohortQuestionStats": {
+      "additionalProperties": false,
+      "properties": {
+        "correctRate": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Correctrate",
+          "type": "number"
+        },
+        "medianTimeMs": {
+          "minimum": 0,
+          "title": "Mediantimems",
+          "type": "integer"
+        },
+        "p25TimeMs": {
+          "minimum": 0,
+          "title": "P25Timems",
+          "type": "integer"
+        },
+        "p75TimeMs": {
+          "minimum": 0,
+          "title": "P75Timems",
+          "type": "integer"
+        },
+        "questionRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Questionref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "questionRef",
+        "medianTimeMs",
+        "p25TimeMs",
+        "p75TimeMs",
+        "correctRate"
+      ],
+      "title": "CohortQuestionStats",
+      "type": "object"
+    },
+    "Difficulty": {
+      "enum": [
+        "Easy",
+        "Medium",
+        "Hard"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "QuestionType": {
+      "enum": [
+        "SingleChoice",
+        "MultipleChoice",
+        "TrueFalse",
+        "ShortAnswer",
+        "Numeric",
+        "FillInTheBlanks",
+        "Matching",
+        "Ordering",
+        "Essay",
+        "Calculated"
+      ],
+      "title": "QuestionType",
+      "type": "string"
+    },
+    "ViolationAction": {
+      "enum": [
+        "Logged",
+        "Warned",
+        "Terminated"
+      ],
+      "title": "ViolationAction",
+      "type": "string"
+    },
+    "ViolationType": {
+      "enum": [
+        "TabHidden",
+        "WindowBlur",
+        "FullscreenExit",
+        "PageUnload",
+        "MultipleSessions",
+        "HeartbeatLost",
+        "ExtendedDisplay",
+        "BlockedShortcut",
+        "ClipboardAttempt",
+        "ClientTampering",
+        "DevToolsSuspected",
+        "BriefFocusLoss",
+        "NetworkNotAllowed",
+        "NetworkChanged",
+        "AnswerTooFast",
+        "UnservedQuestionAnswer",
+        "ClockDrift"
+      ],
+      "title": "ViolationType",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "attemptRef": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_\\-]+$",
+      "title": "Attemptref",
+      "type": "string"
+    },
+    "cohort": {
+      "$ref": "#/$defs/CohortBaseline"
+    },
+    "durationLimitSeconds": {
+      "minimum": 0,
+      "title": "Durationlimitseconds",
+      "type": "integer"
+    },
+    "jobId": {
+      "format": "uuid",
+      "title": "Jobid",
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/AnalysisQuestion"
+      },
+      "maxItems": 1000,
+      "title": "Questions",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/AttemptStatus"
+    },
+    "testRef": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_\\-]+$",
+      "title": "Testref",
+      "type": "string"
+    },
+    "usedSeconds": {
+      "minimum": 0,
+      "title": "Usedseconds",
+      "type": "integer"
+    },
+    "violations": {
+      "items": {
+        "$ref": "#/$defs/AnalysisViolation"
+      },
+      "maxItems": 10000,
+      "title": "Violations",
+      "type": "array"
+    },
+    "visits": {
+      "items": {
+        "$ref": "#/$defs/AnalysisVisit"
+      },
+      "maxItems": 50000,
+      "title": "Visits",
+      "type": "array"
+    }
+  },
+  "required": [
+    "jobId",
+    "attemptRef",
+    "testRef",
+    "language",
+    "status",
+    "durationLimitSeconds",
+    "usedSeconds",
+    "questions",
+    "visits",
+    "violations",
+    "cohort"
+  ],
+  "title": "AttemptAnalysisRequest",
+  "type": "object"
+}

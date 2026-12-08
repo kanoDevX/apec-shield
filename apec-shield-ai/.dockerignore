@@ -5,3 +5,10 @@ tests
 *.md
 .env
 .env.*
+contracts
+docs
+scripts
+.ruff_cache
+.mypy_cache
+.coverage*
+.hypothesis

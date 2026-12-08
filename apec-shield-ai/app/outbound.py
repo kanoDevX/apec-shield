@@ -6,6 +6,8 @@ Every request goes through one `httpx.AsyncClient` whose request hook rejects ho
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
+
 import httpx
 
 from app.config import Settings
@@ -15,7 +17,7 @@ class OutboundHostNotAllowedError(RuntimeError):
     """Raised before a request leaves the process when its host is not allow-listed."""
 
 
-def _host_guard(allowed_hosts: frozenset[str]):
+def _host_guard(allowed_hosts: frozenset[str]) -> Callable[[httpx.Request], Awaitable[None]]:
     async def check(request: httpx.Request) -> None:
         host = (request.url.host or "").lower().rstrip(".")
         if request.url.scheme not in ("http", "https") or host not in allowed_hosts:

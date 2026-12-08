@@ -19,12 +19,13 @@ import sys
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.integrity.attempt import analyse_attempt  # noqa: E402
-from app.integrity.model import DEFAULT, Level, Thresholds  # noqa: E402
-from app.jobs.contracts import AttemptAnalysisRequest  # noqa: E402
+from app.integrity.attempt import analyse_attempt
+from app.integrity.model import DEFAULT, Level, Thresholds
+from app.jobs.contracts import AttemptAnalysisRequest
 
 DIFFICULTY_SHARE = (("Easy", 0.3), ("Medium", 0.45), ("Hard", 0.25))
 LOGIT = {"Easy": 1.5, "Medium": 0.5, "Hard": -0.6}
@@ -54,10 +55,10 @@ def _read(item: Item, t: Thresholds) -> float:
     return t.read_ms_per_word * item.words + t.read_ms_per_option * item.options
 
 
-def honest(rng: random.Random, items: list[Item], t: Thresholds) -> dict:
+def honest(rng: random.Random, items: list[Item], t: Thresholds) -> dict[str, Any]:
     ability, speed = rng.gauss(0, 1), rng.lognormvariate(0, 0.25)
     rows, visits, clock = [], [], 60_000
-    for position, item in enumerate(items, 1):
+    for _position, item in enumerate(items, 1):
         correct = rng.random() < 1 / (1 + math.exp(-(ability + LOGIT[item.difficulty])))
         time = int(_read(item, t) * THINK[item.difficulty] * speed * rng.lognormvariate(0, 0.45))
         changes = 1 if rng.random() < 0.08 else 0
@@ -71,7 +72,7 @@ def honest(rng: random.Random, items: list[Item], t: Thresholds) -> dict:
     return _request(items, rows, visits, losses, network=rng.random() < 0.02)
 
 
-def cheater(rng: random.Random, items: list[Item], t: Thresholds, kind: str) -> dict:
+def cheater(rng: random.Random, items: list[Item], t: Thresholds, kind: str) -> dict[str, Any]:
     base = honest(rng, items, t)
     hard = [q for q in base["questions"] if q["difficulty"] == "Hard"]
     if kind == "leaked_key":
@@ -91,7 +92,7 @@ def cheater(rng: random.Random, items: list[Item], t: Thresholds, kind: str) -> 
     return base
 
 
-def _set(q: dict, *, correct: bool, time: int) -> None:
+def _set(q: dict[str, Any], *, correct: bool, time: int) -> None:
     q["isCorrect"], q["totalTimeMs"] = correct, max(300, time)
     q["pointsAwarded"] = q["points"] if correct else 0
 
@@ -103,7 +104,7 @@ def _poisson(rng: random.Random, mean: float) -> int:
     return count
 
 
-def _request(items: list[Item], rows: list, visits: list, losses: list[int], network: bool) -> dict:
+def _request(items: list[Item], rows: list[Any], visits: list[Any], losses: list[int], network: bool) -> dict[str, Any]:
     violations = [{"type": "BriefFocusLoss", "offsetMs": o, "durationMs": 800, "action": "Logged"} for o in sorted(losses)]
     if network:
         violations.append({"type": "NetworkChanged", "offsetMs": 90_000, "action": "Logged"})
@@ -117,11 +118,19 @@ def _request(items: list[Item], rows: list, visits: list, losses: list[int], net
         "usedSeconds": rows[-1][4] // 1000,
         "questions": [
             {
-                "questionRef": item.ref, "position": i, "type": "SingleChoice" if item.options else "ShortAnswer",
-                "difficulty": item.difficulty, "wordCount": item.words, "optionCount": item.options,
-                "points": item.points, "isCorrect": correct, "pointsAwarded": item.points if correct else 0,
-                "totalTimeMs": time, "visitCount": sum(1 for v in visits if v[0] == item.ref),
-                "answerChangeCount": changes, "answeredOffsetMs": answered,
+                "questionRef": item.ref,
+                "position": i,
+                "type": "SingleChoice" if item.options else "ShortAnswer",
+                "difficulty": item.difficulty,
+                "wordCount": item.words,
+                "optionCount": item.options,
+                "points": item.points,
+                "isCorrect": correct,
+                "pointsAwarded": item.points if correct else 0,
+                "totalTimeMs": time,
+                "visitCount": sum(1 for v in visits if v[0] == item.ref),
+                "answerChangeCount": changes,
+                "answeredOffsetMs": answered,
             }
             for i, (item, correct, time, changes, answered) in enumerate(rows, 1)
         ],
@@ -131,16 +140,20 @@ def _request(items: list[Item], rows: list, visits: list, losses: list[int], net
     }
 
 
-def cohort_of(requests: list[dict]) -> dict:
+def cohort_of(requests: list[dict[str, Any]]) -> dict[str, Any]:
     per_question = []
     for index, q in enumerate(requests[0]["questions"]):
         times = sorted(r["questions"][index]["totalTimeMs"] for r in requests)
         quartiles = statistics.quantiles(times, n=4)
-        per_question.append({
-            "questionRef": q["questionRef"], "medianTimeMs": int(statistics.median(times)),
-            "p25TimeMs": int(quartiles[0]), "p75TimeMs": int(quartiles[2]),
-            "correctRate": sum(r["questions"][index]["isCorrect"] for r in requests) / len(requests),
-        })
+        per_question.append(
+            {
+                "questionRef": q["questionRef"],
+                "medianTimeMs": int(statistics.median(times)),
+                "p25TimeMs": int(quartiles[0]),
+                "p75TimeMs": int(quartiles[2]),
+                "correctRate": sum(r["questions"][index]["isCorrect"] for r in requests) / len(requests),
+            }
+        )
     return {"attemptsCount": len(requests), "perQuestion": per_question}
 
 
@@ -160,7 +173,7 @@ def run(honest_count: int, cheater_count: int, seed: int, t: Thresholds = DEFAUL
                 levels.append(analyse_attempt(AttemptAnalysisRequest.model_validate(body), t).level)
             populations[f"{scenario}:{name}"] = levels
     return {
-        name: {level.value: round(sum(1 for l in levels if l == level) / len(levels), 4) for level in Level}
+        name: {level.value: round(sum(1 for got in levels if got == level) / len(levels), 4) for level in Level}
         for name, levels in populations.items()
     }
 

@@ -9,6 +9,12 @@ from __future__ import annotations
 import csv
 import io
 from pathlib import Path
+from typing import Any, ClassVar
+
+from docx.document import Document as DocxDocument
+from docx.text.paragraph import Paragraph
+from docx.text.run import Run
+from PIL.Image import Image
 
 from app.importer.document import Block, DocumentModel, Page, PageImage
 from app.importer.safety import MAX_PDF_PAGES, check_office_zip, configure_pillow
@@ -36,7 +42,14 @@ def extract_document(path: str, kind: str) -> DocumentModel:
     extractor = extractors.get(kind)
     if extractor is None:
         raise JobError(ErrorCode.FILE_UNSUPPORTED)
-    document = extractor(path)
+    try:
+        document = extractor(path)
+    except JobError:
+        raise
+    except MemoryError:
+        raise JobError(ErrorCode.FILE_TOO_LARGE) from None
+    except Exception:  # noqa: BLE001 — any parser failure on a malformed file is FILE_CORRUPT; the message may quote content
+        raise JobError(ErrorCode.FILE_CORRUPT) from None
     _limit(document)
     if not document.characters and not document.images:
         raise JobError(ErrorCode.NO_QUESTIONS_FOUND)
@@ -173,7 +186,7 @@ def _dedupe_merged(cells: list[str]) -> list[str]:
     return result
 
 
-def _paragraph(paragraph, numbering: _Numbering) -> tuple[Block | None, int]:
+def _paragraph(paragraph: Paragraph, numbering: _Numbering) -> tuple[Block | None, int]:
     from docx.oxml.ns import qn
 
     pictures = len(paragraph._p.findall(".//" + qn("w:drawing"))) + len(paragraph._p.findall(".//" + qn("w:pict")))
@@ -182,10 +195,10 @@ def _paragraph(paragraph, numbering: _Numbering) -> tuple[Block | None, int]:
     if not text_runs:
         return None, pictures
 
-    def bold(run) -> bool:
+    def bold(run: Run) -> bool:
         return bool(run.bold) or (run.bold is None and bool(paragraph.style is not None and paragraph.style.font.bold))
 
-    def highlighted(run) -> bool:
+    def highlighted(run: Run) -> bool:
         return run.font.highlight_color is not None
 
     all_bold = all(bold(r) for r in text_runs)
@@ -215,10 +228,24 @@ def _paragraph(paragraph, numbering: _Numbering) -> tuple[Block | None, int]:
 class _Numbering:
     """Renders Word's automatic list numbers ("1.", "a)", "А)") that python-docx does not expose."""
 
-    _ROMAN = [(1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")]
+    _ROMAN: ClassVar[list[tuple[int, str]]] = [
+        (1000, "m"),
+        (900, "cm"),
+        (500, "d"),
+        (400, "cd"),
+        (100, "c"),
+        (90, "xc"),
+        (50, "l"),
+        (40, "xl"),
+        (10, "x"),
+        (9, "ix"),
+        (5, "v"),
+        (4, "iv"),
+        (1, "i"),
+    ]
     _RUSSIAN = "абвгдежзиклмнопрстуфхцчшщэюя"
 
-    def __init__(self, document) -> None:
+    def __init__(self, document: DocxDocument) -> None:
         from docx.oxml.ns import qn
 
         self._qn = qn
@@ -248,7 +275,7 @@ class _Numbering:
             for ilvl, definition in abstract.get(ref.get(qn("w:val"), ""), {}).items():
                 self._levels[(num.get(qn("w:numId"), ""), ilvl)] = definition
 
-    def label(self, paragraph) -> tuple[int | None, str | None]:
+    def label(self, paragraph: Paragraph) -> tuple[int | None, str | None]:
         qn = self._qn
         ppr = paragraph._p.pPr
         numpr = ppr.find(qn("w:numPr")) if ppr is not None else None
@@ -326,7 +353,7 @@ def _pdf(path: str) -> DocumentModel:
     return model
 
 
-def _pdf_line(line: dict) -> Block:
+def _pdf_line(line: dict[str, Any]) -> Block:
     chars = [c for c in line.get("chars", []) if str(c.get("text", "")).strip()]
     heavy = sum(1 for c in chars if _is_bold_font(str(c.get("fontname", ""))))
     return Block(text=str(line.get("text", "")).strip(), bold=bool(chars) and heavy / len(chars) > 0.8)
@@ -340,7 +367,7 @@ def _is_bold_font(name: str) -> bool:
 # ----- images ---------------------------------------------------------------------------------------------------------
 
 
-def _png(image) -> bytes:
+def _png(image: Image) -> bytes:
     """Re-encodes an image as a plain PNG (drops EXIF and other metadata), at most IMAGE_MAX_SIDE pixels wide/high."""
     image = image.convert("RGB")
     image.thumbnail((IMAGE_MAX_SIDE, IMAGE_MAX_SIDE))

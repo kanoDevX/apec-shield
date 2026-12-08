@@ -17,16 +17,26 @@ HEADER_SCAN_ROWS = 5
 
 _QUESTION = {"question", "question text", "вопрос", "текст вопроса", "вопросы", "сұрақ", "сұрақ мәтіні", "сұрақтар", "задание"}
 _CORRECT = {
-    "correct", "answer", "correct answer", "key", "right answer", "ответ", "правильный ответ", "правильный",
-    "верный ответ", "ключ", "жауап", "дұрыс жауап", "жауабы", "дұрыс",
+    "correct",
+    "answer",
+    "correct answer",
+    "key",
+    "right answer",
+    "ответ",
+    "правильный ответ",
+    "правильный",
+    "верный ответ",
+    "ключ",
+    "жауап",
+    "дұрыс жауап",
+    "жауабы",
+    "дұрыс",
 }
 _POINTS = {"points", "score", "mark", "marks", "балл", "баллы", "баллов", "ұпай", "балл саны"}
 _TYPE = {"type", "question type", "тип", "тип вопроса", "түрі", "сұрақ түрі"}
 _DIFFICULTY = {"difficulty", "level", "сложность", "уровень", "күрделілігі", "деңгей", "қиындық"}
 _EXPLANATION = {"explanation", "comment", "пояснение", "объяснение", "комментарий", "түсіндірме", "түсініктеме"}
-_OPTION = re.compile(
-    r"^(?:(?:option|variant|choice|вариант|ответ|нұсқа|жауап)\s*)?([a-jа-иәіA-JА-И]|10|[1-9])$", re.IGNORECASE
-)
+_OPTION = re.compile(r"^(?:(?:option|variant|choice|вариант|ответ|нұсқа|жауап)\s*)?([a-jа-иәіA-JА-И]|10|[1-9])$", re.IGNORECASE)
 
 _TYPES: dict[str, QuestionType] = {}
 for _type, _names in {
@@ -75,8 +85,14 @@ def _header(row: list[str]) -> _Columns | None:
         name = _norm(cell)
         if not name:
             continue
-        for key, names in (("question", _QUESTION), ("correct", _CORRECT), ("points", _POINTS), ("type", _TYPE),
-                           ("difficulty", _DIFFICULTY), ("explanation", _EXPLANATION)):
+        for key, names in (
+            ("question", _QUESTION),
+            ("correct", _CORRECT),
+            ("points", _POINTS),
+            ("type", _TYPE),
+            ("difficulty", _DIFFICULTY),
+            ("explanation", _EXPLANATION),
+        ):
             if name in names and key not in columns:
                 columns[key] = index
                 break
@@ -98,7 +114,7 @@ def map_tabular(sheets: list[list[list[str]]]) -> list[Candidate] | None:
             if columns is None:
                 continue
             found = True
-            for data in rows[header_index + 1:]:
+            for data in rows[header_index + 1 :]:
                 candidate = _row(data, columns, page)
                 if candidate is not None:
                     candidates.append(candidate)
@@ -146,7 +162,7 @@ def _infer_type(text: str, options: list[str], answer: str) -> QuestionType:
 
 
 def _choice_indices(answer: str, options: list[str]) -> list[int] | None:
-    """"B", "A, C", "AC", "2", "1;3" or an option's exact text → option indices."""
+    """ "B", "A, C", "AC", "2", "1;3" or an option's exact text → option indices."""
     if not answer:
         return None
     lowered = [o.strip().lower() for o in options]

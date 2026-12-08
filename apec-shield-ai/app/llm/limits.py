@@ -7,6 +7,7 @@ of the process. Waiters are served by priority (teacher-facing imports before ba
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import heapq
 import itertools
 import time
@@ -54,10 +55,8 @@ class RateLimiter:
                         self._condition.notify_all()
                         return
                     timeout = self._grants[0] + self._window - now if len(self._grants) >= self._rpm else None
-                    try:
+                    with contextlib.suppress(TimeoutError):
                         await asyncio.wait_for(self._condition.wait(), timeout)
-                    except TimeoutError:
-                        pass
             except BaseException:
                 if entry in self._waiting:
                     self._waiting.remove(entry)

@@ -48,7 +48,7 @@ def test_logs_redact_sensitive_keys_at_any_depth_and_drop_exception_messages():
     try:
         raise ValueError("document line with SECRET content")
     except ValueError:
-        log.error("failed", exc_info=True)
+        log.exception("failed")
 
     first, second = (json.loads(line) for line in stream.getvalue().splitlines())
     assert first["api_key"] == REDACTED
