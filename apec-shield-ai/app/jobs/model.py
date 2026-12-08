@@ -30,6 +30,10 @@ class ErrorCode(StrEnum):
     LLM_QUOTA_EXCEEDED = "LLM_QUOTA_EXCEEDED"
     TIMEOUT = "TIMEOUT"
     INTERNAL = "INTERNAL"
+    SOURCE_TOO_SHORT = "SOURCE_TOO_SHORT"
+    FORMULA_MISMATCH = "FORMULA_MISMATCH"
+    NO_QUESTIONS_GENERATED = "NO_QUESTIONS_GENERATED"
+    TRANSLATION_FAILED = "TRANSLATION_FAILED"
 
 
 # Fixed, content-free messages: the API logs them, users never see them.
@@ -43,6 +47,10 @@ ERROR_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.LLM_QUOTA_EXCEEDED: "The language model quota is exhausted.",
     ErrorCode.TIMEOUT: "The job took too long.",
     ErrorCode.INTERNAL: "The job failed.",
+    ErrorCode.SOURCE_TOO_SHORT: "The lecture material has too little text to generate questions from.",
+    ErrorCode.FORMULA_MISMATCH: "No formula reproducing the original answer was found.",
+    ErrorCode.NO_QUESTIONS_GENERATED: "No question passed the checks.",
+    ErrorCode.TRANSLATION_FAILED: "No question could be translated safely.",
 }
 
 

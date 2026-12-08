@@ -319,3 +319,9 @@ def test_list_free_models_prints_a_usable_configuration_line():
     assert "paid/big" not in output
     settings = make_settings(openrouter_models=lines[-2].split("=", 1)[1])
     assert settings.openrouter_models == ["big/instruct:free", "mid/instruct:free", "see/vision:free"]
+
+
+async def test_avoid_model_moves_that_model_to_the_end_of_the_chain():
+    client, _fake, _sleeps = make_client({"a/one:free": [completion(GOOD)], "b/two:free": [completion(GOOD)]}, ["a/one:free", "b/two:free"])
+    result = await client.complete_json("verify", MESSAGES, Answer, avoid_model="a/one:free")
+    assert result.model_used == "b/two:free"

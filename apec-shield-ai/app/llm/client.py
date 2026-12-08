@@ -63,6 +63,7 @@ class LlmClient(Protocol):
         max_tokens: int = 4096,
         temperature: float = 0.1,
         priority: Priority = Priority.BACKGROUND,
+        avoid_model: str | None = None,
     ) -> LlmResult[T]: ...
 
     def status(self) -> dict[str, Any]: ...
@@ -197,8 +198,11 @@ class OpenRouterClient:
         max_tokens: int = 4096,
         temperature: float = 0.1,
         priority: Priority = Priority.BACKGROUND,
+        avoid_model: str | None = None,
     ) -> LlmResult[T]:
         chain = self.catalog.chain(vision)
+        if avoid_model is not None and len(chain) > 1:  # e.g. a verifier pass: prefer a second opinion from another model
+            chain = [m for m in chain if m != avoid_model] + [m for m in chain if m == avoid_model]
         if not chain:
             log.warning("llm.no_models", task=task, vision=vision)
             raise LlmUnavailableError("no model configured")

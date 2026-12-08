@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What the job returns (backend `CalculatedProposal`): the text with placeholders and a §5 calculated key.",
+  "properties": {
+    "answerKey": {
+      "additionalProperties": true,
+      "title": "Answerkey",
+      "type": "object"
+    },
+    "explanation": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Explanation"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "warnings": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Warnings"
+    }
+  },
+  "required": [
+    "text",
+    "answerKey"
+  ],
+  "title": "CalculatedResult",
+  "type": "object"
+}

@@ -1,0 +1,138 @@
+{
+  "$defs": {
+    "QuestionType": {
+      "enum": [
+        "SingleChoice",
+        "MultipleChoice",
+        "TrueFalse",
+        "ShortAnswer",
+        "Numeric",
+        "FillInTheBlanks",
+        "Matching",
+        "Ordering",
+        "Essay",
+        "Calculated"
+      ],
+      "title": "QuestionType",
+      "type": "string"
+    },
+    "TranslationQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "answerKey": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "propertyNames": {
+                "maxLength": 100000
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answerkey"
+        },
+        "clientRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Clientref",
+          "type": "string"
+        },
+        "explanation": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Explanation"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "maxItems": 20,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "text": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/QuestionType"
+        }
+      },
+      "required": [
+        "clientRef",
+        "type",
+        "text"
+      ],
+      "title": "TranslationQuestion",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "jobId": {
+      "format": "uuid",
+      "title": "Jobid",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/TranslationQuestion"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Questions",
+      "type": "array"
+    },
+    "sourceLanguage": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Sourcelanguage",
+      "type": "string"
+    },
+    "targetLanguage": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Targetlanguage",
+      "type": "string"
+    }
+  },
+  "required": [
+    "jobId",
+    "sourceLanguage",
+    "targetLanguage",
+    "questions"
+  ],
+  "title": "TranslationRequest",
+  "type": "object"
+}

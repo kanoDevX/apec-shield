@@ -14,7 +14,15 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ValidationError
 
 from app.api.auth import verify_hmac
-from app.jobs.contracts import AttemptAnalysisRequest, CohortAnalysisRequest, ImportMeta, JobType
+from app.jobs.contracts import (
+    AttemptAnalysisRequest,
+    CalculatedVariantsRequest,
+    CohortAnalysisRequest,
+    GenerationMeta,
+    ImportMeta,
+    JobType,
+    TranslationRequest,
+)
 from app.jobs.model import JobPayload
 from app.jobs.queue import JobQueue, JobRegistry, JobTypeConflictError, QueueFullError
 
@@ -51,8 +59,8 @@ def _parse[T: BaseModel](model: type[T], body: bytes) -> T | JSONResponse:
         return _invalid(error)
 
 
-@router.post("/question-import", status_code=202)
-async def question_import(request: Request, _body: SignedBody) -> Response:
+async def _multipart[T: BaseModel](request: Request, model: type[T], job_type: JobType) -> Response:
+    """`meta` (JSON) + `file` parts: question import (§12.4) and question generation (F21)."""
     if not request.headers.get("content-type", "").startswith("multipart/form-data"):
         return _problem(415, "MULTIPART_REQUIRED")
     form = await request.form(max_files=1, max_fields=2, max_part_size=MAX_META_BYTES)
@@ -61,14 +69,40 @@ async def question_import(request: Request, _body: SignedBody) -> Response:
         if upload is None or isinstance(upload, str) or meta_raw is None:
             return _problem(422, "INVALID_REQUEST", errors=[{"loc": ["meta|file"], "type": "missing"}])
         meta_bytes = meta_raw.encode("utf-8") if isinstance(meta_raw, str) else await meta_raw.read(MAX_META_BYTES + 1)
-        meta = _parse(ImportMeta, meta_bytes)
+        meta = _parse(model, meta_bytes)
         if isinstance(meta, JSONResponse):
             return meta
         data = await upload.read()
         payload = JobPayload(request=meta, file_bytes=data, content_type=upload.content_type)
-        return _submit(request, meta.job_id, JobType.QUESTION_IMPORT, payload)
+        return _submit(request, meta.job_id, job_type, payload)  # type: ignore[attr-defined]
     finally:
         await form.close()  # removes the spooled temporary copy of the upload
+
+
+@router.post("/question-import", status_code=202)
+async def question_import(request: Request, _body: SignedBody) -> Response:
+    return await _multipart(request, ImportMeta, JobType.QUESTION_IMPORT)
+
+
+@router.post("/question-generation", status_code=202)
+async def question_generation(request: Request, _body: SignedBody) -> Response:
+    return await _multipart(request, GenerationMeta, JobType.QUESTION_GENERATION)
+
+
+@router.post("/translation", status_code=202)
+async def translation(request: Request, body: SignedBody) -> Response:
+    parsed = _parse(TranslationRequest, body)
+    if isinstance(parsed, JSONResponse):
+        return parsed
+    return _submit(request, parsed.job_id, JobType.TRANSLATION, JobPayload(request=parsed))
+
+
+@router.post("/calculated-variants", status_code=202)
+async def calculated_variants(request: Request, body: SignedBody) -> Response:
+    parsed = _parse(CalculatedVariantsRequest, body)
+    if isinstance(parsed, JSONResponse):
+        return parsed
+    return _submit(request, parsed.job_id, JobType.CALCULATED_VARIANTS, JobPayload(request=parsed))
 
 
 @router.post("/attempt-analysis", status_code=202)

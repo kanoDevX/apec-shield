@@ -1,0 +1,129 @@
+# Petroleum engineering terminology for translations (AI prompt 06 §2). One [[term]] per concept, en/ru/kk.
+# The prompt requires the target term whenever the source term occurs; afterwards a missing target term gives the
+# warning GLOSSARY_TERM_MISSING. Matching is by word stems, so inflected forms (пористости, ерітіндісін) count.
+# Teachers can extend this file; keep the Kazakh terms in Cyrillic and use the forms of the college's curriculum.
+
+[[term]]
+en = "drilling mud"
+ru = "буровой раствор"
+kk = "бұрғылау ерітіндісі"
+
+[[term]]
+en = "porosity"
+ru = "пористость"
+kk = "кеуектілік"
+
+[[term]]
+en = "permeability"
+ru = "проницаемость"
+kk = "өткізгіштік"
+
+[[term]]
+en = "blowout preventer"
+ru = "превентор"
+kk = "превентор"
+
+[[term]]
+en = "blowout"
+ru = "выброс"
+kk = "атқылау"
+
+[[term]]
+en = "wellbore"
+ru = "ствол скважины"
+kk = "ұңғыма оқпаны"
+
+[[term]]
+en = "well"
+ru = "скважина"
+kk = "ұңғыма"
+
+[[term]]
+en = "reservoir"
+ru = "коллектор"
+kk = "коллектор"
+
+[[term]]
+en = "formation"
+ru = "пласт"
+kk = "қабат"
+
+[[term]]
+en = "hydrostatic pressure"
+ru = "гидростатическое давление"
+kk = "гидростатикалық қысым"
+
+[[term]]
+en = "formation pressure"
+ru = "пластовое давление"
+kk = "қабат қысымы"
+
+[[term]]
+en = "fracture pressure"
+ru = "давление гидроразрыва"
+kk = "жарықшақтану қысымы"
+
+[[term]]
+en = "lost circulation"
+ru = "поглощение"
+kk = "жұтылу"
+
+[[term]]
+en = "casing"
+ru = "обсадная колонна"
+kk = "шегендеу тізбегі"
+
+[[term]]
+en = "drill string"
+ru = "бурильная колонна"
+kk = "бұрғылау тізбегі"
+
+[[term]]
+en = "drill bit"
+ru = "долото"
+kk = "қашау"
+
+[[term]]
+en = "cementing"
+ru = "цементирование"
+kk = "цементтеу"
+
+[[term]]
+en = "viscosity"
+ru = "вязкость"
+kk = "тұтқырлық"
+
+[[term]]
+en = "density"
+ru = "плотность"
+kk = "тығыздық"
+
+[[term]]
+en = "kick"
+ru = "газонефтеводопроявление"
+kk = "газ-мұнай-су көрінісі"
+
+[[term]]
+en = "oil"
+ru = "нефть"
+kk = "мұнай"
+
+[[term]]
+en = "natural gas"
+ru = "природный газ"
+kk = "табиғи газ"
+
+[[term]]
+en = "flow rate"
+ru = "дебит"
+kk = "шығым"
+
+[[term]]
+en = "pump"
+ru = "насос"
+kk = "сорап"
+
+[[term]]
+en = "derrick"
+ru = "буровая вышка"
+kk = "бұрғылау мұнарасы"

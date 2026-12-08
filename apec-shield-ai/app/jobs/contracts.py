@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
@@ -37,6 +37,9 @@ class JobType(StrEnum):
     QUESTION_IMPORT = "QuestionImport"
     ATTEMPT_ANALYSIS = "AttemptAnalysis"
     COHORT_ANALYSIS = "CohortAnalysis"
+    QUESTION_GENERATION = "QuestionGeneration"
+    TRANSLATION = "Translation"
+    CALCULATED_VARIANTS = "CalculatedVariants"
 
 
 class QuestionType(StrEnum):
@@ -197,3 +200,61 @@ class CohortAnalysisRequest(ContractModel):
     language: Language
     attempts: list[CohortAttempt] = Field(max_length=2000)
     essays: list[CohortEssay] = Field(default_factory=list, max_length=20_000)
+
+
+# ---- §13.3 F21 question generation (multipart: meta + lecture file) ------------------------------------------------
+
+
+class DifficultyMix(ContractModel):
+    """Shares in percent; they need not add up to 100 (they are normalised)."""
+
+    easy: int = Field(ge=0, le=100)
+    medium: int = Field(ge=0, le=100)
+    hard: int = Field(ge=0, le=100)
+
+
+class GenerationMeta(ContractModel):
+    job_id: UUID
+    language: Language
+    count: int = Field(ge=1, le=50)
+    types: list[QuestionType] = Field(min_length=1, max_length=10)
+    difficulty_mix: DifficultyMix
+    topic_hint: Annotated[str, Field(max_length=200)] | None = None
+    file_name: Annotated[str, AfterValidator(_safe_file_name)]
+
+
+# ---- F22 translation ------------------------------------------------------------------------------------------------
+
+
+class TranslationQuestion(ContractModel):
+    client_ref: Ref
+    type: QuestionType
+    text: Annotated[str, Field(min_length=1, max_length=5000)]
+    options: list[Annotated[str, Field(max_length=1000)]] | None = Field(default=None, max_length=20)
+    answer_key: dict[str, Any] | None = None
+    explanation: Annotated[str, Field(max_length=2000)] | None = None
+
+
+class TranslationRequest(ContractModel):
+    job_id: UUID
+    source_language: Language
+    target_language: Language
+    questions: list[TranslationQuestion] = Field(min_length=1, max_length=200)
+
+
+# ---- F05 calculated variants ----------------------------------------------------------------------------------------
+
+
+class CalculatedSource(ContractModel):
+    question_ref: Ref
+    text: Annotated[str, Field(min_length=1, max_length=5000)]
+    value: Decimal
+    tolerance: Decimal = Field(ge=0)
+    unit: Annotated[str, Field(max_length=20)] | None = None
+    explanation: Annotated[str, Field(max_length=2000)] | None = None
+
+
+class CalculatedVariantsRequest(ContractModel):
+    job_id: UUID
+    language: Language
+    source_question: CalculatedSource

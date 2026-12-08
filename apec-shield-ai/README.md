@@ -11,6 +11,7 @@ processes them in the background and returns results through a signed callback (
 | AI 03 | Question import from PDF/DOCX/XLSX/CSV/TXT/images | ✅ |
 | AI 04 | Integrity analysis (attempt, cohort) | ✅ |
 | AI 05 | Tests, quality gates, Docker, CI | ✅ |
+| AI 06 | Question generation, translation, calculated variants | ✅ |
 
 ## Running
 
@@ -72,6 +73,9 @@ Secrets are held as `SecretStr` and never printed.
 | `POST /v1/jobs/question-import` | multipart: `meta` (JSON) + `file` | `202 {jobId}` |
 | `POST /v1/jobs/attempt-analysis` | JSON §12.5 | `202 {jobId}` |
 | `POST /v1/jobs/cohort-analysis` | JSON §12.6 | `202 {jobId}` |
+| `POST /v1/jobs/question-generation` | multipart: `meta` (JSON, F21) + `file` | `202 {jobId}` |
+| `POST /v1/jobs/translation` | JSON (F22) | `202 {jobId}` |
+| `POST /v1/jobs/calculated-variants` | JSON (F05) | `202 {jobId}` |
 | `GET /v1/jobs/{jobId}` | — | `{jobId, type, status, result?, error?, modelUsed?, durationMs?}` |
 | `GET /health` | — | `{status, openrouter, queueDepth}` (no signature, no sensitive data) |
 
@@ -98,7 +102,8 @@ Secrets are held as `SecretStr` and never printed.
   When the job finishes, its request and file are released.
 - Results stay in memory for `JOB_TTL_MINUTES` and are then deleted. The API is the system of record.
 - Error codes: `FILE_UNSUPPORTED`, `FILE_TOO_LARGE`, `FILE_CORRUPT`, `FILE_PROTECTED`, `NO_QUESTIONS_FOUND`,
-  `LLM_UNAVAILABLE`, `LLM_QUOTA_EXCEEDED`, `TIMEOUT`, `INTERNAL`. Error messages are fixed text and never quote the
+  `LLM_UNAVAILABLE`, `LLM_QUOTA_EXCEEDED`, `TIMEOUT`, `INTERNAL`, and for AI 06 `SOURCE_TOO_SHORT`,
+  `NO_QUESTIONS_GENERATED`, `TRANSLATION_FAILED`, `FORMULA_MISMATCH`. Error messages are fixed text and never quote the
   input.
 - The file type is detected from its magic bytes and must match the extension.
 
@@ -116,6 +121,42 @@ calibration results are in [docs/INTEGRITY_MODEL.md](docs/INTEGRITY_MODEL.md).
 - Summary: the LLM rewrites it from numbers only (no refs, answers or essay text). `INTEGRITY_LLM_SUMMARY=false`, a
   quota or an outage gives the en/ru/kk template instead; `summarySource` says which.
 - Calibration: `uv run python scripts/calibrate.py [--honest 2000] [--cheaters 500] [--seed 7]`.
+
+## Generation, translation, calculated variants (AI prompt 06)
+
+All three return drafts that a teacher reviews; nothing is saved to a bank by the AI service.
+
+**Question generation** (`QuestionGeneration`, `app/generation/`). The lecture file goes through the same intake as
+the import (magic bytes, isolated parser; images are rejected). Text is cut into passages of 2500–5000 characters
+and scored for how testable they are; under 500 usable characters gives `SOURCE_TOO_SHORT`. The exact difficulty mix
+is assigned per slot by largest remainder, in at most ceil(count/10) LLM batches of up to 10 questions.
+Every question then passes:
+
+- a second model (`avoid_model` = the generator) that answers it from the passage alone. Questions it cannot answer
+  (`NOT_ANSWERABLE`) or finds ambiguous (`AMBIGUOUS_OPTIONS`) are dropped;
+- local checks: the `sourceQuote` must occur in the passage (normalised substring or fuzzy ≥ 90, else
+  `QUOTE_NOT_FOUND`), distractors must be distinct and not "all of the above", and near-duplicates (≥ 0.85) are
+  dropped.
+
+Fewer questions than requested gives the warning `FEWER_QUESTIONS_THAN_REQUESTED`. Calculated questions are never
+generated (the backend rejects them).
+
+**Translation** (`Translation`, `app/translation/`), en/ru/kk. Every string (text, each option, explanation and the
+text inside the answer key) is sent as a numbered segment and the question is rebuilt locally, so the option count
+and order and the key's structure cannot change. Each segment must keep its `{placeholders}`, `[[blanks]]`, numbers
+and formulas and contain no HTML; a broken question gets one repair call and is then left out. Calculated keys are
+never translated. Short-answer and blank keys accept both the translated and the original answers. The petroleum
+glossary (25 terms in three languages) is in [`app/translation/glossary.toml`](app/translation/glossary.toml): the
+terms found in the source are required in the prompt, and a missing term gives `GLOSSARY_TERM_MISSING`. The glossary
+is TOML (stdlib `tomllib`) instead of the YAML in the prompt, to avoid a new dependency. Points, difficulty and
+correctness are taken from the original by the API (`TranslationMerge`).
+
+**Calculated variants** (`CalculatedVariants`, `app/calculated/`). The model turns a Numeric question into `{var}`
+placeholders, ranges and a formula. `app/calculated/formula.py` is a Python port of the backend evaluator (same
+grammar, functions, limits and error codes; its tests mirror `FormulaTests.cs`). A proposal is accepted only if it
+passes the backend's key rules, reproduces the original answer with the original numbers, and gives finite results
+for 200 random value sets drawn like the backend draws them (`FORMULA_UNSTABLE` otherwise). One repair call, then
+`FORMULA_MISMATCH`.
 
 ## Question import (AI prompt 03)
 

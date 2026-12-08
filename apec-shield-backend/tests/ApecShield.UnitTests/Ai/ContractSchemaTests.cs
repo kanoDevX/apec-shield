@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using ApecShield.Application.Features.Ai;
 using ApecShield.Infrastructure.Ai.Contracts;
 
 namespace ApecShield.UnitTests.Ai;
@@ -27,7 +28,15 @@ public sealed class ContractSchemaTests
         { "cohort-analysis-request", typeof(CohortAnalysisRequest), true },
         { "attempt-analysis-result", typeof(AttemptAnalysisResult), false },
         { "cohort-analysis-result", typeof(CohortAnalysisResult), false },
+        { "generation-meta", typeof(GenerationMeta), true },
+        { "translation-request", typeof(TranslationRequest), true },
+        { "calculated-variants-request", typeof(CalculatedVariantsRequest), true },
+        { "calculated-variants-result", typeof(CalculatedProposal), false },
     };
+
+    /// <summary>Namespaces whose records are contract parts the walk descends into.</summary>
+    private static readonly HashSet<string?> ContractNamespaces =
+        [typeof(ImportMeta).Namespace, typeof(DifficultyMix).Namespace];
 
     [Theory]
     [MemberData(nameof(Contracts))]
@@ -103,7 +112,7 @@ public sealed class ContractSchemaTests
         {
             CompareType(element, node.GetProperty("items"), root, isRequest, path + "[]", errors);
         }
-        else if (string.Equals(type.Namespace, typeof(ImportMeta).Namespace, StringComparison.Ordinal) && type is { IsClass: true })
+        else if (ContractNamespaces.Contains(type.Namespace) && type is { IsClass: true } && type != typeof(string))
         {
             Compare(type, node, root, isRequest, path, errors);
         }

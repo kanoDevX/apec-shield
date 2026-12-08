@@ -1,0 +1,115 @@
+{
+  "$defs": {
+    "DifficultyMix": {
+      "additionalProperties": false,
+      "description": "Shares in percent; they need not add up to 100 (they are normalised).",
+      "properties": {
+        "easy": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Easy",
+          "type": "integer"
+        },
+        "hard": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Hard",
+          "type": "integer"
+        },
+        "medium": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Medium",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "title": "DifficultyMix",
+      "type": "object"
+    },
+    "QuestionType": {
+      "enum": [
+        "SingleChoice",
+        "MultipleChoice",
+        "TrueFalse",
+        "ShortAnswer",
+        "Numeric",
+        "FillInTheBlanks",
+        "Matching",
+        "Ordering",
+        "Essay",
+        "Calculated"
+      ],
+      "title": "QuestionType",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "count": {
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Count",
+      "type": "integer"
+    },
+    "difficultyMix": {
+      "$ref": "#/$defs/DifficultyMix"
+    },
+    "fileName": {
+      "maxLength": 100000,
+      "title": "Filename",
+      "type": "string"
+    },
+    "jobId": {
+      "format": "uuid",
+      "title": "Jobid",
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "topicHint": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Topichint"
+    },
+    "types": {
+      "items": {
+        "$ref": "#/$defs/QuestionType"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Types",
+      "type": "array"
+    }
+  },
+  "required": [
+    "jobId",
+    "language",
+    "count",
+    "types",
+    "difficultyMix",
+    "fileName"
+  ],
+  "title": "GenerationMeta",
+  "type": "object"
+}
