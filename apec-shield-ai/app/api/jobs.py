@@ -18,9 +18,11 @@ from app.jobs.contracts import (
     AttemptAnalysisRequest,
     CalculatedVariantsRequest,
     CohortAnalysisRequest,
+    EssayAssistRequest,
     GenerationMeta,
     ImportMeta,
     JobType,
+    QualityReviewRequest,
     TranslationRequest,
 )
 from app.jobs.model import JobPayload
@@ -103,6 +105,23 @@ async def calculated_variants(request: Request, body: SignedBody) -> Response:
     if isinstance(parsed, JSONResponse):
         return parsed
     return _submit(request, parsed.job_id, JobType.CALCULATED_VARIANTS, JobPayload(request=parsed))
+
+
+@router.post("/quality-review", status_code=202)
+async def quality_review(request: Request, body: SignedBody) -> Response:
+    parsed = _parse(QualityReviewRequest, body)
+    if isinstance(parsed, JSONResponse):
+        return parsed
+    return _submit(request, parsed.job_id, JobType.QUALITY_REVIEW, JobPayload(request=parsed))
+
+
+@router.post("/essay-assist", status_code=202)
+async def essay_assist(request: Request, body: SignedBody) -> Response:
+    """Reachable only when the Admin enabled F24 in the API, which alone decides whether to send essays (BE15)."""
+    parsed = _parse(EssayAssistRequest, body)
+    if isinstance(parsed, JSONResponse):
+        return parsed
+    return _submit(request, parsed.job_id, JobType.ESSAY_ASSIST, JobPayload(request=parsed))
 
 
 @router.post("/attempt-analysis", status_code=202)

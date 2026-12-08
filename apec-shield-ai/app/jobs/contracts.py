@@ -40,6 +40,8 @@ class JobType(StrEnum):
     QUESTION_GENERATION = "QuestionGeneration"
     TRANSLATION = "Translation"
     CALCULATED_VARIANTS = "CalculatedVariants"
+    QUALITY_REVIEW = "QualityReview"
+    ESSAY_ASSIST = "EssayAssist"
 
 
 class QuestionType(StrEnum):
@@ -258,3 +260,71 @@ class CalculatedVariantsRequest(ContractModel):
     job_id: UUID
     language: Language
     source_question: CalculatedSource
+
+
+# ---- F23 quality review ---------------------------------------------------------------------------------------------
+
+
+class ReviewOption(ContractModel):
+    text: Annotated[str, Field(max_length=1000)]
+    is_correct: bool
+
+
+class ReviewQuestion(ContractModel):
+    question_ref: Ref
+    position: int = Field(ge=1, le=1000)
+    type: QuestionType
+    text: Annotated[str, Field(min_length=1, max_length=5000)]
+    points: Decimal = Field(ge=0, le=1000)
+    difficulty: Difficulty
+    options: list[ReviewOption] | None = Field(default=None, max_length=20)
+    answer_key: dict[str, Any] | None = None
+    explanation: Annotated[str, Field(max_length=2000)] | None = None
+
+
+class ReviewItemStats(ContractModel):
+    """Aggregates only (no student data): facility p, discrimination D, point-biserial, option counts in display order."""
+
+    question_ref: Ref
+    served: NonNegative
+    answered: NonNegative
+    difficulty: Decimal | None = Field(default=None, ge=0, le=1)
+    discrimination: Decimal | None = Field(default=None, ge=-1, le=1)
+    point_biserial: Decimal | None = Field(default=None, ge=-1, le=1)
+    median_time_ms: NonNegative | None = None
+    option_counts: list[NonNegative] | None = Field(default=None, max_length=20)
+
+
+class QualityReviewRequest(ContractModel):
+    job_id: UUID
+    language: Language
+    test_language: Language
+    duration_minutes: int = Field(ge=0, le=600)
+    questions: list[ReviewQuestion] = Field(min_length=1, max_length=1000)
+    item_stats: list[ReviewItemStats] | None = Field(default=None, max_length=1000)
+    shuffle_options: bool | None = None
+
+
+# ---- F24 essay assist (enabled only by the Admin flag in the API; PII already scrubbed there) -------------------------
+
+
+class EssayItem(ContractModel):
+    essay_ref: Ref
+    text: Annotated[str, Field(max_length=100_000)]
+
+
+class EssayAnchor(ContractModel):
+    """A teacher-graded example the model is calibrated with."""
+
+    text: Annotated[str, Field(min_length=1, max_length=100_000)]
+    points: Decimal = Field(ge=0, le=1000)
+
+
+class EssayAssistRequest(ContractModel):
+    job_id: UUID
+    language: Language
+    question: Annotated[str, Field(min_length=1, max_length=5000)]
+    rubric: Annotated[str, Field(max_length=5000)] | None = None
+    max_points: Decimal = Field(gt=0, le=1000)
+    essays: list[EssayItem] = Field(min_length=1, max_length=100)
+    anchors: list[EssayAnchor] | None = Field(default=None, max_length=2)

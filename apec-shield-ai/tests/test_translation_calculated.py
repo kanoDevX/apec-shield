@@ -166,7 +166,7 @@ TEXT = st.text(alphabet=st.sampled_from(list("абвгде жзийк АБВ ұ�
     parts=st.lists(st.tuples(TEXT, st.sampled_from(["{h}", "{rho}", "[[b1]]", "2500", "1,2", "0.433", "H2S", "psi/ft", ""])), max_size=8),
 )
 def test_invariants_accept_faithful_text_and_catch_changed_numbers_and_markers(parts):
-    source = "".join(a + " " + b + " " for a, b in parts) or "текст"
+    source = "".join(a + " " + b + " " for a, b in parts).strip() or "текст"
     assert invariants.problems(source, to_kazakh(source)) == []
     assert "NUMBERS_CHANGED" in invariants.problems(source + " 42", to_kazakh(source) + " 43")
     if "{h}" in source:

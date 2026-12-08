@@ -21,6 +21,7 @@ from app.api.auth import UnauthorizedError
 from app.api.limits import MULTIPART_OVERHEAD, BodySizeLimitMiddleware
 from app.calculated.handler import CalculatedVariantsHandler
 from app.config import Settings
+from app.essay.handler import EssayAssistHandler
 from app.generation.handler import QuestionGenerationHandler
 from app.importer.pipeline import QuestionImportHandler
 from app.integrity.handlers import AttemptAnalysisHandler, CohortAnalysisHandler
@@ -30,6 +31,7 @@ from app.jobs.queue import JobHandler, JobQueue, JobRegistry
 from app.llm.client import LlmClient, OpenRouterClient
 from app.logging import configure_logging, get_logger
 from app.outbound import create_http_client
+from app.review.handler import QualityReviewHandler
 from app.security.hmac import HmacVerifier, InMemoryNonceCache, NonceCache
 from app.translation.handler import TranslationHandler
 
@@ -57,6 +59,8 @@ def default_handlers(settings: Settings, llm: LlmClient) -> dict[JobType, JobHan
         JobType.QUESTION_GENERATION: QuestionGenerationHandler(settings, llm),
         JobType.TRANSLATION: TranslationHandler(llm),
         JobType.CALCULATED_VARIANTS: CalculatedVariantsHandler(llm),
+        JobType.QUALITY_REVIEW: QualityReviewHandler(llm),
+        JobType.ESSAY_ASSIST: EssayAssistHandler(llm),
     }
 
 

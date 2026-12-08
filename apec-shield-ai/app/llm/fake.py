@@ -24,6 +24,7 @@ class FakeCall:
     vision: bool
     priority: Priority
     avoid_model: str | None = None
+    temperature: float = 0.1
 
 
 @dataclass
@@ -52,7 +53,7 @@ class FakeLlmClient:
         priority: Priority = Priority.BACKGROUND,
         avoid_model: str | None = None,
     ) -> LlmResult[T]:
-        self.calls.append(FakeCall(task, list(messages), schema, vision, priority, avoid_model))
+        self.calls.append(FakeCall(task, list(messages), schema, vision, priority, avoid_model, temperature))
         if not self._queue:
             raise AssertionError("FakeLlmClient has no answer left")
         answer = self._queue.popleft() if len(self._queue) > 1 else self._queue[0]

@@ -1,0 +1,337 @@
+{
+  "$defs": {
+    "Difficulty": {
+      "enum": [
+        "Easy",
+        "Medium",
+        "Hard"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "QuestionType": {
+      "enum": [
+        "SingleChoice",
+        "MultipleChoice",
+        "TrueFalse",
+        "ShortAnswer",
+        "Numeric",
+        "FillInTheBlanks",
+        "Matching",
+        "Ordering",
+        "Essay",
+        "Calculated"
+      ],
+      "title": "QuestionType",
+      "type": "string"
+    },
+    "ReviewItemStats": {
+      "additionalProperties": false,
+      "description": "Aggregates only (no student data): facility p, discrimination D, point-biserial, option counts in display order.",
+      "properties": {
+        "answered": {
+          "minimum": 0,
+          "title": "Answered",
+          "type": "integer"
+        },
+        "difficulty": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Difficulty"
+        },
+        "discrimination": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": -1.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Discrimination"
+        },
+        "medianTimeMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mediantimems"
+        },
+        "optionCounts": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 20,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Optioncounts"
+        },
+        "pointBiserial": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": -1.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pointbiserial"
+        },
+        "questionRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Questionref",
+          "type": "string"
+        },
+        "served": {
+          "minimum": 0,
+          "title": "Served",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "questionRef",
+        "served",
+        "answered"
+      ],
+      "title": "ReviewItemStats",
+      "type": "object"
+    },
+    "ReviewOption": {
+      "additionalProperties": false,
+      "properties": {
+        "isCorrect": {
+          "title": "Iscorrect",
+          "type": "boolean"
+        },
+        "text": {
+          "maxLength": 1000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "isCorrect"
+      ],
+      "title": "ReviewOption",
+      "type": "object"
+    },
+    "ReviewQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "answerKey": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "propertyNames": {
+                "maxLength": 100000
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answerkey"
+        },
+        "difficulty": {
+          "$ref": "#/$defs/Difficulty"
+        },
+        "explanation": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Explanation"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ReviewOption"
+              },
+              "maxItems": 20,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "maximum": 1000.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Points"
+        },
+        "position": {
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "questionRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Questionref",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/QuestionType"
+        }
+      },
+      "required": [
+        "questionRef",
+        "position",
+        "type",
+        "text",
+        "points",
+        "difficulty"
+      ],
+      "title": "ReviewQuestion",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "durationMinutes": {
+      "maximum": 600,
+      "minimum": 0,
+      "title": "Durationminutes",
+      "type": "integer"
+    },
+    "itemStats": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ReviewItemStats"
+          },
+          "maxItems": 1000,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Itemstats"
+    },
+    "jobId": {
+      "format": "uuid",
+      "title": "Jobid",
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/ReviewQuestion"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "title": "Questions",
+      "type": "array"
+    },
+    "shuffleOptions": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Shuffleoptions"
+    },
+    "testLanguage": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Testlanguage",
+      "type": "string"
+    }
+  },
+  "required": [
+    "jobId",
+    "language",
+    "testLanguage",
+    "durationMinutes",
+    "questions"
+  ],
+  "title": "QualityReviewRequest",
+  "type": "object"
+}

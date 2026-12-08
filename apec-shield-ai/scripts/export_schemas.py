@@ -20,15 +20,19 @@ from pydantic import BaseModel
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.calculated.handler import CalculatedResult
+from app.essay.handler import EssayAssistResult
 from app.integrity.handlers import AttemptResult, CohortResult
 from app.jobs.contracts import (
     AttemptAnalysisRequest,
     CalculatedVariantsRequest,
     CohortAnalysisRequest,
+    EssayAssistRequest,
     GenerationMeta,
     ImportMeta,
+    QualityReviewRequest,
     TranslationRequest,
 )
+from app.review.handler import QualityReviewResult
 
 CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
 
@@ -43,6 +47,10 @@ SCHEMAS: dict[str, tuple[type[BaseModel], Literal["validation", "serialization"]
     "translation-request": (TranslationRequest, "validation"),
     "calculated-variants-request": (CalculatedVariantsRequest, "validation"),
     "calculated-variants-result": (CalculatedResult, "serialization"),
+    "quality-review-request": (QualityReviewRequest, "validation"),
+    "quality-review-result": (QualityReviewResult, "serialization"),
+    "essay-assist-request": (EssayAssistRequest, "validation"),
+    "essay-assist-result": (EssayAssistResult, "serialization"),
 }
 
 

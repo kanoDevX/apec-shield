@@ -1,0 +1,142 @@
+{
+  "$defs": {
+    "EssayAnchor": {
+      "additionalProperties": false,
+      "description": "A teacher-graded example the model is calibrated with.",
+      "properties": {
+        "points": {
+          "anyOf": [
+            {
+              "maximum": 1000.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Points"
+        },
+        "text": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "points"
+      ],
+      "title": "EssayAnchor",
+      "type": "object"
+    },
+    "EssayItem": {
+      "additionalProperties": false,
+      "properties": {
+        "essayRef": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$",
+          "title": "Essayref",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 100000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "essayRef",
+        "text"
+      ],
+      "title": "EssayItem",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "anchors": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/EssayAnchor"
+          },
+          "maxItems": 2,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Anchors"
+    },
+    "essays": {
+      "items": {
+        "$ref": "#/$defs/EssayItem"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Essays",
+      "type": "array"
+    },
+    "jobId": {
+      "format": "uuid",
+      "title": "Jobid",
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "ru",
+        "kk"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "maxPoints": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Maxpoints"
+    },
+    "question": {
+      "maxLength": 5000,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    },
+    "rubric": {
+      "anyOf": [
+        {
+          "maxLength": 5000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rubric"
+    }
+  },
+  "required": [
+    "jobId",
+    "language",
+    "question",
+    "maxPoints",
+    "essays"
+  ],
+  "title": "EssayAssistRequest",
+  "type": "object"
+}

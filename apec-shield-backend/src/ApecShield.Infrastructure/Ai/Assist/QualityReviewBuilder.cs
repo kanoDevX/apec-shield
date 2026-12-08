@@ -41,7 +41,7 @@ internal sealed class QualityReviewBuilder(OwnedContent owned, ITestStatisticsSe
             var itemStats = questions.Where(q => items.ContainsKey(q.Id))
                 .Select(q => Stats(q, items[q.Id], map.Add(PseudonymKind.Question, q.Id))).ToList();
             var request = new QualityReviewRequest(jobId, language, Application.Common.LanguageCodes.FromContentLanguage(test.Language),
-                settings.DurationMinutes, reviewed, itemStats.Count == 0 ? null : itemStats);
+                settings.DurationMinutes, reviewed, itemStats.Count == 0 ? null : itemStats, settings.ShuffleOptions);
             return JsonSerializer.Serialize(request, AiJson.Options);
         }, questions.Count);
     }

@@ -32,6 +32,10 @@ public sealed class ContractSchemaTests
         { "translation-request", typeof(TranslationRequest), true },
         { "calculated-variants-request", typeof(CalculatedVariantsRequest), true },
         { "calculated-variants-result", typeof(CalculatedProposal), false },
+        { "quality-review-request", typeof(QualityReviewRequest), true },
+        { "quality-review-result", typeof(QualityReviewResult), false },
+        { "essay-assist-request", typeof(EssayAssistRequest), true },
+        { "essay-assist-result", typeof(EssayAssistResult), false },
     };
 
     /// <summary>Namespaces whose records are contract parts the walk descends into.</summary>

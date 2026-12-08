@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "EssayAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "essayRef": {
+          "title": "Essayref",
+          "type": "string"
+        },
+        "flags": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flags"
+        },
+        "justification": {
+          "title": "Justification",
+          "type": "string"
+        },
+        "points": {
+          "title": "Points",
+          "type": "number"
+        },
+        "rubricMatches": {
+          "items": {
+            "$ref": "#/$defs/RubricMatch"
+          },
+          "title": "Rubricmatches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "essayRef",
+        "points",
+        "justification"
+      ],
+      "title": "EssayAssessment",
+      "type": "object"
+    },
+    "RubricMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion": {
+          "title": "Criterion",
+          "type": "string"
+        },
+        "evidenceQuote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidencequote"
+        },
+        "points": {
+          "title": "Points",
+          "type": "number"
+        }
+      },
+      "required": [
+        "criterion",
+        "points"
+      ],
+      "title": "RubricMatch",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "suggestions": {
+      "items": {
+        "$ref": "#/$defs/EssayAssessment"
+      },
+      "title": "Suggestions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "suggestions"
+  ],
+  "title": "EssayAssistResult",
+  "type": "object"
+}
