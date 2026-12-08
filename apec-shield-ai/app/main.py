@@ -6,7 +6,8 @@ browser clients. Interactive docs exist only with ENVIRONMENT=development.
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Callable
+import asyncio
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 
@@ -23,6 +24,7 @@ from app.importer.pipeline import QuestionImportHandler
 from app.jobs.callback import CallbackClient
 from app.jobs.contracts import JobType
 from app.jobs.queue import JobHandler, JobQueue, JobRegistry
+from app.llm.client import LlmClient, OpenRouterClient
 from app.logging import configure_logging, get_logger
 from app.outbound import create_http_client
 from app.security.hmac import HmacVerifier, InMemoryNonceCache, NonceCache
@@ -32,16 +34,17 @@ log = get_logger("app")
 
 @dataclass
 class Overrides:
-    """Test seams: replace job handlers, the outbound transport or the nonce cache."""
+    """Test seams: replace job handlers, the outbound transport, the nonce cache or the LLM client."""
 
     handlers: dict[JobType, JobHandler] = field(default_factory=dict)
     transport: httpx.AsyncBaseTransport | None = None
     nonce_cache: NonceCache | None = None
     callback_attempts: int = 5
     callback_initial_wait: float = 1.0
+    llm: LlmClient | None = None
 
 
-def default_handlers(settings: Settings) -> dict[JobType, JobHandler]:
+def default_handlers(settings: Settings, _llm: LlmClient) -> dict[JobType, JobHandler]:
     return {JobType.QUESTION_IMPORT: QuestionImportHandler(settings)}
 
 
@@ -56,7 +59,13 @@ def create_app(settings: Settings | None = None, overrides: Overrides | None = N
         callbacks = CallbackClient(
             settings, http, attempts=overrides.callback_attempts, initial_wait=overrides.callback_initial_wait
         )
-        handlers = {**default_handlers(settings), **overrides.handlers}
+        llm = overrides.llm or OpenRouterClient(settings, http)
+        refresher = (
+            asyncio.create_task(_refresh_models(llm, settings.openrouter_models_refresh_hours), name="ai-models-refresh")
+            if isinstance(llm, OpenRouterClient)
+            else None
+        )
+        handlers = {**default_handlers(settings, llm), **overrides.handlers}
         registry = JobRegistry(ttl_seconds=settings.job_ttl_minutes * 60)
         queue = JobQueue(
             registry,
@@ -75,13 +84,16 @@ def create_app(settings: Settings | None = None, overrides: Overrides | None = N
             settings.ai_inbound_secret.get_secret_value(),
             overrides.nonce_cache or InMemoryNonceCache(),
         )
-        app.state.llm_status = _llm_status_placeholder
+        app.state.llm = llm
         await queue.start()
         log.info("service.started", workers=settings.workers, environment=settings.environment)
         try:
             yield
         finally:
             await queue.stop()
+            if refresher is not None:
+                refresher.cancel()
+                await asyncio.gather(refresher, return_exceptions=True)
             await http.aclose()
             log.info("service.stopped")
 
@@ -99,9 +111,11 @@ def create_app(settings: Settings | None = None, overrides: Overrides | None = N
     return app
 
 
-def _llm_status_placeholder() -> str:
-    """Replaced by the OpenRouter client's health in AI prompt 02."""
-    return "ok"
+async def _refresh_models(llm: OpenRouterClient, every_hours: float) -> None:
+    """Model metadata at start-up, then every few hours; a failed refresh keeps the last list (retried in 5 min)."""
+    while True:
+        ok = await llm.refresh_models()
+        await asyncio.sleep(every_hours * 3600 if ok else 300)
 
 
 def _register_error_handlers(app: FastAPI) -> None:
@@ -120,6 +134,3 @@ def _register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(UnauthorizedError, unauthorized)
     app.add_exception_handler(RequestValidationError, invalid)
     app.add_exception_handler(Exception, unexpected)
-
-
-LlmStatus = Callable[[], str]

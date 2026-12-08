@@ -12,6 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
+from app.llm.fake import FakeLlmClient
 from app.main import Overrides, create_app
 from app.security.hmac import HmacVerifier, InMemoryNonceCache, SignedRequest, sign_headers
 
@@ -114,7 +115,9 @@ def recorder() -> CallbackRecorder:
 
 @pytest.fixture
 def app_overrides(recorder: CallbackRecorder) -> Overrides:
-    return Overrides(transport=httpx.MockTransport(recorder.handler), callback_initial_wait=0.01)
+    return Overrides(
+        transport=httpx.MockTransport(recorder.handler), callback_initial_wait=0.01, llm=FakeLlmClient()
+    )
 
 
 @pytest.fixture

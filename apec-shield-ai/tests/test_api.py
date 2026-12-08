@@ -119,7 +119,7 @@ def test_job_without_handler_fails_with_internal_and_body_too_large_is_413(signe
 def test_health_is_public_and_minimal(signed):
     response = signed.client.get("/health")
     assert response.status_code == 200
-    assert set(response.json()) == {"status", "openrouter", "queueDepth"}
+    assert set(response.json()) == {"status", "openrouter", "requestsToday", "budget", "degraded", "queueDepth"}
 
 
 def test_docs_are_disabled_outside_development(signed):

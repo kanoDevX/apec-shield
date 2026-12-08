@@ -1,0 +1,110 @@
+"""Model metadata from `GET /api/v1/models`, refreshed at start-up and every few hours (AI prompt 02 §1).
+
+Model ids are configuration (`OPENROUTER_MODELS`, `OPENROUTER_VISION_MODELS`), never code: the free list changes
+often. Configured models that disappeared from OpenRouter are skipped with a `MODEL_UNAVAILABLE` warning.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any
+
+import httpx
+
+from app.logging import get_logger
+
+log = get_logger("llm.catalog")
+
+
+class OutputMode(StrEnum):
+    JSON_SCHEMA = "json_schema"  # strict structured outputs
+    JSON_OBJECT = "json_object"  # JSON mode + schema in the system prompt
+    PROMPT_ONLY = "prompt_only"  # schema in the prompt only
+
+
+@dataclass(frozen=True)
+class ModelInfo:
+    id: str
+    context_length: int
+    supported_parameters: frozenset[str]
+    input_modalities: frozenset[str]
+    free: bool
+
+    @property
+    def output_mode(self) -> OutputMode:
+        if "structured_outputs" in self.supported_parameters:
+            return OutputMode.JSON_SCHEMA
+        if "response_format" in self.supported_parameters:
+            return OutputMode.JSON_OBJECT
+        return OutputMode.PROMPT_ONLY
+
+    @property
+    def vision(self) -> bool:
+        return "image" in self.input_modalities
+
+
+def _is_zero(value: Any) -> bool:
+    try:
+        return float(value) == 0.0
+    except (TypeError, ValueError):
+        return False
+
+
+def parse_models(payload: dict[str, Any]) -> dict[str, ModelInfo]:
+    models: dict[str, ModelInfo] = {}
+    for item in payload.get("data") or []:
+        model_id = item.get("id")
+        if not isinstance(model_id, str):
+            continue
+        pricing = item.get("pricing") or {}
+        architecture = item.get("architecture") or {}
+        models[model_id] = ModelInfo(
+            id=model_id,
+            context_length=int(item.get("context_length") or 0),
+            supported_parameters=frozenset(item.get("supported_parameters") or []),
+            input_modalities=frozenset(architecture.get("input_modalities") or []),
+            free=model_id.endswith(":free") or (_is_zero(pricing.get("prompt")) and _is_zero(pricing.get("completion"))),
+        )
+    return models
+
+
+class ModelCatalog:
+    def __init__(self, text_models: list[str], vision_models: list[str]) -> None:
+        self._text = list(text_models)
+        self._vision = list(vision_models)
+        self._known: dict[str, ModelInfo] | None = None
+
+    @property
+    def loaded(self) -> bool:
+        return self._known is not None
+
+    def load(self, models: dict[str, ModelInfo]) -> None:
+        self._known = models
+        for model_id in dict.fromkeys(self._text + self._vision):
+            if model_id not in models:
+                log.warning("llm.model_unavailable", code="MODEL_UNAVAILABLE", model=model_id)
+
+    async def refresh(self, http: httpx.AsyncClient, base_url: str, headers: dict[str, str]) -> bool:
+        try:
+            response = await http.get(f"{base_url}/models", headers=headers)
+            if response.status_code != 200:
+                log.warning("llm.models_refresh_failed", status_code=response.status_code)
+                return False
+            self.load(parse_models(response.json()))
+            log.info("llm.models_refreshed", known=len(self._known or {}), configured=len(self.chain(False)))
+            return True
+        except (httpx.HTTPError, ValueError) as error:
+            log.warning("llm.models_refresh_failed", exception_type=type(error).__name__)
+            return False
+
+    def chain(self, vision: bool) -> list[str]:
+        """Fallback order for a request; before the first refresh every configured model is tried."""
+        # ":online" variants add web search (a plugin): never used, documents must not leave via browsing.
+        configured = [m for m in (self._vision if vision else self._text) if not m.endswith(":online")]
+        if self._known is None:
+            return list(configured)
+        return [m for m in configured if m in self._known]
+
+    def info(self, model_id: str) -> ModelInfo | None:
+        return (self._known or {}).get(model_id)

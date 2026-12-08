@@ -79,6 +79,40 @@ The service sends `POST API_CALLBACK_URL` to a URL that comes only from configur
 signs each attempt afresh. If every attempt fails, the result remains available through `GET /v1/jobs/{jobId}`
 until the TTL expires.
 
+## LLM client (OpenRouter, AI prompt 02)
+
+Code: `app/llm/`. Handlers use the `LlmClient` interface (`complete_json(task, messages, schema, ...)`); tests use
+`FakeLlmClient`.
+
+- **Models are configuration, not code.** `OPENROUTER_MODELS` is the fallback order for text,
+  `OPENROUTER_VISION_MODELS` the order for scanned pages. Model metadata (`GET /api/v1/models`) is loaded at start-up
+  and refreshed every `OPENROUTER_MODELS_REFRESH_HOURS`; a configured model that disappeared is skipped and logged as
+  `MODEL_UNAVAILABLE`. `:online` variants (web search) are never used.
+- **Choosing models:** run `uv run python scripts/list_free_models.py`. It lists the free models (price 0 or `:free`)
+  with context length, output mode and vision support, and prints suggested `OPENROUTER_MODELS=` /
+  `OPENROUTER_VISION_MODELS=` lines. Prefer large instruction-tuned models with ≥ 32k context and structured-output
+  support, and check a few real imports in Russian and Kazakh before switching.
+- **Output:** models with `structured_outputs` get `response_format: json_schema` with `strict: true` and
+  `provider.require_parameters: true`; models with only `response_format` get JSON mode plus the schema in the system
+  prompt; others get the schema in the prompt only. Every answer is validated with Pydantic (```` ```json ```` fences
+  are tolerated, nothing is ever `eval`-ed).
+- **Fallback:** per model up to 3 tries on 429 / 5xx / timeout (exponential back-off with jitter, `Retry-After`
+  honoured, at most 60 s). Invalid output → one repair retry on the same model with the validation errors → next
+  model. Other 4xx → next model. 401/403 → `LLM_UNAVAILABLE` at once. OpenRouter's daily free-model limit or 402 →
+  `LLM_QUOTA_EXCEEDED` until 00:00 UTC.
+- **Limits:** one sliding-window limiter for the whole process (`OPENROUTER_RPM` per 60 s, below the free limit of
+  20/min). Teacher-facing jobs (import) go before background jobs (analysis). `OPENROUTER_DAILY_BUDGET` counts every
+  HTTP request and resets at 00:00 UTC.
+- **`/health`** adds `openrouter` (`ok`/`degraded`), `requestsToday`, `budget` and `degraded`. Degraded means the
+  budget is used up, no configured model exists, or the last 5 calls all failed.
+- **Prompt injection:** document text is DATA. The system message says so (`DATA_GUARD`), the text is wrapped in
+  `<document>…</document>` and look-alike delimiters inside are neutralised. No tools, functions or plugins are sent;
+  temperature is 0.1.
+- **Privacy:** free endpoints may log prompts. The API sends pseudonymised data only and never essays.
+  `OPENROUTER_DATA_COLLECTION=deny` limits routing to providers that do not store data.
+- **Live smoke test:** `OPENROUTER_API_KEY=... uv run pytest -m live` sends one synthetic question. It is skipped by
+  default and in CI.
+
 ## Security
 
 - **SSRF:** there is a single `httpx.AsyncClient`. Its hook rejects any host outside `OUTBOUND_ALLOWED_HOSTS`,

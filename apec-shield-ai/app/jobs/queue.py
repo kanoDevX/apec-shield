@@ -10,6 +10,7 @@ from uuid import UUID
 
 from app.jobs.contracts import JobType
 from app.jobs.model import ErrorCode, Job, JobError, JobOutcome, JobPayload, JobStatus
+from app.llm.errors import LlmQuotaExceededError, LlmUnavailableError
 from app.logging import get_logger
 
 log = get_logger("jobs")
@@ -159,6 +160,10 @@ class JobQueue:
             job.error, job.status = error, JobStatus.FAILED
         except TimeoutError:
             job.error, job.status = JobError(ErrorCode.TIMEOUT), JobStatus.FAILED
+        except LlmQuotaExceededError:
+            job.error, job.status = JobError(ErrorCode.LLM_QUOTA_EXCEEDED), JobStatus.FAILED
+        except LlmUnavailableError:
+            job.error, job.status = JobError(ErrorCode.LLM_UNAVAILABLE), JobStatus.FAILED
         except Exception as error:
             log.error("job.unexpected_error", job_id=str(job.job_id), exception_type=type(error).__name__)
             job.error, job.status = JobError(ErrorCode.INTERNAL), JobStatus.FAILED
