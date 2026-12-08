@@ -1,0 +1,84 @@
+{
+ "detectedLanguage": "en",
+ "questions": [
+  {
+   "type": "SingleChoice",
+   "text": "What is the primary purpose of a blowout preventer (BOP)?",
+   "options": [
+    "To seal the wellbore and control well pressure",
+    "To rotate the drill string",
+    "To circulate drilling fluid",
+    "To measure mud weight"
+   ],
+   "correct": [
+    0
+   ]
+  },
+  {
+   "type": "SingleChoice",
+   "text": "Which gas is colourless, heavier than air and smells of rotten eggs?",
+   "options": [
+    "Methane",
+    "Hydrogen sulphide",
+    "Nitrogen",
+    "Carbon dioxide"
+   ],
+   "correct": [
+    1
+   ]
+  },
+  {
+   "type": "SingleChoice",
+   "text": "A permit to work is required before:",
+   "options": [
+    "Hot work in a hazardous area",
+    "Reading the daily drilling report",
+    "Attending a safety meeting",
+    "Signing the visitor log"
+   ],
+   "correct": [
+    0
+   ]
+  },
+  {
+   "type": "MultipleChoice",
+   "text": "Which items are personal protective equipment?",
+   "options": [
+    "Hard hat",
+    "Safety glasses",
+    "Kelly bushing",
+    "Mud pump"
+   ],
+   "correct": [
+    0,
+    1
+   ]
+  },
+  {
+   "type": "SingleChoice",
+   "text": "What does the kick tolerance describe?",
+   "options": [
+    "The maximum influx volume that can be circulated out safely",
+    "The maximum rate of penetration",
+    "The torque limit of the top drive",
+    "The pump efficiency"
+   ],
+   "correct": [
+    0
+   ]
+  },
+  {
+   "type": "SingleChoice",
+   "text": "The muster point is used:",
+   "options": [
+    "During an emergency evacuation",
+    "For storing chemicals",
+    "For mixing cement",
+    "For parking vehicles"
+   ],
+   "correct": [
+    0
+   ]
+  }
+ ]
+}

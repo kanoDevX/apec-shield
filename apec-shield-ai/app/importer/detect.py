@@ -14,6 +14,7 @@ class FileKind(StrEnum):
     DOCX = "docx"
     XLSX = "xlsx"
     TXT = "txt"
+    CSV = "csv"
     PNG = "png"
     JPEG = "jpg"
 
@@ -23,6 +24,7 @@ _EXTENSIONS: dict[str, FileKind] = {
     ".docx": FileKind.DOCX,
     ".xlsx": FileKind.XLSX,
     ".txt": FileKind.TXT,
+    ".csv": FileKind.CSV,
     ".png": FileKind.PNG,
     ".jpg": FileKind.JPEG,
     ".jpeg": FileKind.JPEG,
@@ -45,18 +47,18 @@ def detect_kind(data: bytes, file_name: str) -> FileKind:
     elif head.startswith(b"\xd0\xcf\x11\xe0"):  # legacy OLE (.doc/.xls) or an encrypted Office file
         raise JobError(ErrorCode.FILE_PROTECTED if expected in (FileKind.DOCX, FileKind.XLSX) else ErrorCode.FILE_UNSUPPORTED)
     else:
-        actual = FileKind.TXT if expected is FileKind.TXT and _is_text(data) else None
+        actual = expected if expected in (FileKind.TXT, FileKind.CSV) and _is_text(data) else None
     if actual is None or actual is not expected:
         raise JobError(ErrorCode.FILE_UNSUPPORTED)
     return actual
 
 
 def _is_text(data: bytes) -> bool:
+    """UTF-16 with a BOM, or 8-bit text without NUL bytes (UTF-8 or a legacy code page such as CP1251)."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return len(data) % 2 == 0
     sample = data[:4096]
     if b"\x00" in sample:
         return False
-    try:
-        sample.decode("utf-8")
-    except UnicodeDecodeError as error:
-        return error.start >= len(sample) - 4  # a multi-byte character cut at the sample boundary
-    return True
+    control = sum(1 for byte in sample if byte < 0x09 or 0x0E <= byte < 0x20)
+    return control <= len(sample) // 100

@@ -44,8 +44,8 @@ class Overrides:
     llm: LlmClient | None = None
 
 
-def default_handlers(settings: Settings, _llm: LlmClient) -> dict[JobType, JobHandler]:
-    return {JobType.QUESTION_IMPORT: QuestionImportHandler(settings)}
+def default_handlers(settings: Settings, llm: LlmClient) -> dict[JobType, JobHandler]:
+    return {JobType.QUESTION_IMPORT: QuestionImportHandler(settings, llm)}
 
 
 def create_app(settings: Settings | None = None, overrides: Overrides | None = None) -> FastAPI:

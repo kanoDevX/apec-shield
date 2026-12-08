@@ -36,3 +36,17 @@ async def test_live_structured_answer():
             max_tokens=200,
         )
     assert "astana" in result.data.capital.lower()
+
+
+@pytest.mark.skipif(not os.environ.get("OPENROUTER_API_KEY"), reason="OPENROUTER_API_KEY is not set")
+async def test_live_import_of_the_bold_answers_fixture():
+    """Real model on a golden fixture: ≥ 95 % found, ≥ 90 % typed, marked answers exact."""
+    from tests.test_import import FIXTURES, load, run_import, score
+
+    settings = Settings()  # type: ignore[call-arg]
+    async with create_http_client(settings) as http:
+        client = OpenRouterClient(settings, http)
+        await client.refresh_models()
+        result = await run_import((FIXTURES / "bold_answers_ru.docx").read_bytes(), "bold_answers_ru.docx", client)  # type: ignore[arg-type]
+    found, typed, answered = score(result, load("bold_answers_ru.expected.json"))
+    assert found >= 0.95 and typed >= 0.9 and answered == 1.0

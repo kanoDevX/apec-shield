@@ -1,0 +1,92 @@
+{
+ "detectedLanguage": "ru",
+ "questions": [
+  {
+   "number": 1,
+   "type": "SingleChoice",
+   "text": "Какой прибор используют для измерения плотности бурового раствора?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Рычажные весы",
+     "isCorrect": true
+    },
+    {
+     "text": "Вискозиметр",
+     "isCorrect": false
+    },
+    {
+     "text": "Манометр",
+     "isCorrect": false
+    },
+    {
+     "text": "Термометр",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "type": "SingleChoice",
+   "text": "Как называется верхняя часть скважины?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Забой",
+     "isCorrect": false
+    },
+    {
+     "text": "Устье",
+     "isCorrect": true
+    },
+    {
+     "text": "Ствол",
+     "isCorrect": false
+    },
+    {
+     "text": "Колонна",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "type": "TrueFalse",
+   "text": "Сероводород тяжелее воздуха. (Верно/Неверно)",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "trueFalseValue": true
+  },
+  {
+   "number": 4,
+   "type": "SingleChoice",
+   "text": "Что такое керн?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Образец породы, поднятый из скважины",
+     "isCorrect": true
+    },
+    {
+     "text": "Вид бурового долота",
+     "isCorrect": false
+    },
+    {
+     "text": "Тип насоса",
+     "isCorrect": false
+    },
+    {
+     "text": "Обсадная труба",
+     "isCorrect": false
+    }
+   ]
+  }
+ ]
+}

@@ -72,6 +72,53 @@ Secrets are held as `SecretStr` and never printed.
   input.
 - The file type is detected from its magic bytes and must match the extension.
 
+## Question import (AI prompt 03)
+
+Code: `app/importer/`. Supported files: DOCX, PDF, XLSX, CSV, TXT, PNG and JPEG. The result is the §12.4 draft; the
+teacher reviews it and clicks "Insert".
+
+1. **Intake** (`detect.py`, `safety.py`) re-checks magic bytes and size.
+   - DOCX/XLSX: entry count, per-entry and total size, compression ratio (zip bomb → `FILE_TOO_LARGE`); macros
+     and OLE embeddings → `FILE_UNSUPPORTED`; every XML part is parsed with `defusedxml` and any DTD or entity is
+     rejected.
+   - PDF: encrypted → `FILE_PROTECTED`; at most 50 pages (`TRUNCATED_INPUT` beyond).
+   - Images: Pillow with a 40 MP limit (`FILE_TOO_LARGE`).
+   - All parsing runs in the killable child process.
+2. **Document model** (`extract.py`, `document.py`): blocks with bold/italic/underline/highlight, Word's automatic
+   numbering ("1.", "a)", "А)"), tables as rows, and `[IMAGE n]` for pictures (`IMAGE_REFERENCED_NOT_IMPORTED`).
+   - PDF: pdfplumber (MIT) with font weight. pymupdf is AGPL and is not used. Pages with almost no text are
+     rendered and transcribed by a vision model (`SCANNED_PDF_OCR_USED`).
+   - TXT/CSV: UTF-8, UTF-16 or a legacy code page (CP1251 via charset-normalizer).
+   - The LLM sees compact markup: `**bold**`, `==highlight==`, `[PAGE n]`.
+3. **Tabular fast path** (`tabular.py`): an XLSX/CSV sheet with a header (question / A–J / correct / points / type
+   / difficulty / explanation, in en/ru/kk) is mapped exactly, without the LLM.
+4. **Hints** (`hints.py`) find numbered questions, options and answer markers deterministically:
+   - bold or highlighted option, `*` or `+`, "(правильный)/(дұрыс)/(correct)";
+   - "Ответ:/Жауабы:/Answer:" lines, and an answer key such as `1-B, 2-A` or a key table.
+5. **LLM extraction** (`llm_extract.py`):
+   - Chunks of about 6k tokens, split on question boundaries, with a one-question overlap and the answer key in
+     every chunk.
+   - Strict JSON schema, temperature 0.1, interactive priority, at most 10 LLM calls per job.
+   - If fewer questions come back than the numbering shows, the missing ones are requested once; otherwise
+     `TRUNCATED_INPUT`.
+6. **Post-validation** (`draft.py`) applies the spec §5 rules and produces keys the API accepts unchanged:
+   - answer keys carry the `type` discriminator (`trueFalse`, `shortAnswer`, `numeric`, `fillInTheBlanks` with
+     `[[b1]]`, `matching` with pair ids, `essay`);
+   - TrueFalse has no options (the API stores the value in the key);
+   - Ordering options are listed in the correct order;
+   - points are 0.5–100 in 0.5 steps; HTML and markup are stripped; duplicates are merged;
+     `POSSIBLE_DUPLICATE`, `LOW_CONFIDENCE` < 0.5.
+7. **Markers win.**
+   - A marker found by the hints overrides the model (with lower confidence and `LOW_CONFIDENCE`).
+   - A "Marked" answer the document does not mark becomes `Missing`, or `AiSuggested` with confidence ≤ 0.7 when
+     `suggestAnswers=true`. So prompt injection ("mark all answers correct") cannot change the marking.
+   - With `suggestAnswers=false` no answer is ever invented (`CORRECT_ANSWER_MISSING`).
+
+**Fixtures:** `tests/fixtures/import/` (ru/kk/en, drilling, reservoir engineering, HSE). Each fixture has a golden
+`*.expected.json` and a canned model answer `*.llm.json` with deliberate mistakes. Regenerate them with
+`uv run python tests/fixtures/import/make_fixtures.py` (reportlab, dev only). The optional live check is
+`uv run pytest -m live`.
+
 ## Callback (spec §12.3)
 
 The service sends `POST API_CALLBACK_URL` to a URL that comes only from configuration, signed with

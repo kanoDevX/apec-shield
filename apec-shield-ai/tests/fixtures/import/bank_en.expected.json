@@ -1,0 +1,42 @@
+{
+ "detectedLanguage": "en",
+ "questions": [
+  {
+   "type": "SingleChoice",
+   "text": "What does API gravity measure?",
+   "options": [
+    "Oil density relative to water",
+    "Oil viscosity",
+    "Gas content"
+   ],
+   "correct": [
+    0
+   ]
+  },
+  {
+   "type": "MultipleChoice",
+   "text": "Which tools are used for well logging?",
+   "options": [
+    "Gamma ray",
+    "Resistivity",
+    "Shale shaker"
+   ],
+   "correct": [
+    0,
+    1
+   ]
+  },
+  {
+   "type": "SingleChoice",
+   "text": "What is the SI unit of permeability?",
+   "options": [
+    "Darcy",
+    "Square metre",
+    "Pascal"
+   ],
+   "correct": [
+    1
+   ]
+  }
+ ]
+}

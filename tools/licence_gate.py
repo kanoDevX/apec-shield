@@ -19,6 +19,8 @@ from dataclasses import dataclass
 ALLOWED = {
     "MIT", "MIT-0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "OFL-1.1", "MPL-2.0", "Zlib",
     "Unicode-DFS-2016", "Unicode-3.0", "Unicode-TOU",
+    "PSF-2.0",  # Python Software Foundation licence (typing-extensions, defusedxml): permissive
+    "MIT-CMU",  # Pillow's historical PIL licence: permissive, MIT-like
 }
 
 # Licence URLs and free-text names some packages still publish instead of an SPDX id.
@@ -36,6 +38,7 @@ ALIASES = {
     "https://opensource.org/licenses/bsd-3-clause": "BSD-3-Clause",
     "isc license": "ISC", "isc license (iscl)": "ISC",
     "mozilla public license 2.0 (mpl 2.0)": "MPL-2.0",
+    "psfl": "PSF-2.0", "python software foundation license": "PSF-2.0", "psf": "PSF-2.0",
 }
 
 

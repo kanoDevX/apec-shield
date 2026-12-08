@@ -1,0 +1,161 @@
+{
+ "detectedLanguage": "kk",
+ "questions": [
+  {
+   "number": 1,
+   "type": "SingleChoice",
+   "text": "Кеуектілік дегеніміз не?",
+   "answerSource": "Missing",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Жыныстағы қуыстар көлемінің үлесі",
+     "isCorrect": false
+    },
+    {
+     "text": "Сұйықты өткізу қабілеті",
+     "isCorrect": false
+    },
+    {
+     "text": "Жыныс қаңқасының тығыздығы",
+     "isCorrect": false
+    },
+    {
+     "text": "Саз минералдарының мөлшері",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "type": "SingleChoice",
+   "text": "Өткізгіштіктің SI жүйесіндегі өлшем бірлігі:",
+   "answerSource": "Missing",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Паскаль",
+     "isCorrect": false
+    },
+    {
+     "text": "Шаршы метр",
+     "isCorrect": false
+    },
+    {
+     "text": "Ньютон",
+     "isCorrect": false
+    },
+    {
+     "text": "Джоуль",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "type": "SingleChoice",
+   "text": "Қабат қысымы немен өлшенеді?",
+   "answerSource": "Missing",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Тереңдік манометрімен",
+     "isCorrect": false
+    },
+    {
+     "text": "Термометрмен",
+     "isCorrect": false
+    },
+    {
+     "text": "Шығынөлшеммен",
+     "isCorrect": false
+    },
+    {
+     "text": "Деңгейөлшеммен",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "type": "SingleChoice",
+   "text": "Мұнай бергіштікті арттырудың жылулық әдісі:",
+   "answerSource": "Missing",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Полимер айдау",
+     "isCorrect": false
+    },
+    {
+     "text": "Бу айдау",
+     "isCorrect": false
+    },
+    {
+     "text": "Қабатты гидрожару",
+     "isCorrect": false
+    },
+    {
+     "text": "Беттік белсенді заттар айдау",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "type": "SingleChoice",
+   "text": "Бұрғылау ерітіндісінің тығыздығы нені бақылайды?",
+   "answerSource": "Missing",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Тұтқырлықты",
+     "isCorrect": false
+    },
+    {
+     "text": "Гидростатикалық қысымды",
+     "isCorrect": false
+    },
+    {
+     "text": "Сутектік көрсеткішті",
+     "isCorrect": false
+    },
+    {
+     "text": "Температураны",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "type": "MultipleChoice",
+   "text": "Жеке қорғаныс құралдарына не жатады?",
+   "answerSource": "Missing",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Қорғаныс каскасы",
+     "isCorrect": false
+    },
+    {
+     "text": "Қорғаныс көзілдірігі",
+     "isCorrect": false
+    },
+    {
+     "text": "Бұрғылау кілті",
+     "isCorrect": false
+    },
+    {
+     "text": "Ротор",
+     "isCorrect": false
+    }
+   ]
+  }
+ ]
+}

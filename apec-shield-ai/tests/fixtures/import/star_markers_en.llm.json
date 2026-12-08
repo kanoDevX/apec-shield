@@ -1,0 +1,161 @@
+{
+ "detectedLanguage": "en",
+ "questions": [
+  {
+   "number": 1,
+   "type": "SingleChoice",
+   "text": "What is the primary purpose of a blowout preventer (BOP)?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "To seal the wellbore and control well pressure",
+     "isCorrect": true
+    },
+    {
+     "text": "To rotate the drill string",
+     "isCorrect": false
+    },
+    {
+     "text": "To circulate drilling fluid",
+     "isCorrect": false
+    },
+    {
+     "text": "To measure mud weight",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "type": "SingleChoice",
+   "text": "Which gas is colourless, heavier than air and smells of rotten eggs?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Methane",
+     "isCorrect": false
+    },
+    {
+     "text": "Hydrogen sulphide",
+     "isCorrect": true
+    },
+    {
+     "text": "Nitrogen",
+     "isCorrect": false
+    },
+    {
+     "text": "Carbon dioxide",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "type": "SingleChoice",
+   "text": "A permit to work is required before:",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Hot work in a hazardous area",
+     "isCorrect": true
+    },
+    {
+     "text": "Reading the daily drilling report",
+     "isCorrect": false
+    },
+    {
+     "text": "Attending a safety meeting",
+     "isCorrect": false
+    },
+    {
+     "text": "Signing the visitor log",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "type": "MultipleChoice",
+   "text": "Which items are personal protective equipment?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Hard hat",
+     "isCorrect": true
+    },
+    {
+     "text": "Safety glasses",
+     "isCorrect": true
+    },
+    {
+     "text": "Kelly bushing",
+     "isCorrect": false
+    },
+    {
+     "text": "Mud pump",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "type": "SingleChoice",
+   "text": "What does the kick tolerance describe?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "The maximum influx volume that can be circulated out safely",
+     "isCorrect": true
+    },
+    {
+     "text": "The maximum rate of penetration",
+     "isCorrect": false
+    },
+    {
+     "text": "The torque limit of the top drive",
+     "isCorrect": false
+    },
+    {
+     "text": "The pump efficiency",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "type": "SingleChoice",
+   "text": "The muster point is used:",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "During an emergency evacuation",
+     "isCorrect": true
+    },
+    {
+     "text": "For storing chemicals",
+     "isCorrect": false
+    },
+    {
+     "text": "For mixing cement",
+     "isCorrect": false
+    },
+    {
+     "text": "For parking vehicles",
+     "isCorrect": false
+    }
+   ]
+  }
+ ]
+}

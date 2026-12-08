@@ -1,0 +1,135 @@
+{
+ "detectedLanguage": "ru",
+ "questions": [
+  {
+   "number": 1,
+   "type": "SingleChoice",
+   "text": "Какое уравнение описывает фильтрацию жидкости в пористой среде?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Уравнение Бернулли",
+     "isCorrect": false
+    },
+    {
+     "text": "Закон Дарси",
+     "isCorrect": true
+    },
+    {
+     "text": "Закон Гука",
+     "isCorrect": false
+    },
+    {
+     "text": "Уравнение Ван-дер-Ваальса",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "type": "SingleChoice",
+   "text": "Давление насыщения нефти газом — это давление, при котором:",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Из нефти начинает выделяться газ",
+     "isCorrect": true
+    },
+    {
+     "text": "Нефть замерзает",
+     "isCorrect": false
+    },
+    {
+     "text": "Вода смешивается с нефтью",
+     "isCorrect": false
+    },
+    {
+     "text": "Порода разрушается",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "type": "SingleChoice",
+   "text": "Коэффициент нефтенасыщенности показывает:",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Долю порового объёма, занятую нефтью",
+     "isCorrect": true
+    },
+    {
+     "text": "Плотность нефти",
+     "isCorrect": false
+    },
+    {
+     "text": "Вязкость нефти",
+     "isCorrect": false
+    },
+    {
+     "text": "Глубину залегания пласта",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "type": "SingleChoice",
+   "text": "Какой режим разработки залежи является наиболее эффективным?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 2,
+   "options": [
+    {
+     "text": "Водонапорный",
+     "isCorrect": true
+    },
+    {
+     "text": "Режим растворённого газа",
+     "isCorrect": false
+    },
+    {
+     "text": "Гравитационный",
+     "isCorrect": false
+    },
+    {
+     "text": "Упругий",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "type": "SingleChoice",
+   "text": "Что такое обводнённость продукции скважины?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 2,
+   "options": [
+    {
+     "text": "Доля воды в добываемой жидкости",
+     "isCorrect": true
+    },
+    {
+     "text": "Объём закачанной воды",
+     "isCorrect": false
+    },
+    {
+     "text": "Давление на забое",
+     "isCorrect": false
+    },
+    {
+     "text": "Глубина скважины",
+     "isCorrect": false
+    }
+   ]
+  }
+ ]
+}

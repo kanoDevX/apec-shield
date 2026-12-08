@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.jobs.contracts import JobType
 from app.jobs.model import JobOutcome
+from app.llm.fake import FakeLlmClient
 from app.logging import configure_logging
 from app.main import Overrides, create_app
 from app.security.hmac import sign_headers
@@ -130,6 +131,9 @@ def test_docs_are_disabled_outside_development(signed):
 def test_import_job_logs_contain_no_document_text(app_overrides, recorder):
     stream = io.StringIO()
     secret_text = "СЕКРЕТНЫЙ-ВОПРОС-42 What is the bubble point pressure?"
+    app_overrides.llm = FakeLlmClient([
+        {"questions": [{"type": "Essay", "text": secret_text, "answerSource": "Missing", "confidence": 0.9}]}
+    ])
     app = create_app(make_settings(log_level="DEBUG"), app_overrides)
     configure_logging("DEBUG", stream)  # capture exactly what the service prints
     with TestClient(app) as client:
@@ -150,8 +154,8 @@ def test_import_job_logs_contain_no_document_text(app_overrides, recorder):
     logs = stream.getvalue()
     assert "job.finished" in logs and "import.extracted" in logs
     assert "СЕКРЕТНЫЙ" not in logs and "bubble point" not in logs
-    assert finished["status"] == "Failed"
-    assert finished["error"]["code"] == "NO_QUESTIONS_FOUND"  # question extraction arrives with AI prompt 03
+    assert finished["status"] == "Completed"
+    assert finished["result"]["questions"][0]["text"] == secret_text
     assert recorder.received and recorder.received[0]["jobId"] == job_id
 
 

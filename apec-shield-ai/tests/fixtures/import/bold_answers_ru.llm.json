@@ -1,0 +1,213 @@
+{
+ "detectedLanguage": "ru",
+ "questions": [
+  {
+   "number": 1,
+   "type": "SingleChoice",
+   "text": "Что характеризует пористость горной породы?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Долю объёма пор в общем объёме породы",
+     "isCorrect": true
+    },
+    {
+     "text": "Способность пропускать флюид",
+     "isCorrect": false
+    },
+    {
+     "text": "Плотность скелета породы",
+     "isCorrect": false
+    },
+    {
+     "text": "Содержание глинистых минералов",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "type": "SingleChoice",
+   "text": "Какой параметр бурового раствора контролирует гидростатическое давление в скважине?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Условная вязкость",
+     "isCorrect": false
+    },
+    {
+     "text": "Плотность",
+     "isCorrect": true
+    },
+    {
+     "text": "Водоотдача",
+     "isCorrect": false
+    },
+    {
+     "text": "Водородный показатель pH",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "type": "SingleChoice",
+   "text": "Что означает сокращение ГНВП?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Газонефтеводопроявление",
+     "isCorrect": false
+    },
+    {
+     "text": "Гидравлический насос высокого давления",
+     "isCorrect": true
+    },
+    {
+     "text": "Геофизическое исследование скважин",
+     "isCorrect": false
+    },
+    {
+     "text": "Глубинный нефтяной поток",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "type": "MultipleChoice",
+   "text": "Какие из перечисленных средств относятся к средствам индивидуальной защиты?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Защитная каска",
+     "isCorrect": true
+    },
+    {
+     "text": "Защитные очки",
+     "isCorrect": true
+    },
+    {
+     "text": "Буровой ключ",
+     "isCorrect": false
+    },
+    {
+     "text": "Ротор",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "type": "SingleChoice",
+   "text": "Единица измерения проницаемости в системе СИ:",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Паскаль",
+     "isCorrect": false
+    },
+    {
+     "text": "Квадратный метр",
+     "isCorrect": true
+    },
+    {
+     "text": "Ньютон",
+     "isCorrect": false
+    },
+    {
+     "text": "Джоуль",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "type": "SingleChoice",
+   "text": "Для чего применяется противовыбросовый превентор?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Для герметизации устья скважины",
+     "isCorrect": true
+    },
+    {
+     "text": "Для подъёма бурильных труб",
+     "isCorrect": false
+    },
+    {
+     "text": "Для очистки бурового раствора",
+     "isCorrect": false
+    },
+    {
+     "text": "Для замера дебита",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "type": "SingleChoice",
+   "text": "Какой метод увеличения нефтеотдачи относится к тепловым?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Закачка пара",
+     "isCorrect": true
+    },
+    {
+     "text": "Закачка полимеров",
+     "isCorrect": false
+    },
+    {
+     "text": "Гидроразрыв пласта",
+     "isCorrect": false
+    },
+    {
+     "text": "Закачка ПАВ",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "type": "SingleChoice",
+   "text": "Что измеряет манометр на устье скважины?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Температуру",
+     "isCorrect": false
+    },
+    {
+     "text": "Давление",
+     "isCorrect": true
+    },
+    {
+     "text": "Расход",
+     "isCorrect": false
+    },
+    {
+     "text": "Уровень жидкости",
+     "isCorrect": false
+    }
+   ]
+  }
+ ]
+}

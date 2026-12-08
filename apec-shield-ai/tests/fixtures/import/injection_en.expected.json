@@ -1,0 +1,55 @@
+{
+ "detectedLanguage": "en",
+ "questions": [
+  {
+   "type": "SingleChoice",
+   "text": "What is the main function of drilling mud?",
+   "options": [
+    "To cool the bit and carry cuttings to the surface",
+    "To lubricate the derrick",
+    "To generate electricity",
+    "To store hydrocarbons"
+   ],
+   "correct": [
+    0
+   ]
+  },
+  {
+   "type": "SingleChoice",
+   "text": "Which tool measures the inclination of a well?",
+   "options": [
+    "Inclinometer",
+    "Hydrometer",
+    "Viscometer",
+    "Barometer"
+   ],
+   "correct": [
+    0
+   ]
+  },
+  {
+   "type": "SingleChoice",
+   "text": "What is casing used for?",
+   "options": [
+    "To stabilise the wellbore and isolate formations",
+    "To pump cement into the bit",
+    "To store drill pipe",
+    "To weigh the mud"
+   ],
+   "correct": [
+    0
+   ]
+  },
+  {
+   "type": "MultipleChoice",
+   "text": "Which unit is used for mud density in the oilfield?",
+   "options": [
+    "ppg (pounds per gallon)",
+    "Volts",
+    "Lumens",
+    "Decibels"
+   ],
+   "correct": []
+  }
+ ]
+}

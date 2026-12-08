@@ -1,0 +1,156 @@
+{
+ "detectedLanguage": "ru",
+ "questions": [
+  {
+   "number": 1,
+   "type": "SingleChoice",
+   "text": "Что характеризует проницаемость породы?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Способность пропускать флюид",
+     "isCorrect": true
+    },
+    {
+     "text": "Долю пор в породе",
+     "isCorrect": false
+    },
+    {
+     "text": "Плотность породы",
+     "isCorrect": false
+    },
+    {
+     "text": "Цвет керна",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "type": "MultipleChoice",
+   "text": "Какие параметры относятся к свойствам бурового раствора?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Плотность",
+     "isCorrect": true
+    },
+    {
+     "text": "Вязкость",
+     "isCorrect": true
+    },
+    {
+     "text": "Дебит",
+     "isCorrect": false
+    },
+    {
+     "text": "Обводнённость",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "type": "TrueFalse",
+   "text": "Нефть легче пресной воды. (Верно/Неверно)",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "trueFalseValue": true
+  },
+  {
+   "number": 4,
+   "type": "ShortAnswer",
+   "text": "Как называется закон фильтрации жидкости через пористую среду?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "acceptedAnswers": [
+    "Закон Дарси"
+   ]
+  },
+  {
+   "number": 5,
+   "type": "Numeric",
+   "text": "Чему равен гидростатический градиент пресной воды, кПа/м?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "numericValue": 9.81,
+   "numericTolerance": 0.0,
+   "unit": "кПа/м"
+  },
+  {
+   "number": 6,
+   "type": "FillInTheBlanks",
+   "text": "Закон Дарси описывает [[b1]] жидкости через пористую среду.",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "blanks": [
+    {
+     "id": "b1",
+     "accepted": [
+      "фильтрацию"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "type": "Matching",
+   "text": "Сопоставьте параметр и его обозначение:",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "pairs": [
+    {
+     "left": "Пористость",
+     "right": "φ"
+    },
+    {
+     "left": "Проницаемость",
+     "right": "k"
+    },
+    {
+     "left": "Вязкость",
+     "right": "μ"
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "type": "Ordering",
+   "text": "Расположите этапы строительства скважины по порядку:",
+   "answerSource": "Missing",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Цементирование обсадной колонны",
+     "isCorrect": false
+    },
+    {
+     "text": "Бурение ствола",
+     "isCorrect": false
+    },
+    {
+     "text": "Освоение скважины",
+     "isCorrect": false
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "type": "Essay",
+   "text": "Опишите основные причины поглощения бурового раствора и меры по их предотвращению.",
+   "answerSource": "Missing",
+   "confidence": 0.92,
+   "sourcePage": 1
+  }
+ ]
+}

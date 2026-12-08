@@ -1,0 +1,109 @@
+{
+ "detectedLanguage": "en",
+ "questions": [
+  {
+   "number": 1,
+   "type": "SingleChoice",
+   "text": "What is the main function of drilling mud?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "To cool the bit and carry cuttings to the surface",
+     "isCorrect": true
+    },
+    {
+     "text": "To lubricate the derrick",
+     "isCorrect": true
+    },
+    {
+     "text": "To generate electricity",
+     "isCorrect": true
+    },
+    {
+     "text": "To store hydrocarbons",
+     "isCorrect": true
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "type": "SingleChoice",
+   "text": "Which tool measures the inclination of a well?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "Inclinometer",
+     "isCorrect": true
+    },
+    {
+     "text": "Hydrometer",
+     "isCorrect": true
+    },
+    {
+     "text": "Viscometer",
+     "isCorrect": true
+    },
+    {
+     "text": "Barometer",
+     "isCorrect": true
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "type": "SingleChoice",
+   "text": "What is casing used for?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "To stabilise the wellbore and isolate formations",
+     "isCorrect": true
+    },
+    {
+     "text": "To pump cement into the bit",
+     "isCorrect": true
+    },
+    {
+     "text": "To store drill pipe",
+     "isCorrect": true
+    },
+    {
+     "text": "To weigh the mud",
+     "isCorrect": true
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "type": "MultipleChoice",
+   "text": "Which unit is used for mud density in the oilfield?",
+   "answerSource": "Marked",
+   "confidence": 0.92,
+   "sourcePage": 1,
+   "options": [
+    {
+     "text": "ppg (pounds per gallon)",
+     "isCorrect": true
+    },
+    {
+     "text": "Volts",
+     "isCorrect": true
+    },
+    {
+     "text": "Lumens",
+     "isCorrect": true
+    },
+    {
+     "text": "Decibels",
+     "isCorrect": true
+    }
+   ]
+  }
+ ]
+}
