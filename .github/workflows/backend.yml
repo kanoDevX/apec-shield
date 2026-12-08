@@ -73,7 +73,7 @@ jobs:
           count=$(jq '[.projects[].frameworks[]?.topLevelPackages[]?, .projects[].frameworks[]?.transitivePackages[]?] | length' vulnerable.json)
           if [ "$count" != "0" ]; then jq . vulnerable.json; echo "::error::$count vulnerable package(s)"; exit 1; fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
