@@ -98,6 +98,7 @@ services:
       # Needed only until the Admin exists — remove it from .env afterwards (docs/OPERATIONS.md, first run).
       Bootstrap__AdminSecret: ${BOOTSTRAP_ADMIN_SECRET:-}
       AiService__BaseUrl: http://ai-service:8000
+      AiService__KeyId: ${AI_INBOUND_KEY_ID:-api-1}
       AI_INBOUND_SECRET: ${AI_INBOUND_SECRET:?set AI_INBOUND_SECRET in .env}
       API_CALLBACK_SECRET: ${API_CALLBACK_SECRET:?set API_CALLBACK_SECRET in .env}
       PSEUDONYM_PEPPER: ${PSEUDONYM_PEPPER:?set PSEUDONYM_PEPPER in .env}
@@ -133,7 +134,8 @@ services:
       db-permissions: { condition: service_completed_successfully }
     restart: unless-stopped
 
-  # The Python AI gateway (AI prompts 01–07, not built yet): start it with `--profile ai` once it exists.
+  # The Python AI service (apec-shield-ai, AI prompts 01–07): start it with `--profile ai`. Never published: it is
+  # reachable only from the api on the internal "ai" network and calls out only to OpenRouter (ai-egress).
   ai-service:
     profiles: [ai]
     build: ../apec-shield-ai
@@ -141,10 +143,19 @@ services:
     <<: *hardening
     tmpfs: ["/tmp:size=256m"]
     environment:
-      AI_INBOUND_SECRET: ${AI_INBOUND_SECRET}
-      API_CALLBACK_SECRET: ${API_CALLBACK_SECRET}
+      AI_INBOUND_KEY_ID: ${AI_INBOUND_KEY_ID:-api-1}
+      AI_INBOUND_SECRET: ${AI_INBOUND_SECRET:?set AI_INBOUND_SECRET in .env}
       API_CALLBACK_URL: http://172.31.3.20:8080/api/v1/internal/ai/callbacks
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      API_CALLBACK_KEY_ID: ${API_CALLBACK_KEY_ID:-ai-1}
+      API_CALLBACK_SECRET: ${API_CALLBACK_SECRET:?set API_CALLBACK_SECRET in .env}
+      OUTBOUND_ALLOWED_HOSTS: openrouter.ai,172.31.3.20
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}   # the service refuses to start without a real key
+      OPENROUTER_MODELS: ${OPENROUTER_MODELS:-meta-llama/llama-3.3-70b-instruct:free}
+      OPENROUTER_VISION_MODELS: ${OPENROUTER_VISION_MODELS:-}
+      OPENROUTER_RPM: ${OPENROUTER_RPM:-15}
+      OPENROUTER_DAILY_BUDGET: ${OPENROUTER_DAILY_BUDGET:-45}
+      WORKERS: ${AI_WORKERS:-2}
+      TZ: Asia/Almaty
     networks: [ai, ai-egress]
     restart: unless-stopped
 

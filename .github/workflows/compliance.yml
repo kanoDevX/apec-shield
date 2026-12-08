@@ -54,13 +54,15 @@ jobs:
             --output-file "$GITHUB_WORKSPACE/sbom/frontend.cdx.json"
 
       - name: SBOM – AI service (Python)
-        if: hashFiles('apec-shield-ai/requirements*.txt', 'apec-shield-ai/pyproject.toml') != ''
+        if: hashFiles('apec-shield-ai/uv.lock') != ''
         working-directory: apec-shield-ai
         run: |
-          python -m venv .sbom-venv && . .sbom-venv/bin/activate
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; else pip install .; fi
-          pip install cyclonedx-bom
-          cyclonedx-py environment --of JSON -o "$GITHUB_WORKSPACE/sbom/ai.cdx.json" .sbom-venv
+          pipx install uv
+          # Runtime dependencies exactly as locked (no dev tools), then the SBOM of that environment.
+          uv export --locked --no-dev --format requirements-txt > "$RUNNER_TEMP/ai-requirements.txt"
+          python -m venv "$RUNNER_TEMP/ai-venv"
+          "$RUNNER_TEMP/ai-venv/bin/pip" install --require-hashes -r "$RUNNER_TEMP/ai-requirements.txt"
+          pipx run --spec cyclonedx-bom cyclonedx-py environment --of JSON -o "$GITHUB_WORKSPACE/sbom/ai.cdx.json" "$RUNNER_TEMP/ai-venv"
 
       - name: Licence gate (a GPL or unlicensed dependency fails the build)
         run: python3 tools/licence_gate.py --exceptions apec-shield-backend/docs/LICENSE_EXCEPTIONS.md 'sbom/*.json'
