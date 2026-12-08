@@ -17,9 +17,9 @@
       },
       "HtmlSanitizer": {
         "type": "Direct",
-        "requested": "[11.0.74, )",
-        "resolved": "11.0.74",
-        "contentHash": "kmyW567ls2wXllK4Q/e7ltgqsbhVpGq9lAzEyrWWdvvSDft52rPMhns60VDde2QzHnjo32Zsz/JAtIr+rD1sIg==",
+        "requested": "[11.0.75, )",
+        "resolved": "11.0.75",
+        "contentHash": "SeYCjvABaIzUHJ/hWl0wJjskB79jEEssyBkfBlYb3PIm5YPG7H3GqSHEXWvgJFfrBu9rF05qUnvYi1ANU+7Ojg==",
         "dependencies": {
           "AngleSharp": "1.11.0",
           "AngleSharp.Css": "1.6.0"

@@ -20,7 +20,7 @@
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
-    <PackageVersion Include="HtmlSanitizer" Version="11.0.74" />
+    <PackageVersion Include="HtmlSanitizer" Version="11.0.75" />
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
     <!-- BE13 official PDF documents: MIT (PDFsharp-MigraDoc), MIT (QRCoder).
