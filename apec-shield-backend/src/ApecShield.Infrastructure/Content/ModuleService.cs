@@ -240,6 +240,11 @@ internal sealed class ModuleService(
             return Error.Validation("GROUP_NOT_FOUND", [new FieldError("groupId", "GROUP_NOT_FOUND")]);
         }
 
+        if (request.DryRun)
+        {
+            return await PreviewSyncAsync(id, module, members, request, cancellationToken);
+        }
+
         var now = time.GetUtcNow();
         var assignedBy = currentUser.RequiredUserId();
         var added = members.Where(s => module.AssignStudent(s, assignedBy, now, request.GroupId)).ToList();
@@ -269,6 +274,23 @@ internal sealed class ModuleService(
             new { group = request.GroupId, added = added.Count, removed = removed.Count, kept = kept.Count });
         await db.SaveChangesAsync(cancellationToken);
         return new GroupSyncResultDto(added, removed, kept);
+    }
+
+    private async Task<GroupSyncResultDto> PreviewSyncAsync(Guid id, Module module, List<Guid> members,
+        GroupAssignmentRequest request, CancellationToken cancellationToken)
+    {
+        var assigned = module.Students.Select(s => s.StudentId).ToHashSet();
+        var added = members.Where(s => !assigned.Contains(s)).ToList();
+        if (!request.RemoveDeparted)
+        {
+            return new GroupSyncResultDto(added, [], []);
+        }
+
+        var current = members.ToHashSet();
+        var departed = module.Students.Where(s => s.SourceGroupId == request.GroupId && !current.Contains(s.StudentId))
+            .Select(s => s.StudentId).ToList();
+        var busy = await StudentsWithActiveAttemptAsync(id, departed, cancellationToken);
+        return new GroupSyncResultDto(added, [.. departed.Where(s => !busy.Contains(s))], [.. departed.Where(busy.Contains)]);
     }
 
     public async Task<Result> RemoveStudentAsync(Guid id, Guid studentId, CancellationToken cancellationToken)

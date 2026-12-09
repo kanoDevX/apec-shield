@@ -230,6 +230,29 @@ public sealed class ContentApiTests(ContentApiFixture fixture) : IClassFixture<C
     }
 
     [Fact]
+    public async Task SyncGroup_DryRun_ReportsTheDiffWithoutSaving()
+    {
+        using var admin = await fixture.CreateAdminSessionAsync("content.admin");
+        using var group = await admin.PostAsync("/api/v1/admin/groups", new { name = "ДР-25-1", admissionYear = 2025 });
+        group.StatusCode.ShouldBe(HttpStatusCode.Created, await DescribeAsync(group));
+        var groupId = (await ApiClient.JsonAsync(group)).GetProperty("id").GetString()!;
+        using (var members = await admin.PostAsync($"/api/v1/admin/groups/{groupId}/members", new { studentIds = new[] { fixture.Student.Id } }))
+        {
+            members.StatusCode.ShouldBe(HttpStatusCode.OK, await DescribeAsync(members));
+        }
+
+        var (moduleId, _, _) = await CreateContentAsync("PET-SYN");
+        using var preview = await A.PostAsync($"/api/v1/modules/{moduleId}/students/sync-group", new { groupId, removeDeparted = true, dryRun = true });
+        preview.StatusCode.ShouldBe(HttpStatusCode.OK, await DescribeAsync(preview));
+        var diff = await ApiClient.JsonAsync(preview);
+        diff.GetProperty("added").GetArrayLength().ShouldBe(1);
+        diff.GetProperty("removed").GetArrayLength().ShouldBe(0);
+
+        using var students = await A.GetAsync($"/api/v1/modules/{moduleId}/students");
+        (await ApiClient.JsonAsync(students)).GetProperty("totalCount").GetInt32().ShouldBe(0);
+    }
+
+    [Fact]
     public async Task StaleRowVersion_IsAConflict()
     {
         var (moduleId, _, _) = await CreateContentAsync("PET-ROW");
