@@ -216,6 +216,7 @@ public static class DependencyInjection
         services.AddScoped<IModuleService, ModuleService>();
         services.AddScoped<IStudentDirectory, StudentDirectory>();
         services.AddScoped<ITestService, TestService>();
+        services.AddScoped<ITeacherOverviewService, TeacherOverviewService>();
         services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IQuestionImageService, QuestionImageService>();
         services.AddScoped<ImageAccess>();

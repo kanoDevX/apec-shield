@@ -201,6 +201,35 @@ public sealed class ContentApiTests(ContentApiFixture fixture) : IClassFixture<C
     }
 
     [Fact]
+    public async Task Today_ListsOpenPublishedTests_AndProgressCountsPerTest()
+    {
+        var (moduleId, testId, _) = await CreateContentAsync("PET-TDY");
+        using (var publish = await A.PostAsync($"/api/v1/tests/{testId}/publish"))
+        {
+            publish.StatusCode.ShouldBe(HttpStatusCode.OK, await DescribeAsync(publish));
+        }
+
+        using var today = await A.GetAsync("/api/v1/tests/today");
+        today.StatusCode.ShouldBe(HttpStatusCode.OK, await DescribeAsync(today));
+        var row = (await ApiClient.JsonAsync(today)).EnumerateArray().Single(r => string.Equals(r.GetProperty("testId").GetString(), testId, StringComparison.Ordinal));
+        row.GetProperty("isOpen").GetBoolean().ShouldBeTrue();
+        row.GetProperty("moduleName").GetString().ShouldBe("Drilling PET-TDY");
+
+        using var foreign = await fixture.TeacherB.GetAsync("/api/v1/tests/today");
+        (await ApiClient.JsonAsync(foreign)).EnumerateArray().ShouldNotContain(r => string.Equals(r.GetProperty("testId").GetString(), testId, StringComparison.Ordinal));
+
+        using var progress = await A.GetAsync($"/api/v1/modules/{moduleId}/tests/progress");
+        progress.StatusCode.ShouldBe(HttpStatusCode.OK, await DescribeAsync(progress));
+        var item = (await ApiClient.JsonAsync(progress)).EnumerateArray().Single();
+        item.GetProperty("testId").GetString().ShouldBe(testId);
+        item.GetProperty("submitted").GetInt32().ShouldBe(0);
+        item.GetProperty("flagged").GetInt32().ShouldBe(0);
+
+        using var foreignProgress = await fixture.TeacherB.GetAsync($"/api/v1/modules/{moduleId}/tests/progress");
+        foreignProgress.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task StaleRowVersion_IsAConflict()
     {
         var (moduleId, _, _) = await CreateContentAsync("PET-ROW");

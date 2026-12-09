@@ -14,6 +14,13 @@ internal static class TestEndpoints
 
         byModule.MapGet("/", async (Guid moduleId, bool? includeArchived, ITestService service, CancellationToken ct) =>
             (await service.ListAsync(moduleId, includeArchived ?? false, ct)).ToHttp());
+        // Completion (submitted/assigned) and flagged attempts per test for the module page.
+        byModule.MapGet("/progress", async (Guid moduleId, ITeacherOverviewService service, CancellationToken ct) =>
+            (await service.ProgressAsync(moduleId, ct)).ToHttp());
+
+        // Teacher home "Today": published tests open now or opening before `until` (the client's end of day).
+        teacher.MapGet("/tests/today", async (DateTimeOffset? until, ITeacherOverviewService service, CancellationToken ct) =>
+            TypedResults.Ok(await service.TodayAsync(until, ct))).WithTags("Tests");
 
         byModule.MapPost("/", async (Guid moduleId, SaveTestRequest request, ITestService service, CancellationToken ct) =>
             {
