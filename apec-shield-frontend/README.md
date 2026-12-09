@@ -18,6 +18,24 @@ npm test
 - Build output: `APEC_BUILD_OUT_DIR` overrides the default `wwwroot` path; `npm run build:local` writes to `dist/`.
 - HTTPS dev server: put `dev-cert.pem` / `dev-key.pem` in `.cert/` (gitignored), see `vite.config.ts`.
 
+## Admin panel (prompt 03)
+
+| Screen | Route | Notes |
+|---|---|---|
+| Overview | `/admin` | KPI tiles (`useCountTo`), "Today" cards, quick actions |
+| Users | `/admin/users` | Teachers / Students tabs, search, filters (group, active, locked), sort, bulk (de)activate, row details with actions |
+| Import students | `/admin/users/import` | Template → upload (≤ 2 MB) → dry run → confirm → one-time slip link (10 min) |
+| Groups | `/admin/groups` | Create/edit/archive; expanded row: members, add (combobox), remove |
+| Modules | `/admin/modules` | Read-only list of all modules; ownership transfer with a reason |
+| Audit log | `/admin/audit` | Filters (who, action, dates), JSON details drawer, server-side CSV export |
+
+- There is no UI path that creates an Admin (the account type select offers Teacher and Student only).
+- Temporary passwords (create, reset) live only in the page state of the credentials panel: the mutations use
+  `gcTime: 0` and are reset right away, so the password never sits in the React Query cache. A test checks this.
+- Audit action labels: `admin:audit.actions.*`; `npm run codes:extract` also writes
+  `src/locales/backend-audit-actions.json` and a test fails when an action has no label in en/ru/kk.
+- Credential slips are rendered by the backend (A4, 8 cards per sheet, cut lines) and downloaded once.
+
 ## API, auth and i18n (prompt 02)
 
 | Area                                                                                                                          | Where                                                                       |

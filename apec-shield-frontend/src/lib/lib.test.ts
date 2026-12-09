@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import backendActions from "@/locales/backend-audit-actions.json";
 import backendCodes from "@/locales/backend-error-codes.json";
 
 import { NAMESPACES, resources } from "./i18n";
@@ -46,6 +47,14 @@ describe("locales", () => {
     for (const lang of ["en", "ru", "kk"] as const) {
       const codes = resources[lang].errors.codes as Record<string, string>;
       const missing = (backendCodes as string[]).filter((code) => !codes[code]?.trim());
+      expect({ lang, missing }).toEqual({ lang, missing: [] });
+    }
+  });
+
+  it("every audit action has a label in en, ru and kk", () => {
+    for (const lang of ["en", "ru", "kk"] as const) {
+      const labels = resources[lang].admin.audit.actions as Record<string, string>;
+      const missing = (backendActions as string[]).filter((code) => !labels[code]?.trim());
       expect({ lang, missing }).toEqual({ lang, missing: [] });
     }
   });

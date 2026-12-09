@@ -1,11 +1,9 @@
-import { LayoutDashboard } from "lucide-react";
+import { BookOpen, FileSpreadsheet, LayoutDashboard, ScrollText, Users, UsersRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { PageHeader } from "@/components/ui/Header";
-import { EmptyState } from "@/components/ui/States";
 import { RoleLayout } from "@/features/auth/components/RoleLayout";
 
-/** Admin area shell (lazy chunk). Screens arrive in the following prompts. */
+/** Admin area shell (lazy chunk). Screens are lazy routes under it (see app/router.tsx). */
 export function AdminLayout() {
   const { t } = useTranslation("admin");
   return (
@@ -15,17 +13,22 @@ export function AdminLayout() {
           label: t("nav.group"),
           items: [{ to: "/admin", label: t("nav.dashboard"), icon: LayoutDashboard, end: true }],
         },
+        {
+          label: t("nav.people"),
+          items: [
+            { to: "/admin/users", label: t("nav.users"), icon: Users, end: true },
+            { to: "/admin/users/import", label: t("nav.import"), icon: FileSpreadsheet },
+            { to: "/admin/groups", label: t("nav.groups"), icon: UsersRound },
+          ],
+        },
+        {
+          label: t("nav.content"),
+          items: [
+            { to: "/admin/modules", label: t("nav.modules"), icon: BookOpen },
+            { to: "/admin/audit", label: t("nav.audit"), icon: ScrollText },
+          ],
+        },
       ]}
     />
-  );
-}
-
-export function AdminHome() {
-  const { t } = useTranslation("admin");
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={t("home.title")} />
-      <EmptyState title={t("home.title")} description={t("home.text")} icon={LayoutDashboard} />
-    </div>
   );
 }

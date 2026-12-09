@@ -194,3 +194,19 @@
     opacity: 1;
   }
 }
+
+/* Print-only content (credential slips). Rendered into .print-root via a portal; while printing,
+   everything else on the page is hidden. */
+.print-root {
+  display: none;
+}
+@media print {
+  body:has(> .print-root) > :not(.print-root) {
+    display: none !important;
+  }
+  .print-root {
+    display: block;
+    color: #000;
+    background: #fff;
+  }
+}

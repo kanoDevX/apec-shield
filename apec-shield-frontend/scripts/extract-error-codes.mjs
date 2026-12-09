@@ -1,5 +1,6 @@
 // Collects the error codes the backend can return and writes src/locales/backend-error-codes.json.
 // A unit test fails when a listed code has no translation in en/ru/kk (prompt 02 acceptance).
+// Also writes src/locales/backend-audit-actions.json for the audit log labels.
 // Usage: npm run codes:extract   (needs ../apec-shield-backend next to this folder)
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -26,6 +27,8 @@ const patterns = [
   /WithErrorCode\("([A-Z][A-Z0-9_]+)"\)/g,
   /(?:DomainException|Error\.(?:Validation|Conflict|NotFound|Forbidden|Unauthorized|TooManyRequests|Failure))\(\s*"([A-Z][A-Z0-9_]+)"/g,
   /const string \w*(?:Code|Error)\w* = "([A-Z][A-Z0-9_]+)"/g,
+  // Per-row codes collected into a list (bulk import, guardian consent import).
+  /\berrors\.Add\("([A-Z][A-Z0-9_]+)"\)/g,
 ];
 
 function* files(dir) {
@@ -61,3 +64,12 @@ for (const verb of ["GET", "POST", "PUT", "PATCH", "DELETE"]) codes.delete(verb)
 const list = [...codes].sort();
 writeFileSync(out, `${JSON.stringify(list, null, 2)}\n`);
 console.log(`${list.length} codes → ${out}`);
+
+// Audit action names, for the localised labels of the audit log (admin prompt 03).
+const actionsFile = join(root, "ApecShield.Application/Common/Auditing/AuditActions.cs");
+const actions = [...readFileSync(actionsFile, "utf8").matchAll(/public const string \w+ = "([A-Z][A-Z0-9_]+)"/g)]
+  .map((m) => m[1])
+  .sort();
+const actionsOut = resolve(import.meta.dirname, "../src/locales/backend-audit-actions.json");
+writeFileSync(actionsOut, `${JSON.stringify(actions, null, 2)}\n`);
+console.log(`${actions.length} audit actions → ${actionsOut}`);

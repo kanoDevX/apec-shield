@@ -65,7 +65,27 @@ export const routes: RouteObject[] = [
             children: [
               {
                 index: true,
-                lazy: async () => ({ Component: (await import("@/features/admin/AdminArea")).AdminHome }),
+                lazy: async () => ({ Component: (await import("@/features/admin/DashboardPage")).DashboardPage }),
+              },
+              {
+                path: "users",
+                lazy: async () => ({ Component: (await import("@/features/admin/users/UsersPage")).UsersPage }),
+              },
+              {
+                path: "users/import",
+                lazy: async () => ({ Component: (await import("@/features/admin/import/ImportPage")).ImportPage }),
+              },
+              {
+                path: "groups",
+                lazy: async () => ({ Component: (await import("@/features/admin/groups/GroupsPage")).GroupsPage }),
+              },
+              {
+                path: "modules",
+                lazy: async () => ({ Component: (await import("@/features/admin/modules/ModulesPage")).ModulesPage }),
+              },
+              {
+                path: "audit",
+                lazy: async () => ({ Component: (await import("@/features/admin/audit/AuditPage")).AuditPage }),
               },
             ],
           },
