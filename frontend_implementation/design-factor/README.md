@@ -3,14 +3,24 @@
 Визуальное направление, референсы и движение для frontend. Файлы читаются вместе с
 `../01_setup_design_system.md` (там бренд и токены из ТЗ) и имеют приоритет над вкусом по умолчанию.
 
-| Файл | Что внутри |
+| Путь | Что внутри |
 |---|---|
 | [01_pinterest_references.md](01_pinterest_references.md) | Название стиля и поисковые запросы для Pinterest без AI-slop |
-| [02_design_md.md](02_design_md.md) | Какой DESIGN.md с getdesign.md взять и как переопределить его под бренд |
-| [03_react_bits.md](03_react_bits.md) | Отобранные компоненты React Bits (точные названия и команды установки) |
+| [reference/](reference/) | Отобранные референсы (jpg) и исходный логотип колледжа `apec.svg` |
+| [02_design_md.md](02_design_md.md) | Почему Notion и обязательные переопределения под бренд |
+| [DESIGN-notion.md](DESIGN-notion.md) | Сам DESIGN.md Notion с getdesign.md (применять **после** переопределений из 02) |
+| [03_react_bits.md](03_react_bits.md) | Отбор React Bits: названия, команды, где использовать, что не брать |
+| [react-bits/](react-bits/) | Промпты интеграции выбранных компонентов (см. примечание ниже) |
 | [gsap/](gsap/README.md) | GSAP: все плагины, правила, готовые рецепты для React |
-| [04_motion_astryx.md](04_motion_astryx.md) | Токены длительности/easing и правила движения (по Astryx) + доп. анимации |
-| [05_hallmark_21st.md](05_hallmark_21st.md) | Что брать из Hallmark (анти-slop проверка) и 21st.dev (категории компонентов) |
+| [astryx/](astryx/README.md) | Токены длительности/easing, тени, правила движения (по Astryx) + 15 анимаций под функции; [motion.css](astryx/motion.css) |
+| [hallmark/](hallmark/README.md) | Hallmark: анти-slop чек-лист для всех экранов |
+| [21st/](21st/README.md) | 21st.dev: полезные категории компонентов и критерии отбора |
+
+**Примечание к `react-bits/`:** сохранённые промпты — вариант *JavaScript + CSS*. В проекте
+TypeScript + Tailwind, поэтому при интеграции ставить вариант **TS-TW**
+(`npx shadcn@latest add @react-bits/<Name>-TS-TW`), а промпт использовать как описание API и
+примера. `@hugeicons/*` (Stepper, Animated List, Elastic Slider, Magic Bento) заменять на
+`lucide-react`. Файл `elastic-sllider.md` — это Elastic Slider.
 
 ## Направление одной строкой
 

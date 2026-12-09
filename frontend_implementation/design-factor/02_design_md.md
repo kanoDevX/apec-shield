@@ -2,7 +2,7 @@
 
 ## Выбор: **Notion** — https://getdesign.md/notion/design-md
 
-Сохраните его как `design-factor/DESIGN.md` (кнопка копирования/скачивания на странице).
+Сохранён как [`DESIGN-notion.md`](DESIGN-notion.md).
 
 ### Почему Notion
 - Описание почти дословно совпадает с ТЗ (`01_setup_design_system.md` §3): тёплый «бумажный» фон
@@ -25,7 +25,7 @@
 
 ## Обязательные переопределения поверх Notion DESIGN.md
 
-ТЗ главнее DESIGN.md. Поместите этот блок в начало вашего `DESIGN.md` (или рядом, как
+ТЗ главнее DESIGN.md. Этот блок применяется раньше `DESIGN-notion.md` (можно вынести рядом, как
 `DESIGN.overrides.md`), чтобы агент применял его первым:
 
 ```yaml
@@ -51,6 +51,6 @@ overrides:
 ```
 
 ## Как подключить в проект
-1. Сохраните файл: `frontend_implementation/design-factor/DESIGN.md`.
+1. Файл уже сохранён: `design-factor/DESIGN-notion.md`.
 2. Токены переносятся в `src/styles/index.css` → `@theme { … }` (Tailwind v4, CSS-first).
-3. При генерации экранов агент читает: ТЗ → `DESIGN.overrides` → `DESIGN.md` → `04_motion_astryx.md`.
+3. При генерации экранов агент читает: ТЗ → переопределения выше → `DESIGN-notion.md` → `astryx/README.md`.

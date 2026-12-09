@@ -9,6 +9,8 @@ Tailwind v4 и свой набор компонентов из ТЗ. Берём 
 
 Три полосы: быстрые (микро-взаимодействия), средние (появление/уход), медленные (непрерывное).
 
+Готовый файл: [motion.css](motion.css).
+
 ```css
 /* src/styles/index.css → @theme */
 @theme {
@@ -34,7 +36,7 @@ Tailwind v4 и свой набор компонентов из ТЗ. Берём 
 }
 ```
 
-Те же значения для GSAP — в [`gsap/recipes/tokens.ts`](gsap/recipes/tokens.ts).
+Те же значения для GSAP — в [`../gsap/recipes/tokens.ts`](../gsap/recipes/tokens.ts).
 
 | Что | Токен |
 |---|---|

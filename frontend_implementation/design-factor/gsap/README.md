@@ -14,7 +14,7 @@ npm install gsap @gsap/react      # спросить перед установк
 
 | Файл | Что делает |
 |---|---|
-| [recipes/tokens.ts](recipes/tokens.ts) | Длительности и easing (из `04_motion_astryx.md`) в секундах для GSAP |
+| [recipes/tokens.ts](recipes/tokens.ts) | Длительности и easing (из `../astryx/README.md`) в секундах для GSAP |
 | [recipes/setup.ts](recipes/setup.ts) | Регистрация плагинов один раз, defaults, reduced-motion |
 | [recipes/useReveal.ts](recipes/useReveal.ts) | Появление карточек/строк лесенкой при прокрутке (ScrollTrigger.batch) |
 | [recipes/useSplitHeading.ts](recipes/useSplitHeading.ts) | Заголовок по словам/строкам (SplitText, autoSplit, mask) |
