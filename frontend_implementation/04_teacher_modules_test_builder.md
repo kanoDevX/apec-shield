@@ -70,6 +70,31 @@ settings can still change (window, duration, close).
 ### 4. Locked state
 If the test has attempts, editor turns read-only with a banner and offers "Duplicate as new draft".
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zone:** work screens.
+- **Teacher home:** module cards with a very faint **Spotlight Card** hover (R4 card rhythm);
+  "Today" panel like R1/R4 (times in Noto Sans Mono, status pills, link to the live monitor).
+- **Test builder = R5** (main reference): left numbered question list with type chip and a warning
+  dot; centre question card with type dropdown, "Required"-style switches, question text + image,
+  option rows with radio/checkbox, drag handle and delete, "+ Add answer" as a dashed button, footer
+  row "Option order · Time · Points"; top bar "Back · Saved just now · Title · Preview · Publish".
+  Purple accents from R5 become brand green; Publish is the single filled button.
+- **Reorder:** `@dnd-kit` owns drag and keyboard; neighbours settle with `useFlipList` (`medium`).
+- **Autosave chip** "Saved ✓ / Saving… / Conflict": fade `fast`, no layout shift.
+- **Anti-cheat card:** shield icon, `brand-50` tint, plain-language summary; no glow or animation.
+- **Publish checklist:** problems appear with a short stagger (High → Low), each links to its
+  question. **Add question menu:** dropdown grows from its button, disappears instantly.
+- Wizard for a new test (if used): React Bits Stepper. Empty module/test states: calm illustration
+  or **Folder** component, one call to action.
+
 ## Acceptance criteria
 - A teacher with no training can create a module, add a group, build a test with all 9 question
   types, set language RU, and publish in under 10 minutes (write a Playwright test for this flow).

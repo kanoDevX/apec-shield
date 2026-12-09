@@ -62,6 +62,31 @@ and the code from frontend prompt 01. Backend auth endpoints are defined in back
   teacher/admin code to students.
 - Session expiry warning modal 1 min before refresh-token expiry for staff (extend session button).
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zone:** showcase (login, MFA, setup) — one expressive effect per screen at most.
+- **AuthShell layout** from R10 **layout only**: split screen, form on the right; left panel =
+  brand panel with the animated shield logo, the college wordmark and one calm line of copy, on a
+  lazy **Topography** (or **Dot Grid**) background in brand green/ink. No purple gradient, no
+  social sign-in buttons. Background off under reduced motion and on weak devices
+  (`hardwareConcurrency <= 4`); below 1024 px the left panel collapses to a header strip.
+- Login heading: `useSplitHeading` once (words, `aria: "auto"`). Primary button = brand green;
+  only one filled button per screen (Hallmark rule).
+- **TOTP / recovery code input:** 6 cells in Noto Sans Mono, cells fade in one by one on first
+  render; wrong code → `useShake` on the cell row, then focus the first cell.
+- **Language switch:** headings swap via `useScrambleSwap` (≤ 300 ms, headings only, instant under
+  reduced motion); body text swaps instantly.
+- Recovery codes panel: Noto Sans Mono, 2 columns, copy/download buttons secondary.
+- Session-expiry modal uses `--shadow-high` and the standard modal motion tokens.
+- 21st.dev `sign-in` category may be browsed for ideas only (`design-factor/21st/README.md`).
+
 ## Acceptance criteria
 - Full login → MFA → home flow works against the real backend for Admin, Teacher, Student.
 - No token value is ever accessible from `document.cookie` (HttpOnly) or storage — Playwright check.

@@ -102,6 +102,29 @@ use a second tab/device, change the clock, or disconnect the network.
   cleared on exit.
 - The exam bundle is a separate lazy chunk and contains **no teacher/admin/AI code**.
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zone: exam — almost no motion.** `ExamShell` root has `data-shell="exam"` and the question
+container `data-question` (the rule in `astryx/motion.css` disables all other animations).
+- Allowed motion only: question change = opacity `fast` (175 ms), no slide; navigator "go to
+  question N" via GSAP ScrollTo (instant under reduced motion); "Saved ✓" chip fade `fast`.
+- **No** React Bits, backgrounds, Split/Scramble text, shake, sound, parallax or hover effects.
+- **Timer:** Noto Sans Mono, `tabular-nums`, no per-second animation; colour changes calmly to
+  amber at 5 min and danger at 1 min, always with text; `aria-live` once per minute.
+- **Layout:** plain canvas `#F7F6F3`, one white question card, generous line height; watermark =
+  ink `#111412` at low opacity. High-contrast and font-size options (prompt 10) only change tokens.
+- **Student home** (R7 layout, flat fills — no gradient cards): KPI tiles (upcoming, completed,
+  average), upcoming test cards with state pills and countdown in Noto Sans Mono.
+- **Pre-exam:** rules card with icons; system check as a checklist (check icon + text per item).
+- **Termination / warning screens:** calm, centred, danger text + icon, no shake or flashing.
+
 ## Acceptance criteria (Playwright e2e against the real backend)
 - Start → answer → finish happy path; timer matches server deadline after reload attempt.
 - Switching tab (`page.evaluate` dispatching visibility / opening new page) → attempt shows

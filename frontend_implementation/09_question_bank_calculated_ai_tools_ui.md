@@ -55,6 +55,26 @@ Senior frontend engineer. Attach `PROJECT_SPEC.md` (**§13 F01–F06, F21–F23*
   message and "Apply suggestion" (opens the editor pre-filled; never auto-applies).
 - Every AI-created item shows an "AI" badge until edited and confirmed by the teacher.
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zone:** work screens.
+- **Bank three-pane:** category tree styled like R1 groups; list re-layout on filter with
+  `useFlipList` (`absolute`, fade enter/leave); **Gradual Blur** on the scroll edges of the list;
+  empty category = **Folder** component + one action. Bulk bar = shared floating action bar (R2).
+- **Version diff:** word-level highlights with `brand-50` (added) / danger tint (removed) + markers.
+- **Draw-rule cards:** pool status as icon + text ("Pool: 42 ✓" green, "Pool: 3 ✗" danger).
+- **Calculated editor:** formula field and variable chips in Noto Sans Mono; preview samples table
+  `tabular-nums`.
+- **AI tools:** reuse the prompt-05 progress/review motion; quality-review issues appear grouped
+  High → Medium → Low with a short stagger; "AI" badge = pill with icon + text.
+
 ## Acceptance criteria
 - Teacher builds a test from 3 draw rules using bank categories and sees accurate pool sizes.
 - Calculated editor catches a formula error with the exact position; preview shows 5 valid samples.

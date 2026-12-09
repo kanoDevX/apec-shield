@@ -53,6 +53,29 @@ and code from frontend prompts 01–09. Backend: prompts 11–12.
   Stored per user in their profile (`PATCH /auth/me/preferences`), applied via CSS variables.
   Must not trigger blur/visibility violations (it is an in-page popover).
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zones:** projector & student session = exam rules; practice mode and teacher screens = work.
+- **Projector view:** ink `#111412` background, huge PIN in Noto Sans Mono, 30-s countdown ring
+  (adapt the `ScoreRing` recipe; linear, no easing), joined count; nothing else moves.
+- **Lobby:** joined students list may use **Animated List** (new row fades in once).
+- **Join code input:** same 6-cell component as TOTP (prompt 02), including `useShake` on error.
+- **Paused overlay / waiting room:** calm, static, exam-zone rules (`data-shell="exam"`).
+- **Practice mode** (not lockdown): correct/incorrect feedback fades in `fast` with icon + text;
+  final score with `useCountTo`; progress chart animates once.
+- **Per-question ring timer:** progress only, red + text at 10 s; no pulsing.
+- **Accessibility popover "Aa":** font size / high contrast / line spacing switch CSS variables
+  instantly (no transition), stays inside full-screen.
+- **Accommodations slider:** **Elastic Slider** only if it stays fully keyboard-accessible with a
+  numeric input next to it; otherwise the plain slider.
+
 ## Acceptance criteria
 - Playwright: teacher opens session, 3 students join with the projector PIN, teacher starts for
   everyone → all exam pages open; a PIN older than 60 s is rejected.

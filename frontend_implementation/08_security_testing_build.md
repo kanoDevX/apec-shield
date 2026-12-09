@@ -47,6 +47,26 @@ Frontend security & QA engineer. Attach `PROJECT_SPEC.md` (§10) and the full fr
 - GitHub Actions `.github/workflows/frontend.yml`: `npm ci` → lint → typecheck → unit tests →
   build → source-map/secret checks → `npm audit` → Playwright (on PR to main).
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+- **Licences:** `gsap`/`@gsap/react` are under the GSAP "Standard No Charge" licence (not AGPL) —
+  record in the third-party list; React Bits components are MIT copies in `src/components/fx/`.
+- **Bundles:** gsap plugins and React Bits backgrounds load only in the chunks that use them; the
+  student/exam chunk contains no React Bits and no GSAP except ScrollTo (bundle-analyzer check).
+- **Reduced motion test:** Playwright `emulateMedia({ reducedMotion: 'reduce' })` on login,
+  dashboard, builder, results and exam — no running transform animations, backgrounds not mounted.
+- **Visual sanity:** screenshots in light/dark × en/ru/kk include the logo in both versions.
+- **Contrast script** uses the token table from `design-factor/reference/README.md`.
+- **Anti-slop review:** go through `design-factor/hallmark/README.md` on every main page and record
+  the result in `SECURITY-FRONTEND.md` (or a sibling `DESIGN-REVIEW.md`).
+
 ## Acceptance criteria
 - `SECURITY-FRONTEND.md` lists every item with ✅ and the test/CI step proving it.
 - CI pipeline green; `dist/` contains no `.map` files and no secrets.

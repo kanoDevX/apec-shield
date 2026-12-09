@@ -70,6 +70,26 @@ Backend: prompts 14 and 16.
   serious/critical violations; keyboard-only e2e for login → exam → submit and for building a test.
 - Produce `docs/ACCESSIBILITY.md` (conformance notes, known limitations, how to report issues).
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+- **Legal pages:** editorial typography from `DESIGN-notion.md` (comfortable measure ~70ch,
+  1.5 line height), no decorative motion; footer with the college wordmark `apec.svg`.
+- **Cookie notice:** bottom card, enters `medium-min`, exits `exit`, never covers the login button.
+- **Contrast audit:** start from the token table in `design-factor/reference/README.md` (light,
+  dark) and add the high-contrast theme; focus ring = `brand-600` 2 px with offset (dark:
+  `#4CC38A`).
+- **Reduced motion audit:** list every animation in the app (GSAP recipes, React Bits, CSS) with
+  its reduced-motion fallback in `docs/ACCESSIBILITY.md`.
+- **UX copy review** includes the Hallmark/sloplint checklist (`design-factor/hallmark/README.md`):
+  no invented numbers, no fake testimonials, one primary button per screen.
+
 ## Acceptance criteria
 - Legal pages render in en/ru/kk from the API; footer shows Admin-configured college details.
 - Consent screen has unticked boxes and equal-weight buttons; Continue disabled until both ticked.

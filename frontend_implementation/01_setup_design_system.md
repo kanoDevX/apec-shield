@@ -18,6 +18,8 @@ except a styled placeholder.
   `@hookform/resolvers`, `i18next` + `react-i18next`, `@microsoft/signalr`, `dompurify`,
   `lucide-react` (icons), `@dnd-kit/core` + `@dnd-kit/sortable` (reorder), `recharts` (charts),
   `clsx` + `tailwind-merge`, `qrcode` (render TOTP QR **locally**), `date-fns` (+ `date-fns-tz`).
+- Design & motion (see "Design inputs" below): `gsap` + `@gsap/react`, `motion` (React Bits
+  dependency), `@fontsource/noto-sans-mono`.
 - Dev: `vitest`, `@testing-library/react`, `@testing-library/user-event`, `jsdom`, `msw`,
   `@playwright/test`, `eslint` (typescript-eslint, react-hooks, jsx-a11y), `prettier`.
 - `tsconfig`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, path alias `@/`.
@@ -83,6 +85,49 @@ src/
   styles/index.css
   test/ (msw handlers, utils)
 ```
+
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zone:** all three zones are defined here — showcase (landing, login, 404), work screens,
+exam (almost no motion). See `design-factor/README.md`.
+- **Tokens:** paste `design-factor/astryx/motion.css` into `src/styles/index.css` after the colour
+  tokens (durations, easings, `--shadow-low/med/high`, reduced-motion block, `[data-shell="exam"]`
+  rule). Radii from the overrides: cards 16 px, buttons 12 px.
+- **GSAP:** copy `design-factor/gsap/recipes/*` into `src/lib/motion/`, call `setupMotion()` once in
+  `main.tsx`, follow the 7 rules in `design-factor/gsap/README.md` (only `useGSAP` with `scope`,
+  transform/opacity only, `matchMedia` reduce fallback). Typecheck the recipes once gsap is installed.
+- **React Bits:** decoration components go to `src/components/fx/`, installed as the **TS-TW**
+  variant (`npx shadcn@latest add @react-bits/<Name>-TS-TW`); the saved prompts in
+  `design-factor/react-bits/` (JS+CSS variant) are API/usage references only. Replace
+  `@hugeicons/*` with `lucide-react`. Every fx component has a static fallback under reduced motion
+  and is never rendered inside `ExamShell`. Pick list and placements: `design-factor/03_react_bits.md`.
+- **Second font:** `@fontsource/noto-sans-mono` (self-hosted) for timers, times, TOTP codes,
+  attempt IDs, formulas; numbers in tables use `tabular-nums`.
+- **Logo:** `<Logo />` = the college three-stripe shield (see "Логотипы" in
+  `design-factor/reference/README.md`): light-background version (green stripes) and dark-background
+  version (white stripes, green outline). Animated variant from `gsap/recipes/ShieldLogo.tsx`
+  (stripes drawn one by one with DrawSVG, then fill) — used only on the loading screen and login.
+  The college wordmark `design-factor/reference/apec.svg` (green) appears in `AuthShell` and the footer.
+- **AppShell:** grouped sidebar with small section labels and count badges (R1), collapsing to a
+  narrow icon rail (R6, R9); active item = `brand-50` background + `brand-600` text + left bar.
+- **Table:** hybrid of R2 + R6 — toolbar "Filter · Sort · View", tag chips, row checkboxes with a
+  **floating bulk-action bar** at the bottom, expandable row details, sticky header, pagination with
+  "Show N" and "Jump to page".
+- **StatusBadge / RiskBadge:** pill with dot or icon + text (R1, R4, R6), never colour alone.
+- **Stepper:** React Bits Stepper (TS-TW) restyled with tokens. **ConfirmDialog:** wrong confirm
+  word → `useShake` (230 ms). **Toasts:** enter `medium-min` from below, exit `exit`.
+- Packages that need the owner's approval before install: `gsap`, `@gsap/react`, `motion`,
+  `@fontsource/noto-sans-mono`.
+- **Acceptance (design):** demo page shows every component in light and dark; with
+  `prefers-reduced-motion: reduce` nothing moves (Playwright `emulateMedia`); token contrast pairs
+  match the table in `design-factor/reference/README.md`.
 
 ## Acceptance criteria
 - `npm run dev` shows a styled placeholder with Logo, buttons, inputs, a table and a modal using tokens.

@@ -57,6 +57,30 @@ encode meaning by colour alone.
 According to `ResultVisibility`: status, score, passed; if review allowed (after close):
 per-question correctness, correct answers, explanation.
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zone:** work screens.
+- **Live monitor = R8:** header card with the exam timer ring (Noto Sans Mono digits), exam meta
+  (date, window, duration, marks, allowed delay); tiles Total / Active / Absent / Pending / Finished
+  with **React Bits Counter** (odometer); student table/grid with status pills and filters. Add the
+  R1 **heat grid** (question × student: answered / correct / violation) as an optional view.
+  Blob backgrounds from R8 are not used.
+- New violation: the tile/row highlights **once** (danger tint fading out, `slow`), never loops;
+  sound stays off by default. Event feed may use **Animated List**.
+- **Results:** summary KPI tiles (`useCountTo` once) + the shared Table with RiskBadge column.
+- **Attempt detail:** `ScoreRing` recipe for the score; violation timeline (21st.dev `timeline`
+  ideas); Recharts animate once on first show (`isAnimationActive` only on mount).
+- **Charts:** palette = brand green, ink, amber, danger + neutral greys; colour-blind safe, with
+  patterns/labels and the table toggle; readable in dark mode (dark primary `#4CC38A`).
+- **Statistics heatmap:** sequential green scale from `brand-50` to `brand-700`, numbers in cells.
+
 ## Acceptance criteria
 - Restore dialog creates the right request and the attempt row updates live.
 - Live monitor shows a violation from a Playwright student within 2 s.

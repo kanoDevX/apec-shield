@@ -52,6 +52,28 @@ bundles** (lazy-loaded in the teacher chunk only).
   `SKIP_PATTERN`, `VIOLATIONS_PRESENT`, `BRIEF_FOCUS_LOSSES`, `NETWORK_CHANGED`,
   `SHARED_WRONG_ANSWERS`, `SYNCHRONIZED_ANSWERS`, `SIMILAR_ESSAY`, `PERFECT_SCORE_FAST`.
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zone:** work screens; AI status is the one place for a subtle "working" effect.
+- **Import progress:** Stepper (Uploaded → Reading file → Detecting questions → Ready) + one status
+  line with **Decrypted Text** (static text under reduced motion). Optional MorphSVG
+  "loader → check" at Ready.
+- **Review screen:** draft cards appear with a 40 ms stagger (`ScrollTrigger.batch` for long lists);
+  confidence and answer-source badges = pill with icon + text (`AI-suggested` amber `#B45309`,
+  `Missing` danger `#B91C1C`). The "AI suggestion" label may use **Shiny Text**, sparingly.
+  "Insert N questions" is the only filled button; it is disabled with a visible reason.
+- **Integrity panel:** risk gauge and RiskBadge without animation; expanding signals animates
+  height `medium`; the "hint, not proof" disclaimer is always visible, never collapsed.
+- **Cohort comparison drawer:** two columns side by side, differences highlighted with
+  `brand-50`/amber backgrounds plus text markers.
+
 ## Acceptance criteria
 - Importing a sample DOCX with 20 mixed questions shows an editable review; teacher can fix and
   insert; inserted questions appear in the builder.

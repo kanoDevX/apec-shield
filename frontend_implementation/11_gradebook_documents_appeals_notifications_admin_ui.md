@@ -57,6 +57,26 @@ and code from frontend prompts 01–10. Backend: prompts 13–15.
 - First-login **consent screen** for all users (policy text in their language, "I agree"), blocks
   the app until accepted.
 
+
+## Design inputs (`design-factor/`)
+Attach `design-factor/README.md` and the files named below. Priority: this prompt and
+`PROJECT_SPEC.md` → `design-factor/02_design_md.md` (brand overrides) → `design-factor/DESIGN-notion.md`
+→ `design-factor/astryx/README.md` (motion). Brand = college green `#006837`, ink `#111412`
+(full token table: `design-factor/reference/README.md`). References are cited as **R1–R11** by
+their row in `design-factor/reference/README.md`; take layout ideas only, never their colours,
+photos or copy. Every screen passes the anti-slop checklist in `design-factor/hallmark/README.md`.
+
+**Motion zone:** work screens.
+- **Gradebook:** dense sticky grid (R2 density), status icons per cell, numbers `tabular-nums`.
+- **Documents menu:** document cards may use a very subtle **Glare Hover**; verification page
+  `/verify/:docId` is minimal — static shield logo, valid/invalid with icon + text.
+- **Notifications:** bell dropdown list via **Animated List**; toasts follow the motion tokens.
+- **Admin settings = R9:** icon rail + second-level section menu + rows "label and description on
+  the left — value and *Edit* on the right"; college logo upload shows the current `apec.svg`.
+- **Essay queue:** J/K navigation switches instantly (no slide); AI suggestion panel uses the
+  "AI hint" pill.
+- **Consent screen:** static, editorial typography (Notion), equal-weight buttons.
+
 ## Acceptance criteria
 - Gradebook shows correct Kazakhstan letters/GPA; publishing makes items visible to students and
   sends notifications in real time.
