@@ -1,5 +1,5 @@
 /*
- * APEC Shield motion & elevation tokens (Astryx motion scale, our navy shadows).
+ * APEC Shield motion & elevation tokens (Astryx motion scale, ink-tinted shadows).
  * Paste into src/styles/index.css after `@import "tailwindcss";`.
  * Tailwind v4 turns --ease-* and --shadow-* into utilities (ease-standard, shadow-med, …);
  * durations are used as var(--duration-*) in transitions.
@@ -21,9 +21,9 @@
   --ease-move: cubic-bezier(0.24, 1, 0.4, 1);
   --ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6);
 
-  --shadow-low: 0 1px 2px rgb(11 31 58 / 0.06), 0 0 0 1px rgb(11 31 58 / 0.04);
-  --shadow-med: 0 4px 12px rgb(11 31 58 / 0.08), 0 0 0 1px rgb(11 31 58 / 0.04);
-  --shadow-high: 0 12px 32px rgb(11 31 58 / 0.14), 0 0 0 1px rgb(11 31 58 / 0.05);
+  --shadow-low: 0 1px 2px rgb(17 20 18 / 0.06), 0 0 0 1px rgb(17 20 18 / 0.04);
+  --shadow-med: 0 4px 12px rgb(17 20 18 / 0.08), 0 0 0 1px rgb(17 20 18 / 0.04);
+  --shadow-high: 0 12px 32px rgb(17 20 18 / 0.14), 0 0 0 1px rgb(17 20 18 / 0.05);
 }
 
 /* Reduce Motion: movement becomes instant; opacity fades stay but never exceed 200 ms. */

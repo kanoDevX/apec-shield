@@ -77,13 +77,13 @@ Tailwind v4 и свой набор компонентов из ТЗ. Берём 
 
 ```css
 @theme {
-  --shadow-low: 0 1px 2px rgb(11 31 58 / 0.06), 0 0 0 1px rgb(11 31 58 / 0.04);
-  --shadow-med: 0 4px 12px rgb(11 31 58 / 0.08), 0 0 0 1px rgb(11 31 58 / 0.04);
-  --shadow-high: 0 12px 32px rgb(11 31 58 / 0.14), 0 0 0 1px rgb(11 31 58 / 0.05);
+  --shadow-low: 0 1px 2px rgb(17 20 18 / 0.06), 0 0 0 1px rgb(17 20 18 / 0.04);
+  --shadow-med: 0 4px 12px rgb(17 20 18 / 0.08), 0 0 0 1px rgb(17 20 18 / 0.04);
+  --shadow-high: 0 12px 32px rgb(17 20 18 / 0.14), 0 0 0 1px rgb(17 20 18 / 0.05);
 }
 ```
-low — карточки, med — dropdown/popover, high — modal/drawer. Цвет тени — navy бренда, а не
-чистый чёрный (так тише). Значения подобраны под нашу палитру по шкале Astryx (low → med → high).
+low — карточки, med — dropdown/popover, high — modal/drawer. Цвет тени — тёплый чёрный из
+логотипа `#111412`, а не чистый чёрный (так тише). Значения подобраны под нашу палитру по шкале Astryx (low → med → high).
 
 ## 4. Дополнительные анимации для APEC Shield (подобраны под функции)
 

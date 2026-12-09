@@ -2,18 +2,19 @@
 
 ## Название стиля (для доски и для себя)
 
-**Calm Navy Utility** — «спокойный тёмно-синий рабочий инструмент».
+**Calm Shield Green** — «спокойный рабочий инструмент в зелёном колледжа»
+(раньше было *Calm Navy Utility*; цвет поменяли под логотип колледжа).
 Вторые названия, если первое даёт мало: *Swiss Editorial Dashboard*, *Paper & Ink Admin UI*,
 *Industrial Calm Interface*.
 
-Назовите доску в Pinterest `APEC Shield — Calm Navy Utility` и делите на секции:
+Назовите доску в Pinterest `APEC Shield — Calm Shield Green` и делите на секции:
 `Dashboards`, `Tables & forms`, `Exam screen`, `Results & charts`, `Login`, `Brand & shield`,
 `Petroleum mood`, `Type`.
 
 ## Поисковые запросы (копировать как есть)
 
 ### Интерфейс
-1. `clean admin dashboard light mode navy`
+1. `clean admin dashboard light mode green`
 2. `swiss style dashboard ui`
 3. `notion style web app interface`
 4. `minimal data table ui design`
@@ -30,12 +31,12 @@
 
 ### Бренд и настроение (нефтегаз, колледж, доверие)
 15. `petroleum engineering poster swiss`
-16. `oil and gas branding navy minimal`
+16. `oil and gas branding green minimal`
 17. `topographic contour lines minimal poster`
 18. `shield logo monogram minimal`
 19. `industrial typography poster grid`
 20. `technical drawing aesthetic blue print minimal`
-21. `university brand identity navy`
+21. `university brand identity green`
 
 ### Типографика
 22. `noto sans typography layout`

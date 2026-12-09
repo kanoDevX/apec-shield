@@ -53,7 +53,7 @@ npx shadcn@latest add @react-bits/<Name>-TS-TW
 | Полное название | Команда | Почему |
 |---|---|---|
 | **Topography** | `@react-bits/Topography-TS-TW` | Контурные линии = геология/месторождения. Лучший «свой» фон для нефтегазового колледжа |
-| **Grainient** | `@react-bits/Grainient-TS-TW` | Зернистый градиент в navy-тонах — тепло и без «неона» |
+| **Grainient** | `@react-bits/Grainient-TS-TW` | Зернистый градиент в зелёно-чёрных тонах логотипа — тепло и без «неона» |
 | **Dot Grid** | `@react-bits/DotGrid-TS-TW` | Тихая точечная сетка «как миллиметровка» для экрана входа |
 | **Soft Aurora** | `@react-bits/SoftAurora-TS-TW` | Запасной вариант для тёмной темы экрана входа |
 

@@ -34,16 +34,26 @@ except a styled placeholder.
   soft shadows, clear hierarchy (inspired by modern checklist UIs: bold titles, green check
   badges, numbered pills).
 - Colours (define in `@theme` as CSS variables, light + dark):
-  - `--color-brand-900: #0B1F3A` (navy, shield), `--color-brand-600: #1E4E8C`
-  - `--color-petro-500: #16A34A` (success/green), `--color-amber-500: #F59E0B` (warnings/highlight)
-  - `--color-danger-600: #DC2626` (violations), neutrals slate 50–900
+  - Brand = the college green from the APEC PetroTechnic logo (decided 2026-12-09, replaces the
+    earlier navy `#0B1F3A`/`#1E4E8C`):
+    `--color-brand-600: #006837` (primary: buttons, links, active nav, focus ring — 6.9:1 on white),
+    `--color-brand-700: #004D29` (hover/pressed), `--color-brand-50: #E6F2EC` (tints, selected rows),
+    dark-mode primary `#4CC38A` (7.8:1 on dark surface)
+  - Ink (text, dark surfaces) from the logo's black: `--color-ink-900: #111412`,
+    muted text `#5C6660`; canvas `#F7F6F3`, surface `#FFFFFF`; neutrals stone 50–900
+  - `--color-success-600: #006837` (same green — success always carries a check icon + text),
+    `--color-amber-700: #B45309` (warning text) / `--color-amber-500: #F59E0B` (warning fills),
+    `--color-danger-700: #B91C1C` (violation text) / `--color-danger-600: #DC2626` (fills),
+    `--color-info-700: #1D4ED8`
+  - Dark mode: canvas `#0F1311`, surface `#171C19`, text `#ECEFEC`, muted `#9AA39D`
   - Status colours for attempt states and risk levels (Low green, Medium amber, High red) — never
     colour-only: always icon + text.
 - Typography: self-hosted **Noto Sans** (via `@fontsource/noto-sans`, subsets latin + cyrillic +
   cyrillic-ext) — verify it renders Kazakh letters ӘәҒғҚқҢңӨөҰұҮүҺһІі. No Google Fonts CDN (CSP).
 - Dark mode: `@custom-variant dark (&:where(.dark, .dark *));`, toggle stored in a non-sensitive
   preference (localStorage is fine for theme only).
-- Logo: simple SVG shield with "AS" monogram + text "APEC Shield", component `<Logo />`.
+- Logo: the college's three-stripe shield (`design-factor/reference/README.md`) as an SVG component
+  `<Logo />`, with a light-background and a dark-background version, + text "APEC Shield".
 
 ### 4. Component library (`src/components/ui/`), each with props typed, keyboard-accessible, tests for key ones
 Button (variants primary/secondary/ghost/danger, sizes, loading), IconButton, Input, Textarea,

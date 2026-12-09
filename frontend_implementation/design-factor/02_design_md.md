@@ -16,7 +16,7 @@
 ### Почему не другие (кратко)
 | Кандидат | Причина отказа |
 |---|---|
-| Stripe | Хороший navy-текст и табличные цифры, но фиолетовый акцент и градиентные «меши» — легко скатиться в slop |
+| Stripe | Хороший тёмный текст и табличные цифры, но фиолетовый акцент и градиентные «меши» — легко скатиться в slop |
 | Coinbase | Синий «биржевой» акцент `#0052ff` и тёмные hero-блоки — холоднее и агрессивнее, чем нужно колледжу |
 | IBM (Carbon) | Отличная доступность, но квадратные углы и лёгкий 300-й вес — противоречит ТЗ (rounded-2xl) |
 | Linear | Почти чёрный фон — для экзамена и долгого чтения хуже |
@@ -32,13 +32,16 @@
 overrides:
   brand: "APEC Shield"
   colors:
-    primary: "#1E4E8C"          # brand-600 вместо Notion Blue #0075de
-    primary-active: "#163B6B"
-    secondary: "#0B1F3A"        # brand-900 (navy, щит) вместо indigo #213183
-    canvas-soft: "#f6f5f4"      # оставить Notion
-    success: "#16A34A"          # petro-500
-    warning: "#F59E0B"          # amber-500
-    danger: "#DC2626"           # danger-600
+    primary: "#006837"          # зелёный колледжа (brand-600) вместо Notion Blue #0075de
+    primary-active: "#004D29"   # brand-700
+    primary-tint: "#E6F2EC"     # brand-50: выделение строки, фон бейджа
+    ink: "#111412"              # чёрный из логотипа вместо near-black Notion
+    ink-muted: "#5C6660"
+    canvas-soft: "#F7F6F3"      # тёплый бумажный фон (как у Notion)
+    success: "#006837"          # тот же зелёный + всегда галочка и текст
+    warning: "#B45309"          # текст; заливка #F59E0B
+    danger: "#B91C1C"           # текст; заливка #DC2626
+    info: "#1D4ED8"
     sticker-palette: "не использовать на рабочих экранах; допускается только в иллюстрациях пустых состояний"
   typography:
     fontFamily: "Noto Sans (self-hosted, latin + cyrillic + cyrillic-ext)"
@@ -46,7 +49,7 @@ overrides:
   rounded:
     card: 16px                  # rounded-2xl из ТЗ
     button: 12px                # pill (9999px) только на лендинге
-  dark-mode: "обязателен (ТЗ): ink → #f6f5f4, canvas → #0B1F3A, surface → #102849"
+  dark-mode: "обязателен (ТЗ): canvas #0F1311, surface #171C19, text #ECEFEC, primary #4CC38A"
   status: "риск и статусы всегда цвет + иконка + текст"
 ```
 
