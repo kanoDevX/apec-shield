@@ -177,6 +177,55 @@ public sealed class AdminApiTests(AdminApiFixture fixture) : IClassFixture<Admin
     }
 
     [Fact]
+    public async Task AuditLog_ExportsCsv_WithFilters()
+    {
+        using (var created = await Admin.PostAsync("/api/v1/admin/users",
+                   new { role = Roles.Student, fullName = "Export Student", userName = "audit.export", preferredLanguage = "en" }))
+        {
+            created.StatusCode.ShouldBe(HttpStatusCode.Created);
+        }
+
+        using var response = await Admin.GetAsync("/api/v1/admin/audit-log/export?action=USER_CREATED");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("text/csv");
+        response.Headers.CacheControl!.NoStore.ShouldBeTrue();
+        var text = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        text.ShouldStartWith("time_utc,actor,action,entity_type,entity_id,details");
+        text.ShouldContain("USER_CREATED");
+        text.ShouldNotContain("LOGIN_SUCCEEDED");
+    }
+
+    [Fact]
+    public async Task UserList_FiltersLockedOut_AndSorts()
+    {
+        await fixture.CreateUserAsync("sort.aaa", Roles.Student);
+        await fixture.CreateUserAsync("sort.zzz", Roles.Student);
+
+        using var descending = await Admin.GetAsync("/api/v1/admin/users?search=sort.&sort=-name&isLockedOut=false");
+        descending.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var names = (await ApiClient.JsonAsync(descending)).GetProperty("items").EnumerateArray()
+            .Select(u => u.GetProperty("fullName").GetString()!).ToList();
+        names.Count.ShouldBe(2);
+        names.ShouldBe(names.OrderByDescending(n => n, StringComparer.Ordinal).ToList());
+
+        using var locked = await Admin.GetAsync("/api/v1/admin/users?search=sort.&isLockedOut=true");
+        (await ApiClient.JsonAsync(locked)).GetProperty("totalCount").GetInt32().ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task ModuleList_IsAdminOnly()
+    {
+        using var response = await Admin.GetAsync("/api/v1/admin/modules");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ApiClient.JsonAsync(response)).GetProperty("items").ValueKind.ShouldBe(System.Text.Json.JsonValueKind.Array);
+
+        await fixture.CreateUserAsync("modules.student", Roles.Student);
+        using var student = await fixture.LoginAsync("modules.student");
+        using var forbidden = await student.GetAsync("/api/v1/admin/modules");
+        forbidden.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Overview_ReturnsCounts()
     {
         using var response = await Admin.GetAsync("/api/v1/admin/overview");

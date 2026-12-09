@@ -63,11 +63,26 @@ internal sealed class AdminUserService(
             rows = rows.Where(r => r.FullName.Contains(term) || r.UserName.Contains(term));
         }
 
+        if (query.IsLockedOut is { } locked)
+        {
+            rows = rows.Where(r => r.IsLockedOut == locked);
+        }
+
         var total = await rows.CountAsync(cancellationToken);
-        var items = await rows.OrderBy(r => r.FullName).ThenBy(r => r.UserName)
+        var items = await Sort(rows, query.Sort)
             .Skip(paging.Skip).Take(paging.SafePageSize).ToListAsync(cancellationToken);
         return new PagedResult<AdminUserDto>(items.ConvertAll(r => r.ToDto()), paging.SafePage, paging.SafePageSize, total);
     }
+
+    private static IOrderedQueryable<UserRow> Sort(IQueryable<UserRow> rows, string? sort) => sort switch
+    {
+        "-name" => rows.OrderByDescending(r => r.FullName).ThenBy(r => r.UserName),
+        "lastLogin" => rows.OrderBy(r => r.LastLoginAt).ThenBy(r => r.FullName),
+        "-lastLogin" => rows.OrderByDescending(r => r.LastLoginAt).ThenBy(r => r.FullName),
+        "created" => rows.OrderBy(r => r.CreatedAt).ThenBy(r => r.FullName),
+        "-created" => rows.OrderByDescending(r => r.CreatedAt).ThenBy(r => r.FullName),
+        _ => rows.OrderBy(r => r.FullName).ThenBy(r => r.UserName),
+    };
 
     public async Task<Result<AdminUserDto>> GetAsync(Guid id, CancellationToken cancellationToken)
     {

@@ -1,4 +1,5 @@
 using ApecShield.Application.Common.Auditing;
+using ApecShield.Application.Common.Paging;
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Admin.Modules;
 using ApecShield.Infrastructure.Identity;
@@ -9,6 +10,41 @@ namespace ApecShield.Infrastructure.Admin;
 
 internal sealed class ModuleTransferService(ApecShieldDbContext db, IAuditLogger audit) : IModuleTransferService
 {
+    public async Task<PagedResult<AdminModuleDto>> ListAsync(AdminModuleListQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var paging = new PageRequest(query.Page, query.PageSize);
+        var modules = db.Modules.AsNoTracking();
+        if (query.IncludeArchived != true)
+        {
+            modules = modules.Where(m => !m.IsArchived);
+        }
+
+        if (query.OwnerTeacherId is { } owner)
+        {
+            modules = modules.Where(m => m.OwnerTeacherId == owner);
+        }
+
+        var rows = from m in modules
+                   join u in db.Users on m.OwnerTeacherId equals u.Id
+                   join s in db.Semesters on m.SemesterId equals s.Id
+                   select new { Module = m, Owner = u, SemesterName = s.Name };
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim();
+            rows = rows.Where(r => r.Module.SubjectName.Contains(term) || r.Module.Code.Contains(term)
+                || r.Owner.FullName.Contains(term));
+        }
+
+        var total = await rows.CountAsync(cancellationToken);
+        var items = await rows.OrderBy(r => r.Module.SubjectName).ThenBy(r => r.Module.Code)
+            .Skip(paging.Skip).Take(paging.SafePageSize)
+            .Select(r => new AdminModuleDto(r.Module.Id, r.Module.SubjectName, r.Module.Code, r.Module.IsArchived,
+                r.Module.OwnerTeacherId, r.Owner.FullName, r.Owner.UserName!, r.SemesterName, r.Module.CreatedAt))
+            .ToListAsync(cancellationToken);
+        return new PagedResult<AdminModuleDto>(items, paging.SafePage, paging.SafePageSize, total);
+    }
+
     public async Task<Result> TransferAsync(Guid moduleId, TransferModuleRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
