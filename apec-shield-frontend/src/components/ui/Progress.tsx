@@ -112,6 +112,8 @@ type CountdownProps = {
   serverOffsetMs?: number;
   onExpire?: () => void;
   className?: string;
+  /** Clock to count against (the exam passes the monotonic server clock). Default: `Date.now() + serverOffsetMs`. */
+  now?: (() => number) | undefined;
 };
 
 /**
@@ -119,9 +121,10 @@ type CountdownProps = {
  * colour turns amber at 5 min and danger at 1 min, always with text. Screen readers hear the
  * remaining minutes at most once per minute (and at 10/5/1 min), never every second.
  */
-export function CountdownTimer({ deadline, serverOffsetMs = 0, onExpire, className }: CountdownProps) {
+export function CountdownTimer({ deadline, serverOffsetMs = 0, onExpire, className, now }: CountdownProps) {
   const { t } = useTranslation();
-  const remainingNow = () => deadline - (Date.now() + serverOffsetMs);
+  const clock = now ?? (() => Date.now() + serverOffsetMs);
+  const remainingNow = () => deadline - clock();
   const [remaining, setRemaining] = useState(remainingNow);
   const expired = useRef(false);
   const lastAnnounced = useRef<number | null>(null);
@@ -130,7 +133,7 @@ export function CountdownTimer({ deadline, serverOffsetMs = 0, onExpire, classNa
   useEffect(() => {
     expired.current = false;
     const tick = () => {
-      const r = deadline - (Date.now() + serverOffsetMs);
+      const r = deadline - (now ? now() : Date.now() + serverOffsetMs);
       setRemaining(r);
       const minutes = Math.ceil(r / 60000);
       if ([10, 5, 1].includes(minutes) && lastAnnounced.current !== minutes && r > 0) {
@@ -146,7 +149,7 @@ export function CountdownTimer({ deadline, serverOffsetMs = 0, onExpire, classNa
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, [deadline, serverOffsetMs, onExpire, t]);
+  }, [deadline, serverOffsetMs, onExpire, t, now]);
 
   const level = remaining <= 60_000 ? "danger" : remaining <= 5 * 60_000 ? "warning" : "normal";
 

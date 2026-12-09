@@ -146,6 +146,18 @@ export const routes: RouteObject[] = [
                 index: true,
                 lazy: async () => ({ Component: (await import("@/features/student/StudentArea")).StudentHome }),
               },
+              {
+                path: "tests/:testId",
+                lazy: async () => ({ Component: (await import("@/features/student/PreExamPage")).PreExamPage }),
+              },
+              {
+                path: "attempts/:attemptId/result",
+                lazy: async () => ({ Component: (await import("@/features/student/ResultPage")).ResultPage }),
+              },
+              {
+                path: "profile",
+                lazy: async () => ({ Component: (await import("@/features/student/ProfilePage")).ProfilePage }),
+              },
             ],
           },
           {

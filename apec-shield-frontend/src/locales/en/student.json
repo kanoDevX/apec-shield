@@ -1,10 +1,110 @@
 {
   "nav": {
     "group": "My studies",
-    "dashboard": "My tests"
+    "dashboard": "My tests",
+    "profile": "Profile"
   },
   "home": {
     "title": "My tests",
-    "text": "Your tests and results will appear here."
+    "text": "Your tests and results will appear here.",
+    "emptyTitle": "No tests yet",
+    "kpiUpcoming": "Upcoming and open",
+    "kpiCompleted": "Completed",
+    "kpiAverage": "Average grade"
+  },
+  "state": {
+    "Upcoming": "Upcoming",
+    "Available": "Available",
+    "InProgress": "In progress",
+    "ResumeAllowed": "Access restored",
+    "Completed": "Completed",
+    "Terminated": "Ended",
+    "Missed": "Missed"
+  },
+  "card": {
+    "duration_one": "{{count}} min",
+    "duration_other": "{{count}} min",
+    "attempts": "Attempts: {{used}} of {{allowed}}",
+    "until": "Until {{date}}",
+    "opensIn": "Opens in",
+    "restored": "Your teacher restored access. You can continue.",
+    "terminated": "Ended due to a rule violation — contact your teacher.",
+    "open": "Open",
+    "continue": "Continue"
+  },
+  "preExam": {
+    "back": "Back to my tests",
+    "questions_one": "{{count}} question",
+    "questions_other": "{{count}} questions",
+    "instructions": "Instructions",
+    "accessCode": "Access code",
+    "agree": "I have read and understand the rules",
+    "start": "Start the test",
+    "continue": "Continue the test",
+    "cancel": "Cancel",
+    "fullscreenRefused": "The browser did not allow full-screen mode. Allow it and press Start again."
+  },
+  "rules": {
+    "title": "Rules",
+    "fullscreen": "The test opens in full-screen mode.",
+    "switching": "Switching tabs or windows, leaving full-screen, minimising or closing the browser is recorded.",
+    "endsImmediately": "It ends the test immediately.",
+    "warnThen_one": "You get {{count}} warning, then the test ends.",
+    "warnThen_other": "You get {{count}} warnings, then the test ends.",
+    "clipboard": "Copy, paste and the context menu are disabled.",
+    "display": "A second monitor is not allowed.",
+    "watermark": "Your name is shown on the screen during the test."
+  },
+  "check": {
+    "title": "System check",
+    "fullscreen": "Full-screen mode is supported",
+    "focus": "This page is open and active",
+    "display": "Screen setup",
+    "server": "Connection to the server",
+    "cookies": "Cookies are enabled",
+    "browser": "Supported browser",
+    "status": {
+      "ok": "passed",
+      "warn": "warning",
+      "fail": "failed",
+      "checking": "checking"
+    },
+    "why": {
+      "fullscreen_ios": "Full-screen is not available on iPhone or iPad. Use a computer or an Android device for this test.",
+      "fullscreen_unsupported": "This browser cannot switch to full-screen. Use the latest Chrome, Edge, Firefox or Safari.",
+      "focus": "Click inside this page so it is active.",
+      "display_extended": "A second monitor is connected. Disconnect it before starting.",
+      "server_offline": "The server cannot be reached. Check your connection.",
+      "server_websockets": "This browser does not support live connections.",
+      "cookies": "Turn on cookies for this site.",
+      "browser_phone": "Phones have small screens. A computer is recommended.",
+      "browser_old": "This browser may not be supported. Use the latest Chrome, Edge, Firefox or Safari."
+    }
+  },
+  "result": {
+    "attempt": "Attempt {{number}}",
+    "thanks": "Your answers were submitted. Thank you!",
+    "pending": "Some answers are graded by your teacher. The result will appear later.",
+    "hidden": "Your teacher will publish the results later.",
+    "passed": "Passed",
+    "failed": "Not passed",
+    "reviewLater": "The answer review opens after the test closes for everyone.",
+    "review": "Your answers",
+    "question": "Question {{number}}",
+    "comment": "Teacher comment",
+    "messages": {
+      "RESULT_TERMINATED_CONTACT_TEACHER": "The test was ended due to a rule violation. Contact your teacher.",
+      "RESULT_CONNECTION_LOST_CONTACT_TEACHER": "The test was ended because the connection was lost. Contact your teacher.",
+      "RESULT_ENDED_BY_TEACHER": "Your teacher ended this attempt.",
+      "RESULT_NOT_FINISHED": "This attempt is not finished yet.",
+      "RESULT_VOIDED": "This attempt was cancelled."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "language": "Interface language",
+    "languageHint": "Tests are always shown in their own language.",
+    "password": "Password",
+    "changePassword": "Change password"
   }
 }

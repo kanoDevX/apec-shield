@@ -18,6 +18,28 @@ npm test
 - Build output: `APEC_BUILD_OUT_DIR` overrides the default `wwwroot` path; `npm run build:local` writes to `dist/`.
 - HTTPS dev server: put `dev-cert.pem` / `dev-key.pem` in `.cert/` (gitignored), see `vite.config.ts`.
 
+## Student area and exam lockdown (prompt 06)
+
+| Screen                                                        | Route                                 | Code                                   |
+| ------------------------------------------------------------- | ------------------------------------- | -------------------------------------- |
+| My tests: KPI tiles, cards by module with state and countdown | `/student`                            | `src/features/student/StudentArea.tsx` |
+| Pre-exam: rules, system check, access code, Start             | `/student/tests/:testId`              | `PreExamPage.tsx`, `systemCheck.ts`    |
+| Result (shaped by ResultVisibility)                           | `/student/attempts/:attemptId/result` | `ResultPage.tsx`                       |
+| Profile: language, change password                            | `/student/profile`                    | `ProfilePage.tsx`                      |
+| Exam page (ExamShell, no links)                               | `/exam/:attemptId`                    | `src/features/exam/`                   |
+
+- The browser detects and reports, the server decides. `useExamGuard` watches visibility, focus (blur tolerance),
+  fullscreen, page unload (`sendBeacon`), second tabs (BroadcastChannel + Web Locks), extra displays, blocked
+  shortcuts, clipboard and a DevTools heuristic (log only). Reports go through the hub, with REST as fallback.
+- `useExamHub`: `/hubs/exam`, reconnect [0, 1, 2, 5 s], heartbeat, server pushes (terminated, warning, time
+  adjusted, force submit, question expired, session paused).
+- Questions render only in fullscreen and while the page is visible; otherwise a blocking screen is shown.
+- Timer: `deadlineAt − serverNow()`, where `serverNow()` runs on `performance.now()` from the last
+  `X-Server-Time`, so changing the PC clock does nothing.
+- Answers: `useAnswerOutbox` (500 ms debounce, latest wins, retry 1/2/5 s, warning after 30 s of failures).
+- Nothing about the attempt is stored in browser storage; exam queries use `gcTime: 0` and are removed on exit.
+- E2E (`e2e/exam-lockdown.spec.ts`): `E2E_STUDENT_USER`, `E2E_STUDENT_PASSWORD`, `E2E_EXAM_TEST_IDS` (4 ids).
+
 ## AI import and integrity (prompt 05)
 
 | Screen                                                      | Route                                    | Code                                       |

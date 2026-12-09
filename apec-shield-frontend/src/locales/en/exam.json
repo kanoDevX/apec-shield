@@ -24,5 +24,67 @@
   "preview": {
     "meta_one": "{{count}} question · {{minutes}} min",
     "meta_other": "{{count}} questions · {{minutes}} min"
-  }
+  },
+  "timeAdjusted": "Your teacher changed the time limit.",
+  "openFailed": "This test cannot be opened here",
+  "backHome": "Back to my tests",
+  "progress": "{{answered}} of {{total}} answered",
+  "finish": "Finish test",
+  "previous": "Previous",
+  "next": "Next",
+  "save": {
+    "saved": "Saved",
+    "saving": "Saving…",
+    "retrying": "Not saved — retrying",
+    "stale": "Your answers have not been saved for over 30 seconds. Keep this page open; saving continues automatically. Tell your teacher if this does not go away."
+  },
+  "finishTitle": "Finish the test?",
+  "finishConfirm": "Finish and submit",
+  "finishUnanswered_one": "{{count}} question is not answered:",
+  "finishUnanswered_other": "{{count}} questions are not answered:",
+  "finishAllAnswered": "All questions are answered. You cannot change answers after submitting.",
+  "warning": {
+    "title": "Rule violation recorded",
+    "return": "Return to test",
+    "left_one": "{{count}} warning left. The next violation after that ends the test.",
+    "left_other": "{{count}} warnings left. After that, the test ends."
+  },
+  "violations": {
+    "TabHidden": "You switched to another tab or minimised the window.",
+    "WindowBlur": "You switched to another window.",
+    "FullscreenExit": "You left full-screen mode.",
+    "PageUnload": "The page was reloaded or closed.",
+    "MultipleSessions": "The test was opened in another tab or device.",
+    "ExtendedDisplay": "A second monitor was connected.",
+    "HeartbeatLost": "The connection was interrupted.",
+    "other": "A rule violation was recorded."
+  },
+  "blocked": {
+    "fullscreenTitle": "Return to full-screen to continue",
+    "fullscreenText": "The questions are shown only in full-screen mode.",
+    "fullscreenRefused": "The browser did not allow full-screen. Try the button again.",
+    "fullscreenButton": "Return to full-screen",
+    "pausedTitle": "The test is paused",
+    "pausedText": "Your teacher paused the test. The timer is stopped; wait here.",
+    "connectionTitle": "Connection lost — reconnecting…",
+    "connectionText": "Your answers are kept. Do not close or reload this page.",
+    "hiddenTitle": "The test page is not visible",
+    "hiddenText": "Questions are hidden while the page is not on screen."
+  },
+  "ended": {
+    "title": "The test has ended",
+    "violation": "The test was ended due to a rule violation.",
+    "connection": "The test was ended because the connection was lost for too long.",
+    "teacher": "Your teacher ended this attempt.",
+    "voided": "This attempt was cancelled.",
+    "time": "Time: {{time}}.",
+    "saved": "Your answers up to this moment were saved. Contact your teacher if this was a mistake."
+  },
+  "connection": {
+    "online": "Connected",
+    "offline": "Offline"
+  },
+  "navigator": "Questions",
+  "navAnswered": "Question {{number}}, answered",
+  "navUnanswered": "Question {{number}}, not answered"
 }
