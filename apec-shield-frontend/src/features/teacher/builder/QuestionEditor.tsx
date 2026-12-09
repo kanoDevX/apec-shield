@@ -161,34 +161,6 @@ export function QuestionEditor({
     label: t(`teacher:types.${type}.name`),
   }));
 
-  const typeEditor = () => {
-    const props = { draft, onChange: patch, problems, readOnly };
-    switch (draft.type) {
-      case "SingleChoice":
-      case "MultipleChoice":
-      case "Ordering":
-        return <OptionsEditor {...props} />;
-      case "TrueFalse":
-        return <TrueFalseEditor {...props} />;
-      case "ShortAnswer":
-        return <ShortAnswerEditor {...props} />;
-      case "Numeric":
-        return <NumericEditor {...props} />;
-      case "FillInTheBlanks":
-        return <BlanksEditor {...props} />;
-      case "Matching":
-        return <MatchingEditor {...props} />;
-      case "Essay":
-        return <EssayEditor {...props} />;
-      default:
-        return (
-          <p className="rounded-[var(--radius-control)] bg-sunken p-3 text-sm text-muted">
-            {t("teacher:builder.calculatedReadOnly")}
-          </p>
-        );
-    }
-  };
-
   const insertBlank = () => {
     const id = nextBlankId(draft.text);
     if (editor.current) editor.current.insertText(`[[${id}]]`);
@@ -245,7 +217,7 @@ export function QuestionEditor({
 
         <ImageField draft={draft} onChange={patch} problems={problems} readOnly={readOnly} />
 
-        {typeEditor()}
+        <TypeEditor draft={draft} onChange={patch} problems={problems} readOnly={readOnly} />
 
         <Textarea
           label={t("teacher:builder.explanation")}
@@ -339,6 +311,42 @@ export function QuestionEditor({
       </Modal>
     </article>
   );
+}
+
+type EditorProps = {
+  draft: QuestionDraft;
+  onChange: (patch: Partial<QuestionDraft>) => void;
+  problems: readonly FieldError[];
+  readOnly: boolean;
+};
+
+/** The answer part of a question (options, key…) for its type; shared by the builder and the AI review. */
+export function TypeEditor(props: EditorProps) {
+  const { t } = useTranslation("teacher");
+  switch (props.draft.type) {
+    case "SingleChoice":
+    case "MultipleChoice":
+    case "Ordering":
+      return <OptionsEditor {...props} />;
+    case "TrueFalse":
+      return <TrueFalseEditor {...props} />;
+    case "ShortAnswer":
+      return <ShortAnswerEditor {...props} />;
+    case "Numeric":
+      return <NumericEditor {...props} />;
+    case "FillInTheBlanks":
+      return <BlanksEditor {...props} />;
+    case "Matching":
+      return <MatchingEditor {...props} />;
+    case "Essay":
+      return <EssayEditor {...props} />;
+    default:
+      return (
+        <p className="rounded-[var(--radius-control)] bg-sunken p-3 text-sm text-muted">
+          {t("builder.calculatedReadOnly")}
+        </p>
+      );
+  }
 }
 
 function ImageField({

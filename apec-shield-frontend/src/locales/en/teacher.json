@@ -15,16 +15,46 @@
     "Hard": "Hard"
   },
   "types": {
-    "SingleChoice": { "name": "Single choice", "description": "One correct option out of several." },
-    "MultipleChoice": { "name": "Multiple choice", "description": "Several options can be correct." },
-    "TrueFalse": { "name": "True / false", "description": "A statement the student marks true or false." },
-    "ShortAnswer": { "name": "Short answer", "description": "A word or phrase, checked against accepted answers." },
-    "Numeric": { "name": "Number", "description": "A numeric answer with an allowed tolerance." },
-    "FillInTheBlanks": { "name": "Fill in the blanks", "description": "Text with gaps the student fills in." },
-    "Matching": { "name": "Matching", "description": "Connect items on the left with items on the right." },
-    "Ordering": { "name": "Ordering", "description": "Put items in the correct order." },
-    "Essay": { "name": "Essay", "description": "A written answer you grade by hand." },
-    "Calculated": { "name": "Calculated", "description": "A formula with random values for each student." }
+    "SingleChoice": {
+      "name": "Single choice",
+      "description": "One correct option out of several."
+    },
+    "MultipleChoice": {
+      "name": "Multiple choice",
+      "description": "Several options can be correct."
+    },
+    "TrueFalse": {
+      "name": "True / false",
+      "description": "A statement the student marks true or false."
+    },
+    "ShortAnswer": {
+      "name": "Short answer",
+      "description": "A word or phrase, checked against accepted answers."
+    },
+    "Numeric": {
+      "name": "Number",
+      "description": "A numeric answer with an allowed tolerance."
+    },
+    "FillInTheBlanks": {
+      "name": "Fill in the blanks",
+      "description": "Text with gaps the student fills in."
+    },
+    "Matching": {
+      "name": "Matching",
+      "description": "Connect items on the left with items on the right."
+    },
+    "Ordering": {
+      "name": "Ordering",
+      "description": "Put items in the correct order."
+    },
+    "Essay": {
+      "name": "Essay",
+      "description": "A written answer you grade by hand."
+    },
+    "Calculated": {
+      "name": "Calculated",
+      "description": "A formula with random values for each student."
+    }
   },
   "home": {
     "title": "My modules",
@@ -185,7 +215,6 @@
     },
     "saveFailed": "Your change could not be saved",
     "importAi": "Import with AI",
-    "aiSoon": "Import questions from a document with AI (available after the AI service is set up).",
     "settings": "Test settings",
     "preview": "Preview",
     "publish": "Publish",
@@ -305,7 +334,8 @@
       "blankSentence": "Complete the sentence:",
       "left": "Item {{number}}",
       "right": "Match {{number}}"
-    }
+    },
+    "integrity": "Integrity"
   },
   "settings": {
     "title": "Test settings",

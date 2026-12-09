@@ -1,4 +1,249 @@
 {
   "title": "AI assistant",
-  "unavailable": "The AI service is not available right now."
+  "unavailable": "The AI service is not available right now.",
+  "import": {
+    "back": "Back to builder",
+    "title": "Import questions with AI",
+    "description": "Upload a file with questions for \"{{title}}\". Nothing is added until you review and insert it.",
+    "file": "File with questions",
+    "fileHint": "PDF, DOCX, TXT, XLSX, CSV, PNG or JPG, up to 10 MB.",
+    "defaultPoints": "Default points",
+    "suggest": "Let AI suggest correct answers when the file has none",
+    "suggestHint": "Suggested answers are marked and must be checked by you before they can be inserted.",
+    "tipsTitle": "Tips for a good result",
+    "tipMark": "Mark correct answers with *, bold, or an answer key at the end.",
+    "tipOne": "One question per numbered paragraph; options as a), b), c)…",
+    "tipScan": "Scanned pages work, but typed text is read much more reliably.",
+    "start": "Upload and analyse",
+    "progressTitle": "Reading your file",
+    "steps": {
+      "uploaded": "Uploaded",
+      "reading": "Reading file",
+      "detecting": "Detecting questions",
+      "ready": "Ready"
+    },
+    "status": {
+      "reading": "Reading the file…",
+      "detecting": "Detecting questions and answers…"
+    },
+    "waitHint": "This usually takes under a minute. You can keep this page open or come back to it later.",
+    "stopWaiting": "Stop waiting",
+    "timeout": "This is taking longer than usual. The file is still being processed.",
+    "keepWaiting": "Keep waiting",
+    "tryAnother": "Upload another file",
+    "failed": "The file could not be processed. Try another file or add the questions by hand.",
+    "errors": {
+      "quotaTitle": "Daily AI limit reached",
+      "quotaText": "You can import again after {{time}}. Adding questions by hand still works.",
+      "typeTitle": "This file type is not supported",
+      "typeText": "Use PDF, DOCX, TXT, XLSX, CSV, PNG or JPG.",
+      "sizeTitle": "The file is too large",
+      "sizeText": "The limit is 10 MB. Split the file or remove large images.",
+      "unavailableTitle": "The AI assistant is not available right now",
+      "unavailableText": "Please try again later.",
+      "manual": "Add questions by hand instead",
+      "genericTitle": "The file could not be uploaded"
+    }
+  },
+  "review": {
+    "title": "Review imported questions",
+    "summary_one": "{{count}} question found · language: {{language}} · for \"{{title}}\"",
+    "summary_other": "{{count}} questions found · language: {{language}} · for \"{{title}}\"",
+    "languageUnknown": "not detected",
+    "noneFound": "No questions were found",
+    "noneFoundText": "Check that the file contains numbered questions with options, or try another file.",
+    "filter": "Show",
+    "filters": {
+      "all_one": "All ({{count}})",
+      "all_other": "All ({{count}})",
+      "problems": "Only problems",
+      "suggested": "Only AI-suggested",
+      "missing": "Only missing answers"
+    },
+    "filterEmpty": "Nothing matches this filter.",
+    "selectAll_one": "Select all ({{count}} selected)",
+    "selectAll_other": "Select all ({{count}} selected)",
+    "select": "Select question {{number}}",
+    "setPoints": "Points for selected",
+    "apply": "Apply",
+    "setDifficulty": "Difficulty for selected",
+    "include": "Include",
+    "changeType": "Question type",
+    "page": "Page {{page}}",
+    "confidence": {
+      "High": "High confidence",
+      "Medium": "Medium confidence",
+      "Low": "Low confidence"
+    },
+    "source": {
+      "Marked": "Answer from file",
+      "AiSuggested": "AI-suggested",
+      "Missing": "Answer missing"
+    },
+    "checked": "I checked this answer",
+    "checkedHint": "The AI proposed the correct answer. Confirm it is right before inserting.",
+    "blocked": {
+      "missing": "Set the correct answer to include this question.",
+      "unchecked": "Confirm the suggested answer to include this question.",
+      "invalid": "Fix the marked fields to include this question."
+    },
+    "blockedCount_one": "{{count}} included question still needs attention.",
+    "blockedCount_other": "{{count}} included questions still need attention.",
+    "noneIncluded": "Include at least one question.",
+    "ready_one": "{{count}} question is ready to insert.",
+    "ready_other": "{{count}} questions are ready to insert.",
+    "insert_one": "Insert {{count}} question",
+    "insert_other": "Insert {{count}} questions",
+    "inserted_one": "{{count}} question added",
+    "inserted_other": "{{count}} questions added",
+    "serverProblems_one": "{{count}} question was rejected by the server. See the marked card.",
+    "serverProblems_other": "{{count}} questions were rejected by the server. See the marked cards."
+  },
+  "warnings": {
+    "AMBIGUOUS_TYPE": "The question type was unclear. Check that it is right.",
+    "CORRECT_ANSWER_MISSING": "The file did not mark a correct answer.",
+    "IMAGE_REFERENCED_NOT_IMPORTED": "The question refers to an image that was not imported. Add it by hand.",
+    "LOW_CONFIDENCE": "The AI was not sure it read this question correctly.",
+    "OPTIONS_INCOMPLETE": "Some answer options may be missing or cut off.",
+    "POSSIBLE_DUPLICATE": "This looks like a duplicate of another question.",
+    "SCANNED_PDF_OCR_USED": "Scanned PDF: text was recognised from images (OCR). Check everything carefully.",
+    "TRUNCATED_INPUT": "The file was too long; only the first part was read.",
+    "UNKNOWN": "Check this question (note: {{code}})."
+  },
+  "integrity": {
+    "title": "Integrity analysis",
+    "disclaimer": "This is an automatic hint, not proof. Review the timeline before deciding.",
+    "gaugeLabel": "Risk score {{score}} out of 100",
+    "outOf": "of 100",
+    "generated": "Analysed {{date}}",
+    "signals": "Signals",
+    "noSignals": "No unusual patterns were found.",
+    "questions": "Questions:",
+    "showQuestion": "Show question {{number}}",
+    "notAnalysed": "This attempt has not been analysed yet.",
+    "analysing": "Analysing the attempt…",
+    "run": "Analyse",
+    "rerun": "Re-run analysis",
+    "rerunFailed": "The analysis could not be completed. Try again later.",
+    "clear": "Mark as cleared",
+    "confirm": "Confirm concern",
+    "confirmTitle": "Confirm a concern",
+    "confirmText": "Write down what you checked and why you are concerned. The note is kept with the attempt.",
+    "note": "Your note",
+    "noteHint": "At least 5 characters. Students never see this.",
+    "verdict": {
+      "Cleared": "Cleared by a teacher",
+      "Confirmed": "Concern confirmed by a teacher"
+    },
+    "verdictSaved": {
+      "Cleared": "Marked as cleared.",
+      "Confirmed": "Concern confirmed."
+    }
+  },
+  "signals": {
+    "unknown": "Other signal ({{code}})",
+    "FAST_CORRECT_HARD": {
+      "title": "Hard questions answered correctly very fast",
+      "help": "Correct answers to difficult questions in less time than it takes to read them."
+    },
+    "FAST_ANSWERS_OVERALL": {
+      "title": "Many answers given very fast",
+      "help": "A large share of answers came much faster than the rest of the class."
+    },
+    "IDLE_THEN_CORRECT": {
+      "title": "Long pause, then a correct answer",
+      "help": "The student stayed on a question for a long time without activity, then answered it correctly."
+    },
+    "UNIFORM_TIMING": {
+      "title": "Unusually even timing",
+      "help": "Nearly the same time was spent on every question, which is rare when reading genuinely."
+    },
+    "ANSWER_CHANGES_TO_CORRECT": {
+      "title": "Answers changed to correct",
+      "help": "Several answers were changed from wrong to correct, often late in the attempt."
+    },
+    "SKIP_PATTERN": {
+      "title": "Unusual skipping pattern",
+      "help": "Questions were skipped and later answered correctly in a pattern that stands out."
+    },
+    "VIOLATIONS_PRESENT": {
+      "title": "Rule violations recorded",
+      "help": "The exam recorded leaving full-screen, switching tabs or similar events."
+    },
+    "BRIEF_FOCUS_LOSSES": {
+      "title": "Short focus losses",
+      "help": "The window lost focus briefly several times, below the warning threshold."
+    },
+    "NETWORK_CHANGED": {
+      "title": "Network changed during the test",
+      "help": "The connection switched networks while the attempt was running."
+    },
+    "SHARED_WRONG_ANSWERS": {
+      "title": "Same wrong answers as another student",
+      "help": "Two students chose the same rare wrong answers more often than chance explains."
+    },
+    "SYNCHRONIZED_ANSWERS": {
+      "title": "Answers given at the same moments",
+      "help": "Two students answered the same questions at nearly the same times."
+    },
+    "SIMILAR_ESSAY": { "title": "Very similar essays", "help": "Two essays share an unusual amount of wording." },
+    "PERFECT_SCORE_FAST": {
+      "title": "Full score in very little time",
+      "help": "A (nearly) perfect result in far less time than the class needed."
+    }
+  },
+  "evidence": {
+    "fastCorrectCohort_one": "{{count}} question; fastest answered in {{time}} s — class median {{median}} s",
+    "fastCorrectCohort_other": "{{count}} questions; fastest answered in {{time}} s — class median {{median}} s",
+    "fastCorrectRead_one": "{{count}} question; fastest answered in {{time}} s — reading it takes about {{read}} s",
+    "fastCorrectRead_other": "{{count}} questions; fastest answered in {{time}} s — reading it takes about {{read}} s",
+    "fastOverall": "{{count}} of {{total}} answers were very fast ({{rate}}%)",
+    "perfectFast": "{{score}}% in {{time}} min — usually about {{reference}} min",
+    "idleThenCorrect_one": "{{count}} time; longest pause {{longest}} s — class median {{median}} s",
+    "idleThenCorrect_other": "{{count}} times; longest pause {{longest}} s — class median {{median}} s",
+    "uniformTiming": "{{count}} questions, about {{mean}} s each",
+    "changesToCorrect": "{{changes}} changes on {{count}} questions",
+    "skipPattern_one": "{{count}} question",
+    "skipPattern_other": "{{count}} questions",
+    "violations_one": "{{count}} serious violation",
+    "violations_other": "{{count}} serious violations",
+    "violationsTerminated_one": "{{count}} serious violation; the attempt was ended",
+    "violationsTerminated_other": "{{count}} serious violations; the attempt was ended",
+    "focusLosses_one": "{{count}} focus loss, {{total}} s in total ({{before}} right before a correct answer)",
+    "focusLosses_other": "{{count}} focus losses, {{total}} s in total ({{before}} right before a correct answer)",
+    "networkChanged_one": "{{count}} network change",
+    "networkChanged_other": "{{count}} network changes"
+  },
+  "cohort": {
+    "title": "Class integrity",
+    "back": "Back to test",
+    "analyse": "Analyse class",
+    "analysing": "Analysing…",
+    "analyseFailed": "The class analysis could not be completed. Try again later.",
+    "notAnalysed": "The class has not been analysed yet",
+    "notAnalysedText": "Run the analysis after students have finished the test.",
+    "noPairs": "No suspicious pairs",
+    "noPairsText": "No two attempts look unusually alike.",
+    "studentN": "Student {{number}}",
+    "compare": "Compare",
+    "compareTitle": "{{a}} and {{b}}",
+    "compareText": "Their answers side by side, question by question.",
+    "legendSameWrong": "Same wrong answer",
+    "legendSame": "Same answer",
+    "markerSameWrong": "Same wrong answer",
+    "markerSame": "Same answer",
+    "noAnswer": "No answer",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "openAttempt": "Open {{name}}",
+    "columns": {
+      "a": "Student A",
+      "b": "Student B",
+      "level": "Level",
+      "shared": "Shared wrong answers",
+      "sync": "Timing sync",
+      "essay": "Essay similarity",
+      "compare": "Compare"
+    }
+  }
 }

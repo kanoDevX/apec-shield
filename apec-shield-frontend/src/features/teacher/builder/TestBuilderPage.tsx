@@ -9,6 +9,7 @@ import {
   Loader2,
   Lock,
   Settings2,
+  ScanSearch,
   Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -19,7 +20,6 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Dialog";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
-import { Tooltip } from "@/components/ui/Tooltip";
 import { useFormatDateTime } from "@/features/shared/hooks";
 import { type FieldError, isApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -336,17 +336,18 @@ export function TestBuilderPage() {
           <LanguageBadge language={test.language} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Tooltip content={t("teacher:builder.aiSoon")} describe>
-            <Button
-              variant="ghost"
-              size="sm"
-              leftIcon={<Sparkles className="size-4" aria-hidden="true" />}
-              disabled
-              aria-disabled="true"
-            >
+          {questionsReadOnly ? null : (
+            <Link to={`/teacher/tests/${test.id}/import`} className={buttonClasses("ghost", "sm")}>
+              <Sparkles className="size-4" aria-hidden="true" />
               {t("teacher:builder.importAi")}
-            </Button>
-          </Tooltip>
+            </Link>
+          )}
+          {test.status !== "Draft" ? (
+            <Link to={`/teacher/tests/${test.id}/integrity`} className={buttonClasses("ghost", "sm")}>
+              <ScanSearch className="size-4" aria-hidden="true" />
+              {t("teacher:builder.integrity")}
+            </Link>
+          ) : null}
           <Button
             variant="secondary"
             size="sm"

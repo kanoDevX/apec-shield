@@ -2,7 +2,6 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
 import enAdmin from "@/locales/en/admin.json";
-import enAi from "@/locales/en/ai.json";
 import enAuth from "@/locales/en/auth.json";
 import enCommon from "@/locales/en/common.json";
 import enErrors from "@/locales/en/errors.json";
@@ -10,7 +9,6 @@ import enExam from "@/locales/en/exam.json";
 import enStudent from "@/locales/en/student.json";
 import enTeacher from "@/locales/en/teacher.json";
 import kkAdmin from "@/locales/kk/admin.json";
-import kkAi from "@/locales/kk/ai.json";
 import kkAuth from "@/locales/kk/auth.json";
 import kkCommon from "@/locales/kk/common.json";
 import kkErrors from "@/locales/kk/errors.json";
@@ -18,7 +16,6 @@ import kkExam from "@/locales/kk/exam.json";
 import kkStudent from "@/locales/kk/student.json";
 import kkTeacher from "@/locales/kk/teacher.json";
 import ruAdmin from "@/locales/ru/admin.json";
-import ruAi from "@/locales/ru/ai.json";
 import ruAuth from "@/locales/ru/auth.json";
 import ruCommon from "@/locales/ru/common.json";
 import ruErrors from "@/locales/ru/errors.json";
@@ -29,14 +26,15 @@ import ruTeacher from "@/locales/ru/teacher.json";
 import { getStoredLanguage, setStoredLanguage, type Language } from "./preferences";
 
 export const LANGUAGES: readonly Language[] = ["en", "ru", "kk"];
-export const NAMESPACES = ["common", "auth", "admin", "teacher", "student", "exam", "errors", "ai"] as const;
+export const NAMESPACES = ["common", "auth", "admin", "teacher", "student", "exam", "errors"] as const;
 
 /** BCP 47 tags for Intl (dates, numbers, plurals). */
 export const LOCALE_TAGS: Record<Language, string> = { en: "en-GB", ru: "ru-RU", kk: "kk-KZ" };
 
 /**
  * All namespaces are bundled: together they are ~60 KB of JSON before gzip, and the exam page
- * must never wait for a translation request on a weak college network.
+ * must never wait for a translation request on a weak college network. Exception: `ai` is
+ * registered by `features/ai/locales.ts` inside the teacher-only AI chunks.
  */
 export const resources = {
   en: {
@@ -47,7 +45,6 @@ export const resources = {
     student: enStudent,
     exam: enExam,
     errors: enErrors,
-    ai: enAi,
   },
   ru: {
     common: ruCommon,
@@ -57,7 +54,6 @@ export const resources = {
     student: ruStudent,
     exam: ruExam,
     errors: ruErrors,
-    ai: ruAi,
   },
   kk: {
     common: kkCommon,
@@ -67,7 +63,6 @@ export const resources = {
     student: kkStudent,
     exam: kkExam,
     errors: kkErrors,
-    ai: kkAi,
   },
 } as const;
 

@@ -3,7 +3,15 @@ import { describe, expect, it } from "vitest";
 import backendActions from "@/locales/backend-audit-actions.json";
 import backendCodes from "@/locales/backend-error-codes.json";
 
-import { NAMESPACES, resources } from "./i18n";
+import { aiResources } from "@/features/ai/locales";
+
+import { NAMESPACES, resources as bundled } from "./i18n";
+
+const resources = {
+  en: { ...bundled.en, ai: aiResources.en },
+  ru: { ...bundled.ru, ai: aiResources.ru },
+  kk: { ...bundled.kk, ai: aiResources.kk },
+};
 
 import { formatClock, utcIsoToZonedInput, zonedInputToUtcIso } from "./time";
 
@@ -33,7 +41,7 @@ function keys(obj: object, prefix = ""): string[] {
 }
 
 describe("locales", () => {
-  it.each(NAMESPACES)("namespace %s has the same keys in en, ru and kk", (ns) => {
+  it.each([...NAMESPACES, "ai" as const])("namespace %s has the same keys in en, ru and kk", (ns) => {
     const base = new Set(keys(resources.en[ns]));
     for (const lang of ["ru", "kk"] as const) {
       const other = new Set(keys(resources[lang][ns]));

@@ -18,6 +18,24 @@ npm test
 - Build output: `APEC_BUILD_OUT_DIR` overrides the default `wwwroot` path; `npm run build:local` writes to `dist/`.
 - HTTPS dev server: put `dev-cert.pem` / `dev-key.pem` in `.cert/` (gitignored), see `vite.config.ts`.
 
+## AI import and integrity (prompt 05)
+
+| Screen                                                      | Route                                    | Code                                       |
+| ----------------------------------------------------------- | ---------------------------------------- | ------------------------------------------ |
+| Import with AI: upload → progress → review → insert         | `/teacher/tests/:testId/import`          | `src/features/ai/import/`                  |
+| Class integrity: suspicious pairs + side-by-side comparison | `/teacher/tests/:testId/integrity`       | `src/features/ai/integrity/CohortPage.tsx` |
+| Attempt integrity panel (until the prompt 07 detail page)   | `/teacher/attempts/:attemptId/integrity` | `IntegrityPanel.tsx` (reusable component)  |
+
+- AI output is untrusted: `parseImportDraft` / `parseSignals` / `parsePairs` keep only known fields, question text
+  goes through `safeQuestionHtml` (escape or the DOMPurify allow-list), options and summaries are plain text.
+- Review cards reuse the builder editors (`TypeEditor`). "Insert N questions" stays disabled while an included
+  question has a missing answer, an unconfirmed AI suggestion or invalid fields; the reason is shown next to it.
+- Job progress: `useJobPolling` (2 s, ×1.5 back-off to 10 s, gives up after 5 min with "Keep waiting").
+- Student isolation: AI code and the `ai` texts load only in teacher route chunks (`features/ai/locales.ts`
+  registers the namespace). Unit tests check the router and imports; `e2e/student-no-ai.spec.ts` checks the
+  real build (403 and no AI chunk requested). E2E variables: `E2E_STUDENT_USER`, `E2E_STUDENT_PASSWORD`,
+  `E2E_DRAFT_TEST_ID`.
+
 ## Teacher area and test builder (prompt 04)
 
 | Screen                                         | Route                            | Code                                   |

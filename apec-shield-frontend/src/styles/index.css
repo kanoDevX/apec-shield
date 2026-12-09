@@ -278,3 +278,33 @@
   background: var(--app-sunken);
   font-weight: 600;
 }
+
+/* "AI suggestion" label: a slow sheen (React Bits Shiny Text, calm). Static under reduced motion. */
+.shiny-text {
+  background: linear-gradient(
+    110deg,
+    currentColor 40%,
+    color-mix(in srgb, currentColor 35%, white) 50%,
+    currentColor 60%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shiny-text 3.2s linear infinite;
+}
+@keyframes shiny-text {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shiny-text {
+    animation: none;
+    color: inherit;
+    background: none;
+  }
+}
