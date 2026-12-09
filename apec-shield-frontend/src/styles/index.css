@@ -1,0 +1,196 @@
+@import "tailwindcss";
+@import "./motion.css";
+
+/* Dark mode is class-based (toggle stored in lib/preferences.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * APEC Shield brand: the college green from the APEC PetroTechnic logo + ink from its black.
+ * Contrast pairs are checked in design-factor/reference/README.md (all WCAG AA).
+ * Semantic colours switch with the theme through the --app-* variables below.
+ */
+@theme {
+  --font-sans: "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  --color-brand-50: #e6f2ec;
+  --color-brand-100: #c6e2d2;
+  --color-brand-200: #95c9ac;
+  --color-brand-300: #5fae84;
+  --color-brand-400: #2e9160;
+  --color-brand-500: #0e7a45;
+  --color-brand-600: #006837;
+  --color-brand-700: #004d29;
+  --color-brand-800: #003a1f;
+  --color-brand-900: #002714;
+
+  --color-ink-900: #111412;
+  --color-ink-700: #2a322d;
+  --color-ink-500: #5c6660;
+  --color-ink-300: #9aa39d;
+
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+}
+
+@theme inline {
+  --color-canvas: var(--app-canvas);
+  --color-surface: var(--app-surface);
+  --color-raised: var(--app-raised);
+  --color-sunken: var(--app-sunken);
+  --color-line: var(--app-line);
+  --color-line-strong: var(--app-line-strong);
+  --color-fg: var(--app-fg);
+  --color-muted: var(--app-muted);
+  --color-primary: var(--app-primary);
+  --color-primary-hover: var(--app-primary-hover);
+  --color-primary-tint: var(--app-primary-tint);
+  --color-on-primary: var(--app-on-primary);
+  --color-success: var(--app-success);
+  --color-success-tint: var(--app-success-tint);
+  --color-warning: var(--app-warning);
+  --color-warning-tint: var(--app-warning-tint);
+  --color-danger: var(--app-danger);
+  --color-danger-solid: var(--app-danger-solid);
+  --color-danger-tint: var(--app-danger-tint);
+  --color-info: var(--app-info);
+  --color-info-tint: var(--app-info-tint);
+  --color-focus: var(--app-focus);
+}
+
+:root {
+  --app-canvas: #f7f6f3;
+  --app-surface: #ffffff;
+  --app-raised: #ffffff;
+  --app-sunken: #efeeea;
+  --app-line: #e6e4df;
+  --app-line-strong: #cfccc4;
+  --app-fg: #111412;
+  --app-muted: #5c6660;
+  --app-primary: #006837;
+  --app-primary-hover: #004d29;
+  --app-primary-tint: #e6f2ec;
+  --app-on-primary: #ffffff;
+  --app-success: #006837;
+  --app-success-tint: #e6f2ec;
+  --app-warning: #b45309;
+  --app-warning-tint: #fef3c7;
+  --app-danger: #b91c1c;
+  --app-danger-solid: #dc2626;
+  --app-danger-tint: #fee2e2;
+  --app-info: #1d4ed8;
+  --app-info-tint: #dbeafe;
+  --app-focus: #006837;
+  color-scheme: light;
+}
+
+.dark {
+  --app-canvas: #0f1311;
+  --app-surface: #171c19;
+  --app-raised: #1e2420;
+  --app-sunken: #0b0e0c;
+  --app-line: #2a322d;
+  --app-line-strong: #3c4640;
+  --app-fg: #eceeec;
+  --app-muted: #9aa39d;
+  --app-primary: #4cc38a;
+  --app-primary-hover: #6ed3a0;
+  --app-primary-tint: #15291e;
+  --app-on-primary: #0f1311;
+  --app-success: #4cc38a;
+  --app-success-tint: #15291e;
+  --app-warning: #f5a524;
+  --app-warning-tint: #2e2310;
+  --app-danger: #f87171;
+  --app-danger-solid: #dc2626;
+  --app-danger-tint: #301515;
+  --app-info: #7aa7ff;
+  --app-info-tint: #152040;
+  --app-focus: #4cc38a;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--app-canvas);
+    color: var(--app-fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--app-primary-tint);
+    color: var(--app-fg);
+  }
+
+  /* Native <dialog> backdrop used by Modal / Drawer / ConfirmDialog. */
+  dialog::backdrop {
+    background: rgb(17 20 18 / 0.45);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-low);
+}
+
+/* Skeleton shimmer: a calm opacity pulse, stopped under reduced motion by motion.css. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

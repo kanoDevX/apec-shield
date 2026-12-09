@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+.cert
+*.local
+.env.local
+.env.*.local
+*.tsbuildinfo

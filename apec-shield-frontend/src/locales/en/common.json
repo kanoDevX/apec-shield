@@ -1,0 +1,117 @@
+{
+  "appName": "APEC Shield",
+  "collegeName": "APEC PetroTechnic Higher College",
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "clear": "Clear",
+    "retry": "Try again",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "finish": "Finish",
+    "upload": "Upload",
+    "browse": "Choose file",
+    "loading": "Loading…",
+    "more": "More actions",
+    "open": "Open",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "copy": "Copy",
+    "copied": "Copied",
+    "remove": "Remove",
+    "increase": "Increase",
+    "decrease": "Decrease"
+  },
+  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "language": { "label": "Language", "en": "English", "ru": "Русский", "kk": "Қазақша" },
+  "nav": {
+    "skipToContent": "Skip to main content",
+    "mainNav": "Main navigation",
+    "toggleSidebar": "Collapse or expand the sidebar",
+    "openMenu": "Open menu",
+    "userMenu": "Account menu",
+    "signOut": "Sign out",
+    "breadcrumbs": "Breadcrumbs"
+  },
+  "table": {
+    "empty": "Nothing here yet",
+    "loading": "Loading rows",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "selectRow": "Select row",
+    "selectAll": "Select all rows on this page",
+    "clearSelection": "Clear selection",
+    "expandRow": "Show details",
+    "collapseRow": "Hide details",
+    "sortedAsc": "sorted ascending",
+    "sortedDesc": "sorted descending",
+    "sortBy": "Sort by {{column}}",
+    "bulkActions": "Actions for selected rows"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "show": "Show",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "jumpTo": "Go to page",
+    "page": "Page {{page}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "first": "First page",
+    "last": "Last page"
+  },
+  "file": {
+    "dropHere": "Drag a file here or",
+    "tooLarge": "The file is larger than {{max}}.",
+    "wrongType": "This file type is not allowed. Allowed: {{types}}.",
+    "maxSize": "Up to {{max}}",
+    "selected": "Selected file"
+  },
+  "confirm": { "typeWord": "Type {{word}} to confirm", "wordMismatch": "The word does not match." },
+  "attemptStatus": {
+    "notStarted": "Not started",
+    "inProgress": "In progress",
+    "paused": "Paused",
+    "submitted": "Submitted",
+    "autoSubmittedTimeout": "Submitted when time ran out",
+    "terminatedViolation": "Ended: rule violation",
+    "terminatedConnectionLost": "Ended: connection lost",
+    "terminatedByTeacher": "Ended by teacher",
+    "resumeAllowed": "Access restored",
+    "voided": "Voided"
+  },
+  "risk": {
+    "low": "Low risk",
+    "medium": "Medium risk",
+    "high": "High risk",
+    "notAnalysed": "Not analysed",
+    "pending": "Analysing"
+  },
+  "error": {
+    "generic": "Something went wrong. Please try again.",
+    "traceId": "Support code: {{traceId}}",
+    "title": "Could not load"
+  },
+  "timer": {
+    "remaining": "Time remaining",
+    "minutesLeft_one": "{{count}} minute left",
+    "minutesLeft_other": "{{count}} minutes left",
+    "timeUp": "Time is up"
+  },
+  "stepper": {
+    "label": "Progress",
+    "step": "Step {{current}} of {{total}}",
+    "completed": "Completed",
+    "current": "Current step"
+  },
+  "toast": { "region": "Notifications", "dismiss": "Dismiss notification" },
+  "combobox": { "noResults": "No matches", "searching": "Searching…", "typeToSearch": "Type to search" },
+  "dateTime": { "timeZoneHint": "Time zone: {{zone}}" },
+  "optional": "optional",
+  "required": "required"
+}

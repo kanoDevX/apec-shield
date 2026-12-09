@@ -1,0 +1,117 @@
+{
+  "appName": "APEC Shield",
+  "collegeName": "APEC PetroTechnic жоғары колледжі",
+  "actions": {
+    "save": "Сақтау",
+    "cancel": "Бас тарту",
+    "confirm": "Растау",
+    "close": "Жабу",
+    "delete": "Жою",
+    "edit": "Өзгерту",
+    "search": "Іздеу",
+    "clear": "Тазарту",
+    "retry": "Қайталау",
+    "back": "Артқа",
+    "next": "Келесі",
+    "previous": "Алдыңғы",
+    "finish": "Аяқтау",
+    "upload": "Жүктеу",
+    "browse": "Файл таңдау",
+    "loading": "Жүктелуде…",
+    "more": "Басқа әрекеттер",
+    "open": "Ашу",
+    "expand": "Жаю",
+    "collapse": "Жию",
+    "copy": "Көшіру",
+    "copied": "Көшірілді",
+    "remove": "Алып тастау",
+    "increase": "Көбейту",
+    "decrease": "Азайту"
+  },
+  "theme": { "label": "Тақырып", "light": "Ашық", "dark": "Қараңғы", "system": "Жүйедегідей" },
+  "language": { "label": "Тіл", "en": "English", "ru": "Русский", "kk": "Қазақша" },
+  "nav": {
+    "skipToContent": "Негізгі мазмұнға өту",
+    "mainNav": "Негізгі мәзір",
+    "toggleSidebar": "Мәзірді жию немесе жаю",
+    "openMenu": "Мәзірді ашу",
+    "userMenu": "Тіркелгі мәзірі",
+    "signOut": "Шығу",
+    "breadcrumbs": "Навигация тізбегі"
+  },
+  "table": {
+    "empty": "Әзірге мұнда ештеңе жоқ",
+    "loading": "Жолдар жүктелуде",
+    "selected_one": "{{count}} таңдалды",
+    "selected_other": "{{count}} таңдалды",
+    "selectRow": "Жолды таңдау",
+    "selectAll": "Беттегі барлық жолды таңдау",
+    "clearSelection": "Таңдауды алып тастау",
+    "expandRow": "Толығырақ көрсету",
+    "collapseRow": "Толығырақ жасыру",
+    "sortedAsc": "өсу ретімен",
+    "sortedDesc": "кему ретімен",
+    "sortBy": "«{{column}}» бағаны бойынша сұрыптау",
+    "bulkActions": "Таңдалған жолдармен әрекеттер"
+  },
+  "pagination": {
+    "label": "Беттер",
+    "show": "Көрсету",
+    "range": "{{total}} ішінен {{from}}–{{to}}",
+    "jumpTo": "Бетке өту",
+    "page": "{{page}}-бет",
+    "previous": "Алдыңғы бет",
+    "next": "Келесі бет",
+    "first": "Бірінші бет",
+    "last": "Соңғы бет"
+  },
+  "file": {
+    "dropHere": "Файлды осында сүйреңіз немесе",
+    "tooLarge": "Файл көлемі рұқсат етілген шектен ({{max}}) асады.",
+    "wrongType": "Бұл файл түріне рұқсат жоқ. Рұқсат етілгені: {{types}}.",
+    "maxSize": "{{max}} дейін",
+    "selected": "Таңдалған файл"
+  },
+  "confirm": { "typeWord": "Растау үшін «{{word}}» деп жазыңыз", "wordMismatch": "Сөз сәйкес келмейді." },
+  "attemptStatus": {
+    "notStarted": "Басталмаған",
+    "inProgress": "Жүріп жатыр",
+    "paused": "Кідіртілген",
+    "submitted": "Тапсырылды",
+    "autoSubmittedTimeout": "Уақыт біткенде тапсырылды",
+    "terminatedViolation": "Аяқталды: ереже бұзылды",
+    "terminatedConnectionLost": "Аяқталды: байланыс үзілді",
+    "terminatedByTeacher": "Оқытушы аяқтады",
+    "resumeAllowed": "Қолжетімділік қалпына келтірілді",
+    "voided": "Жойылды"
+  },
+  "risk": {
+    "low": "Төмен тәуекел",
+    "medium": "Орташа тәуекел",
+    "high": "Жоғары тәуекел",
+    "notAnalysed": "Тексерілмеген",
+    "pending": "Талдау жүріп жатыр"
+  },
+  "error": {
+    "generic": "Бірдеңе дұрыс болмады. Қайталап көріңіз.",
+    "traceId": "Қолдау қызметіне арналған код: {{traceId}}",
+    "title": "Жүктеу мүмкін болмады"
+  },
+  "timer": {
+    "remaining": "Қалған уақыт",
+    "minutesLeft_one": "{{count}} минут қалды",
+    "minutesLeft_other": "{{count}} минут қалды",
+    "timeUp": "Уақыт бітті"
+  },
+  "stepper": {
+    "label": "Орындалу барысы",
+    "step": "{{total}} қадамның {{current}}-қадамы",
+    "completed": "Орындалды",
+    "current": "Ағымдағы қадам"
+  },
+  "toast": { "region": "Хабарламалар", "dismiss": "Хабарламаны жабу" },
+  "combobox": { "noResults": "Ештеңе табылмады", "searching": "Іздеу…", "typeToSearch": "Іздеу үшін жаза бастаңыз" },
+  "dateTime": { "timeZoneHint": "Уақыт белдеуі: {{zone}}" },
+  "optional": "міндетті емес",
+  "required": "міндетті"
+}

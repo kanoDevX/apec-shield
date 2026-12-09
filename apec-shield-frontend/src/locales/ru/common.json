@@ -1,0 +1,121 @@
+{
+  "appName": "APEC Shield",
+  "collegeName": "Высший колледж APEC PetroTechnic",
+  "actions": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "confirm": "Подтвердить",
+    "close": "Закрыть",
+    "delete": "Удалить",
+    "edit": "Изменить",
+    "search": "Поиск",
+    "clear": "Очистить",
+    "retry": "Повторить",
+    "back": "Назад",
+    "next": "Далее",
+    "previous": "Назад",
+    "finish": "Завершить",
+    "upload": "Загрузить",
+    "browse": "Выбрать файл",
+    "loading": "Загрузка…",
+    "more": "Другие действия",
+    "open": "Открыть",
+    "expand": "Развернуть",
+    "collapse": "Свернуть",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "remove": "Убрать",
+    "increase": "Увеличить",
+    "decrease": "Уменьшить"
+  },
+  "theme": { "label": "Тема", "light": "Светлая", "dark": "Тёмная", "system": "Как в системе" },
+  "language": { "label": "Язык", "en": "English", "ru": "Русский", "kk": "Қазақша" },
+  "nav": {
+    "skipToContent": "Перейти к основному содержимому",
+    "mainNav": "Основное меню",
+    "toggleSidebar": "Свернуть или развернуть меню",
+    "openMenu": "Открыть меню",
+    "userMenu": "Меню учётной записи",
+    "signOut": "Выйти",
+    "breadcrumbs": "Навигационная цепочка"
+  },
+  "table": {
+    "empty": "Здесь пока ничего нет",
+    "loading": "Загрузка строк",
+    "selected_one": "Выбрана {{count}}",
+    "selected_few": "Выбрано {{count}}",
+    "selected_many": "Выбрано {{count}}",
+    "selected_other": "Выбрано {{count}}",
+    "selectRow": "Выбрать строку",
+    "selectAll": "Выбрать все строки на странице",
+    "clearSelection": "Снять выделение",
+    "expandRow": "Показать подробности",
+    "collapseRow": "Скрыть подробности",
+    "sortedAsc": "по возрастанию",
+    "sortedDesc": "по убыванию",
+    "sortBy": "Сортировать по столбцу «{{column}}»",
+    "bulkActions": "Действия с выбранными строками"
+  },
+  "pagination": {
+    "label": "Страницы",
+    "show": "Показывать",
+    "range": "{{from}}–{{to}} из {{total}}",
+    "jumpTo": "Перейти к странице",
+    "page": "Страница {{page}}",
+    "previous": "Предыдущая страница",
+    "next": "Следующая страница",
+    "first": "Первая страница",
+    "last": "Последняя страница"
+  },
+  "file": {
+    "dropHere": "Перетащите файл сюда или",
+    "tooLarge": "Файл больше {{max}}.",
+    "wrongType": "Этот тип файла не поддерживается. Можно: {{types}}.",
+    "maxSize": "До {{max}}",
+    "selected": "Выбранный файл"
+  },
+  "confirm": { "typeWord": "Введите «{{word}}» для подтверждения", "wordMismatch": "Слово не совпадает." },
+  "attemptStatus": {
+    "notStarted": "Не начат",
+    "inProgress": "Идёт",
+    "paused": "На паузе",
+    "submitted": "Сдан",
+    "autoSubmittedTimeout": "Сдан по истечении времени",
+    "terminatedViolation": "Завершён: нарушение правил",
+    "terminatedConnectionLost": "Завершён: потеря связи",
+    "terminatedByTeacher": "Завершён преподавателем",
+    "resumeAllowed": "Доступ восстановлен",
+    "voided": "Аннулирован"
+  },
+  "risk": {
+    "low": "Низкий риск",
+    "medium": "Средний риск",
+    "high": "Высокий риск",
+    "notAnalysed": "Не проверено",
+    "pending": "Идёт анализ"
+  },
+  "error": {
+    "generic": "Что-то пошло не так. Попробуйте ещё раз.",
+    "traceId": "Код для поддержки: {{traceId}}",
+    "title": "Не удалось загрузить"
+  },
+  "timer": {
+    "remaining": "Осталось времени",
+    "minutesLeft_one": "Осталась {{count}} минута",
+    "minutesLeft_few": "Осталось {{count}} минуты",
+    "minutesLeft_many": "Осталось {{count}} минут",
+    "minutesLeft_other": "Осталось {{count}} минуты",
+    "timeUp": "Время вышло"
+  },
+  "stepper": {
+    "label": "Ход выполнения",
+    "step": "Шаг {{current}} из {{total}}",
+    "completed": "Выполнено",
+    "current": "Текущий шаг"
+  },
+  "toast": { "region": "Уведомления", "dismiss": "Закрыть уведомление" },
+  "combobox": { "noResults": "Ничего не найдено", "searching": "Поиск…", "typeToSearch": "Начните вводить для поиска" },
+  "dateTime": { "timeZoneHint": "Часовой пояс: {{zone}}" },
+  "optional": "необязательно",
+  "required": "обязательно"
+}
