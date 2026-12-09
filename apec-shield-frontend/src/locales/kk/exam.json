@@ -1,4 +1,28 @@
 {
   "title": "Емтихан",
-  "loading": "Тест ашылуда…"
+  "loading": "Тест ашылуда…",
+  "question": {
+    "number": "{{number}}-сұрақ",
+    "points_one": "{{count}} ұпай",
+    "points_other": "{{count}} ұпай",
+    "true": "Дұрыс",
+    "false": "Бұрыс",
+    "chooseOne": "Бір жауапты таңдаңыз.",
+    "chooseMany": "Барлық дұрыс жауаптарды таңдаңыз.",
+    "yourAnswer": "Сіздің жауабыңыз",
+    "wordsOf_one": "{{max}} сөздің {{count}}",
+    "wordsOf_other": "{{max}} сөздің {{count}}",
+    "words_one": "{{count}} сөз",
+    "words_other": "{{count}} сөз",
+    "orderHint": "Түймелер арқылы элементтерді дұрыс ретке қойыңыз.",
+    "moveUp": "Жоғары жылжыту",
+    "moveDown": "Төмен жылжыту",
+    "choose": "Таңдаңыз…",
+    "matchFor": "«{{item}}» үшін сәйкестік",
+    "blank": "{{number}}-бос орын"
+  },
+  "preview": {
+    "meta_one": "{{count}} сұрақ · {{minutes}} мин",
+    "meta_other": "{{count}} сұрақ · {{minutes}} мин"
+  }
 }

@@ -100,7 +100,21 @@ export const routes: RouteObject[] = [
             children: [
               {
                 index: true,
-                lazy: async () => ({ Component: (await import("@/features/teacher/TeacherArea")).TeacherHome }),
+                lazy: async () => ({ Component: (await import("@/features/teacher/TeacherHome")).TeacherHome }),
+              },
+              {
+                path: "modules/:moduleId",
+                lazy: async () => ({ Component: (await import("@/features/teacher/ModulePage")).ModulePage }),
+              },
+              {
+                path: "tests/:testId/edit",
+                lazy: async () => ({
+                  Component: (await import("@/features/teacher/builder/TestBuilderPage")).TestBuilderPage,
+                }),
+              },
+              {
+                path: "tests/:testId/preview",
+                lazy: async () => ({ Component: (await import("@/features/teacher/PreviewPage")).PreviewPage }),
               },
             ],
           },

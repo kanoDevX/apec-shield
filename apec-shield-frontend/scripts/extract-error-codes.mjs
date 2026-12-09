@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, "../../apec-shield-backend/src");
 const out = resolve(import.meta.dirname, "../src/locales/backend-error-codes.json");
 
 /** Codes that look like errors but are data (quality flags, HTTP verbs, audit actions…). */
-const NOT_ERRORS = new Set(["ACCEPTED_COUNT", "DENY", "TOO_EASY", "TOO_HARD", "LOW_DISCRIMINATION"]);
+const NOT_ERRORS = new Set(["INVALID", "REQUIRED", "UNKNOWN_VALUE", "DENY", "TOO_EASY", "TOO_HARD", "LOW_DISCRIMINATION"]);
 
 /** ASP.NET Identity codes mapped to UPPER_SNAKE by IdentitySetup.MapErrorCode. */
 const IDENTITY = [
@@ -29,7 +29,13 @@ const patterns = [
   /const string \w*(?:Code|Error)\w* = "([A-Z][A-Z0-9_]+)"/g,
   // Per-row codes collected into a list (bulk import, guardian consent import).
   /\berrors\.Add\("([A-Z][A-Z0-9_]+)"\)/g,
+  // Domain guards and publish/validation problem lists.
+  /Guard\.That\([^;"]*?"([A-Z][A-Z0-9_]{3,})"/g,
+  /new FieldError\([^;]*?,\s*"([A-Z][A-Z0-9_]{3,})"/g,
 ];
+
+/** Answer-key and question rules return their code directly (`return "CODE"`, `? "CODE"`). */
+const returnedCode = /(?:return|\?|:)\s+"([A-Z][A-Z0-9_]{3,})"/g;
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {
@@ -53,6 +59,7 @@ for (const file of files(root)) {
   const text = readFileSync(file, "utf8");
   const isErrorsClass = /Errors\.cs$/.test(file) || /ErrorHandling|Filters|Security/.test(file);
   for (const pattern of patterns) for (const m of text.matchAll(pattern)) codes.add(m[1]);
+  if (/Domain[\\/](Questions|Tests)[\\/]/.test(file)) for (const m of text.matchAll(returnedCode)) codes.add(m[1]);
   if (isErrorsClass) for (const m of text.matchAll(/= "([A-Z][A-Z0-9_]{3,})"/g)) codes.add(m[1]);
   // Auth service codes are inline strings in Error.* calls with a constant first argument.
   for (const m of text.matchAll(/Error\.\w+\(\s*"([A-Z][A-Z0-9_]+)"/g)) codes.add(m[1]);

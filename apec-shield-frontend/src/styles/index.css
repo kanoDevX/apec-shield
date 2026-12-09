@@ -210,3 +210,71 @@
     background: #fff;
   }
 }
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Publish checklist rows appear with a short stagger (delay set per row). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Question HTML (editor and student view): the allow-listed tags only. */
+.rich-text p {
+  margin: 0 0 0.5em;
+}
+.rich-text p:last-child {
+  margin-bottom: 0;
+}
+.rich-text ul,
+.rich-text ol {
+  margin: 0 0 0.5em;
+  padding-left: 1.5em;
+}
+.rich-text ul {
+  list-style: disc;
+}
+.rich-text ol {
+  list-style: decimal;
+}
+.rich-text code,
+.rich-text pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--app-sunken);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+.rich-text pre {
+  padding: 0.6em 0.8em;
+  overflow-x: auto;
+}
+.rich-text table {
+  border-collapse: collapse;
+  margin: 0 0 0.5em;
+}
+.rich-text th,
+.rich-text td {
+  border: 1px solid var(--app-line-strong);
+  padding: 0.25em 0.6em;
+  min-width: 3em;
+}
+.rich-text th {
+  background: var(--app-sunken);
+  font-weight: 600;
+}

@@ -1,4 +1,28 @@
 {
   "title": "Exam",
-  "loading": "Opening the test…"
+  "loading": "Opening the test…",
+  "question": {
+    "number": "Question {{number}}",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "true": "True",
+    "false": "False",
+    "chooseOne": "Choose one answer.",
+    "chooseMany": "Choose all correct answers.",
+    "yourAnswer": "Your answer",
+    "wordsOf_one": "{{count}} of {{max}} words",
+    "wordsOf_other": "{{count}} of {{max}} words",
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words",
+    "orderHint": "Use the buttons to put the items in the right order.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "choose": "Choose…",
+    "matchFor": "Match for {{item}}",
+    "blank": "Blank {{number}}"
+  },
+  "preview": {
+    "meta_one": "{{count}} question · {{minutes}} min",
+    "meta_other": "{{count}} questions · {{minutes}} min"
+  }
 }

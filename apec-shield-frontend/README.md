@@ -18,16 +18,38 @@ npm test
 - Build output: `APEC_BUILD_OUT_DIR` overrides the default `wwwroot` path; `npm run build:local` writes to `dist/`.
 - HTTPS dev server: put `dev-cert.pem` / `dev-key.pem` in `.cert/` (gitignored), see `vite.config.ts`.
 
+## Teacher area and test builder (prompt 04)
+
+| Screen                                         | Route                            | Code                                   |
+| ---------------------------------------------- | -------------------------------- | -------------------------------------- |
+| My modules + "Today" panel                     | `/teacher`                       | `src/features/teacher/TeacherHome.tsx` |
+| Module: Tests / Students / Results / Settings  | `/teacher/modules/:moduleId`     | `src/features/teacher/ModulePage.tsx`  |
+| Test builder (questions, settings drawer)      | `/teacher/tests/:testId/edit`    | `src/features/teacher/builder/`        |
+| Preview in the test language, nothing recorded | `/teacher/tests/:testId/preview` | `src/features/teacher/PreviewPage.tsx` |
+
+- Autosave: `builder/useAutosave.ts` (800 ms debounce, saves never overlap). A 409 opens Reload / Overwrite;
+  nothing more is sent until the teacher chooses.
+- Rich text: `components/editor/RichTextEditor.tsx` + `lib/sanitize.ts` (DOMPurify with the same allow-list as
+  the backend sanitizer). Answer options are plain text and are HTML-escaped on save.
+- Question rules are mirrored client-side in `builder/questionModel.ts` (`validateDraft`) so problems show
+  before a request; the server stays the authority (publish checklist links to `questions[i]`).
+- The student renderer `features/exam/questions/QuestionView.tsx` is shared by the preview and the exam.
+- "Import with AI" is a disabled placeholder until prompt 05.
+- Backend additions used here: `GET /tests/today`, `GET /modules/{id}/tests/progress`, `dryRun` on group sync.
+- E2E: `npm run e2e` (Playwright). Browsers are not installed by default: `npx playwright install chromium`,
+  then run with `E2E_TEACHER_USER` / `E2E_TEACHER_PASSWORD` set (and `E2E_BASE_URL` if not
+  `https://localhost:5173`). Without the variables the spec is skipped.
+
 ## Admin panel (prompt 03)
 
-| Screen | Route | Notes |
-|---|---|---|
-| Overview | `/admin` | KPI tiles (`useCountTo`), "Today" cards, quick actions |
-| Users | `/admin/users` | Teachers / Students tabs, search, filters (group, active, locked), sort, bulk (de)activate, row details with actions |
-| Import students | `/admin/users/import` | Template → upload (≤ 2 MB) → dry run → confirm → one-time slip link (10 min) |
-| Groups | `/admin/groups` | Create/edit/archive; expanded row: members, add (combobox), remove |
-| Modules | `/admin/modules` | Read-only list of all modules; ownership transfer with a reason |
-| Audit log | `/admin/audit` | Filters (who, action, dates), JSON details drawer, server-side CSV export |
+| Screen          | Route                 | Notes                                                                                                                |
+| --------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Overview        | `/admin`              | KPI tiles (`useCountTo`), "Today" cards, quick actions                                                               |
+| Users           | `/admin/users`        | Teachers / Students tabs, search, filters (group, active, locked), sort, bulk (de)activate, row details with actions |
+| Import students | `/admin/users/import` | Template → upload (≤ 2 MB) → dry run → confirm → one-time slip link (10 min)                                         |
+| Groups          | `/admin/groups`       | Create/edit/archive; expanded row: members, add (combobox), remove                                                   |
+| Modules         | `/admin/modules`      | Read-only list of all modules; ownership transfer with a reason                                                      |
+| Audit log       | `/admin/audit`        | Filters (who, action, dates), JSON details drawer, server-side CSV export                                            |
 
 - There is no UI path that creates an Admin (the account type select offers Teacher and Student only).
 - Temporary passwords (create, reset) live only in the page state of the credentials panel: the mutations use

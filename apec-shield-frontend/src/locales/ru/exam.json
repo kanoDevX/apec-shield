@@ -1,4 +1,36 @@
 {
   "title": "Экзамен",
-  "loading": "Открываем тест…"
+  "loading": "Открываем тест…",
+  "question": {
+    "number": "Вопрос {{number}}",
+    "points_one": "{{count}} балл",
+    "points_few": "{{count}} балла",
+    "points_many": "{{count}} баллов",
+    "points_other": "{{count}} балла",
+    "true": "Верно",
+    "false": "Неверно",
+    "chooseOne": "Выберите один ответ.",
+    "chooseMany": "Выберите все правильные ответы.",
+    "yourAnswer": "Ваш ответ",
+    "wordsOf_one": "{{count}} из {{max}} слов",
+    "wordsOf_few": "{{count}} из {{max}} слов",
+    "wordsOf_many": "{{count}} из {{max}} слов",
+    "wordsOf_other": "{{count}} из {{max}} слов",
+    "words_one": "{{count}} слово",
+    "words_few": "{{count}} слова",
+    "words_many": "{{count}} слов",
+    "words_other": "{{count}} слова",
+    "orderHint": "Расставьте элементы в правильном порядке с помощью кнопок.",
+    "moveUp": "Переместить выше",
+    "moveDown": "Переместить ниже",
+    "choose": "Выберите…",
+    "matchFor": "Соответствие для «{{item}}»",
+    "blank": "Пропуск {{number}}"
+  },
+  "preview": {
+    "meta_one": "{{count}} вопрос · {{minutes}} мин",
+    "meta_few": "{{count}} вопроса · {{minutes}} мин",
+    "meta_many": "{{count}} вопросов · {{minutes}} мин",
+    "meta_other": "{{count}} вопроса · {{minutes}} мин"
+  }
 }

@@ -148,5 +148,19 @@
       "home": "Go to my home page"
     },
     "loading": "Loading…"
+  },
+  "editor": {
+    "toolbar": "Formatting",
+    "tools": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "subscript": "Subscript",
+      "superscript": "Superscript",
+      "bulletList": "Bulleted list",
+      "numberedList": "Numbered list",
+      "code": "Code",
+      "table": "Insert table"
+    }
   }
 }
