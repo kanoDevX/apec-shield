@@ -1,10 +1,10 @@
 import { ChevronRight, Monitor, Moon, Sun } from "lucide-react";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { LANGUAGES } from "@/lib/i18n";
-import { setStoredLanguage, type Language, type Theme } from "@/lib/preferences";
+import { LANGUAGES, setLanguage } from "@/lib/i18n";
+import type { Language, Theme } from "@/lib/preferences";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 
@@ -104,9 +104,13 @@ export function PageHeader({
  * Changes the interface language. The stored choice is a non-sensitive preference; prompt 02 adds
  * the PATCH to the user profile when signed in via `onChange`.
  */
+/** Signed-in areas provide this to save the choice to the profile (PATCH /auth/me/preferences). */
+export const LanguageSyncContext = createContext<((lang: Language) => void) | null>(null);
+
 export function LanguageSwitcher({ onChange, className }: { onChange?: (lang: Language) => void; className?: string }) {
   const { t, i18n } = useTranslation();
   const current = (i18n.resolvedLanguage ?? "en") as Language;
+  const sync = useContext(LanguageSyncContext);
   return (
     <div
       role="group"
@@ -120,8 +124,9 @@ export function LanguageSwitcher({ onChange, className }: { onChange?: (lang: La
           lang={lang}
           aria-pressed={current === lang}
           onClick={() => {
-            void i18n.changeLanguage(lang);
-            setStoredLanguage(lang);
+            if (lang === current) return;
+            void setLanguage(lang);
+            sync?.(lang);
             onChange?.(lang);
           }}
           className={cn(

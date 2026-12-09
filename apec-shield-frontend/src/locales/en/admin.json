@@ -1,0 +1,10 @@
+{
+  "nav": {
+    "group": "Administration",
+    "dashboard": "Overview"
+  },
+  "home": {
+    "title": "Administration",
+    "text": "Users, groups, academic years and settings arrive in the next release."
+  }
+}

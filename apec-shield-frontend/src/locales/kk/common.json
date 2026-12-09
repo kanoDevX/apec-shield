@@ -28,8 +28,18 @@
     "increase": "Көбейту",
     "decrease": "Азайту"
   },
-  "theme": { "label": "Тақырып", "light": "Ашық", "dark": "Қараңғы", "system": "Жүйедегідей" },
-  "language": { "label": "Тіл", "en": "English", "ru": "Русский", "kk": "Қазақша" },
+  "theme": {
+    "label": "Тақырып",
+    "light": "Ашық",
+    "dark": "Қараңғы",
+    "system": "Жүйедегідей"
+  },
+  "language": {
+    "label": "Тіл",
+    "en": "English",
+    "ru": "Русский",
+    "kk": "Қазақша"
+  },
   "nav": {
     "skipToContent": "Негізгі мазмұнға өту",
     "mainNav": "Негізгі мәзір",
@@ -72,7 +82,10 @@
     "maxSize": "{{max}} дейін",
     "selected": "Таңдалған файл"
   },
-  "confirm": { "typeWord": "Растау үшін «{{word}}» деп жазыңыз", "wordMismatch": "Сөз сәйкес келмейді." },
+  "confirm": {
+    "typeWord": "Растау үшін «{{word}}» деп жазыңыз",
+    "wordMismatch": "Сөз сәйкес келмейді."
+  },
   "attemptStatus": {
     "notStarted": "Басталмаған",
     "inProgress": "Жүріп жатыр",
@@ -109,9 +122,31 @@
     "completed": "Орындалды",
     "current": "Ағымдағы қадам"
   },
-  "toast": { "region": "Хабарламалар", "dismiss": "Хабарламаны жабу" },
-  "combobox": { "noResults": "Ештеңе табылмады", "searching": "Іздеу…", "typeToSearch": "Іздеу үшін жаза бастаңыз" },
-  "dateTime": { "timeZoneHint": "Уақыт белдеуі: {{zone}}" },
+  "toast": {
+    "region": "Хабарламалар",
+    "dismiss": "Хабарламаны жабу"
+  },
+  "combobox": {
+    "noResults": "Ештеңе табылмады",
+    "searching": "Іздеу…",
+    "typeToSearch": "Іздеу үшін жаза бастаңыз"
+  },
+  "dateTime": {
+    "timeZoneHint": "Уақыт белдеуі: {{zone}}"
+  },
   "optional": "міндетті емес",
-  "required": "міндетті"
+  "required": "міндетті",
+  "pages": {
+    "forbidden": {
+      "title": "Қолжетімділік жоқ",
+      "text": "Бұл бетке қолжетімділігіңіз жоқ.",
+      "home": "Басты бетіме өту"
+    },
+    "notFound": {
+      "title": "Бет табылмады",
+      "text": "Сілтеме қате болуы немесе бет жойылуы мүмкін.",
+      "home": "Басты бетіме өту"
+    },
+    "loading": "Жүктелуде…"
+  }
 }

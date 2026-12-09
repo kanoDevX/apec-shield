@@ -28,8 +28,18 @@
     "increase": "Увеличить",
     "decrease": "Уменьшить"
   },
-  "theme": { "label": "Тема", "light": "Светлая", "dark": "Тёмная", "system": "Как в системе" },
-  "language": { "label": "Язык", "en": "English", "ru": "Русский", "kk": "Қазақша" },
+  "theme": {
+    "label": "Тема",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Как в системе"
+  },
+  "language": {
+    "label": "Язык",
+    "en": "English",
+    "ru": "Русский",
+    "kk": "Қазақша"
+  },
   "nav": {
     "skipToContent": "Перейти к основному содержимому",
     "mainNav": "Основное меню",
@@ -74,7 +84,10 @@
     "maxSize": "До {{max}}",
     "selected": "Выбранный файл"
   },
-  "confirm": { "typeWord": "Введите «{{word}}» для подтверждения", "wordMismatch": "Слово не совпадает." },
+  "confirm": {
+    "typeWord": "Введите «{{word}}» для подтверждения",
+    "wordMismatch": "Слово не совпадает."
+  },
   "attemptStatus": {
     "notStarted": "Не начат",
     "inProgress": "Идёт",
@@ -113,9 +126,31 @@
     "completed": "Выполнено",
     "current": "Текущий шаг"
   },
-  "toast": { "region": "Уведомления", "dismiss": "Закрыть уведомление" },
-  "combobox": { "noResults": "Ничего не найдено", "searching": "Поиск…", "typeToSearch": "Начните вводить для поиска" },
-  "dateTime": { "timeZoneHint": "Часовой пояс: {{zone}}" },
+  "toast": {
+    "region": "Уведомления",
+    "dismiss": "Закрыть уведомление"
+  },
+  "combobox": {
+    "noResults": "Ничего не найдено",
+    "searching": "Поиск…",
+    "typeToSearch": "Начните вводить для поиска"
+  },
+  "dateTime": {
+    "timeZoneHint": "Часовой пояс: {{zone}}"
+  },
   "optional": "необязательно",
-  "required": "обязательно"
+  "required": "обязательно",
+  "pages": {
+    "forbidden": {
+      "title": "Нет доступа",
+      "text": "У вас нет доступа к этой странице.",
+      "home": "На мою главную"
+    },
+    "notFound": {
+      "title": "Страница не найдена",
+      "text": "Возможно, ссылка неверна или страница удалена.",
+      "home": "На мою главную"
+    },
+    "loading": "Загрузка…"
+  }
 }

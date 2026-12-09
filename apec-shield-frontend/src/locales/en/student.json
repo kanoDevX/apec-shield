@@ -1,0 +1,10 @@
+{
+  "nav": {
+    "group": "My studies",
+    "dashboard": "My tests"
+  },
+  "home": {
+    "title": "My tests",
+    "text": "Your tests and results will appear here."
+  }
+}

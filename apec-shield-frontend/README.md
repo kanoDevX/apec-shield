@@ -18,17 +18,39 @@ npm test
 - Build output: `APEC_BUILD_OUT_DIR` overrides the default `wwwroot` path; `npm run build:local` writes to `dist/`.
 - HTTPS dev server: put `dev-cert.pem` / `dev-key.pem` in `.cert/` (gitignored), see `vite.config.ts`.
 
+## API, auth and i18n (prompt 02)
+
+| Area                                                                                                                          | Where                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Fetch wrapper: CSRF double-submit, single-flight refresh on 401, RFC 9457 → `ApiError`, `Retry-After`, `X-Server-Time` offset | `src/lib/api.ts`, `src/lib/server-clock.ts`                                 |
+| Error texts for every backend code (en/ru/kk)                                                                                 | `src/locales/*/errors.json`, list in `src/locales/backend-error-codes.json` |
+| Auth API + hooks, routing helpers, guards                                                                                     | `src/features/auth/`                                                        |
+| Pages: `/login`, `/mfa`, `/mfa/enroll`, `/change-password`, `/setup`, `/403`, 404                                             | `src/features/auth/pages/`, `src/features/errors/`                          |
+| Role areas (lazy chunks): `/admin`, `/teacher`, `/student`, `/exam/:attemptId`                                                | `src/features/{admin,teacher,student,exam}/`                                |
+| Open-redirect guard for `returnTo`                                                                                            | `src/lib/safe-redirect.ts`                                                  |
+
+- Tokens are HttpOnly cookies; JS only ever sees the `XSRF-TOKEN` request token.
+- Language order: profile `preferredLanguage` (after sign-in) → stored choice → `en`. Switching while
+  signed in also calls `PATCH /auth/me/preferences`. `useExamLanguage()` forces the test language.
+- The staff session warning mirrors the backend default `Auth:StaffRefreshDays` = 7 (`src/features/auth/session.ts`).
+- Backend codes: `npm run codes:extract` re-reads `../apec-shield-backend`; a unit test fails when a code has
+  no text in en/ru/kk.
+- API types: `npm run fetch:api` (backend running in Development; TLS is verified, so trust the ASP.NET dev
+  certificate first: `dotnet dev-certs https --trust`), then `npm run gen:api`. Auth responses are typed by hand
+  in `src/features/auth/api.ts` because the minimal-API results have no response schema in the document.
+- The design-system demo moved to `/demo` and `/demo/auth` (development builds only).
+
 ## Design system (prompt 01)
 
-| Area | Where |
-|---|---|
-| Brand tokens (college green `#006837`, ink `#111412`, light + dark) | `src/styles/index.css` |
-| Motion & shadow tokens (Astryx scale), reduced motion, exam rule | `src/styles/motion.css` |
-| Fonts: Noto Sans + Noto Sans Mono, self-hosted, with Kazakh letters | `src/styles/fonts.ts` |
-| GSAP setup and recipes (`useCountTo`, `useShake`, `useFlipList`, …) | `src/lib/motion/` |
-| Components (Button … ThemeToggle) | `src/components/ui/` |
-| Shells: `AppShell`, `ExamShell`, `AuthShell` | `src/components/layout/` |
-| Demo of every component | `/` and `/demo/auth` (replaced by real routes in prompt 02) |
+| Area                                                                | Where                               |
+| ------------------------------------------------------------------- | ----------------------------------- |
+| Brand tokens (college green `#006837`, ink `#111412`, light + dark) | `src/styles/index.css`              |
+| Motion & shadow tokens (Astryx scale), reduced motion, exam rule    | `src/styles/motion.css`             |
+| Fonts: Noto Sans + Noto Sans Mono, self-hosted, with Kazakh letters | `src/styles/fonts.ts`               |
+| GSAP setup and recipes (`useCountTo`, `useShake`, `useFlipList`, …) | `src/lib/motion/`                   |
+| Components (Button … ThemeToggle)                                   | `src/components/ui/`                |
+| Shells: `AppShell`, `ExamShell`, `AuthShell`                        | `src/components/layout/`            |
+| Demo of every component                                             | `/demo` and `/demo/auth` (dev only) |
 
 Rules that the code relies on:
 

@@ -10,7 +10,8 @@ import { setupMotion } from "@/lib/motion/setup";
 expect.extend(axeMatchers);
 
 // jsdom gaps used by the components.
-if (!window.matchMedia) {
+{
+  // Always replace: jsdom's own matchMedia matches nothing, which would run every tween.
   window.matchMedia = (query: string) =>
     ({
       matches: query.includes("reduce"), // tests run with reduced motion: no tweens

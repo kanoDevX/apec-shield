@@ -1,0 +1,10 @@
+{
+  "nav": {
+    "group": "Teaching",
+    "dashboard": "Overview"
+  },
+  "home": {
+    "title": "Teaching",
+    "text": "Modules, tests and results arrive in the next release."
+  }
+}

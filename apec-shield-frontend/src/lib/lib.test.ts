@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import en from "@/locales/en/common.json";
-import kk from "@/locales/kk/common.json";
-import ru from "@/locales/ru/common.json";
+import backendCodes from "@/locales/backend-error-codes.json";
+
+import { NAMESPACES, resources } from "./i18n";
 
 import { formatClock, utcIsoToZonedInput, zonedInputToUtcIso } from "./time";
 
@@ -32,17 +32,50 @@ function keys(obj: object, prefix = ""): string[] {
 }
 
 describe("locales", () => {
-  it("en, ru and kk have the same keys", () => {
-    const base = new Set(keys(en));
-    for (const [name, locale] of Object.entries({ ru, kk })) {
-      const other = new Set(keys(locale));
+  it.each(NAMESPACES)("namespace %s has the same keys in en, ru and kk", (ns) => {
+    const base = new Set(keys(resources.en[ns]));
+    for (const lang of ["ru", "kk"] as const) {
+      const other = new Set(keys(resources[lang][ns]));
       const missing = [...base].filter((k) => !other.has(k));
       const extra = [...other].filter((k) => !base.has(k));
-      expect({ name, missing, extra }).toEqual({ name, missing: [], extra: [] });
+      expect({ lang, missing, extra }).toEqual({ lang, missing: [], extra: [] });
+    }
+  });
+
+  it("every backend error code has a message in en, ru and kk", () => {
+    for (const lang of ["en", "ru", "kk"] as const) {
+      const codes = resources[lang].errors.codes as Record<string, string>;
+      const missing = (backendCodes as string[]).filter((code) => !codes[code]?.trim());
+      expect({ lang, missing }).toEqual({ lang, missing: [] });
+    }
+  });
+
+  it("placeholders match across languages", () => {
+    const vars = (text: string) =>
+      [...text.matchAll(/\{\{(\w+)\}\}/g)]
+        .map((m) => m[1])
+        .sort()
+        .join(",");
+    const flat = (obj: object, prefix = ""): [string, string][] =>
+      Object.entries(obj).flatMap(([k, v]) =>
+        typeof v === "object" && v !== null
+          ? flat(v, `${prefix}${k}.`)
+          : [[`${prefix}${k}`, String(v)] as [string, string]],
+      );
+    for (const ns of NAMESPACES) {
+      const en = Object.fromEntries(flat(resources.en[ns]));
+      for (const lang of ["ru", "kk"] as const) {
+        for (const [key, text] of flat(resources[lang][ns])) {
+          const base = en[key.replace(/_(few|many)$/, "_other")];
+          if (base !== undefined) expect([ns, key, vars(text)]).toEqual([ns, key, vars(base)]);
+        }
+      }
     }
   });
 
   it("Kazakh strings use Kazakh letters", () => {
-    expect(JSON.stringify(kk)).toMatch(/[ӘәҒғҚқҢңӨөҰұҮүҺһІі]/);
+    // Natural Kazakh (Cyrillic), not transliterated Russian: the specific letters must appear.
+    const text = JSON.stringify(resources.kk);
+    expect(text.match(/[ӘәҒғҚқҢңӨөҰұҮүҺһІі]/g)?.length ?? 0).toBeGreaterThan(500);
   });
 });

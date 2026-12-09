@@ -28,8 +28,18 @@
     "increase": "Increase",
     "decrease": "Decrease"
   },
-  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
-  "language": { "label": "Language", "en": "English", "ru": "Русский", "kk": "Қазақша" },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ru": "Русский",
+    "kk": "Қазақша"
+  },
   "nav": {
     "skipToContent": "Skip to main content",
     "mainNav": "Main navigation",
@@ -72,7 +82,10 @@
     "maxSize": "Up to {{max}}",
     "selected": "Selected file"
   },
-  "confirm": { "typeWord": "Type {{word}} to confirm", "wordMismatch": "The word does not match." },
+  "confirm": {
+    "typeWord": "Type {{word}} to confirm",
+    "wordMismatch": "The word does not match."
+  },
   "attemptStatus": {
     "notStarted": "Not started",
     "inProgress": "In progress",
@@ -109,9 +122,31 @@
     "completed": "Completed",
     "current": "Current step"
   },
-  "toast": { "region": "Notifications", "dismiss": "Dismiss notification" },
-  "combobox": { "noResults": "No matches", "searching": "Searching…", "typeToSearch": "Type to search" },
-  "dateTime": { "timeZoneHint": "Time zone: {{zone}}" },
+  "toast": {
+    "region": "Notifications",
+    "dismiss": "Dismiss notification"
+  },
+  "combobox": {
+    "noResults": "No matches",
+    "searching": "Searching…",
+    "typeToSearch": "Type to search"
+  },
+  "dateTime": {
+    "timeZoneHint": "Time zone: {{zone}}"
+  },
   "optional": "optional",
-  "required": "required"
+  "required": "required",
+  "pages": {
+    "forbidden": {
+      "title": "No access",
+      "text": "You do not have access to this page.",
+      "home": "Go to my home page"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The link may be wrong or the page was removed.",
+      "home": "Go to my home page"
+    },
+    "loading": "Loading…"
+  }
 }

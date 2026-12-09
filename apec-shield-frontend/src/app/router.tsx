@@ -1,13 +1,130 @@
-import { createBrowserRouter } from "react-router";
+import type { ComponentType } from "react";
+import { Navigate, createBrowserRouter, type RouteObject } from "react-router";
 
-/** Prompt 01: only the design-system demo. Prompt 02 adds auth and role areas. */
-export const router = createBrowserRouter([
+import { PageLoader, RequireAuth, RequireRole, RequireSession } from "@/features/auth/guards";
+import { useMe } from "@/features/auth/api";
+import { ROLE_HOME } from "@/features/auth/routing";
+
+/** `/` sends each role to its home, or to sign-in. */
+function RootRedirect() {
+  const me = useMe();
+  if (me.isPending) return <PageLoader />;
+  return <Navigate to={me.data ? ROLE_HOME[me.data.user.role] : "/login"} replace />;
+}
+
+const authPage = (load: () => Promise<{ Component: ComponentType }>): Pick<RouteObject, "lazy"> => ({
+  lazy: load,
+});
+
+export const routes: RouteObject[] = [
+  { path: "/", element: <RootRedirect /> },
+
+  // Public auth pages (one lazy chunk each).
   {
-    path: "/",
-    lazy: async () => ({ Component: (await import("@/features/demo/DemoPage")).DemoPage }),
+    path: "/login",
+    ...authPage(async () => ({ Component: (await import("@/features/auth/pages/LoginPage")).LoginPage })),
+  },
+  { path: "/mfa", ...authPage(async () => ({ Component: (await import("@/features/auth/pages/MfaPage")).MfaPage })) },
+  {
+    path: "/setup",
+    ...authPage(async () => ({ Component: (await import("@/features/auth/pages/SetupPage")).SetupPage })),
+  },
+
+  // Limited-scope sessions.
+  {
+    element: <RequireSession />,
+    children: [
+      {
+        path: "/change-password",
+        lazy: async () => ({
+          Component: (await import("@/features/auth/pages/ChangePasswordPage")).ChangePasswordPage,
+        }),
+      },
+    ],
   },
   {
-    path: "/demo/auth",
-    lazy: async () => ({ Component: (await import("@/features/demo/DemoAuthPage")).DemoAuthPage }),
+    element: <RequireSession scope="MfaEnroll" />,
+    children: [
+      {
+        path: "/mfa/enroll",
+        lazy: async () => ({ Component: (await import("@/features/auth/pages/MfaEnrollPage")).MfaEnrollPage }),
+      },
+    ],
   },
-]);
+
+  // Role areas: each is its own chunk, so students never download teacher/admin code.
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <RequireRole roles={["Admin"]} />,
+        children: [
+          {
+            path: "/admin",
+            lazy: async () => ({ Component: (await import("@/features/admin/AdminArea")).AdminLayout }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({ Component: (await import("@/features/admin/AdminArea")).AdminHome }),
+              },
+            ],
+          },
+        ],
+      },
+      {
+        element: <RequireRole roles={["Teacher"]} />,
+        children: [
+          {
+            path: "/teacher",
+            lazy: async () => ({ Component: (await import("@/features/teacher/TeacherArea")).TeacherLayout }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({ Component: (await import("@/features/teacher/TeacherArea")).TeacherHome }),
+              },
+            ],
+          },
+        ],
+      },
+      {
+        element: <RequireRole roles={["Student"]} />,
+        children: [
+          {
+            path: "/student",
+            lazy: async () => ({ Component: (await import("@/features/student/StudentArea")).StudentLayout }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({ Component: (await import("@/features/student/StudentArea")).StudentHome }),
+              },
+            ],
+          },
+          {
+            path: "/exam/:attemptId",
+            lazy: async () => ({ Component: (await import("@/features/exam/ExamPage")).ExamPage }),
+          },
+        ],
+      },
+    ],
+  },
+
+  { path: "/403", lazy: async () => ({ Component: (await import("@/features/errors/StatusPages")).ForbiddenPage }) },
+
+  // Design-system demo: development builds only.
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: "/demo",
+          lazy: async () => ({ Component: (await import("@/features/demo/DemoPage")).DemoPage }),
+        },
+        {
+          path: "/demo/auth",
+          lazy: async () => ({ Component: (await import("@/features/demo/DemoAuthPage")).DemoAuthPage }),
+        },
+      ]
+    : []),
+
+  { path: "*", lazy: async () => ({ Component: (await import("@/features/errors/StatusPages")).NotFoundPage }) },
+];
+
+export const router = createBrowserRouter(routes);
