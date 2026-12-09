@@ -98,7 +98,11 @@
       "RESULT_ENDED_BY_TEACHER": "Оқытушы бұл әрекетті аяқтады.",
       "RESULT_NOT_FINISHED": "Бұл әрекет әлі аяқталмаған.",
       "RESULT_VOIDED": "Бұл әрекеттің күші жойылды."
-    }
+    },
+    "yourAnswer": "Сіздің жауабыңыз",
+    "correctAnswer": "Дұрыс жауап",
+    "explanation": "Түсіндірме",
+    "noAnswer": "Жауап жоқ"
   },
   "profile": {
     "title": "Профиль",

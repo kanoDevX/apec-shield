@@ -203,7 +203,57 @@
   "results": {
     "empty": "Әзірге нәтиже жоқ",
     "emptyText": "Тест жарияланғаннан кейін нәтижелер осында шығады.",
-    "open": "Нәтижелер"
+    "open": "Нәтижелер",
+    "title": "Нәтижелер",
+    "backToTest": "Тестке оралу",
+    "analyseClass": "Топты ЖИ-мен талдау",
+    "kpi": {
+      "assigned": "Тағайындалды",
+      "submitted": "Тапсырды",
+      "inProgress": "Жазып жатыр",
+      "terminated": "Үзілді",
+      "notStarted": "Бастамаған",
+      "average": "Орташа",
+      "passRate": "Өту үлесі",
+      "pendingManual": "Тексеру"
+    },
+    "columns": {
+      "name": "Студент",
+      "status": "Күйі",
+      "started": "Басталды",
+      "duration": "Ұзақтығы",
+      "score": "Балл",
+      "passed": "Өтті",
+      "violations": "Бұзушылықтар",
+      "risk": "ЖИ тәуекелі",
+      "restores": "Қалпына келтіру"
+    },
+    "pendingManual": "Тексеруді күтеді",
+    "yes": "Иә",
+    "no": "Жоқ",
+    "flagged": "Белгіленген",
+    "search": "Аты не логин бойынша іздеу",
+    "statusFilter": {
+      "NotStarted": "Бастамаған",
+      "InProgress": "Жүріп жатыр",
+      "Submitted": "Тапсырылды",
+      "AutoSubmittedTimeout": "Уақыт бітті",
+      "TerminatedViolation": "Аяқталды: бұзушылық",
+      "TerminatedConnectionLost": "Аяқталды: байланыс үзілді",
+      "TerminatedByTeacher": "Оқытушы аяқтады",
+      "ResumeAllowed": "Жалғастыруға рұқсат",
+      "Voided": "Жойылды"
+    },
+    "allStatuses": "Барлық күйлер",
+    "allRisks": "Кез келген тәуекел",
+    "flaggedOnly": "Тек белгіленгендер",
+    "exported": "{{name}} жүктелді",
+    "exportLanguage": "Экспорт тілі",
+    "languages": {
+      "en": "English",
+      "ru": "Русский",
+      "kk": "Қазақша"
+    }
   },
   "builder": {
     "status": {
@@ -408,5 +458,242 @@
   "preview": {
     "banner": "Алдын ала қарау — ештеңе жазылмайды",
     "back": "Конструкторға оралу"
+  },
+  "charts": {
+    "asTable": "Кесте түрінде"
+  },
+  "violations": {
+    "TabHidden": "Қойындыны ауыстыру",
+    "WindowBlur": "Терезеден шығу",
+    "FullscreenExit": "Толық экраннан шығу",
+    "PageUnload": "Бетті жабу не қайта жүктеу",
+    "MultipleSessions": "Екінші сессия",
+    "HeartbeatLost": "Байланыс үзілді",
+    "ExtendedDisplay": "Екінші монитор",
+    "BlockedShortcut": "Тыйым салынған пернелер",
+    "ClipboardAttempt": "Көшіру / қою әрекеті",
+    "ClientTampering": "Бетке араласу",
+    "DevToolsSuspected": "Әзірлеуші құралдары",
+    "BriefFocusLoss": "Фокусты қысқа жоғалту",
+    "NetworkNotAllowed": "Рұқсат етілмеген желі",
+    "NetworkChanged": "Желі ауысты",
+    "AnswerTooFast": "Тым жылдам жауап",
+    "UnservedQuestionAnswer": "Берілмеген сұраққа жауап",
+    "ClockDrift": "Сағат айырмашылығы",
+    "other": "Басқа ({{type}})"
+  },
+  "attempt": {
+    "back": "Нәтижелерге оралу",
+    "number": "{{number}}-әрекет",
+    "cancel": "Бас тарту",
+    "min": "мин",
+    "reason": "Себебі",
+    "reasonHint_one": "Кемінде {{count}} таңба. Журналда сақталады.",
+    "reasonHint_other": "Кемінде {{count}} таңба. Журналда сақталады.",
+    "reasonShort_one": "Кемінде {{count}} таңба жазыңыз.",
+    "reasonShort_other": "Кемінде {{count}} таңба жазыңыз.",
+    "restore": {
+      "button": "Қолжетімділікті қалпына келтіру",
+      "title": "Қалпына келтіру: {{name}}",
+      "done": "Қолжетімділік қалпына келтірілді: {{name}}",
+      "frequent_one": "Бұл әрекет {{count}} рет қалпына келтірілді — теріс пайдалануды тексеріңіз.",
+      "frequent_other": "Бұл әрекет {{count}} рет қалпына келтірілді — теріс пайдалануды тексеріңіз.",
+      "mode": "Қалай қалпына келтіру",
+      "resume": "Сол әрекетті жалғастыру",
+      "resumeHint": "Жауаптар сақталады; {{minutes}} мин қалған.",
+      "newAttempt": "Жаңа әрекет беру",
+      "newHint": "Студент толық уақытпен қайта бастайды.",
+      "extra": "Қосымша минуттар",
+      "confirm": "Қалпына келтіру",
+      "preview_one": "{{name}} студентінде {{count}} минут болады.",
+      "preview_other": "{{name}} студентінде {{count}} минут болады."
+    },
+    "addTime": {
+      "button": "Уақыт қосу",
+      "title": "Уақыт қосу: {{name}}",
+      "done_one": "{{count}} минут қосылды: {{name}}",
+      "done_other": "{{count}} минут қосылды: {{name}}",
+      "confirm": "Қосу",
+      "minutes": "Минуттар",
+      "range": "1-ден 120 минутқа дейін."
+    },
+    "forceEnd": {
+      "button": "Әрекетті аяқтау",
+      "title": "Әрекетті аяқтау: {{name}}",
+      "done": "Әрекет аяқталды: {{name}}",
+      "confirm": "Аяқтау",
+      "text": "Әрекет сақталған жауаптармен қазір тапсырылады. Студент жалғастыра алмайды."
+    },
+    "status": "Күйі",
+    "score": "Балл",
+    "passed": "Өтті",
+    "failed": "Өтпеді",
+    "timeUsed": "Жұмсалған уақыт",
+    "started": "Басталды",
+    "ended": "Аяқталды",
+    "violations": "Бұзушылықтар",
+    "warnings_one": "{{count}} ескерту",
+    "warnings_other": "{{count}} ескерту",
+    "client": "Браузер",
+    "scoreRing": "Нәтиже {{value}}",
+    "pendingManual": "Кейбір жауаптар тексеруді күтеді",
+    "timing": {
+      "title": "Сұраққа кеткен уақыт",
+      "description": "Бағандар — осы студент. Ромбылар — топ медианасы.",
+      "question": "Сұрақ",
+      "seconds": "Секунд",
+      "median": "Топ медианасы",
+      "result": "Нәтиже"
+    },
+    "questionN": "{{number}}-сұрақ",
+    "correctness": {
+      "correct": "Дұрыс",
+      "wrong": "Қате",
+      "partial": "Ішінара дұрыс",
+      "pending": "Тексеруді күтеді",
+      "unanswered": "Жауап жоқ"
+    },
+    "visits": {
+      "title": "Сұрақтарға кіру",
+      "summary": "Әрекет бойы {{visits}} кіру, {{violations}} бұзушылық"
+    },
+    "timeline": {
+      "title": "Бұзушылықтар",
+      "empty": "Бұзушылық тіркелмеген.",
+      "duration": "{{seconds}} с",
+      "action": {
+        "Logged": "Тіркелді",
+        "Warned": "Ескерту көрсетілді",
+        "Terminated": "Әрекет үзілді"
+      }
+    },
+    "restores": {
+      "title": "Қалпына келтіру тарихы",
+      "mode": {
+        "ResumeSameAttempt": "Сол әрекет жалғасты",
+        "GrantNewAttempt": "Жаңа әрекет берілді"
+      }
+    },
+    "minutes_one": "{{count}} мин",
+    "minutes_other": "{{count}} мин",
+    "answers": "Жауаптар",
+    "graded": "Баға сақталды",
+    "studentAnswer": "Студент жауабы",
+    "correctAnswer": "Дұрыс жауап",
+    "stats": "Уақыт {{time}} · кіру {{visits}} · жауап өзгерісі {{changes}}",
+    "points": "Балл (ең көбі {{max}})",
+    "pointsRange": "0-ден {{max}}-ге дейін.",
+    "comment": "Түсініктеме",
+    "saveGrade": "Бағаны сақтау",
+    "manualGrading": "Оқытушы бағалайды"
+  },
+  "live": {
+    "title": "Мониторинг",
+    "filter": "Студенттер сүзгісі",
+    "students": "Студенттер",
+    "empty": "Әзірге ешкім жоқ.",
+    "addTimeAll": {
+      "button": "Барлығына уақыт қосу",
+      "title": "Жазып жатқандардың барлығына уақыт қосу",
+      "confirm": "Қосу"
+    },
+    "addTimeAllDone_one": "{{count}} студентке уақыт қосылды",
+    "addTimeAllDone_other": "{{count}} студентке уақыт қосылды",
+    "status": {
+      "connecting": "Қосылуда…",
+      "live": "Тікелей",
+      "reconnecting": "Қайта қосылуда…",
+      "offline": "Байланыс жоқ — деректер ескіруі мүмкін",
+      "denied": "Бұл тестке рұқсат жоқ"
+    },
+    "lastUpdate": "{{time}} жаңартылды",
+    "soundOn": "Дыбысты қосу",
+    "soundOff": "Дыбысты өшіру",
+    "counters": {
+      "total": "Тағайындалды",
+      "active": "Қазір жазып жатыр",
+      "notStarted": "Бастамаған",
+      "terminated": "Үзілді",
+      "finished": "Аяқтады"
+    },
+    "filters": {
+      "all": "Барлығы",
+      "inProgress": "Жазып жатыр",
+      "terminated": "Үзілген",
+      "notStarted": "Бастамаған"
+    },
+    "notStartedTitle_one": "{{count}} студент әлі бастамады",
+    "notStartedTitle_other": "{{count}} студент әлі бастамады",
+    "notStartedText": "Студент тестті бастағанда тақтайша болып шығады.",
+    "violationToast": "{{name}}: {{type}}",
+    "online": "Желіде",
+    "offline": "Желіде емес",
+    "progress": "{{total}} ішінен {{answered}} жауап",
+    "violations_one": "{{count}} бұзушылық",
+    "violations_other": "{{count}} бұзушылық",
+    "open": "Әрекетті ашу: {{name}}"
+  },
+  "stats": {
+    "title": "Статистика",
+    "moduleLink": "Модуль статистикасы",
+    "backToModule": "Модульге оралу",
+    "moduleTitle": "Модуль статистикасы · {{students}} студент",
+    "emptyTitle": "Аяқталған әрекеттер әлі жоқ",
+    "emptyText": "Студенттер тапсыра бастағанда статистика шығады.",
+    "completed": "Аяқталды",
+    "mean": "Орташа",
+    "passRate": "Өту үлесі",
+    "avgDuration": "Орташа уақыт",
+    "histogram": "Балл үлестірімі",
+    "histogramHint": "Жасыл бағандар — өту шегі ({{pass}}%) және одан жоғары.",
+    "range": "Аралық",
+    "students": "Студенттер",
+    "spread": "Шашырау",
+    "min": "Ең аз",
+    "median": "Медиана",
+    "max": "Ең көп",
+    "stdDev": "Стд. ауытқу",
+    "passed": "Өтті",
+    "notPassed": "Өтпеді",
+    "passRateText_one": "{{count}} аяқталған әрекеттен",
+    "passRateText_other": "{{count}} аяқталған әрекеттен",
+    "items": "Сұрақтарды талдау",
+    "itemsHint": "p — дұрыс жауаптар үлесі. D — сұрақ күшті және әлсіз студенттерді қаншалықты ажыратады (0,3-тен жоғары — жақсы).",
+    "question": "Сұрақ",
+    "type": "Түрі",
+    "p": "p",
+    "pHelp": "Қиындық: дұрыс жауаптар үлесі (0–1)",
+    "d": "D",
+    "dHelp": "Ажырату қабілеті: жалпы балмен корреляция (−1…1)",
+    "time": "Орт. / медиана уақыт",
+    "review": "Тексеру",
+    "check": "Тексеру керек",
+    "notes": {
+      "tooHard": "Тек {{percent}}% дұрыс жауап берді — сұрақ тым қиын не түсініксіз болуы мүмкін.",
+      "tooEasy": "{{percent}}% дұрыс жауап берді — сұрақ тым жеңіл болуы мүмкін.",
+      "lowDiscrimination": "Күшті және әлсіз студенттер бірдей жауап береді — тұжырым мен кілтті тексеріңіз.",
+      "other": "Белгі: {{code}}"
+    },
+    "distractors": "Жауап нұсқалары",
+    "correctOption": "Дұрыс нұсқа",
+    "module": {
+      "tests": "Тесттер",
+      "students": "Студенттер",
+      "mean": "Орташа",
+      "passRate": "Өту үлесі",
+      "overview": "Модуль тесттері",
+      "test": "Тест",
+      "window": "Кезең",
+      "completed": "Аяқтады / бастады",
+      "terminated": "Үзілді",
+      "atRisk": "Тәуекел аймағындағы студенттер",
+      "atRiskHint": "Орташа {{percent}}%-дан төмен немесе екі және одан көп төмен нәтиже.",
+      "noRisk": "Қазір тәуекел аймағында ешкім жоқ.",
+      "lowTests_one": "{{count}} төмен нәтиже",
+      "lowTests_other": "{{count}} төмен нәтиже",
+      "heatmap": "Студенттер × тесттер",
+      "heatmapEmpty": "Бағаланған тесттер әлі жоқ.",
+      "student": "Студент"
+    }
   }
 }

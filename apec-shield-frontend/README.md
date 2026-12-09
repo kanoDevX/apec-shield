@@ -18,6 +18,28 @@ npm test
 - Build output: `APEC_BUILD_OUT_DIR` overrides the default `wwwroot` path; `npm run build:local` writes to `dist/`.
 - HTTPS dev server: put `dev-cert.pem` / `dev-key.pem` in `.cert/` (gitignored), see `vite.config.ts`.
 
+## Results, monitoring and statistics (prompt 07)
+
+| Screen                                                                                  | Route                                   | Code                                            |
+| --------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
+| Results: KPI tiles, filters, sortable table, Excel/CSV export with a language selector  | `/teacher/tests/:testId/results`        | `src/features/results/ResultsPage.tsx`          |
+| Attempt: score ring, restore / add time / end, timeline, timing chart, visits, grading  | `/teacher/attempts/:attemptId`          | `src/features/results/AttemptDetailPage.tsx`    |
+| Live monitor over `/hubs/monitor` (`JoinTest`, re-joins after reconnect)                | `/teacher/tests/:testId/live`           | `src/features/results/LiveMonitorPage.tsx`      |
+| Test statistics: histogram, spread, pass rate, question analysis, answer options        | `/teacher/tests/:testId/statistics`     | `src/features/results/StatisticsPage.tsx`       |
+| Module statistics: tests, student × test heatmap (from the gradebook), students at risk | `/teacher/modules/:moduleId/statistics` | `src/features/results/ModuleStatisticsPage.tsx` |
+
+- Restore needs a reason of 10–500 characters; add time / end need 5+. The dialog previews the minutes
+  the student will have.
+- Every chart has a "Show as table" switch. Colours come from CSS variables (dark mode follows), and the
+  meaning is also given by icons and text. Charts animate only on the first render.
+- Monitor tiles use `content-visibility: auto` and `memo`, so a class of ~300 stays smooth. A violation
+  tints the tile once (no loop; static border with reduced motion). Sound is off by default.
+- The export file name comes from `Content-Disposition` (`filename*` UTF-8 first), see `src/lib/download.ts`.
+- The student result page shows "your answer", the correct answer and the explanation when review is allowed
+  (`src/features/student/review.ts`). It does not import teacher, results or AI code.
+- Backend gaps: result rows have no group (no group filter), statistics have only the average duration
+  (no duration histogram).
+
 ## Student area and exam lockdown (prompt 06)
 
 | Screen                                                        | Route                                 | Code                                   |

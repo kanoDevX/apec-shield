@@ -104,7 +104,11 @@
       "RESULT_ENDED_BY_TEACHER": "Преподаватель завершил эту попытку.",
       "RESULT_NOT_FINISHED": "Эта попытка ещё не завершена.",
       "RESULT_VOIDED": "Эта попытка аннулирована."
-    }
+    },
+    "yourAnswer": "Ваш ответ",
+    "correctAnswer": "Правильный ответ",
+    "explanation": "Пояснение",
+    "noAnswer": "Нет ответа"
   },
   "profile": {
     "title": "Профиль",

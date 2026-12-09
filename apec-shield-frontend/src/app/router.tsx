@@ -116,6 +116,30 @@ export const routes: RouteObject[] = [
                 path: "tests/:testId/preview",
                 lazy: async () => ({ Component: (await import("@/features/teacher/PreviewPage")).PreviewPage }),
               },
+              {
+                path: "tests/:testId/results",
+                lazy: async () => ({ Component: (await import("@/features/results/ResultsPage")).ResultsPage }),
+              },
+              {
+                path: "tests/:testId/live",
+                lazy: async () => ({ Component: (await import("@/features/results/LiveMonitorPage")).LiveMonitorPage }),
+              },
+              {
+                path: "tests/:testId/statistics",
+                lazy: async () => ({ Component: (await import("@/features/results/StatisticsPage")).StatisticsPage }),
+              },
+              {
+                path: "modules/:moduleId/statistics",
+                lazy: async () => ({
+                  Component: (await import("@/features/results/ModuleStatisticsPage")).ModuleStatisticsPage,
+                }),
+              },
+              {
+                path: "attempts/:attemptId",
+                lazy: async () => ({
+                  Component: (await import("@/features/results/AttemptDetailPage")).AttemptDetailPage,
+                }),
+              },
               // AI screens: teacher chunk only, never reachable from student routes (ТЗ 05).
               {
                 path: "tests/:testId/import",

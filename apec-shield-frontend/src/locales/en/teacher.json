@@ -203,7 +203,57 @@
   "results": {
     "empty": "No results yet",
     "emptyText": "Results appear here once a test is published.",
-    "open": "Results"
+    "open": "Results",
+    "title": "Results",
+    "backToTest": "Back to test",
+    "analyseClass": "Analyse class with AI",
+    "kpi": {
+      "assigned": "Assigned",
+      "submitted": "Submitted",
+      "inProgress": "In progress",
+      "terminated": "Terminated",
+      "notStarted": "Not started",
+      "average": "Average",
+      "passRate": "Pass rate",
+      "pendingManual": "To grade"
+    },
+    "columns": {
+      "name": "Student",
+      "status": "Status",
+      "started": "Started",
+      "duration": "Duration",
+      "score": "Score",
+      "passed": "Passed",
+      "violations": "Violations",
+      "risk": "AI risk",
+      "restores": "Restores"
+    },
+    "pendingManual": "Needs grading",
+    "yes": "Yes",
+    "no": "No",
+    "flagged": "Flagged",
+    "search": "Search by name or login",
+    "statusFilter": {
+      "NotStarted": "Not started",
+      "InProgress": "In progress",
+      "Submitted": "Submitted",
+      "AutoSubmittedTimeout": "Time ran out",
+      "TerminatedViolation": "Ended: violation",
+      "TerminatedConnectionLost": "Ended: connection lost",
+      "TerminatedByTeacher": "Ended by teacher",
+      "ResumeAllowed": "Resume allowed",
+      "Voided": "Voided"
+    },
+    "allStatuses": "All statuses",
+    "allRisks": "Any risk",
+    "flaggedOnly": "Flagged only",
+    "exported": "Downloaded {{name}}",
+    "exportLanguage": "Export language",
+    "languages": {
+      "en": "English",
+      "ru": "Русский",
+      "kk": "Қазақша"
+    }
   },
   "builder": {
     "status": {
@@ -408,5 +458,242 @@
   "preview": {
     "banner": "Preview — nothing is recorded",
     "back": "Back to builder"
+  },
+  "charts": {
+    "asTable": "Show as table"
+  },
+  "violations": {
+    "TabHidden": "Switched tab",
+    "WindowBlur": "Left the window",
+    "FullscreenExit": "Exited full screen",
+    "PageUnload": "Closed or reloaded page",
+    "MultipleSessions": "Second session",
+    "HeartbeatLost": "Connection lost",
+    "ExtendedDisplay": "Second monitor",
+    "BlockedShortcut": "Blocked shortcut",
+    "ClipboardAttempt": "Copy / paste attempt",
+    "ClientTampering": "Page tampering",
+    "DevToolsSuspected": "Developer tools",
+    "BriefFocusLoss": "Brief focus loss",
+    "NetworkNotAllowed": "Network not allowed",
+    "NetworkChanged": "Network changed",
+    "AnswerTooFast": "Answered too fast",
+    "UnservedQuestionAnswer": "Answer to unseen question",
+    "ClockDrift": "Clock drift",
+    "other": "Other ({{type}})"
+  },
+  "attempt": {
+    "back": "Back to results",
+    "number": "attempt {{number}}",
+    "cancel": "Cancel",
+    "min": "min",
+    "reason": "Reason",
+    "reasonHint_one": "At least {{count}} character. Saved in the audit log.",
+    "reasonHint_other": "At least {{count}} characters. Saved in the audit log.",
+    "reasonShort_one": "Write at least {{count}} character.",
+    "reasonShort_other": "Write at least {{count}} characters.",
+    "restore": {
+      "button": "Restore access",
+      "title": "Restore access for {{name}}",
+      "done": "Access restored for {{name}}",
+      "frequent_one": "This attempt was restored {{count}} time — check whether it is being abused.",
+      "frequent_other": "This attempt was restored {{count}} times — check whether it is being abused.",
+      "mode": "How to restore",
+      "resume": "Continue the same attempt",
+      "resumeHint": "Answers are kept; {{minutes}} min were left.",
+      "newAttempt": "Grant a new attempt",
+      "newHint": "The student starts again with the full time.",
+      "extra": "Extra minutes",
+      "confirm": "Restore",
+      "preview_one": "{{name}} will have {{count}} minute.",
+      "preview_other": "{{name}} will have {{count}} minutes."
+    },
+    "addTime": {
+      "button": "Add time",
+      "title": "Add time for {{name}}",
+      "done_one": "Added {{count}} minute for {{name}}",
+      "done_other": "Added {{count}} minutes for {{name}}",
+      "confirm": "Add time",
+      "minutes": "Minutes",
+      "range": "From 1 to 120 minutes."
+    },
+    "forceEnd": {
+      "button": "End attempt",
+      "title": "End the attempt of {{name}}",
+      "done": "Attempt of {{name}} ended",
+      "confirm": "End attempt",
+      "text": "The attempt is submitted now with the answers saved so far. The student cannot continue."
+    },
+    "status": "Status",
+    "score": "Score",
+    "passed": "Passed",
+    "failed": "Not passed",
+    "timeUsed": "Time used",
+    "started": "Started",
+    "ended": "Ended",
+    "violations": "Violations",
+    "warnings_one": "{{count}} warning",
+    "warnings_other": "{{count}} warnings",
+    "client": "Browser",
+    "scoreRing": "Score {{value}}",
+    "pendingManual": "Some answers need grading",
+    "timing": {
+      "title": "Time per question",
+      "description": "Bars: this student. Diamonds: class median.",
+      "question": "Question",
+      "seconds": "Seconds",
+      "median": "Class median",
+      "result": "Result"
+    },
+    "questionN": "Question {{number}}",
+    "correctness": {
+      "correct": "Correct",
+      "wrong": "Wrong",
+      "partial": "Partly correct",
+      "pending": "Needs grading",
+      "unanswered": "No answer"
+    },
+    "visits": {
+      "title": "Question visits",
+      "summary": "{{visits}} visits, {{violations}} violations over the attempt"
+    },
+    "timeline": {
+      "title": "Violations",
+      "empty": "No violations recorded.",
+      "duration": "{{seconds}} s",
+      "action": {
+        "Logged": "Logged",
+        "Warned": "Warning shown",
+        "Terminated": "Attempt ended"
+      }
+    },
+    "restores": {
+      "title": "Restore history",
+      "mode": {
+        "ResumeSameAttempt": "Same attempt continued",
+        "GrantNewAttempt": "New attempt granted"
+      }
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "answers": "Answers",
+    "graded": "Grade saved",
+    "studentAnswer": "Student's answer",
+    "correctAnswer": "Correct answer",
+    "stats": "Time {{time}} · visits {{visits}} · answer changes {{changes}}",
+    "points": "Points (max {{max}})",
+    "pointsRange": "From 0 to {{max}}.",
+    "comment": "Comment",
+    "saveGrade": "Save grade",
+    "manualGrading": "Graded by the teacher"
+  },
+  "live": {
+    "title": "Live monitor",
+    "filter": "Filter students",
+    "students": "Students",
+    "empty": "Nobody here yet.",
+    "addTimeAll": {
+      "button": "Add time to everyone",
+      "title": "Add time to everyone in progress",
+      "confirm": "Add time"
+    },
+    "addTimeAllDone_one": "Time added for {{count}} student",
+    "addTimeAllDone_other": "Time added for {{count}} students",
+    "status": {
+      "connecting": "Connecting…",
+      "live": "Live",
+      "reconnecting": "Reconnecting…",
+      "offline": "Offline — data may be stale",
+      "denied": "No access to this test"
+    },
+    "lastUpdate": "updated {{time}}",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "counters": {
+      "total": "Assigned",
+      "active": "Writing now",
+      "notStarted": "Not started",
+      "terminated": "Terminated",
+      "finished": "Finished"
+    },
+    "filters": {
+      "all": "All",
+      "inProgress": "In progress",
+      "terminated": "Terminated",
+      "notStarted": "Not started"
+    },
+    "notStartedTitle_one": "{{count}} student has not started",
+    "notStartedTitle_other": "{{count}} students have not started",
+    "notStartedText": "Students appear as tiles once they start the test.",
+    "violationToast": "{{name}}: {{type}}",
+    "online": "Online",
+    "offline": "Offline",
+    "progress": "{{answered}} of {{total}} answered",
+    "violations_one": "{{count}} violation",
+    "violations_other": "{{count}} violations",
+    "open": "Open attempt of {{name}}"
+  },
+  "stats": {
+    "title": "Statistics",
+    "moduleLink": "Module statistics",
+    "backToModule": "Back to module",
+    "moduleTitle": "Module statistics · {{students}} students",
+    "emptyTitle": "No finished attempts yet",
+    "emptyText": "Statistics appear after the first students submit.",
+    "completed": "Finished",
+    "mean": "Average",
+    "passRate": "Pass rate",
+    "avgDuration": "Average time",
+    "histogram": "Score distribution",
+    "histogramHint": "Green bars are at or above the pass mark ({{pass}}%).",
+    "range": "Score range",
+    "students": "Students",
+    "spread": "Spread",
+    "min": "Min",
+    "median": "Median",
+    "max": "Max",
+    "stdDev": "Std. dev.",
+    "passed": "Passed",
+    "notPassed": "Not passed",
+    "passRateText_one": "of {{count}} finished attempt",
+    "passRateText_other": "of {{count}} finished attempts",
+    "items": "Question analysis",
+    "itemsHint": "p — share of students who answered correctly. D — how well the question separates strong and weak students (above 0.3 is good).",
+    "question": "Question",
+    "type": "Type",
+    "p": "p",
+    "pHelp": "Difficulty: share of correct answers (0–1)",
+    "d": "D",
+    "dHelp": "Discrimination: correlation with the total score (−1…1)",
+    "time": "Avg / median time",
+    "review": "Review",
+    "check": "Check",
+    "notes": {
+      "tooHard": "Only {{percent}}% answered correctly — the question may be too hard or unclear.",
+      "tooEasy": "{{percent}}% answered correctly — the question may be too easy.",
+      "lowDiscrimination": "Strong and weak students answer it equally — check the wording and the answer key.",
+      "other": "Flag: {{code}}"
+    },
+    "distractors": "Answer options",
+    "correctOption": "Correct option",
+    "module": {
+      "tests": "Tests",
+      "students": "Students",
+      "mean": "Average",
+      "passRate": "Pass rate",
+      "overview": "Tests in this module",
+      "test": "Test",
+      "window": "Window",
+      "completed": "Finished / started",
+      "terminated": "Terminated",
+      "atRisk": "Students at risk",
+      "atRiskHint": "Average below {{percent}}% or two and more low results.",
+      "noRisk": "Nobody is at risk right now.",
+      "lowTests_one": "{{count}} low result",
+      "lowTests_other": "{{count}} low results",
+      "heatmap": "Student × test",
+      "heatmapEmpty": "No graded tests yet.",
+      "student": "Student"
+    }
   }
 }

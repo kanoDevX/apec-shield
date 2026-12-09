@@ -98,7 +98,11 @@
       "RESULT_ENDED_BY_TEACHER": "Your teacher ended this attempt.",
       "RESULT_NOT_FINISHED": "This attempt is not finished yet.",
       "RESULT_VOIDED": "This attempt was cancelled."
-    }
+    },
+    "yourAnswer": "Your answer",
+    "correctAnswer": "Correct answer",
+    "explanation": "Explanation",
+    "noAnswer": "No answer"
   },
   "profile": {
     "title": "Profile",

@@ -129,10 +129,10 @@ function ComparisonDrawer({ row, onClose }: { row: Row | null; onClose: () => vo
             </ol>
           )}
           <div className="flex flex-wrap gap-2">
-            <Link to={`/teacher/attempts/${row.attemptIdA}/integrity`} className={buttonClasses("secondary", "sm")}>
+            <Link to={`/teacher/attempts/${row.attemptIdA}`} className={buttonClasses("secondary", "sm")}>
               {t("ai:cohort.openAttempt", { name: row.nameA })}
             </Link>
-            <Link to={`/teacher/attempts/${row.attemptIdB}/integrity`} className={buttonClasses("secondary", "sm")}>
+            <Link to={`/teacher/attempts/${row.attemptIdB}`} className={buttonClasses("secondary", "sm")}>
               {t("ai:cohort.openAttempt", { name: row.nameB })}
             </Link>
           </div>

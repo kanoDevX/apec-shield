@@ -11,6 +11,9 @@ import {
   Settings2,
   ScanSearch,
   Sparkles,
+  BarChart3,
+  ClipboardList,
+  Radio,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -347,6 +350,22 @@ export function TestBuilderPage() {
               <ScanSearch className="size-4" aria-hidden="true" />
               {t("teacher:builder.integrity")}
             </Link>
+          ) : null}
+          {test.status !== "Draft" ? (
+            <>
+              <Link to={`/teacher/tests/${test.id}/results`} className={buttonClasses("ghost", "sm")}>
+                <ClipboardList className="size-4" aria-hidden="true" />
+                {t("teacher:results.title")}
+              </Link>
+              <Link to={`/teacher/tests/${test.id}/live`} className={buttonClasses("ghost", "sm")}>
+                <Radio className="size-4" aria-hidden="true" />
+                {t("teacher:live.title")}
+              </Link>
+              <Link to={`/teacher/tests/${test.id}/statistics`} className={buttonClasses("ghost", "sm")}>
+                <BarChart3 className="size-4" aria-hidden="true" />
+                {t("teacher:stats.title")}
+              </Link>
+            </>
           ) : null}
           <Button
             variant="secondary"

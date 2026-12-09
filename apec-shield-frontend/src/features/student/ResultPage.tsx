@@ -9,7 +9,8 @@ import { ErrorState, Skeleton } from "@/components/ui/States";
 import { useFormatDateTime } from "@/features/shared/hooks";
 import { describeError } from "@/lib/errors";
 
-import { type StudentResult, useStudentResult } from "./api";
+import { type ReviewQuestion, type StudentResult, useStudentResult } from "./api";
+import { correctAnswerText, yourAnswerText } from "./review";
 
 /** `/student/attempts/:attemptId/result`: shaped by the test's ResultVisibility (the server already filtered it). */
 export function ResultPage() {
@@ -101,7 +102,13 @@ function ResultView({ result }: { result: StudentResult }) {
                   </span>
                 </div>
                 <RichText html={q.text} className="text-sm text-fg" />
-                {q.explanation ? <p className="mt-2 text-sm text-muted">{q.explanation}</p> : null}
+                <ReviewAnswers q={q} />
+                {q.explanation ? (
+                  <p className="mt-2 text-sm text-muted">
+                    <span className="font-medium text-fg">{t("result.explanation")}: </span>
+                    {q.explanation}
+                  </p>
+                ) : null}
                 {q.teacherComment ? (
                   <p className="mt-2 rounded-[var(--radius-control)] bg-sunken px-3 py-2 text-sm text-fg">
                     {t("result.comment")}: {q.teacherComment}
@@ -113,5 +120,24 @@ function ResultView({ result }: { result: StudentResult }) {
         </section>
       ) : null}
     </>
+  );
+}
+
+function ReviewAnswers({ q }: { q: ReviewQuestion }) {
+  const { t } = useTranslation("student");
+  const correct = correctAnswerText(q);
+  return (
+    <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+      <div>
+        <dt className="text-xs font-medium text-muted">{t("result.yourAnswer")}</dt>
+        <dd className="whitespace-pre-wrap text-fg">{yourAnswerText(q, q.yourAnswer ?? null)}</dd>
+      </div>
+      {correct ? (
+        <div>
+          <dt className="text-xs font-medium text-muted">{t("result.correctAnswer")}</dt>
+          <dd className="text-fg">{correct}</dd>
+        </div>
+      ) : null}
+    </dl>
   );
 }

@@ -877,6 +877,12 @@ export function ModulePage() {
             ) : null}
           </span>
         }
+        actions={
+          <Link to={`/teacher/modules/${m.id}/statistics`} className={buttonClasses("secondary", "sm")}>
+            <BarChart3 className="size-4" aria-hidden="true" />
+            {t("stats.moduleLink")}
+          </Link>
+        }
       />
       <Tabs<Tab>
         label={t("tabs.label")}

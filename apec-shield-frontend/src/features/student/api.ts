@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import type { QuestionAnswer } from "@/features/exam/api";
+import type { ReviewKey, ReviewOption } from "./review";
 
 import { api } from "@/lib/api";
 import type { Language } from "@/lib/preferences";
@@ -131,6 +133,10 @@ export type ReviewQuestion = {
   isCorrect: boolean | null;
   teacherComment: string | null;
   explanation: string | null;
+  yourAnswer: QuestionAnswer | null;
+  correctAnswer: ReviewKey | null;
+  options: ReviewOption[];
+  correctValue?: string | null;
 };
 
 export type StudentResult = {

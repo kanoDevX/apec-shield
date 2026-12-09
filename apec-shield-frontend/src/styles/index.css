@@ -308,3 +308,21 @@
     background: none;
   }
 }
+
+/* Live monitor: a new violation tints the tile once and fades out (prompt 07; never loops). */
+@keyframes violation-flash {
+  from {
+    background-color: var(--color-danger-tint);
+    border-color: var(--color-danger);
+  }
+}
+.violation-flash {
+  animation: violation-flash var(--duration-slow, 600ms) ease-out 1;
+  animation-duration: 2400ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .violation-flash {
+    animation: none;
+    border-color: var(--color-danger);
+  }
+}
