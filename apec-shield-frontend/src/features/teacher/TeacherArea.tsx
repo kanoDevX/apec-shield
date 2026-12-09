@@ -1,3 +1,4 @@
+import "@/features/teacher/locales";
 import { LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

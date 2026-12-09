@@ -1,9 +1,42 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { relative } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+
+/**
+ * Writes `build-report/chunks.json` (outside the served folder): which source modules ended up in which chunk.
+ * `scripts/check-build.mjs` uses it for the role-separation and bundle-budget checks (prompt 08).
+ */
+function chunkReport(): Plugin {
+  return {
+    name: "apec-chunk-report",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      const root = process.cwd();
+      const rel = (id: string) =>
+        relative(root, id.split("?")[0] ?? id)
+          .split("\\")
+          .join("/");
+      const chunks = Object.values(bundle)
+        .filter((item) => item.type === "chunk")
+        .map((chunk) => ({
+          fileName: chunk.fileName,
+          isEntry: chunk.isEntry,
+          isDynamicEntry: chunk.isDynamicEntry,
+          facade: chunk.facadeModuleId ? rel(chunk.facadeModuleId) : null,
+          imports: chunk.imports,
+          dynamicImports: chunk.dynamicImports,
+          modules: Object.keys(chunk.modules).map(rel),
+          sizes: Object.fromEntries(Object.entries(chunk.modules).map(([id, m]) => [rel(id), m.renderedLength])),
+        }));
+      mkdirSync("build-report", { recursive: true });
+      writeFileSync("build-report/chunks.json", JSON.stringify({ chunks }, null, 2));
+    },
+  };
+}
 
 /**
  * Same-origin in dev and prod: the dev server proxies /api and /hubs to the ASP.NET Core API,
@@ -28,7 +61,7 @@ export default defineConfig(({ mode }) => {
       : undefined;
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), chunkReport()],
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     },

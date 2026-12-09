@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { LanguageSwitcher, ThemeToggle } from "@/components/ui/Header";
-import { Logo, ShieldMark } from "@/components/ui/Logo";
+import { AnimatedShieldMark } from "@/components/ui/AnimatedShieldMark";
+import { Logo } from "@/components/ui/Logo";
 import collegeLogoUrl from "@/assets/apec-college.svg";
 
 /**
@@ -35,7 +36,7 @@ export function AuthShell({
           <Logo tone="onDark" size="md" />
         </div>
         <div className="relative hidden flex-1 flex-col justify-end gap-5 px-10 pb-14 lg:flex">
-          <ShieldMark size={88} tone="onDark" animated />
+          <AnimatedShieldMark size={88} tone="onDark" />
           {brandTitle ? (
             <h2 className="max-w-md text-3xl leading-tight font-bold tracking-tight">{brandTitle}</h2>
           ) : null}

@@ -5,18 +5,12 @@
  * college provides it (keep the viewBox). Two looks:
  *  - on light backgrounds: solid green stripes;
  *  - on dark backgrounds (`tone="onDark"`): white stripes with a green outline, as in the logo.
- * `animated` (loading screen, sign-in only): the outlines draw one by one, then the fill appears.
+ * The drawing animation lives in `AnimatedShieldMark.tsx` (sign-in only), so this file has no GSAP and the
+ * student/exam chunks stay free of it (prompt 08 bundle check).
  */
-import { useId, useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
+import { type Ref, useId } from "react";
 
-import { motionConditions } from "@/lib/motion/setup";
-import { duration, ease } from "@/lib/motion/tokens";
 import { cn } from "@/lib/cn";
-
-gsap.registerPlugin(DrawSVGPlugin);
 
 const VIEWBOX = "400 390 410 420";
 
@@ -29,38 +23,18 @@ const STRIPES = [
 type MarkProps = {
   size?: number;
   tone?: "onLight" | "onDark";
-  animated?: boolean;
   title?: string | undefined;
   className?: string | undefined;
+  ref?: Ref<SVGSVGElement>;
 };
 
-export function ShieldMark({ size = 32, tone = "onLight", animated = false, title, className }: MarkProps) {
-  const root = useRef<SVGSVGElement>(null);
+export function ShieldMark({ size = 32, tone = "onLight", title, className, ref }: MarkProps) {
   const titleId = useId();
   const onDark = tone === "onDark";
 
-  useGSAP(
-    () => {
-      if (!animated) return;
-      const mm = gsap.matchMedia();
-      mm.add(motionConditions.motionOk, () => {
-        gsap
-          .timeline()
-          .from(".stripe-outline", { drawSVG: "0%", duration: duration.slowMin, ease: ease.move, stagger: 0.12 })
-          .from(
-            ".stripe-fill",
-            { autoAlpha: 0, duration: duration.mediumMin, ease: ease.entrance, stagger: 0.06 },
-            "-=0.2",
-          );
-      });
-      return () => mm.revert();
-    },
-    { scope: root, dependencies: [animated] },
-  );
-
   return (
     <svg
-      ref={root}
+      ref={ref}
       width={size}
       height={size}
       viewBox={VIEWBOX}
@@ -88,16 +62,16 @@ export function ShieldMark({ size = 32, tone = "onLight", animated = false, titl
   );
 }
 
-type LogoProps = { size?: "sm" | "md" | "lg"; tone?: "onLight" | "onDark"; animated?: boolean; showText?: boolean };
+type LogoProps = { size?: "sm" | "md" | "lg"; tone?: "onLight" | "onDark"; showText?: boolean };
 
 const SIZES = { sm: 28, md: 36, lg: 56 } as const;
 
 /** Shield + "APEC Shield" wordmark. The wordmark uses Noto Sans like the rest of the UI. */
-export function Logo({ size = "md", tone = "onLight", animated = false, showText = true }: LogoProps) {
+export function Logo({ size = "md", tone = "onLight", showText = true }: LogoProps) {
   const px = SIZES[size];
   return (
     <span className="inline-flex items-center gap-2.5">
-      <ShieldMark size={px} tone={tone} animated={animated} title={showText ? undefined : "APEC Shield"} />
+      <ShieldMark size={px} tone={tone} title={showText ? undefined : "APEC Shield"} />
       {showText ? (
         <span
           className={cn(

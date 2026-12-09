@@ -4,7 +4,10 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, expect } from "vitest";
 import * as axeMatchers from "vitest-axe/matchers";
 
-import { initI18n } from "@/lib/i18n";
+import { initI18n, registerLanguage } from "@/lib/i18n";
+import en from "@/locales/en/index";
+import kk from "@/locales/kk/index";
+import ru from "@/locales/ru/index";
 import { setupMotion } from "@/lib/motion/setup";
 
 expect.extend(axeMatchers);
@@ -35,6 +38,13 @@ if (!HTMLDialogElement.prototype.showModal) {
 }
 
 initI18n("en");
+registerLanguage("en", en);
+registerLanguage("ru", ru);
+registerLanguage("kk", kk);
+// Chunk-registered namespaces (normally loaded with their routes).
+await import("@/features/admin/locales");
+await import("@/features/teacher/locales");
+await import("@/features/ai/locales");
 setupMotion();
 
 afterEach(() => cleanup());

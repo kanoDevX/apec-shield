@@ -17,6 +17,28 @@ export default tseslint.config(
       "no-eval": "error",
       "no-implied-eval": "error",
       "no-new-func": "error",
+      "no-script-url": "error",
+      // #02 XSS: raw HTML only through sanitizeRichText() in components/editor/RichTextEditor.tsx (allow-list below).
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: "Raw HTML only via <RichText> (sanitizeRichText).",
+        },
+        {
+          selector: "AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/]",
+          message: "Do not assign innerHTML/outerHTML; render through React or <RichText>.",
+        },
+        {
+          selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
+          message: "No insertAdjacentHTML.",
+        },
+        {
+          selector:
+            "JSXOpeningElement:has(JSXAttribute[name.name='target'][value.value='_blank']):not(:has(JSXAttribute[name.name='rel'][value.value='noopener noreferrer']))",
+          message: 'target="_blank" needs rel="noopener noreferrer".',
+        },
+      ],
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
       // #14: nothing sensitive in web storage. Only lib/preferences.ts may touch it (theme, language).
       "no-restricted-globals": [
@@ -33,8 +55,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/lib/preferences.ts", "src/**/*.test.{ts,tsx}", "src/test/**"],
-    rules: { "no-restricted-globals": "off", "no-restricted-properties": "off" },
+    // The one reviewed place that writes sanitised HTML (sanitizeRichText runs right before every write).
+    files: ["src/components/editor/RichTextEditor.tsx"],
+    rules: { "no-restricted-syntax": "off" },
+  },
+  {
+    // e2e specs inspect web storage to prove it holds nothing sensitive.
+    files: ["src/lib/preferences.ts", "src/**/*.test.{ts,tsx}", "src/test/**", "e2e/**"],
+    rules: { "no-restricted-globals": "off", "no-restricted-properties": "off", "no-script-url": "off" },
   },
   {
     files: ["*.config.{js,ts}"],

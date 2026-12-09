@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { currentLanguage, i18n } from "./i18n";
+import { currentLanguage, ensureLanguage, i18n } from "./i18n";
 import { isLanguage } from "./preferences";
 
 /**
@@ -12,8 +12,13 @@ export function useExamLanguage(testLanguage: string | null | undefined): void {
     if (!isLanguage(testLanguage)) return;
     const previous = currentLanguage();
     if (previous === testLanguage) return;
-    void i18n.changeLanguage(testLanguage);
+    let active = true;
+    // Pre-exam page: fetches the test language once; the exam page then switches without a request.
+    void ensureLanguage(testLanguage).then(() => {
+      if (active) void i18n.changeLanguage(testLanguage);
+    });
     return () => {
+      active = false;
       void i18n.changeLanguage(previous);
     };
   }, [testLanguage]);

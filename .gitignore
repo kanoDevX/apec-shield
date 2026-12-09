@@ -50,3 +50,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# ---------- Build output ----------
+# The SPA build lands in the API wwwroot (frontend prompt 08 §3); CI rebuilds it, it is never committed.
+apec-shield-backend/src/ApecShield.Api/wwwroot/

@@ -1,3 +1,4 @@
+import "@/features/teacher/locales";
 import en from "@/locales/en/ai.json";
 import kk from "@/locales/kk/ai.json";
 import ru from "@/locales/ru/ai.json";

@@ -1,0 +1,140 @@
+# Frontend quality and security gates (frontend prompt 08 §3):
+# npm ci (lockfile) → format → lint → typecheck → unit tests → build → source-map / secret / CSP / role-separation /
+# budget checks → contrast → unused dependencies → npm audit → Playwright in Chromium, Firefox and WebKit (PRs to main).
+name: frontend
+
+on:
+  push:
+    branches: [main]
+    paths: ["apec-shield-frontend/**", "frontend_implementation/design-factor/reference/README.md", ".github/workflows/frontend.yml"]
+  pull_request:
+    paths: ["apec-shield-frontend/**", "frontend_implementation/design-factor/reference/README.md", ".github/workflows/frontend.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apec-shield-frontend
+
+env:
+  # Build into dist/ in CI (locally the default output is the API wwwroot).
+  APEC_BUILD_OUT_DIR: dist
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apec-shield-frontend/package-lock.json
+
+      - name: Install (lockfile only, no scripts from dependencies)
+        run: npm ci --ignore-scripts
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint (XSS, storage and a11y rules; warnings fail)
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit and component tests
+        run: npm test
+
+      - name: Production build
+        run: npx vite build
+
+      - name: Build gates (no source maps, no secrets, CSP-safe index.html, hashed assets, role separation, budget)
+        run: npm run check:build -- dist
+
+      - name: Colour contrast (token table, WCAG AA)
+        run: npm run check:contrast
+
+      - name: Unused dependencies
+        run: npm run check:deps
+
+      - name: npm audit (production dependencies, high and above)
+        run: npm run audit:prod
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spa-dist
+          path: apec-shield-frontend/dist
+          retention-days: 7
+
+  e2e:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    needs: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      # Full flows run against the seeded test environment when the repository defines it (variables + secrets);
+      # without it the public pages (login: axe, reduced motion, light/dark × en/ru/kk) run against the built SPA.
+      E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'http://localhost:4173' }}
+      E2E_EXPECT_CSP: ${{ vars.E2E_BASE_URL && '1' || '0' }}
+      E2E_TEST_ID: ${{ vars.E2E_TEST_ID }}
+      E2E_MODULE_ID: ${{ vars.E2E_MODULE_ID }}
+      E2E_EXAM_TEST_IDS: ${{ vars.E2E_EXAM_TEST_IDS }}
+      E2E_TEACHER_USER: ${{ secrets.E2E_TEACHER_USER }}
+      E2E_TEACHER_PASSWORD: ${{ secrets.E2E_TEACHER_PASSWORD }}
+      E2E_STUDENT_USER: ${{ secrets.E2E_STUDENT_USER }}
+      E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+      E2E_ADMIN_USER: ${{ secrets.E2E_ADMIN_USER }}
+      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apec-shield-frontend/package-lock.json
+
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: spa-dist
+          path: apec-shield-frontend/dist
+
+      - name: Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Serve the built SPA (only when no test environment is configured)
+        if: vars.E2E_BASE_URL == ''
+        run: |
+          npx vite preview --outDir dist --port 4173 --strictPort &
+          for i in $(seq 1 30); do curl -fsS http://localhost:4173/login > /dev/null && exit 0; sleep 1; done
+          echo "::error::vite preview did not start"; exit 1
+
+      - name: Playwright (${{ matrix.browser }})
+        run: npx playwright test --project=${{ matrix.browser }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: |
+            apec-shield-frontend/playwright-report
+            apec-shield-frontend/test-results
+          retention-days: 7

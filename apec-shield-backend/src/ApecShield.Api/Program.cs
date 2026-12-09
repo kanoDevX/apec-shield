@@ -98,7 +98,7 @@ app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseApecRequestLogging();
 app.UseReadinessOnlyFromLoopback();
 app.UseMiddleware<SourceMapBlockingMiddleware>();
-app.UseStaticFiles();
+app.UseStaticFiles(SpaCaching.Options());
 app.UseRouting();
 app.UseApecCors(app.Environment);
 app.UseAuthentication();
@@ -119,7 +119,7 @@ if (app.Environment.IsDevelopment())
 // Production: the built React SPA lives in wwwroot. Non-API paths fall back to index.html.
 if (File.Exists(Path.Combine(app.Environment.WebRootPath ?? "wwwroot", "index.html")))
 {
-    app.MapFallbackToFile("index.html").AllowAnonymous();
+    app.MapFallbackToFile("index.html", SpaCaching.Options()).AllowAnonymous();
 }
 
 // Development only (Seed:MigrateOnStartup / Seed:DemoData); a no-op in every other environment.

@@ -1,3 +1,4 @@
+import "@/features/teacher/locales";
 import {
   AppWindow,
   Clipboard,

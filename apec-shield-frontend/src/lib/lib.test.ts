@@ -3,14 +3,22 @@ import { describe, expect, it } from "vitest";
 import backendActions from "@/locales/backend-audit-actions.json";
 import backendCodes from "@/locales/backend-error-codes.json";
 
+import { adminResources } from "@/features/admin/locales";
 import { aiResources } from "@/features/ai/locales";
+import { teacherResources } from "@/features/teacher/locales";
 
-import { NAMESPACES, resources as bundled } from "./i18n";
+import en from "@/locales/en/index";
+import kk from "@/locales/kk/index";
+import ru from "@/locales/ru/index";
+
+import { NAMESPACES } from "./i18n";
+
+const bundled = { en, ru, kk };
 
 const resources = {
-  en: { ...bundled.en, ai: aiResources.en },
-  ru: { ...bundled.ru, ai: aiResources.ru },
-  kk: { ...bundled.kk, ai: aiResources.kk },
+  en: { ...bundled.en, ai: aiResources.en, admin: adminResources.en, teacher: teacherResources.en },
+  ru: { ...bundled.ru, ai: aiResources.ru, admin: adminResources.ru, teacher: teacherResources.ru },
+  kk: { ...bundled.kk, ai: aiResources.kk, admin: adminResources.kk, teacher: teacherResources.kk },
 };
 
 import { formatClock, utcIsoToZonedInput, zonedInputToUtcIso } from "./time";

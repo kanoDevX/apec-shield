@@ -1,3 +1,4 @@
+import "@/features/admin/locales";
 import { BookOpen, FileSpreadsheet, LayoutDashboard, ScrollText, Users, UsersRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

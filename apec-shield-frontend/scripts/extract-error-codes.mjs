@@ -9,7 +9,15 @@ const root = resolve(import.meta.dirname, "../../apec-shield-backend/src");
 const out = resolve(import.meta.dirname, "../src/locales/backend-error-codes.json");
 
 /** Codes that look like errors but are data (quality flags, HTTP verbs, audit actions…). */
-const NOT_ERRORS = new Set(["INVALID", "REQUIRED", "UNKNOWN_VALUE", "DENY", "TOO_EASY", "TOO_HARD", "LOW_DISCRIMINATION"]);
+const NOT_ERRORS = new Set([
+  "INVALID",
+  "REQUIRED",
+  "UNKNOWN_VALUE",
+  "DENY",
+  "TOO_EASY",
+  "TOO_HARD",
+  "LOW_DISCRIMINATION",
+]);
 
 /** ASP.NET Identity codes mapped to UPPER_SNAKE by IdentitySetup.MapErrorCode. */
 const IDENTITY = [

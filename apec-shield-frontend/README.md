@@ -18,6 +18,24 @@ npm test
 - Build output: `APEC_BUILD_OUT_DIR` overrides the default `wwwroot` path; `npm run build:local` writes to `dist/`.
 - HTTPS dev server: put `dev-cert.pem` / `dev-key.pem` in `.cert/` (gitignored), see `vite.config.ts`.
 
+## Security, tests and production build (prompt 08)
+
+- Checklist with evidence: [SECURITY-FRONTEND.md](SECURITY-FRONTEND.md); design review: [DESIGN-REVIEW.md](DESIGN-REVIEW.md);
+  licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- `npm run check:build` (after `vite build`): no source maps or `sourceMappingURL`, no secrets, CSP-safe
+  `index.html`, hashed asset names, role separation of the student/exam chunks, initial-JS budget (250 KB gzip).
+  It reads `build-report/chunks.json`, written by the `apec-chunk-report` plugin in `vite.config.ts`.
+- `npm run check:contrast`: token table (`design-factor/reference/README.md`) = `src/styles/index.css`, all text
+  pairs ≥ 4.5:1. `npm run check:deps`: knip. `npm run audit:prod`: npm audit (high and above).
+- Languages: only the user's language is fetched at start-up (`src/locales/<lang>/index.ts`, `ensureLanguage`);
+  the test language is fetched on the pre-exam page. `teacher`, `admin` and `ai` texts are registered by
+  `features/<area>/locales.ts` inside their chunks.
+- The animated sign-in logo is `components/ui/AnimatedShieldMark.tsx`; `Logo.tsx` has no GSAP.
+- Playwright runs in Chromium, Firefox and WebKit (`e2e/`): storage scan and CSP, axe (light/dark), reduced
+  motion, light/dark × en/ru/kk screenshots. Accounts and ids come only from environment variables (CI secrets).
+- CI: `.github/workflows/frontend.yml`. The API image (`backend.yml`) builds the SPA into `wwwroot` first; the
+  API caches `/assets/*` for a year (immutable) and serves `index.html` with `no-cache`.
+
 ## Results, monitoring and statistics (prompt 07)
 
 | Screen                                                                                  | Route                                   | Code                                            |
