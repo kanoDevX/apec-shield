@@ -11,6 +11,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label" | "child
   size?: "sm" | "md";
   variant?: "ghost" | "secondary" | "danger";
   tooltip?: boolean;
+  tooltipSide?: "top" | "bottom";
   ref?: Ref<HTMLButtonElement>;
 };
 
@@ -20,6 +21,7 @@ export function IconButton({
   size = "md",
   variant = "ghost",
   tooltip = true,
+  tooltipSide = "top",
   className,
   type = "button",
   ref,
@@ -46,5 +48,11 @@ export function IconButton({
       </span>
     </button>
   );
-  return tooltip ? <Tooltip content={label}>{button}</Tooltip> : button;
+  return tooltip ? (
+    <Tooltip content={label} side={tooltipSide}>
+      {button}
+    </Tooltip>
+  ) : (
+    button
+  );
 }

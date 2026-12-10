@@ -76,6 +76,7 @@ export function usesOptions(type: QuestionType) {
   return type === "SingleChoice" || type === "MultipleChoice" || type === "Ordering";
 }
 
+/** The API leaves out null fields: every nullable one is normalised so the draft validates (no "format not valid"). */
 export function fromQuestion(q: Question): QuestionDraft {
   const key = q.answerKey;
   const draft: QuestionDraft = {
@@ -84,9 +85,9 @@ export function fromQuestion(q: Question): QuestionDraft {
     points: q.points,
     difficulty: q.difficulty,
     explanation: q.explanation ?? "",
-    imageFileId: q.imageFileId,
+    imageFileId: q.imageFileId ?? null,
     imageAltText: q.imageAltText ?? "",
-    timeLimitSeconds: q.timeLimitSeconds,
+    timeLimitSeconds: q.timeLimitSeconds ?? null,
     options: [...q.options]
       .sort((a, b) => a.orderIndex - b.orderIndex)
       // Options are edited as plain text (stored HTML is decoded here and escaped again on save).

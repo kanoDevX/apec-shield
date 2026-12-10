@@ -453,6 +453,17 @@
       "extendedHint": "Only in browsers that can detect extended displays.",
       "heartbeat": "Connection timeout",
       "heartbeatHelp": "If the student's browser stops reporting for this long, the attempt is ended as \"connection lost\" and you can restore it."
+    },
+    "problems_one": "Not saved: {{count}} setting needs fixing",
+    "problems_other": "Not saved: {{count}} settings need fixing",
+    "openFor": "Open for {{span}}.",
+    "span": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "hours_one": "{{count}} h",
+      "hours_other": "{{count}} h",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min"
     }
   },
   "preview": {

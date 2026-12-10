@@ -1,4 +1,4 @@
-import { CircleHelp, ShieldCheck } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleHelp, ShieldCheck } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -32,6 +32,36 @@ const LOCKED_EDITABLE = new Set([
   "resultVisibility",
 ]);
 
+/** Label of each validated setting, for the summary at the top of the panel. */
+const FIELD_LABELS: Record<string, string> = {
+  title: "teacher:settings.testTitle",
+  availablefrom: "teacher:settings.from",
+  availableuntil: "teacher:settings.until",
+  durationminutes: "teacher:settings.duration",
+  maxattempts: "teacher:settings.maxAttempts",
+  passingpercent: "teacher:settings.passing",
+  questionsperattempt: "teacher:settings.pool",
+  accesscode: "teacher:settings.accessCode",
+  "anticheat.maxwarnings": "teacher:settings.anti.maxWarnings",
+  "anticheat.heartbeattimeoutseconds": "teacher:settings.anti.heartbeat",
+};
+
+/** "1 day 2 h", "3 h 30 min": how long the test stays open. */
+export function windowSpan(fromIso: string, untilIso: string, t: (key: string, o: { count: number }) => string) {
+  const minutes = Math.round((new Date(untilIso).getTime() - new Date(fromIso).getTime()) / 60_000);
+  if (!(minutes > 0)) return null;
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const rest = minutes % 60;
+  return [
+    days > 0 ? t("teacher:settings.span.days", { count: days }) : null,
+    hours > 0 ? t("teacher:settings.span.hours", { count: hours }) : null,
+    rest > 0 && days === 0 ? t("teacher:settings.span.minutes", { count: rest }) : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export function validateSettings(s: SaveTestRequest): FieldError[] {
   const p: FieldError[] = [];
   if (!s.title.trim()) p.push({ field: "title", code: "REQUIRED" });
@@ -43,7 +73,7 @@ export function validateSettings(s: SaveTestRequest): FieldError[] {
   if (!(s.maxAttempts >= 1 && s.maxAttempts <= 10)) p.push({ field: "maxAttempts", code: "TEST_MAX_ATTEMPTS_INVALID" });
   if (!(s.passingPercent >= 0 && s.passingPercent <= 100))
     p.push({ field: "passingPercent", code: "TEST_PASSING_PERCENT_INVALID" });
-  if (s.questionsPerAttempt !== null && !(s.questionsPerAttempt >= 1 && s.questionsPerAttempt <= 500))
+  if (s.questionsPerAttempt != null && !(s.questionsPerAttempt >= 1 && s.questionsPerAttempt <= 500))
     p.push({ field: "questionsPerAttempt", code: "TEST_QUESTIONS_PER_ATTEMPT_INVALID" });
   if (s.accessCode && !/^[A-Za-z0-9-]{4,32}$/.test(s.accessCode))
     p.push({ field: "accessCode", code: "ACCESS_CODE_FORMAT" });
@@ -72,8 +102,8 @@ function Help({ text }: { text: string }) {
 
 function Group({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("flex flex-col gap-4", className)}>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</h3>
+    <section className={cn("flex flex-col gap-4 border-t border-line pt-6", className)}>
+      <h3 className="text-base font-semibold text-fg">{title}</h3>
       {children}
     </section>
   );
@@ -143,6 +173,18 @@ export function TestSettingsPanel({ test, open, onClose, onSaved, onStatus, time
     },
   });
 
+  const body = useRef<HTMLDivElement>(null);
+  /** Scrolls to the control of a setting in the summary and puts the cursor in it. */
+  const reveal = (label: string) => {
+    const match = [...(body.current?.querySelectorAll("label") ?? [])].find((l) =>
+      l.textContent?.trim().startsWith(label),
+    );
+    const control = match?.htmlFor ? document.getElementById(match.htmlFor) : null;
+    (control ?? match)?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    control?.focus({ preventScroll: true });
+  };
+  const span = windowSpan(settings.availableFrom, settings.availableUntil, (k, o) => t(k as never, o));
+
   const set = (patch: Partial<SaveTestRequest>) => setSettings((s) => ({ ...s, ...patch }));
   const setAnti = (patch: Partial<AntiCheatSettings>) =>
     setSettings((s) => ({ ...s, antiCheat: { ...s.antiCheat, ...patch } }));
@@ -174,7 +216,35 @@ export function TestSettingsPanel({ test, open, onClose, onSaved, onStatus, time
         description={t("teacher:settings.description")}
         size="lg"
       >
-        <div className="flex flex-col gap-8 pb-4">
+        <div ref={body} className="flex flex-col gap-6 pb-4">
+          {problems.length > 0 && !frozen ? (
+            <div
+              role="alert"
+              className="flex flex-col gap-2 rounded-[var(--radius-control)] border border-danger/40 bg-danger-tint px-3 py-2.5 text-sm"
+            >
+              <p className="flex items-center gap-2 font-semibold text-danger">
+                <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
+                {t("teacher:settings.problems", { count: problems.length })}
+              </p>
+              <ul className="flex flex-col gap-1 pl-6">
+                {problems.map((p) => {
+                  const key = FIELD_LABELS[p.field.toLowerCase()];
+                  const label = key ? t(key as never) : p.field;
+                  return (
+                    <li key={p.field + p.code}>
+                      <button
+                        type="button"
+                        onClick={() => reveal(label)}
+                        className="text-left text-fg underline decoration-danger/50 underline-offset-2 hover:decoration-danger"
+                      >
+                        <span className="font-medium">{label}</span>: {fieldErrorMessage(p)}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
           {locked ? (
             <p className="rounded-[var(--radius-control)] border border-info/40 bg-info-tint px-3 py-2 text-sm text-fg">
               {test.attemptCount > 0 ? t("teacher:settings.lockedAttempts") : t("teacher:settings.lockedPublished")}
@@ -225,25 +295,36 @@ export function TestSettingsPanel({ test, open, onClose, onSaved, onStatus, time
           </Group>
 
           <Group title={t("teacher:settings.timing")}>
+            <div className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-sunken/60 p-3">
+              <div className="grid items-start gap-3 sm:grid-cols-[1fr_auto_1fr]">
+                <DateTimePicker
+                  label={t("teacher:settings.from")}
+                  value={settings.availableFrom}
+                  onChange={(v) => v && set({ availableFrom: v })}
+                  timeZone={timeZone}
+                  showZone={false}
+                  required
+                  disabled={!editable("availableFrom")}
+                />
+                <ArrowRight className="mt-9 hidden size-4 text-muted sm:block" aria-hidden="true" />
+                <DateTimePicker
+                  label={t("teacher:settings.until")}
+                  value={settings.availableUntil}
+                  onChange={(v) => v && set({ availableUntil: v })}
+                  timeZone={timeZone}
+                  showZone={false}
+                  minUtc={settings.availableFrom}
+                  required
+                  error={err("availableUntil")}
+                  disabled={!editable("availableUntil")}
+                />
+              </div>
+              <p className="text-xs text-muted">
+                {span ? <span className="font-medium text-fg">{t("teacher:settings.openFor", { span })} </span> : null}
+                {t("common:dateTime.timeZoneHint", { zone: timeZone })}
+              </p>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <DateTimePicker
-                label={t("teacher:settings.from")}
-                value={settings.availableFrom}
-                onChange={(v) => v && set({ availableFrom: v })}
-                timeZone={timeZone}
-                required
-                disabled={!editable("availableFrom")}
-              />
-              <DateTimePicker
-                label={t("teacher:settings.until")}
-                value={settings.availableUntil}
-                onChange={(v) => v && set({ availableUntil: v })}
-                timeZone={timeZone}
-                minUtc={settings.availableFrom}
-                required
-                error={err("availableUntil")}
-                disabled={!editable("availableUntil")}
-              />
               <NumberInput
                 label={t("teacher:settings.duration")}
                 value={settings.durationMinutes}

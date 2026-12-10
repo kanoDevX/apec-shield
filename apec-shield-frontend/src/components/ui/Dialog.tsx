@@ -95,7 +95,9 @@ function DialogFrame({
                 </p>
               ) : null}
             </div>
-            {dismissible ? <IconButton label={t("actions.close")} icon={<X />} size="sm" onClick={onClose} /> : null}
+            {dismissible ? (
+              <IconButton label={t("actions.close")} icon={<X />} size="sm" tooltipSide="bottom" onClick={onClose} />
+            ) : null}
           </header>
           <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
           {footer ? (

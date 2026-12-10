@@ -20,6 +20,8 @@ type Props = {
   required?: boolean;
   disabled?: boolean;
   id?: string;
+  /** `false` when the zone is stated once for several fields. */
+  showZone?: boolean;
 };
 
 /** Shows and edits a moment in the college time zone; always emits UTC ISO for the API. */
@@ -35,16 +37,21 @@ export function DateTimePicker({
   required,
   disabled,
   id,
+  showZone = true,
 }: Props) {
   const { t } = useTranslation();
   return (
     <Field
       label={label}
       hint={
-        <>
-          {hint ? <>{hint} · </> : null}
-          {t("dateTime.timeZoneHint", { zone: timeZone })}
-        </>
+        showZone ? (
+          <>
+            {hint ? <>{hint} · </> : null}
+            {t("dateTime.timeZoneHint", { zone: timeZone })}
+          </>
+        ) : (
+          hint
+        )
       }
       error={error}
       required={required ?? false}

@@ -495,6 +495,25 @@
       "extendedHint": "Только в браузерах, которые умеют определять дополнительные мониторы.",
       "heartbeat": "Тайм-аут соединения",
       "heartbeatHelp": "Если браузер студента молчит дольше этого времени, попытка завершается как «потеря соединения», и вы можете её восстановить."
+    },
+    "problems_one": "Не сохранено: исправьте {{count}} настройку",
+    "problems_few": "Не сохранено: исправьте {{count}} настройки",
+    "problems_many": "Не сохранено: исправьте {{count}} настроек",
+    "problems_other": "Не сохранено: исправьте {{count}} настройки",
+    "openFor": "Открыт {{span}}.",
+    "span": {
+      "days_one": "{{count}} день",
+      "days_few": "{{count}} дня",
+      "days_many": "{{count}} дней",
+      "days_other": "{{count}} дня",
+      "hours_one": "{{count}} ч",
+      "hours_few": "{{count}} ч",
+      "hours_many": "{{count}} ч",
+      "hours_other": "{{count}} ч",
+      "minutes_one": "{{count}} мин",
+      "minutes_few": "{{count}} мин",
+      "minutes_many": "{{count}} мин",
+      "minutes_other": "{{count}} мин"
     }
   },
   "preview": {

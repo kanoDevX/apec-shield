@@ -51,7 +51,7 @@ export function NumberInput({
 }: Props) {
   const { t } = useTranslation();
   const format = (n: number | null) =>
-    n === null
+    n === null || n === undefined || Number.isNaN(n)
       ? ""
       : new Intl.NumberFormat(currentLocaleTag(), { maximumFractionDigits: decimals, useGrouping: false }).format(n);
   const [text, setText] = useState(format(value));

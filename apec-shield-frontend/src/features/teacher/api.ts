@@ -380,6 +380,10 @@ export function usePreview(testId: string) {
 }
 
 /** Request body from a loaded test (all settings), with optional overrides. */
+/**
+ * The editable settings of a test. The API leaves out fields that are null, so every nullable one is normalised
+ * here: a missing `questionsPerAttempt` used to arrive as `undefined`, showed "NaN" and blocked every save.
+ */
 export function toSaveTest(test: Test, patch: Partial<SaveTestRequest> = {}): SaveTestRequest {
   return {
     title: test.title,
@@ -387,12 +391,12 @@ export function toSaveTest(test: Test, patch: Partial<SaveTestRequest> = {}): Sa
     availableUntil: test.availableUntil,
     durationMinutes: test.durationMinutes,
     language: test.language,
-    description: test.description,
-    instructions: test.instructions,
+    description: test.description ?? null,
+    instructions: test.instructions ?? null,
     maxAttempts: test.maxAttempts,
     shuffleQuestions: test.shuffleQuestions,
     shuffleOptions: test.shuffleOptions,
-    questionsPerAttempt: test.questionsPerAttempt,
+    questionsPerAttempt: test.questionsPerAttempt ?? null,
     navigationMode: test.navigationMode,
     resultVisibility: test.resultVisibility,
     passingPercent: test.passingPercent,
@@ -402,7 +406,7 @@ export function toSaveTest(test: Test, patch: Partial<SaveTestRequest> = {}): Sa
     rowVersion: test.rowVersion,
     kind: test.kind,
     requireSession: test.requireSession,
-    allowedNetworkIds: test.allowedNetworkIds,
+    allowedNetworkIds: test.allowedNetworkIds ?? null,
     appealWindowDays: test.appealWindowDays,
     ...patch,
   };
