@@ -33,6 +33,17 @@ public sealed class AiImportFileInspectorTests
     }
 
     [Fact]
+    public void Pptx_IsAccepted_ButNotAsDocx_AndMacroPresentationsAreRejected()
+    {
+        AiImportFileInspector.Inspect(OfficePackages.Pptx(), "lecture.pptx").Value.ContentType
+            .ShouldBe("application/vnd.openxmlformats-officedocument.presentationml.presentation");
+        AiImportFileInspector.Inspect(OfficePackages.Pptx(), "lecture.docx").Error!.Code.ShouldBe(AiImportFileInspector.ContentMismatch);
+        AiImportFileInspector.Inspect(OfficePackages.Docx(), "lecture.pptx").Error!.Code.ShouldBe(AiImportFileInspector.ContentMismatch);
+        AiImportFileInspector.Inspect(OfficePackages.Pptm(), "lecture.pptx").Error!.Code.ShouldBe(AiImportFileInspector.MacrosNotAllowed);
+        AiImportFileInspector.Inspect(OfficePackages.Pptx(), "lecture.pptm").Error!.Code.ShouldBe(AiImportFileInspector.TypeNotAllowed);
+    }
+
+    [Fact]
     public void ZipBomb_IsRejected()
     {
         var result = AiImportFileInspector.Inspect(OfficePackages.ZipBombDocx(), "bomb.docx");

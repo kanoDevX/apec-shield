@@ -12,6 +12,7 @@ from app.jobs.model import ErrorCode, JobError
 class FileKind(StrEnum):
     PDF = "pdf"
     DOCX = "docx"
+    PPTX = "pptx"
     XLSX = "xlsx"
     TXT = "txt"
     CSV = "csv"
@@ -22,6 +23,7 @@ class FileKind(StrEnum):
 _EXTENSIONS: dict[str, FileKind] = {
     ".pdf": FileKind.PDF,
     ".docx": FileKind.DOCX,
+    ".pptx": FileKind.PPTX,
     ".xlsx": FileKind.XLSX,
     ".txt": FileKind.TXT,
     ".csv": FileKind.CSV,
@@ -29,6 +31,8 @@ _EXTENSIONS: dict[str, FileKind] = {
     ".jpg": FileKind.JPEG,
     ".jpeg": FileKind.JPEG,
 }
+
+_OFFICE = (FileKind.DOCX, FileKind.PPTX, FileKind.XLSX)
 
 
 def detect_kind(data: bytes, file_name: str) -> FileKind:
@@ -40,13 +44,13 @@ def detect_kind(data: bytes, file_name: str) -> FileKind:
     if head.startswith(b"%PDF-"):
         actual = FileKind.PDF
     elif head.startswith(b"PK\x03\x04"):
-        actual = expected if expected in (FileKind.DOCX, FileKind.XLSX) else None
+        actual = expected if expected in _OFFICE else None
     elif head.startswith(b"\x89PNG\r\n\x1a\n"):
         actual = FileKind.PNG
     elif head.startswith(b"\xff\xd8\xff"):
         actual = FileKind.JPEG
     elif head.startswith(b"\xd0\xcf\x11\xe0"):  # legacy OLE (.doc/.xls) or an encrypted Office file
-        raise JobError(ErrorCode.FILE_PROTECTED if expected in (FileKind.DOCX, FileKind.XLSX) else ErrorCode.FILE_UNSUPPORTED)
+        raise JobError(ErrorCode.FILE_PROTECTED if expected in _OFFICE else ErrorCode.FILE_UNSUPPORTED)
     else:
         actual = expected if expected in (FileKind.TXT, FileKind.CSV) and _is_text(data) else None
     if actual is None or actual is not expected:

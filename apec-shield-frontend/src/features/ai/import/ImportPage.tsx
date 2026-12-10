@@ -22,7 +22,7 @@ import { aiApi, parseImportDraft } from "../api";
 import { useJobPolling } from "../useJobPolling";
 import { ReviewScreen } from "./ReviewScreen";
 
-export const IMPORT_TYPES = [".pdf", ".docx", ".txt", ".xlsx", ".csv", ".png", ".jpg", ".jpeg"] as const;
+export const IMPORT_TYPES = [".pdf", ".docx", ".pptx", ".txt", ".xlsx", ".csv", ".png", ".jpg", ".jpeg"] as const;
 export const IMPORT_MAX_BYTES = 10 * 1024 * 1024;
 
 type UploadError = { title: string; text: string; retryLater?: boolean };

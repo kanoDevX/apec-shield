@@ -97,7 +97,7 @@ created by the bootstrap flow.
 The browser never talks to the AI service; the API queues jobs and calls it in the background.
 
 - `POST /ai/import` (multipart `file`, `testId`, `suggestAnswers`, `defaultPoints`) → `202 {jobId}` for a draft test
-  without attempts. Files ≤ 10 MB: `.pdf .docx .txt .xlsx .csv .png .jpg .jpeg`, verified by content (PDF/PNG/JPEG
+  without attempts. Files ≤ 10 MB: `.pdf .docx .pptx .txt .xlsx .csv .png .jpg .jpeg`, verified by content (PDF/PNG/JPEG
   magic, strict UTF-8/UTF-16 text, OOXML `[Content_Types].xml` main part). Packages with > 1000 entries, an entry
   > 50 MB, > 100 MB in total, compression ratio > 100 or macros are rejected. Import files are deleted after 24 h.
 - `GET /ai/jobs/{id}` — owner only; the import draft is returned, never inserted automatically
@@ -342,7 +342,7 @@ reviews; nothing is inserted or graded automatically.
 
 | Endpoint | Flag | Permission | Sent to the AI service | Result |
 |---|---|---|---|---|
-| `POST /ai/generate-questions` (multipart: `file` ≤ 10 MB PDF/DOCX/TXT, `testId` or `bankCategoryId`, `count` 1–50, `types`, `difficultyMix` JSON `{easy, medium, hard}` = 100, `language`, `topicHint` ≤ 200) | `AiQuestionGeneration` | EditContent (draft test without attempts) or an editable bank category | the file and the parameters | import draft with `sourceQuote` and `bloomLevel` per question |
+| `POST /ai/generate-questions` (multipart: `file` ≤ 10 MB PDF/DOCX/PPTX/TXT, `testId` or `bankCategoryId`, `count` 1–50, `types`, `difficultyMix` JSON `{easy, medium, hard}` = 100, `language`, `topicHint` ≤ 200) | `AiQuestionGeneration` | EditContent (draft test without attempts) or an editable bank category | the file and the parameters | import draft with `sourceQuote` and `bloomLevel` per question |
 | `POST /ai/translate {testId \| questionIds[], targetLanguage}` | `AiTranslation` | EditContent | question content only (no draw-pool questions) | draft in the target language; `POST /ai/jobs/{id}/translated-test {title?, questions}` creates a NEW draft test |
 | `POST /ai/quality-review {testId}` | `AiQualityReview` | ViewResults | questions + aggregated item statistics (p, D, point-biserial, option counts, median time) | `QualityReport`: `GET /tests/{id}/quality-reports`, `GET /quality-reports/{id}` |
 | `POST /ai/essay-assist {testId, questionId, attemptIds?}` | `AiEssayAssist` (off by default) | Grade | the question, its rubric and scrubbed, pseudonymised essays (≤ 100) | `EssaySuggestion`s: `GET /tests/{id}/essay-suggestions?questionId`, `POST /essay-suggestions/{id}/accept {points?, comment?}` |

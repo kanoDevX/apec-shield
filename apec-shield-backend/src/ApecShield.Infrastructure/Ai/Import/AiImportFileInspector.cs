@@ -29,6 +29,7 @@ internal static class AiImportFileInspector
     private const long MaxContentTypesBytes = 1024 * 1024;
     private const string DocxMain = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
     private const string XlsxMain = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml";
+    private const string PptxMain = "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml";
 
     private static readonly byte[] Pdf = "%PDF-"u8.ToArray();
     private static readonly byte[] Zip = [0x50, 0x4B, 0x03, 0x04];
@@ -39,14 +40,14 @@ internal static class AiImportFileInspector
             DecoderFallback.ExceptionFallback)!);
 
     public static IReadOnlyList<string> AllowedExtensions { get; } =
-        [".pdf", ".docx", ".txt", ".xlsx", ".csv", ".png", ".jpg", ".jpeg"];
+        [".pdf", ".docx", ".pptx", ".txt", ".xlsx", ".csv", ".png", ".jpg", ".jpeg"];
 
     public static Result<InspectedAiFile> Inspect(ReadOnlySpan<byte> content, string? fileName)
     {
         var extension = Path.GetExtension(fileName ?? string.Empty).ToLowerInvariant();
         if (!AllowedExtensions.Contains(extension, StringComparer.Ordinal))
         {
-            return Error.Validation(TypeNotAllowed, detail: "Allowed: PDF, DOCX, TXT, XLSX, CSV, PNG, JPG.");
+            return Error.Validation(TypeNotAllowed, detail: "Allowed: PDF, DOCX, PPTX, TXT, XLSX, CSV, PNG, JPG.");
         }
 
         return extension switch
@@ -54,6 +55,8 @@ internal static class AiImportFileInspector
             ".pdf" => content.StartsWith(Pdf) ? new InspectedAiFile("application/pdf", extension) : Mismatch(),
             ".docx" => Package(content.ToArray(), DocxMain, extension,
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            ".pptx" => Package(content.ToArray(), PptxMain, extension,
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
             ".xlsx" => Package(content.ToArray(), XlsxMain, extension,
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
             ".txt" or ".csv" => Text(content, extension),

@@ -6,7 +6,7 @@ processes them in the background and returns results through a signed callback.
 
 | Capability | Endpoint | What it does |
 |---|---|---|
-| Question import | `/v1/jobs/question-import` | PDF, DOCX, XLSX, CSV, TXT and images → draft questions with answer keys |
+| Question import | `/v1/jobs/question-import` | PDF, DOCX, PPTX, XLSX, CSV, TXT and images → draft questions with answer keys |
 | Integrity analysis | `/v1/jobs/attempt-analysis`, `/v1/jobs/cohort-analysis` | Deterministic risk signals and collusion pairs; the LLM only writes the explanation |
 | Question generation | `/v1/jobs/question-generation` | Draft questions from lecture material, each with a source quote |
 | Translation | `/v1/jobs/translation` | en / ru / kk with a petroleum glossary; keys and formulas never change |
@@ -207,11 +207,11 @@ the first grade is kept for the teacher to decide.
 
 ## Question import
 
-Code: `app/importer/`. Supported files: DOCX, PDF, XLSX, CSV, TXT, PNG and JPEG. The result is the import draft; the
+Code: `app/importer/`. Supported files: DOCX, PPTX (slide text, tables and speaker notes; hidden slides skipped), PDF, XLSX, CSV, TXT, PNG and JPEG. The result is the import draft; the
 teacher reviews it and clicks "Insert".
 
 1. **Intake** (`detect.py`, `safety.py`) re-checks magic bytes and size.
-   - DOCX/XLSX: entry count, per-entry and total size, compression ratio (zip bomb → `FILE_TOO_LARGE`); macros
+   - DOCX/PPTX/XLSX: entry count, per-entry and total size, compression ratio (zip bomb → `FILE_TOO_LARGE`); macros
      and OLE embeddings → `FILE_UNSUPPORTED`; every XML part is parsed with `defusedxml` and any DTD or entity is
      rejected.
    - PDF: encrypted → `FILE_PROTECTED`; at most 50 pages (`TRUNCATED_INPUT` beyond).

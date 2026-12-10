@@ -18,6 +18,7 @@ from PIL.Image import Image
 
 from app.importer.document import Block, DocumentModel, Page, PageImage
 from app.importer.safety import MAX_PDF_PAGES, check_office_zip, configure_pillow
+from app.importer.slides import extract_pptx
 from app.jobs.model import ErrorCode, JobError
 
 MAX_CHARACTERS = 400_000
@@ -32,6 +33,7 @@ IMAGE_MAX_SIDE = 2048
 def extract_document(path: str, kind: str) -> DocumentModel:
     extractors = {
         "docx": _docx,
+        "pptx": extract_pptx,
         "pdf": _pdf,
         "xlsx": _xlsx,
         "csv": _csv,

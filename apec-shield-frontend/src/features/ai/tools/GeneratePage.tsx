@@ -25,7 +25,7 @@ import { useJobPolling } from "../useJobPolling";
 import { DifficultyMix } from "./DifficultyMix";
 import { AiBadge, JobProgress } from "./shared";
 
-const LECTURE_TYPES = [".pdf", ".docx", ".txt"] as const;
+const LECTURE_TYPES = [".pdf", ".docx", ".pptx", ".txt"] as const;
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /** Generate questions from lecture notes into a test (`?testId=`) or a bank category (`?categoryId=`). */

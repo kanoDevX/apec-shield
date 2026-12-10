@@ -9,11 +9,17 @@ public static class OfficePackages
     public const string DocxMain = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
     public const string XlsxMain = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml";
     public const string XlsmMain = "application/vnd.ms-excel.sheet.macroEnabled.main+xml";
+    public const string PptxMain = "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml";
+    public const string PptmMain = "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml";
 
     public static byte[] Docx(string text = "1. What is porosity? a) Pore volume b) Rock mass") =>
         Package(DocxMain, "word/document.xml", $"<w:document><w:body><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:body></w:document>");
 
     public static byte[] Xlsx() => Package(XlsxMain, "xl/workbook.xml", "<workbook/>");
+
+    public static byte[] Pptx() => Package(PptxMain, "ppt/presentation.xml", "<p:presentation/>");
+
+    public static byte[] Pptm() => Package(PptmMain, "ppt/presentation.xml", "<p:presentation/>");
 
     /// <summary>A workbook that declares a normal main part but carries a VBA project.</summary>
     public static byte[] XlsxWithMacros() =>
