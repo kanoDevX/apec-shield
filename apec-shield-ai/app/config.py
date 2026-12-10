@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     # When configured models disappear from OpenRouter, try up to this many free models from the live list (0 = off).
     openrouter_auto_free_models: int = Field(default=3, ge=0, le=10)
     # A model that keeps failing (rate limits, outages, invalid output) moves to the end of the chain for this long.
+    openrouter_slow_model_cooldown_seconds: float = Field(default=3600, ge=0, le=86_400)
     openrouter_model_cooldown_seconds: float = Field(default=300, ge=0, le=3600)
     openrouter_app_url: str | None = None  # optional HTTP-Referer attribution
     integrity_llm_summary: bool = True  # False: integrity summaries always use the templates
@@ -71,7 +72,7 @@ class Settings(BaseSettings):
     job_ttl_minutes: int = Field(default=60, ge=1, le=24 * 60)
     queue_capacity: int = Field(default=100, ge=1, le=10_000)
     parse_timeout_seconds: float = Field(default=60, gt=0, le=600)
-    job_timeout_seconds: float = Field(default=300, gt=0, le=3600)
+    job_timeout_seconds: float = Field(default=600, gt=0, le=3600)
 
     @field_validator("ai_inbound_secret", "api_callback_secret")
     @classmethod

@@ -4,7 +4,7 @@ import { type AiJob, aiApi } from "./api";
 
 export const POLL_START_MS = 2000;
 export const POLL_MAX_MS = 10_000;
-export const POLL_GIVE_UP_MS = 5 * 60 * 1000;
+export const POLL_GIVE_UP_MS = 12 * 60 * 1000;
 
 export type PollState =
   | { kind: "idle" }
@@ -18,7 +18,7 @@ export type PollState =
 export const nextDelay = (current: number) => Math.min(POLL_MAX_MS, Math.round(current * 1.5));
 
 /**
- * Polls `GET /ai/jobs/{id}` until it completes or fails; gives up after 5 minutes (the job keeps running on the
+ * Polls `GET /ai/jobs/{id}` until it completes or fails; gives up after 12 minutes (the job keeps running on the
  * server, `retry()` waits again). `stop()` only stops waiting.
  */
 export function useJobPolling(jobId: string | null) {

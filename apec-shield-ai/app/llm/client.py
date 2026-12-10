@@ -39,6 +39,7 @@ Sleep = Callable[[float], Awaitable[None]]
 Clock = Callable[[], float]
 
 MAX_TRIES_PER_MODEL = 3
+SLOW_REASONS = frozenset({"truncated", "timeout"})
 MAX_OUTPUT_CHARS = 200_000
 MAX_RETRY_AFTER_SECONDS = 60.0
 _FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL | re.IGNORECASE)
@@ -166,7 +167,8 @@ class OpenRouterClient:
         self._base = settings.openrouter_base_url.rstrip("/")
         self._recent: deque[bool] = deque(maxlen=5)  # outcome of the last calls, for /health
         self._clock = clock
-        self._cooldown_until: dict[str, float] = {}  # model id -> clock value until which it goes last
+        # (model id, vision) -> clock value until which the model goes last for that kind of request
+        self._cooldown_until: dict[tuple[str, bool], float] = {}
 
     # ----- public -----------------------------------------------------------------------------------------------
 
@@ -193,27 +195,32 @@ class OpenRouterClient:
             "budget": self.budget.limit,
             "degraded": degraded,
             "models": chain,
-            "coolingDown": sorted(m for m in chain if self._cooling(m)),
+            "coolingDown": sorted(m for m in chain if self._cooling(m, vision=False)),
         }
 
     def chain(self, *, vision: bool) -> list[str]:
         """Models in the order a request tries them: healthy ones first, cooling-down ones last."""
         chain = self.catalog.chain(vision, self._settings.openrouter_auto_free_models)
-        return [m for m in chain if not self._cooling(m)] + [m for m in chain if self._cooling(m)]
+        return [m for m in chain if not self._cooling(m, vision=vision)] + [m for m in chain if self._cooling(m, vision=vision)]
 
-    def _cooling(self, model: str) -> bool:
-        until = self._cooldown_until.get(model)
+    def _cooling(self, model: str, *, vision: bool) -> bool:
+        until = self._cooldown_until.get((model, vision))
         if until is None:
             return False
         if self._clock() >= until:
-            del self._cooldown_until[model]
+            del self._cooldown_until[(model, vision)]
             return False
         return True
 
-    def _cool_down(self, model: str) -> None:
-        seconds = self._settings.openrouter_model_cooldown_seconds
+    def _cool_down(self, model: str, *, vision: bool, reason: str) -> None:
+        """A failed model goes last for a while; one that was too slow (cut off, timed out) for much longer.
+
+        Kept per kind of request: a thinking model too slow to write questions may still read page images well.
+        """
+        slow = reason in SLOW_REASONS
+        seconds = self._settings.openrouter_slow_model_cooldown_seconds if slow else self._settings.openrouter_model_cooldown_seconds
         if seconds > 0:
-            self._cooldown_until[model] = self._clock() + seconds
+            self._cooldown_until[(model, vision)] = self._clock() + seconds
 
     async def complete_json[T: BaseModel](
         self,
@@ -239,11 +246,11 @@ class OpenRouterClient:
                 result, used = await self._run_model(task, model, list(messages), schema, max_tokens, temperature, priority)
                 attempts += used
                 self._recent.append(True)
-                self._cooldown_until.pop(model, None)
+                self._cooldown_until.pop((model, vision), None)
                 return LlmResult(result.data, model, result.prompt_tokens, result.completion_tokens, attempts)
             except _ModelFailedError as failure:
                 attempts += failure.attempts
-                self._cool_down(model)
+                self._cool_down(model, vision=vision, reason=failure.reason)
                 log.warning("llm.model_failed", task=task, model=model, reason=failure.reason, attempts=failure.attempts)
         self._recent.append(False)
         raise LlmUnavailableError("every configured model failed")
@@ -394,7 +401,8 @@ class OpenRouterClient:
                 timeout=httpx.Timeout(self._settings.openrouter_timeout_seconds, connect=5.0),
             )
         except httpx.TimeoutException:
-            raise _RetryableError("timeout") from None
+            # A model that did not answer in time is asked again later, not now: three more waits would use up the job.
+            raise _NextModelError("timeout") from None
         except httpx.TransportError:
             raise _RetryableError("transport") from None
         log.info(

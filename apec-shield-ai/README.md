@@ -271,8 +271,12 @@ Code: `app/llm/`. Handlers use the `LlmClient` interface (`complete_json(task, m
   and refreshed every `OPENROUTER_MODELS_REFRESH_HOURS`; a configured model that disappeared is skipped and logged as
   `MODEL_UNAVAILABLE`. `:online` variants (web search) are never used.
 - **Self-healing chain.** If the configured models are gone, up to `OPENROUTER_AUTO_FREE_MODELS` free models from
-  the live list are tried after them (structured-output support first, then the largest context). A model that fails
-  (rate limits, outages, invalid output) moves to the end of the chain for `OPENROUTER_MODEL_COOLDOWN_SECONDS`.
+  the live list are tried after them (structured-output support first, then the largest context; routers such as
+  `openrouter/free` and models named under 8B parameters are never picked). A model that fails (rate limits, outages,
+  invalid output) moves to the end of the chain for `OPENROUTER_MODEL_COOLDOWN_SECONDS`; one that is too slow (its
+  answer cut off at `max_tokens` by long reasoning, or no answer within `OPENROUTER_TIMEOUT_SECONDS`) for
+  `OPENROUTER_SLOW_MODEL_COOLDOWN_SECONDS`, separately for text and image requests. A timeout is not retried on the
+  same model. A job may run `JOB_TIMEOUT_SECONDS` (600 by default: scanned lectures need one vision call per page).
   `GET /health` shows the current order (`models`) and the models cooling down (`coolingDown`).
 - **Choosing models:** run `uv run python scripts/list_free_models.py`. It lists the free models (price 0 or `:free`)
   with context length, output mode and vision support, and prints suggested `OPENROUTER_MODELS=` /

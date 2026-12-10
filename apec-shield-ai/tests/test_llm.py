@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
 from app.jobs.contracts import JobType
-from app.llm.catalog import ModelCatalog, OutputMode, parse_models
+from app.llm.catalog import ModelCatalog, OutputMode, parse_models, too_weak
 from app.llm.client import OpenRouterClient
 from app.llm.errors import LlmQuotaExceededError, LlmUnavailableError
 from app.llm.fake import FakeLlmClient
@@ -58,7 +58,7 @@ GOOD = json.dumps({"title": "ok", "score": 7, "note": None})
 class FakeOpenRouter:
     """Scripted responses per model; records every chat request."""
 
-    def __init__(self, script: dict[str, list[httpx.Response]]) -> None:
+    def __init__(self, script: dict[str, list[Any]]) -> None:
         self.script = script
         self.requests: list[dict[str, Any]] = []
         self.headers: list[httpx.Headers] = []
@@ -69,11 +69,14 @@ class FakeOpenRouter:
         self.requests.append(body)
         self.headers.append(request.headers)
         responses = self.script[body["model"]]
-        return responses.pop(0) if len(responses) > 1 else responses[0]
+        response = responses.pop(0) if len(responses) > 1 else responses[0]
+        if isinstance(response, Exception):
+            raise response
+        return response
 
 
 def make_client(
-    script: dict[str, list[httpx.Response]],
+    script: dict[str, list[Any]],
     models: list[str],
     catalog_entries: list[dict[str, Any]] | None = None,
     settings_overrides: dict[str, Any] | None = None,
@@ -424,3 +427,43 @@ async def test_answer_cut_off_at_max_tokens_goes_to_the_next_model_without_repai
 
     assert result.model_used == "b/fast:free"
     assert [r["model"] for r in fake.requests] == ["a/think:free", "b/fast:free"], "no repair request to the cut-off model"
+
+
+def cut_off() -> httpx.Response:
+    choice = {"message": {"role": "assistant", "content": '{"title": "o'}, "finish_reason": "length"}
+    return httpx.Response(200, json={"choices": [choice], "usage": {"prompt_tokens": 11, "completion_tokens": 8192}})
+
+
+async def test_timeout_is_not_retried_on_the_same_model():
+    client, fake, sleeps = make_client(
+        {"a/hangs:free": [httpx.ReadTimeout("slow")], "b/fast:free": [completion(GOOD)]}, ["a/hangs:free", "b/fast:free"]
+    )
+    result = await client.complete_json("test", MESSAGES, Answer)
+    assert result.model_used == "b/fast:free"
+    assert [r["model"] for r in fake.requests] == ["a/hangs:free", "b/fast:free"]
+    assert sleeps == []
+
+
+async def test_slow_model_goes_last_for_an_hour_but_only_for_that_kind_of_request():
+    now = [1000.0]
+    client, _fake, _ = make_client(
+        {"t/think:free": [cut_off()], "f/fast:free": [completion(GOOD)]},
+        ["t/think:free", "f/fast:free"],
+        settings_overrides={"openrouter_auto_free_models": 0},
+        clock=lambda: now[0],
+    )
+    await client.complete_json("generate", MESSAGES, Answer)
+
+    now[0] += 301  # past the ordinary cooldown
+    assert client.chain(vision=False) == ["f/fast:free", "t/think:free"]
+    assert not client._cooling("t/think:free", vision=True), "still first for page images"
+    now[0] += 3600
+    assert client.chain(vision=False) == ["t/think:free", "f/fast:free"]
+
+
+def test_routers_and_small_models_are_never_discovered():
+    names = ["openrouter/free", "liquid/lfm-3-1.7b:free", "vendor/tiny-3b-it:free", "vendor/big-70b:free", "plain/model:free", "q/qwen3-30b-a3b:free"]
+    catalog = ModelCatalog([], [])
+    catalog.load(parse_models({"data": [model_entry(n) for n in names]}))
+    assert sorted(catalog.discovered(False, 10)) == ["plain/model:free", "q/qwen3-30b-a3b:free", "vendor/big-70b:free"]
+    assert too_weak("liquid/lfm-3-1.7b:free") and not too_weak("google/gemma-4-31b-it:free")

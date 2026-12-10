@@ -26,7 +26,7 @@
       "reading": "Reading the file…",
       "detecting": "Detecting questions and answers…"
     },
-    "waitHint": "This usually takes under a minute. You can keep this page open or come back to it later.",
+    "waitHint": "This usually takes a minute or two, a few minutes for a scan. You can keep this page open or come back to it later.",
     "stopWaiting": "Stop waiting",
     "timeout": "This is taking longer than usual. The file is still being processed.",
     "keepWaiting": "Keep waiting",

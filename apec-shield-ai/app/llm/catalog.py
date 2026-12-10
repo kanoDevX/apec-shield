@@ -6,6 +6,7 @@ often. Configured models that disappeared from OpenRouter are skipped with a `MO
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -69,6 +70,18 @@ def parse_models(payload: dict[str, Any]) -> dict[str, ModelInfo]:
     return models
 
 
+MIN_DISCOVERED_BILLIONS = 8
+_SIZE = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)b(?![a-z\d])", re.IGNORECASE)
+
+
+def too_weak(model_id: str) -> bool:
+    """Not picked automatically: routers (an unknown model per call) and models named under 8B parameters."""
+    if model_id.startswith("openrouter/"):
+        return True
+    sizes = [float(n) for n in _SIZE.findall(model_id.split("/", 1)[-1])]
+    return bool(sizes) and max(sizes) < MIN_DISCOVERED_BILLIONS
+
+
 class ModelCatalog:
     def __init__(self, text_models: list[str], vision_models: list[str]) -> None:
         self._text = list(text_models)
@@ -120,7 +133,12 @@ class ModelCatalog:
         candidates = [
             info
             for info in self._known.values()
-            if info.free and not info.id.endswith(":online") and info.id not in skip and (info.vision or not vision) and info.output_mode in rank
+            if info.free
+            and not info.id.endswith(":online")
+            and info.id not in skip
+            and (info.vision or not vision)
+            and info.output_mode in rank
+            and not too_weak(info.id)
         ]
         candidates.sort(key=lambda m: (rank[m.output_mode], -m.context_length, m.id))
         return [m.id for m in candidates[:limit]]
