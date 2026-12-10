@@ -6,6 +6,7 @@ import backendCodes from "@/locales/backend-error-codes.json";
 import { adminResources } from "@/features/admin/locales";
 import { aiResources } from "@/features/ai/locales";
 import { bankResources } from "@/features/bank/locales";
+import { legalResources } from "@/features/legal/locales";
 import { notificationsResources } from "@/features/notifications/locales";
 import { recordsResources } from "@/features/records/locales";
 import { sessionsResources } from "@/features/sessions/locales";
@@ -29,6 +30,7 @@ const resources = {
     records: recordsResources.en,
     notifications: notificationsResources.en,
     settings: settingsResources.en,
+    legal: legalResources.en,
     admin: adminResources.en,
     teacher: teacherResources.en,
   },
@@ -40,6 +42,7 @@ const resources = {
     records: recordsResources.ru,
     notifications: notificationsResources.ru,
     settings: settingsResources.ru,
+    legal: legalResources.ru,
     admin: adminResources.ru,
     teacher: teacherResources.ru,
   },
@@ -51,6 +54,7 @@ const resources = {
     records: recordsResources.kk,
     notifications: notificationsResources.kk,
     settings: settingsResources.kk,
+    legal: legalResources.kk,
     admin: adminResources.kk,
     teacher: teacherResources.kk,
   },

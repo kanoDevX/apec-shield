@@ -4,6 +4,7 @@ import type enAdmin from "@/locales/en/admin.json";
 import type enAi from "@/locales/en/ai.json";
 import type enAuth from "@/locales/en/auth.json";
 import type enBank from "@/locales/en/bank.json";
+import type enLegal from "@/locales/en/legal.json";
 import type enNotifications from "@/locales/en/notifications.json";
 import type enRecords from "@/locales/en/records.json";
 import type enSessions from "@/locales/en/sessions.json";
@@ -31,6 +32,7 @@ declare module "i18next" {
       records: typeof enRecords;
       notifications: typeof enNotifications;
       settings: typeof enSettings;
+      legal: typeof enLegal;
     };
     returnNull: false;
   }

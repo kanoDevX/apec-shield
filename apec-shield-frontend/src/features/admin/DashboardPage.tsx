@@ -141,7 +141,7 @@ export function DashboardPage() {
                     ? t("dashboard.minorsText", { count: data.minorsWithoutGuardianConsent })
                     : t("dashboard.minorsNone")
                 }
-                to="/admin/users?tab=Student"
+                to="/admin/guardian-consents"
               />
               <TodayCard
                 title={t("dashboard.aiFailedTitle")}

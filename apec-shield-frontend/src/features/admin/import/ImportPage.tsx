@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle2, Download, FileDown, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PurposeNote } from "@/components/layout/LegalFooter";
 
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Choice";
@@ -65,6 +66,7 @@ export function ImportPage() {
   const [slipsTaken, setSlipsTaken] = useState(false);
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [slipLanguage, setSlipLanguage] = useState<Language>(currentLanguage());
+  const [attested, setAttested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -276,6 +278,12 @@ export function ImportPage() {
             <Card title={t("admin:import.confirmTitle")}>
               <div className="flex flex-col gap-4">
                 <p className="max-w-prose text-sm text-muted">{t("admin:import.confirmText")}</p>
+                <PurposeNote />
+                <Checkbox
+                  label={t("admin:import.attest")}
+                  checked={attested}
+                  onChange={(e) => setAttested(e.target.checked)}
+                />
                 <Select
                   label={t("admin:import.slipLanguage")}
                   value={slipLanguage}
@@ -292,7 +300,7 @@ export function ImportPage() {
                   <Button variant="secondary" onClick={restart} disabled={busy}>
                     {t("admin:import.reupload")}
                   </Button>
-                  <Button onClick={() => void create()} loading={busy} disabled={preview.validRows === 0}>
+                  <Button onClick={() => void create()} loading={busy} disabled={preview.validRows === 0 || !attested}>
                     {t("admin:import.create", { count: preview.validRows })}
                   </Button>
                 </div>

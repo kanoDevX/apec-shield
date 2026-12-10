@@ -297,7 +297,8 @@
     "reason": "Reason",
     "reasonHint": "The person sees it. At least 10 characters.",
     "rejected": "Request rejected",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "preview": "Preview of the last saved text"
   },
   "consent": {
     "title": "Please review the updated terms",

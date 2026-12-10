@@ -119,6 +119,13 @@ export const routes: RouteObject[] = [
                   Component: (await import("@/features/settings/PrivacyAdminPage")).PrivacyAdminPage,
                 }),
               },
+              { path: "legal", element: <Navigate to="/admin/privacy" replace /> },
+              {
+                path: "guardian-consents",
+                lazy: async () => ({
+                  Component: (await import("@/features/legal/GuardianConsentsPage")).GuardianConsentsPage,
+                }),
+              },
               ...notificationRoutes,
             ],
           },
@@ -287,6 +294,34 @@ export const routes: RouteObject[] = [
     ],
   },
 
+  {
+    path: "/privacy",
+    lazy: async () => ({ Component: (await import("@/features/legal/PublicPages")).PublicLegalPage }),
+  },
+  {
+    path: "/terms",
+    lazy: async () => ({ Component: (await import("@/features/legal/PublicPages")).PublicLegalPage }),
+  },
+  {
+    path: "/cookies",
+    lazy: async () => ({ Component: (await import("@/features/legal/PublicPages")).PublicLegalPage }),
+  },
+  {
+    path: "/about",
+    lazy: async () => ({ Component: (await import("@/features/legal/PublicPages")).AboutPage }),
+  },
+  {
+    path: "/legal/third-party",
+    lazy: async () => ({ Component: (await import("@/features/legal/PublicPages")).ThirdPartyPage }),
+  },
+  {
+    path: "/guardian-consent",
+    lazy: async () => ({ Component: (await import("@/features/legal/PublicPages")).GuardianConsentPage }),
+  },
+  {
+    path: "/email/unsubscribe",
+    lazy: async () => ({ Component: (await import("@/features/legal/PublicPages")).UnsubscribePage }),
+  },
   {
     // Public QR check for issued PDFs (ТЗ 11 §3): no sign-in, no personal data.
     path: "/verify/:docId",

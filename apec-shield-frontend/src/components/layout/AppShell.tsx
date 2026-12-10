@@ -9,6 +9,8 @@ import { Logo, ShieldMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
 import type { Language } from "@/lib/preferences";
 
+import { CookieNotice, SiteFooter } from "./LegalFooter";
+
 export type NavItem = { to: string; label: string; icon: LucideIcon; count?: number; end?: boolean };
 export type NavGroup = { label?: string; items: readonly NavItem[] };
 
@@ -153,6 +155,8 @@ export function AppShell({ nav, user, onSignOut, onLanguageChange, topBarExtra, 
         >
           {children}
         </main>
+        <SiteFooter />
+        <CookieNotice />
       </div>
     </div>
   );

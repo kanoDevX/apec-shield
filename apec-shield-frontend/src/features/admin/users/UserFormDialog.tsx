@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useForm, useWatch, type FieldError } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { PurposeNote } from "@/components/layout/LegalFooter";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Choice";
@@ -162,6 +163,7 @@ function UserForm({
     >
       <form id="user-form" className="flex flex-col gap-4" noValidate onSubmit={(e) => void onSubmit(e)}>
         <FormError error={formError} />
+        <PurposeNote />
         {!editing ? (
           <Select
             label={t("admin:form.role")}

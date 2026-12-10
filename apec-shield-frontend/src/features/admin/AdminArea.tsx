@@ -7,6 +7,7 @@ import {
   Settings,
   ShieldCheck,
   Users,
+  UserCheck,
   UsersRound,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -43,6 +44,7 @@ export function AdminLayout() {
           items: [
             { to: "/admin/settings", label: t("nav.settings"), icon: Settings },
             { to: "/admin/privacy", label: t("nav.privacy"), icon: ShieldCheck },
+            { to: "/admin/guardian-consents", label: t("nav.guardians"), icon: UserCheck },
           ],
         },
       ]}

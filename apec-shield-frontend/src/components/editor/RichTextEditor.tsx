@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Field } from "@/components/ui/Field";
 import { cn } from "@/lib/cn";
-import { escapeHtml, sanitizeRichText } from "@/lib/sanitize";
+import { escapeHtml, sanitizeLegalHtml, sanitizeRichText } from "@/lib/sanitize";
 
 type Props = {
   label: ReactNode;
@@ -181,6 +181,16 @@ export function RichTextEditor({
 }
 
 /** Renders stored question HTML (always sanitised again on the way in). */
-export function RichText({ html, className }: { html: string; className?: string }) {
-  return <div className={cn("rich-text", className)} dangerouslySetInnerHTML={{ __html: sanitizeRichText(html) }} />;
+export function RichText({
+  html,
+  className,
+  variant = "question",
+}: {
+  html: string;
+  className?: string;
+  /** "legal" keeps headings and https/mailto links (legal documents); questions keep the strict list. */
+  variant?: "question" | "legal";
+}) {
+  const clean = variant === "legal" ? sanitizeLegalHtml(html) : sanitizeRichText(html);
+  return <div className={cn("rich-text", className)} dangerouslySetInnerHTML={{ __html: clean }} />;
 }

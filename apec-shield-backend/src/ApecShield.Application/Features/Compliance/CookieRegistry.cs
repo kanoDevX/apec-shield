@@ -36,6 +36,7 @@ public static class CookieRegistry
         new("theme", "Remembers light, dark or high-contrast display.", "until you clear it"),
         new("lang", "Remembers the interface language.", "until you clear it"),
         new("cookieNotice", "Remembers that you closed the cookie notice.", "until you clear it"),
+        new("examReading", "Remembers your reading settings in a test (text size, line spacing, dyslexia-friendly font).", "until you clear it"),
     ];
 
     public static bool IsRegistered(string cookieName) =>

@@ -11,7 +11,8 @@
     "audit": "Audit log",
     "system": "System",
     "settings": "Settings",
-    "privacy": "Privacy and legal"
+    "privacy": "Privacy and legal",
+    "guardians": "Guardian consents"
   },
   "dashboard": {
     "greeting": "Hello, {{name}}",
@@ -230,7 +231,8 @@
     "slips": "Download credential slips",
     "slipsNotice": "The link works once and expires at {{time}} (10 minutes). Print the slips (8 per A4 page) and cut along the lines.",
     "slipsTaken": "The slips were opened. The link no longer works.",
-    "again": "Import another file"
+    "again": "Import another file",
+    "attest": "I confirm the college may process these students’ personal data for study and testing."
   },
   "groups": {
     "title": "Groups",

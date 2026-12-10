@@ -21,7 +21,8 @@
     "check:build": "node scripts/check-build.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:deps": "knip --dependencies",
-    "audit:prod": "npm audit --omit=dev --audit-level=high"
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "check:copy": "node scripts/check-copy.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

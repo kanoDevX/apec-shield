@@ -50,6 +50,7 @@ await import("@/features/sessions/locales");
 await import("@/features/records/locales");
 await import("@/features/notifications/locales");
 await import("@/features/settings/locales");
+await import("@/features/legal/locales");
 setupMotion();
 
 afterEach(() => cleanup());

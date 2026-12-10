@@ -135,7 +135,11 @@ function ConsentDocument({
           <p className="text-muted">{t("consent.textUnavailable")}</p>
         ) : (
           // Rendered from Markdown by the server; RichText sanitises it again.
-          <RichText html={text.data.body} className="[&_h2]:font-semibold [&_h3]:font-semibold [&_p]:mt-1.5" />
+          <RichText
+            variant="legal"
+            html={text.data.body}
+            className="[&_h2]:font-semibold [&_h3]:font-semibold [&_p]:mt-1.5"
+          />
         )}
       </div>
       <Checkbox checked={checked} onChange={(e) => onChange(e.target.checked)} label={t("consent.agree", { name })} />

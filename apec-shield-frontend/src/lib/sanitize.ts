@@ -74,3 +74,50 @@ export function richTextToPlain(html: string): string {
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+
+/** Legal documents (privacy, terms, cookies): mirrors LegalMarkdownRenderer's allow-list — headings and https/mailto links. */
+const LEGAL_TAGS = [
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "p",
+  "br",
+  "hr",
+  "strong",
+  "em",
+  "ul",
+  "ol",
+  "li",
+  "blockquote",
+  "code",
+  "pre",
+  "table",
+  "thead",
+  "tbody",
+  "tr",
+  "th",
+  "td",
+  "a",
+];
+
+export function sanitizeLegalHtml(html: string): string {
+  const clean = DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: LEGAL_TAGS,
+    ALLOWED_ATTR: ["href"],
+    ALLOWED_URI_REGEXP: /^(?:https:|mailto:)/i,
+    ALLOW_DATA_ATTR: false,
+    ALLOW_ARIA_ATTR: false,
+    KEEP_CONTENT: true,
+    RETURN_DOM_FRAGMENT: true,
+  });
+  if (!clean) return "";
+  // External links open in a new tab without leaking the opener.
+  clean.querySelectorAll("a[href]").forEach((a) => {
+    a.setAttribute("rel", "noopener noreferrer");
+    a.setAttribute("target", "_blank");
+  });
+  const box = document.createElement("div");
+  box.append(clean);
+  return box.innerHTML;
+}

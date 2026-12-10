@@ -1,0 +1,147 @@
+{
+  "home": "APEC Shield home",
+  "notPublished": "This document has not been published yet.",
+  "titles": {
+    "Privacy": "Privacy policy",
+    "Terms": "Terms of use",
+    "Cookies": "Cookie policy"
+  },
+  "kinds": {
+    "Privacy": "Privacy policy",
+    "Terms": "Terms of use",
+    "Cookies": "Cookie policy"
+  },
+  "versionLine": "Version {{version}} · published {{date}}",
+  "oldVersion": "This is an earlier version.",
+  "otherLanguage": "This text is not available in your language yet; it is shown in English.",
+  "previous": "Previous versions",
+  "currentVersion": "Current version",
+  "backToLogin": "Back to sign-in",
+  "registry": {
+    "title": "Cookies and browser storage in use",
+    "cookies": "Cookies",
+    "storage": "Browser storage (localStorage)",
+    "name": "Name",
+    "key": "Key",
+    "purpose": "Purpose",
+    "lifetime": "Kept for",
+    "category": "Category",
+    "categories": {
+      "StrictlyNecessary": "Strictly necessary",
+      "Functional": "Functional",
+      "Analytics": "Analytics"
+    },
+    "noOptional": "There are no optional cookies, so there is nothing to accept or reject."
+  },
+  "about": {
+    "title": "About the college",
+    "text": "The college runs APEC Shield and is responsible for the personal data in it.",
+    "legalName": "Legal name",
+    "address": "Address",
+    "bin": "BIN",
+    "email": "Email",
+    "phone": "Phone",
+    "notSet": "Not provided yet"
+  },
+  "thirdParty": {
+    "title": "Third-party licences",
+    "text": "APEC Shield is built with open-source software. Their licences are listed below."
+  },
+  "guardian": {
+    "title": "A parent's or guardian's consent is needed",
+    "text": "You are under 18, so the college needs written consent from a parent or guardian before you can use APEC Shield.",
+    "step1": "Ask the college office for the consent form.",
+    "step2": "A parent or guardian fills it in and signs it.",
+    "step3": "Bring it back to the office. You can sign in once it is recorded.",
+    "office": "College office"
+  },
+  "unsubscribe": {
+    "title": "Stop email notifications",
+    "text": "Press the button to stop email notifications. Notifications inside the app stay on.",
+    "confirm": "Confirm unsubscribe",
+    "done": "Done. You will not get notification emails any more.",
+    "invalid": "This link is not valid or has expired. Change email settings in your profile instead.",
+    "settingsHint": "You can turn emails back on in Notifications → Settings."
+  },
+  "privacyTab": {
+    "tab": "Privacy",
+    "storedTitle": "What we keep about you",
+    "stored": {
+      "account": "Account: name, login, group, language and theme.",
+      "attempts": "Your answers and results in tests.",
+      "integrity": "Exam events: leaving the test page, full-screen exits, connection losses.",
+      "grades": "Published grades — an official college record that is not deleted.",
+      "logs": "Sign-in and security logs, kept for a limited time."
+    },
+    "readPolicy": "Read the privacy policy",
+    "consentsTitle": "Accepted documents",
+    "document": "Document",
+    "version": "Version",
+    "accepted": "Accepted",
+    "requestsTitle": "Your data requests",
+    "requestsText": "Ask for a copy of your data or for its deletion. The college answers within the legal deadline.",
+    "download": "Download my data",
+    "erase": "Request deletion",
+    "onePending": "One request is already being processed.",
+    "downloadTitle": "Request a copy of your data?",
+    "downloadText": "The college prepares a file with your data and you get a download link here.",
+    "eraseTitle": "Request deletion of your data?",
+    "eraseText": "Your account and personal data are deleted. Published grades and exam records stay, because the college must keep them by law; access to them is restricted.",
+    "note": "Note (optional)",
+    "noteHint": "Up to 1000 characters.",
+    "send": "Send request",
+    "sent": "Request sent",
+    "sentOn": "sent {{date}}",
+    "dueBy": "answer by {{date}}",
+    "kinds": {
+      "Export": "Copy of my data",
+      "Erase": "Deletion"
+    },
+    "statuses": {
+      "Pending": "Waiting",
+      "Completed": "Done",
+      "Restricted": "Restricted",
+      "Rejected": "Rejected"
+    }
+  },
+  "guardians": {
+    "title": "Guardian consents",
+    "description": "Students under 18 cannot sign in until a parent's or guardian's consent is recorded.",
+    "import": "Import CSV",
+    "search": "Search",
+    "group": "Group",
+    "allGroups": "All groups",
+    "count_one": "{{count}} student",
+    "count_other": "{{count}} students",
+    "none": "Every minor has a consent on file",
+    "noneText": "New minors appear here when they are added.",
+    "onFile": "On file",
+    "missing": "Missing",
+    "record": "Record consent",
+    "revoke": "Revoke",
+    "recordTitle": "Record consent for {{name}}",
+    "recordText": "Enter the number of the signed paper form kept in the office.",
+    "revokeTitle": "Revoke consent for {{name}}",
+    "revokeText": "The student will not be able to sign in until a new consent is recorded.",
+    "documentRef": "Document number",
+    "documentRefHint": "For example: GC-2026-014.",
+    "reason": "Reason",
+    "reasonHint": "At least 10 characters. Kept in the audit log.",
+    "recorded": "Consent recorded",
+    "revoked": "Consent revoked",
+    "revokedOn": "Revoked {{date}}: {{reason}}",
+    "importTitle": "Import guardian consents",
+    "importText": "A CSV file with the columns UserName, DocumentRef.",
+    "file": "CSV file",
+    "fileHint": "UTF-8, first row is the header.",
+    "upload": "Import",
+    "close": "Close",
+    "importDone_one": "Recorded {{count}} consent.",
+    "importDone_other": "Recorded {{count}} consents.",
+    "importRow": "Row {{row}}: {{problem}}"
+  },
+  "purpose": {
+    "account": "We use these details only to create the account and run tests at the college.",
+    "privacyLink": "Privacy policy"
+  }
+}

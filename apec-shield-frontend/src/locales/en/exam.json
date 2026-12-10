@@ -90,7 +90,7 @@
   "questionTimer": {
     "label_one": "{{count}} second left for this question",
     "label_other": "{{count}} seconds left for this question",
-    "hurry": "Hurry",
+    "hurry": "Little time left",
     "over": "Time is over",
     "expiredToast": "Time for question {{number}} is over"
   },

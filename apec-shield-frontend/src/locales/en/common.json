@@ -162,5 +162,26 @@
       "code": "Code",
       "table": "Insert table"
     }
+  },
+  "legalLinks": {
+    "label": "Legal information",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookies",
+    "about": "About",
+    "thirdParty": "Third-party licences"
+  },
+  "cookieNotice": {
+    "label": "Cookie notice",
+    "text": "APEC Shield uses only strictly necessary cookies for sign-in and security.",
+    "details": "Details",
+    "ok": "OK"
+  },
+  "footer": {
+    "bin": "BIN {{bin}}"
+  },
+  "purposeNote": {
+    "text": "These details are used only for study and testing at the college.",
+    "link": "Privacy policy"
   }
 }

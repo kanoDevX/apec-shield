@@ -117,6 +117,7 @@
     "language": "Язык интерфейса",
     "languageHint": "Тесты всегда показываются на своём языке.",
     "password": "Пароль",
-    "changePassword": "Сменить пароль"
+    "changePassword": "Сменить пароль",
+    "general": "Основное"
   }
 }

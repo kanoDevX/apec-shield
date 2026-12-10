@@ -24,7 +24,20 @@ export const queryClient = new QueryClient({
   },
 });
 
-const PUBLIC_PATHS = ["/login", "/mfa", "/setup", "/403", "/verify"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/mfa",
+  "/setup",
+  "/403",
+  "/verify",
+  "/privacy",
+  "/terms",
+  "/cookies",
+  "/about",
+  "/legal",
+  "/guardian-consent",
+  "/email",
+];
 
 /** Connects the API client to the router, query cache and toasts. */
 function ApiBridge() {

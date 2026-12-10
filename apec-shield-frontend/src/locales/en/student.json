@@ -111,6 +111,7 @@
     "language": "Interface language",
     "languageHint": "Tests are always shown in their own language.",
     "password": "Password",
-    "changePassword": "Change password"
+    "changePassword": "Change password",
+    "general": "General"
   }
 }

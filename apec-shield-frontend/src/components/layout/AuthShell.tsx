@@ -6,6 +6,8 @@ import { AnimatedShieldMark } from "@/components/ui/AnimatedShieldMark";
 import { Logo } from "@/components/ui/Logo";
 import collegeLogoUrl from "@/assets/apec-college.svg";
 
+import { CookieNotice, LegalLinks } from "./LegalFooter";
+
 /**
  * Sign-in layout (R10, layout only): brand panel on the left, form on the right.
  * No gradients, no social sign-in. Below 1024 px the brand panel collapses to a header strip.
@@ -52,9 +54,11 @@ export function AuthShell({
         <main id="main" className="flex flex-1 items-center justify-center px-6 py-8">
           <div className="w-full max-w-md">{children}</div>
         </main>
-        <footer className="flex items-center justify-center gap-3 px-6 pb-6">
+        <footer className="flex flex-col items-center justify-center gap-3 px-6 pb-6">
           <img src={collegeLogoUrl} alt={t("collegeName")} className="h-10 w-auto dark:brightness-[1.6]" />
+          <LegalLinks />
         </footer>
+        <CookieNotice />
       </div>
     </div>
   );

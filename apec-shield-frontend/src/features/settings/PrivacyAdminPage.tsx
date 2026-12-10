@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Inbox, Send } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { RichText } from "@/components/editor/RichTextEditor";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -255,6 +256,18 @@ function LegalDialog({
           value={body}
           onChange={(e) => setBody(e.target.value)}
         />
+        {doc?.body ? (
+          <details className="rounded-[var(--radius-control)] border border-line">
+            <summary className="cursor-pointer px-4 py-2 text-sm font-medium text-fg">
+              {t("settings:privacy.preview")}
+            </summary>
+            <RichText
+              variant="legal"
+              html={doc.body}
+              className="max-h-80 overflow-y-auto border-t border-line px-4 py-3 text-sm [&_a]:text-primary [&_a]:underline [&_h2]:mt-4 [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_p]:my-2"
+            />
+          </details>
+        ) : null}
       </div>
     </Modal>
   );

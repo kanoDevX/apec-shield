@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, configureApi } from "./api";
 import { dismissCookieNotice, setStoredLanguage, setStoredTheme, STORAGE_KEYS } from "./preferences";
 import { safeReturnTo } from "./safe-redirect";
-import { richTextToPlain, sanitizeRichText } from "./sanitize";
+import { richTextToPlain, sanitizeLegalHtml, sanitizeRichText } from "./sanitize";
 
 const XSS_VECTORS = [
   `<script>alert(1)</script>`,
@@ -168,5 +168,19 @@ describe("open redirect: returnTo", () => {
 
   it("keeps an in-app path with query and hash", () => {
     expect(safeReturnTo("/teacher/tests/1/results?page=2#top")).toBe("/teacher/tests/1/results?page=2#top");
+  });
+});
+
+describe("sanitizeLegalHtml", () => {
+  it("keeps headings and https/mailto links, drops scripts, javascript: and other schemes", () => {
+    const out = sanitizeLegalHtml(
+      `<h2>Title</h2><a href="https://apec.kz">ok</a><a href="mailto:a@b.kz">mail</a>` +
+        `<a href="javascript:alert(1)">x</a><a href="http://plain.kz">http</a><script>alert(1)</script><img src=x onerror=alert(1)>`,
+    );
+    expect(out).toContain("<h2>Title</h2>");
+    expect(out).toContain(`href="https://apec.kz"`);
+    expect(out).toContain(`href="mailto:a@b.kz"`);
+    expect(out).toContain(`rel="noopener noreferrer"`);
+    expect(out).not.toMatch(/javascript:|http:\/\/plain|<script|<img|onerror/);
   });
 });
