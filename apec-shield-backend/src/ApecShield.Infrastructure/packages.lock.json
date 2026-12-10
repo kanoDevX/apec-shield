@@ -17,11 +17,11 @@
       },
       "HtmlSanitizer": {
         "type": "Direct",
-        "requested": "[11.0.74, )",
-        "resolved": "11.0.74",
-        "contentHash": "kmyW567ls2wXllK4Q/e7ltgqsbhVpGq9lAzEyrWWdvvSDft52rPMhns60VDde2QzHnjo32Zsz/JAtIr+rD1sIg==",
+        "requested": "[11.0.88, )",
+        "resolved": "11.0.88",
+        "contentHash": "xmXOPBWcmG73SWKHh6o+94cCAwhocx9omAsImYbnBS6g1zfuoEWWiOEKKf7GeRZNprUVlauZWUDVyBWf3DV3nQ==",
         "dependencies": {
-          "AngleSharp": "1.11.0",
+          "AngleSharp": "1.11.1",
           "AngleSharp.Css": "1.6.0"
         }
       },
@@ -134,8 +134,8 @@
       },
       "AngleSharp": {
         "type": "Transitive",
-        "resolved": "1.11.0",
-        "contentHash": "1wEWfvt74q9RNAgWYLC9lfS1rT/CNfFw2rvjLJTaZEKRJ3qf35iTbwjH15VTQDwv48CjekHQIcVbxuD/GSiWcQ=="
+        "resolved": "1.11.1",
+        "contentHash": "BskcFc5NYE33WUoUQyL3xOimeaWRlkV7pSdEfgVal20l9qoS/L1dwDBxug9nGVzWk7FF68HPtHWD6XgjrK1x3w=="
       },
       "AngleSharp.Css": {
         "type": "Transitive",
