@@ -14,7 +14,7 @@ public sealed class ApecShieldDesignTimeDbContextFactory : IDesignTimeDbContextF
     public const string ConnectionVariable = "APECSHIELD_MIGRATIONS_CONNECTION";
 
     private const string DevelopmentConnection =
-        @"Server=(localdb)\MSSQLLocalDB;Database=ApecShield;Trusted_Connection=True;TrustServerCertificate=True";
+        @"Server=localhost\SQLEXPRESS;Database=APECTestDb;Trusted_Connection=True;TrustServerCertificate=True";
 
     public ApecShieldDbContext CreateDbContext(string[] args)
     {

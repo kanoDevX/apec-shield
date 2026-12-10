@@ -15,7 +15,7 @@ tests/
 
 ## Prerequisites
 - .NET SDK 10.0.4xx (`global.json`)
-- SQL Server 2022+ — for development the bundled **LocalDB** `(localdb)\MSSQLLocalDB` is used
+- SQL Server 2022+ — for development **SQL Server Express** `localhost\SQLEXPRESS` (database `APECTestDb`) is used; integration tests use LocalDB
   (see `appsettings.Development.json`).
 
 ## First run (development)
