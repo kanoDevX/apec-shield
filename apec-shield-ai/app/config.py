@@ -37,7 +37,14 @@ class Settings(BaseSettings):
 
     openrouter_api_key: SecretStr
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    openrouter_models: CommaSeparated = Field(default_factory=lambda: ["meta-llama/llama-3.3-70b-instruct:free"])
+    # Free models change often: checked against https://openrouter.ai/api/v1/models on 2026-12-10.
+    openrouter_models: CommaSeparated = Field(
+        default_factory=lambda: [
+            "nvidia/nemotron-3.5-super-vl:free",
+            "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "google/gemma-4-31b-it:free",
+        ]
+    )
     openrouter_vision_models: CommaSeparated = Field(default_factory=list)
     openrouter_rpm: int = Field(default=15, ge=1, le=19)  # the free tier allows 20/min: stay under it
     openrouter_daily_budget: int = Field(default=45, ge=1, le=1000)
