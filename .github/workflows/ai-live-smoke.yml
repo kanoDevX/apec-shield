@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 15
     environment: openrouter   # optional protection rule: require a reviewer before the key is exposed to the job
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
