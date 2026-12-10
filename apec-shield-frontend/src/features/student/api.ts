@@ -109,6 +109,8 @@ export type AttemptSession = {
   resumed: boolean;
   /** Added by the client for the exam header (not part of the DTO). */
   testTitle?: string;
+  /** Added by the client: practice attempts get instant feedback and no lockdown UI. */
+  kind?: TestKind;
 };
 
 export type AttemptStatus =
@@ -196,7 +198,7 @@ export function useMyTests() {
 }
 
 export function useStudentTest(id: string) {
-  return useQuery({ queryKey: studentKeys.test(id), queryFn: () => studentApi.test(id) });
+  return useQuery({ queryKey: studentKeys.test(id), queryFn: () => studentApi.test(id), enabled: !!id });
 }
 
 export function useEligibility(id: string) {

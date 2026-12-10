@@ -49,7 +49,26 @@ export type AttemptState = {
   maxWarnings: number;
 };
 
-export type SaveAnswerResult = { position: number; savedAt: string; changed: boolean };
+/** Practice attempts only (F10): the result right after answering, with the correct answer and explanation. */
+export type PracticeFeedback = {
+  isCorrect: boolean | null;
+  points: number;
+  maxPoints: number;
+  pendingManual: boolean;
+  correctOptionIds: string[];
+  correctPairs: { left: string; right: string }[];
+  acceptedAnswers: string[];
+  acceptedBlanks: Record<string, string[]>;
+  correctValue: string | null;
+  explanation: string | null;
+};
+
+export type SaveAnswerResult = {
+  position: number;
+  savedAt: string;
+  changed: boolean;
+  feedback?: PracticeFeedback | null;
+};
 
 export type SubmitResult = {
   attemptId: string;

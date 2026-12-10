@@ -13,6 +13,8 @@ import { ErrorState } from "@/components/ui/States";
 import { type Column, type SortState, Table } from "@/components/ui/Table";
 import { useToast } from "@/components/ui/Toast";
 import type { RiskLevel } from "@/features/ai/api";
+import { useTerms } from "@/features/sessions/api";
+import { TimeAdjustmentBadge } from "@/features/sessions/TimeAdjustmentBadge";
 import { useDebounced, useFormatDateTime } from "@/features/shared/hooks";
 import { cn } from "@/lib/cn";
 import { saveResponse } from "@/lib/download";
@@ -66,6 +68,8 @@ export function ResultsPage() {
   const results = useResults(testId, query);
   const stats = useTestStatistics(testId);
   const data = results.data;
+  const termsQuery = useTerms(testId);
+  const terms = useMemo(() => new Map((termsQuery.data ?? []).map((x) => [x.studentId, x])), [termsQuery.data]);
 
   const columns = useMemo<Column<ResultRow>[]>(
     () => [
@@ -75,7 +79,15 @@ export function ResultsPage() {
         sortable: true,
         cell: (r) => (
           <span className="flex flex-col">
-            <span className="font-medium text-fg">{r.fullName}</span>
+            <span className="flex flex-wrap items-center gap-2 font-medium text-fg">
+              {r.fullName}
+              {terms.get(r.studentId) ? (
+                <TimeAdjustmentBadge
+                  multiplier={terms.get(r.studentId)?.timeMultiplier ?? 1}
+                  extraMinutes={terms.get(r.studentId)?.accommodationMinutes ?? 0}
+                />
+              ) : null}
+            </span>
             <span className="text-xs text-muted">{r.userName}</span>
           </span>
         ),
@@ -160,7 +172,7 @@ export function ResultsPage() {
         cell: (r) => <span className="tabular-nums">{r.restoreCount || "—"}</span>,
       },
     ],
-    [t, dateTime],
+    [t, dateTime, terms],
   );
 
   if (results.isError && !data) {

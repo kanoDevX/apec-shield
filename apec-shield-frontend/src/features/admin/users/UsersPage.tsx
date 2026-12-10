@@ -36,6 +36,8 @@ import {
   useResetPassword,
   useUsers,
 } from "../api";
+import { AccommodationCard } from "@/features/sessions/AccommodationCard";
+
 import { useDebounced, useFormatDateTime } from "../shared";
 import { type Credentials, CredentialsPanel } from "./CredentialsPanel";
 import { UserFormDialog } from "./UserFormDialog";
@@ -296,6 +298,7 @@ export function UsersPage() {
           <dd className="sm:col-span-2 text-muted">{t("admin:users.details.mustChange")}</dd>
         ) : null}
       </dl>
+      {u.role === "Student" ? <AccommodationCard studentId={u.id} studentName={u.fullName} /> : null}
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"

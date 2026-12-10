@@ -6,6 +6,7 @@ import backendCodes from "@/locales/backend-error-codes.json";
 import { adminResources } from "@/features/admin/locales";
 import { aiResources } from "@/features/ai/locales";
 import { bankResources } from "@/features/bank/locales";
+import { sessionsResources } from "@/features/sessions/locales";
 import { teacherResources } from "@/features/teacher/locales";
 
 import en from "@/locales/en/index";
@@ -21,6 +22,7 @@ const resources = {
     ...bundled.en,
     ai: aiResources.en,
     bank: bankResources.en,
+    sessions: sessionsResources.en,
     admin: adminResources.en,
     teacher: teacherResources.en,
   },
@@ -28,6 +30,7 @@ const resources = {
     ...bundled.ru,
     ai: aiResources.ru,
     bank: bankResources.ru,
+    sessions: sessionsResources.ru,
     admin: adminResources.ru,
     teacher: teacherResources.ru,
   },
@@ -35,6 +38,7 @@ const resources = {
     ...bundled.kk,
     ai: aiResources.kk,
     bank: bankResources.kk,
+    sessions: sessionsResources.kk,
     admin: adminResources.kk,
     teacher: teacherResources.kk,
   },
@@ -68,15 +72,18 @@ function keys(obj: object, prefix = ""): string[] {
 }
 
 describe("locales", () => {
-  it.each([...NAMESPACES, "ai" as const, "bank" as const])("namespace %s has the same keys in en, ru and kk", (ns) => {
-    const base = new Set(keys(resources.en[ns]));
-    for (const lang of ["ru", "kk"] as const) {
-      const other = new Set(keys(resources[lang][ns]));
-      const missing = [...base].filter((k) => !other.has(k));
-      const extra = [...other].filter((k) => !base.has(k));
-      expect({ lang, missing, extra }).toEqual({ lang, missing: [], extra: [] });
-    }
-  });
+  it.each([...NAMESPACES, "ai" as const, "bank" as const, "sessions" as const])(
+    "namespace %s has the same keys in en, ru and kk",
+    (ns) => {
+      const base = new Set(keys(resources.en[ns]));
+      for (const lang of ["ru", "kk"] as const) {
+        const other = new Set(keys(resources[lang][ns]));
+        const missing = [...base].filter((k) => !other.has(k));
+        const extra = [...other].filter((k) => !base.has(k));
+        expect({ lang, missing, extra }).toEqual({ lang, missing: [], extra: [] });
+      }
+    },
+  );
 
   it("every backend error code has a message in en, ru and kk", () => {
     for (const lang of ["en", "ru", "kk"] as const) {

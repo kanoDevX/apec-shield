@@ -1,0 +1,207 @@
+{
+  "minutes": "min",
+  "minutesShort_one": "{{count}} min",
+  "minutesShort_other": "{{count}} min",
+  "status": {
+    "Lobby": "Waiting room",
+    "Running": "Running",
+    "Paused": "Paused",
+    "Closed": "Closed"
+  },
+  "start": {
+    "open": "Start classroom session",
+    "title": "Start a classroom session",
+    "description": "Students join with a code shown on the projector. You start the test for everyone at once.",
+    "submit": "Open waiting room",
+    "room": "Room",
+    "roomHint": "For example: Lab 214. Shown on the projector and to students.",
+    "cutoff": "Late join allowed for",
+    "cutoffHint": "Minutes after “Start for everyone”, 0–60.",
+    "timeMode": "Time for late students",
+    "mode": {
+      "FromSessionStart": "Everyone ends together",
+      "FromOwnStart": "Full time from their own start"
+    },
+    "modeHint": {
+      "FromSessionStart": "Time counts from the session start; late students get less time.",
+      "FromOwnStart": "Late students get the whole duration."
+    },
+    "required": "Only through this session",
+    "requiredHint": "Students cannot start the test on their own while the session is open."
+  },
+  "projector": {
+    "fullscreen": "Full screen",
+    "closed": "The session is closed",
+    "instructions": "Open APEC Shield → Join session → enter the code",
+    "pinLabel": "Session code {{pin}}",
+    "secondsLeft_one": "New code in {{count}} second",
+    "secondsLeft_other": "New code in {{count}} seconds",
+    "joined_one": "{{count}} student joined",
+    "joined_other": "{{count}} students joined"
+  },
+  "lobby": {
+    "crumb": "Classroom session",
+    "description": "Students appear here as they enter the code. Remove anyone who should not be here, then start.",
+    "projector": "Projector view",
+    "monitor": "Live monitor",
+    "controls": "Session controls",
+    "joined_one": "{{count}} student in the room",
+    "joined_other": "{{count}} students in the room",
+    "startAll": "Start for everyone",
+    "pauseAll": "Pause all",
+    "resumeAll": "Resume all",
+    "close": "Close session",
+    "started_one": "Started for {{count}} student",
+    "started_other": "Started for {{count}} students",
+    "skipped_one": "{{count}} student could not start (no attempts left or not eligible).",
+    "skipped_other": "{{count}} students could not start (no attempts left or not eligible).",
+    "done": {
+      "pause": "Everyone is paused; timers are frozen.",
+      "resume": "The exam continues for everyone.",
+      "close": "The session is closed."
+    },
+    "confirm": {
+      "startTitle": "Start for everyone?",
+      "startText_one": "The test starts now for {{count}} student in the room. Late students can still join within the set time.",
+      "startText_other": "The test starts now for {{count}} students in the room. Late students can still join within the set time.",
+      "startButton": "Start now",
+      "pauseTitle": "Pause the exam for everyone?",
+      "pauseText": "Students see “Exam paused by the teacher” and their timers stop until you resume.",
+      "pauseButton": "Pause all",
+      "closeTitle": "Close the session?",
+      "closeText": "Nobody can join any more. Running attempts continue until they are submitted or time runs out.",
+      "closeButton": "Close session"
+    },
+    "kickTitle": "Remove from the session?",
+    "kickText": "{{name}} leaves the waiting room and cannot join this session again.",
+    "kick": "Remove",
+    "kickName": "Remove {{name}}",
+    "kicked": "{{name}} was removed.",
+    "emptyTitle": "Nobody has joined yet",
+    "emptyText": "Open the projector view so students can see the code.",
+    "listLabel": "Students in the session",
+    "joinedAt": "joined at {{time}}",
+    "removed": "Removed",
+    "waiting": "Waiting"
+  },
+  "join": {
+    "open": "Join session",
+    "back": "Back to my tests",
+    "title": "Join the classroom session",
+    "text": "Enter the 6-digit code shown on the projector.",
+    "code": "Session code",
+    "submit": "Join"
+  },
+  "waiting": {
+    "room": "Room {{room}}",
+    "wait": "Waiting for your teacher to start…",
+    "started": "The teacher has started the exam. Press the button below to begin.",
+    "paused": "Exam paused by the teacher. Please wait.",
+    "closed": "This session is closed.",
+    "kicked": "The teacher removed you from this session.",
+    "begin": "Enter full screen and begin",
+    "beginPlain": "Begin",
+    "beginHint": "The button becomes active when the teacher starts the session."
+  },
+  "eligibility": {
+    "title": "You cannot start yet",
+    "availableFrom": "Available from {{time}}.",
+    "codes": {
+      "NETWORK_NOT_ALLOWED": "This test can only be taken from the college computer lab network.",
+      "SESSION_REQUIRED": "Join the classroom session to start.",
+      "TEST_NOT_AVAILABLE": "The test is closed right now.",
+      "NO_ATTEMPTS_LEFT": "You have used all your attempts."
+    }
+  },
+  "overrides": {
+    "open": "Overrides",
+    "title": "Overrides",
+    "description": "Another window, duration or extra attempts for one student or a whole group. Every change needs a reason.",
+    "add": "Add override",
+    "addTitle": "New override",
+    "editTitle": "Edit override",
+    "listCaption": "Overrides of this test",
+    "empty": "No overrides",
+    "emptyText": "Everyone gets the test settings.",
+    "who": "Student or group",
+    "for": "Override for",
+    "student": "Student",
+    "group": "Group",
+    "window": "Window",
+    "from": "Available from",
+    "until": "Available until",
+    "duration": "Duration",
+    "durationHint": "Test setting: {{count}} min. Leave empty to keep it.",
+    "extraAttempts": "Extra attempts",
+    "reason": "Reason",
+    "reasonHint": "Recorded in the audit log, for example “illness, medical note”.",
+    "preview": "Effective time:",
+    "previewFormula": "{{base}} min × {{multiplier}} = {{total}} min",
+    "previewFormula_extra": "{{base}} min × {{multiplier}} + {{extra}} min = {{total}} min",
+    "emptyHint": "Change at least one: window, duration or attempts.",
+    "edit": "Edit override",
+    "remove": "Remove override",
+    "removeTitle": "Remove the override?",
+    "removeText": "{{name}} gets the test settings again.",
+    "saved": "Override saved",
+    "removed": "Override removed"
+  },
+  "terms": {
+    "title": "What each student gets",
+    "caption": "Effective terms per student",
+    "student": "Student",
+    "time": "Time",
+    "attempts": "Attempts",
+    "override": "Override",
+    "hasOverride": "Override"
+  },
+  "badge": {
+    "percent": "+{{value}} % time",
+    "minutes_one": "+{{count}} min",
+    "minutes_other": "+{{count}} min"
+  },
+  "accommodation": {
+    "title": "Accommodations",
+    "description": "Extra time {{name}} gets on every test. The note is visible to administrators only.",
+    "multiplier": "Time multiplier",
+    "multiplierExact": "Multiplier",
+    "extra": "Extra minutes",
+    "example": "A 40-minute test becomes {{total}} min.",
+    "note": "Private note",
+    "noteHint": "Never shown to teachers or the student.",
+    "saved": "Accommodation saved",
+    "removed": "Accommodation removed",
+    "remove": "Remove accommodation"
+  },
+  "kind": {
+    "legend": "Type of test",
+    "Exam": {
+      "name": "Exam",
+      "text": "Full lockdown, one attempt, results after the test closes."
+    },
+    "Quiz": {
+      "name": "Quiz",
+      "text": "Lockdown with warnings, results right after submitting."
+    },
+    "Practice": {
+      "name": "Practice",
+      "text": "No lockdown. Students see right or wrong after each question and can try again."
+    },
+    "practiceNoLockdown": "Practice tests have no anti-cheat rules: no full screen, no warnings, no watermark."
+  },
+  "settings": {
+    "title": "Session and network",
+    "requireSession": "Start only in a classroom session",
+    "requireSessionHint": "Students enter the projector code; the teacher starts the test for everyone.",
+    "networks": "Allowed networks",
+    "networksHint": "Leave all unchecked to allow any network.",
+    "noNetworks": "The administrator has not added networks yet."
+  },
+  "practiceResult": {
+    "tryAgain": "Try again",
+    "progress": "How you did, question by question",
+    "progressText": "Points per question in this attempt.",
+    "question": "Q{{n}}",
+    "points": "Points"
+  }
+}

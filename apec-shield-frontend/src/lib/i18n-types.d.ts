@@ -4,6 +4,7 @@ import type enAdmin from "@/locales/en/admin.json";
 import type enAi from "@/locales/en/ai.json";
 import type enAuth from "@/locales/en/auth.json";
 import type enBank from "@/locales/en/bank.json";
+import type enSessions from "@/locales/en/sessions.json";
 import type enCommon from "@/locales/en/common.json";
 import type enErrors from "@/locales/en/errors.json";
 import type enExam from "@/locales/en/exam.json";
@@ -23,6 +24,7 @@ declare module "i18next" {
       errors: typeof enErrors;
       ai: typeof enAi;
       bank: typeof enBank;
+      sessions: typeof enSessions;
     };
     returnNull: false;
   }

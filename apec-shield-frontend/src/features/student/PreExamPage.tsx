@@ -1,8 +1,11 @@
+import "@/features/sessions/locales";
+
 import {
   ArrowLeft,
   CheckCircle2,
   CircleAlert,
   ClipboardX,
+  DoorOpen,
   Eye,
   Loader2,
   Maximize,
@@ -23,17 +26,11 @@ import { Input } from "@/components/ui/Input";
 import { ErrorState, Skeleton } from "@/components/ui/States";
 import { useFormatDateTime } from "@/features/shared/hooks";
 import { describeError } from "@/lib/errors";
-import { enterFullscreen, exitFullscreen, FULLSCREEN_EVENTS } from "@/lib/fullscreen";
+import { FULLSCREEN_EVENTS } from "@/lib/fullscreen";
 import { useExamLanguage } from "@/lib/useExamLanguage";
 
-import {
-  type ExamRules,
-  rememberSession,
-  studentApi,
-  type StudentTestDetails,
-  useEligibility,
-  useStudentTest,
-} from "./api";
+import { type Eligibility, type ExamRules, type StudentTestDetails, useEligibility, useStudentTest } from "./api";
+import { FullscreenRefusedError, startAttempt } from "./startAttempt";
 import { type CheckItem, evaluateChecks, pingServer, readEnvironment } from "./systemCheck";
 
 /** `/student/tests/:testId` (prompt 06 §2): rules, system check, access code, then Start in one gesture. */
@@ -62,17 +59,16 @@ export function PreExamPage() {
         <ArrowLeft className="size-4" aria-hidden="true" />
         {t("student:preExam.back")}
       </Link>
-      <PreExam
-        test={test.data}
-        failures={eligibility.data?.failures ?? []}
-        eligible={eligibility.data?.eligible ?? false}
-      />
+      <PreExam test={test.data} eligibility={eligibility.data} />
     </div>
   );
 }
 
-function PreExam({ test, failures, eligible }: { test: StudentTestDetails; failures: string[]; eligible: boolean }) {
-  const { t } = useTranslation(["student", "errors"]);
+function PreExam({ test, eligibility }: { test: StudentTestDetails; eligibility: Eligibility | undefined }) {
+  const { t } = useTranslation(["student", "errors", "sessions"]);
+  const failures = eligibility?.failures ?? [];
+  const eligible = eligibility?.eligible ?? false;
+  const kind = eligibility?.kind ?? test.kind;
   const { dateTime } = useFormatDateTime();
   const navigate = useNavigate();
   const checks = useSystemChecks(test.rules);
@@ -91,34 +87,12 @@ function PreExam({ test, failures, eligible }: { test: StudentTestDetails; failu
     if (!canStart) return;
     setBusy(true);
     setError(null);
-    // Fullscreen first, inside the click: browsers allow it only in a user gesture.
-    if (test.rules.requireFullscreen) {
-      try {
-        await enterFullscreen();
-      } catch {
-        setBusy(false);
-        setError(t("student:preExam.fullscreenRefused"));
-        return;
-      }
-    }
     try {
-      const scr = window.screen as Screen & { isExtended?: boolean };
-      const session = await studentApi.start(test.id, {
-        accessCode: test.requiresAccessCode ? accessCode.trim() : null,
-        clientInfo: {
-          screenWidth: window.screen.width || null,
-          screenHeight: window.screen.height || null,
-          extendedDisplay: typeof scr.isExtended === "boolean" ? scr.isExtended : null,
-          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? null,
-        },
-      });
-      const remembered = { ...session, testTitle: test.title };
-      rememberSession(remembered);
-      navigate(`/exam/${session.attemptId}`, { replace: true, state: { session: remembered } });
+      const session = await startAttempt(test, test.requiresAccessCode ? accessCode.trim() : null, kind);
+      navigate(`/exam/${session.attemptId}`, { replace: true, state: { session } });
     } catch (e) {
-      await exitFullscreen();
       setBusy(false);
-      setError(describeError(e).message);
+      setError(e instanceof FullscreenRefusedError ? t("student:preExam.fullscreenRefused") : describeError(e).message);
     }
   };
 
@@ -152,15 +126,7 @@ function PreExam({ test, failures, eligible }: { test: StudentTestDetails; failu
         </ul>
       </section>
 
-      {failures.length ? (
-        <div role="alert" className="rounded-[var(--radius-control)] bg-danger-tint px-4 py-3 text-sm text-danger">
-          <ul className="list-inside list-disc">
-            {failures.map((code) => (
-              <li key={code}>{t(`errors:codes.${code}` as "errors:generic", { defaultValue: t("errors:generic") })}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      {failures.length ? <EligibilityFailures failures={failures} availableFrom={eligibility?.availableFrom} /> : null}
 
       <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5">
         {test.requiresAccessCode ? (
@@ -194,6 +160,50 @@ function PreExam({ test, failures, eligible }: { test: StudentTestDetails; failu
   );
 }
 
+/** Each failed start condition with a plain explanation and, where there is one, the way forward (ТЗ 10 §3). */
+export function EligibilityFailures({
+  failures,
+  availableFrom,
+}: {
+  failures: string[];
+  availableFrom?: string | undefined;
+}) {
+  const { t } = useTranslation(["sessions", "errors"]);
+  const { dateTime } = useFormatDateTime();
+  const notYet = !!availableFrom && Date.parse(availableFrom) > Date.now();
+  return (
+    <section
+      role="alert"
+      aria-labelledby="eligibility-title"
+      className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-tint px-4 py-3 text-sm"
+    >
+      <h2 id="eligibility-title" className="font-semibold text-danger">
+        {t("sessions:eligibility.title")}
+      </h2>
+      <ul className="flex flex-col gap-2">
+        {failures.map((code) => (
+          <li key={code} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-fg">
+            <XCircle className="size-4 shrink-0 text-danger" aria-hidden="true" />
+            <span className="flex-1">
+              {code === "TEST_NOT_AVAILABLE" && notYet
+                ? t("sessions:eligibility.availableFrom", { time: dateTime(availableFrom) })
+                : t(`sessions:eligibility.codes.${code}` as "sessions:eligibility.title", {
+                    defaultValue: t(`errors:codes.${code}` as "errors:generic", { defaultValue: t("errors:generic") }),
+                  })}
+            </span>
+            {code === "SESSION_REQUIRED" ? (
+              <Link to="/student/join" className={buttonClasses("secondary", "sm")}>
+                <DoorOpen className="size-4" aria-hidden="true" />
+                {t("sessions:join.open")}
+              </Link>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const RULE_ICONS = {
   fullscreen: Maximize,
   switching: ShieldAlert,
@@ -212,7 +222,7 @@ export function ruleLines(rules: ExamRules): (keyof typeof RULE_ICONS)[] {
   return lines;
 }
 
-function RulesCard({ rules }: { rules: ExamRules }) {
+export function RulesCard({ rules }: { rules: ExamRules }) {
   const { t } = useTranslation("student");
   const consequence =
     rules.violationMode === "WarnThenTerminate"
@@ -241,7 +251,7 @@ function RulesCard({ rules }: { rules: ExamRules }) {
   );
 }
 
-function CheckRow({ item }: { item: CheckItem }) {
+export function CheckRow({ item }: { item: CheckItem }) {
   const { t } = useTranslation("student");
   const icon =
     item.status === "ok" ? (
@@ -273,7 +283,7 @@ function CheckRow({ item }: { item: CheckItem }) {
 }
 
 /** Runs the checks and re-evaluates them on focus, visibility, screen and fullscreen changes. */
-function useSystemChecks(rules: ExamRules): CheckItem[] {
+export function useSystemChecks(rules: ExamRules): CheckItem[] {
   const [server, setServer] = useState<boolean | null>(null);
   const [tick, setTick] = useState(0);
 

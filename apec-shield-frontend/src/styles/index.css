@@ -223,6 +223,15 @@
 }
 
 /* Publish checklist rows appear with a short stagger (delay set per row). */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -352,4 +361,60 @@
     animation: none;
     border-color: var(--color-danger);
   }
+}
+
+/* Exam reading options (ТЗ 10 §7): switched instantly through CSS variables, no transition. */
+[data-shell="exam"] {
+  --exam-font-scale: 1;
+  --exam-line: 1.6;
+}
+[data-shell="exam"][data-font-scale="125"] {
+  --exam-font-scale: 1.25;
+}
+[data-shell="exam"][data-font-scale="150"] {
+  --exam-font-scale: 1.5;
+}
+[data-shell="exam"][data-wide-spacing] {
+  --exam-line: 2;
+}
+[data-shell="exam"] [data-question] {
+  font-size: calc(1rem * var(--exam-font-scale));
+  line-height: var(--exam-line);
+}
+[data-shell="exam"][data-wide-spacing] [data-question] {
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+}
+[data-shell="exam"][data-easy-font] [data-question] {
+  /* Rounder, more distinct letter shapes from the system; wider letter and word gaps help dyslexic readers. */
+  font-family: Verdana, Tahoma, "DejaVu Sans", var(--font-sans);
+  letter-spacing: 0.05em;
+  word-spacing: 0.16em;
+}
+[data-shell="exam"][data-high-contrast] {
+  --app-canvas: #000;
+  --app-surface: #000;
+  --app-raised: #000;
+  --app-sunken: #121212;
+  --app-fg: #fff;
+  --app-muted: #e6e6e6;
+  --app-line: #fff;
+  --app-line-strong: #fff;
+  --app-primary: #ffd400;
+  --app-primary-hover: #ffe45c;
+  --app-primary-tint: #2b2400;
+  --app-on-primary: #000;
+  --app-focus: #ffd400;
+  --app-danger: #ff8080;
+  --app-danger-tint: #3a0000;
+  --app-warning: #ffc266;
+  --app-warning-tint: #332100;
+  --app-success: #7dffa8;
+  --app-success-tint: #00321a;
+  --app-info: #9cc3ff;
+  --app-info-tint: #001a40;
+  color-scheme: dark;
+}
+[data-shell="exam"][data-high-contrast] * {
+  transition: none !important;
 }

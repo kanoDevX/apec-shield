@@ -10,7 +10,8 @@
     "emptyTitle": "Әзірге тест жоқ",
     "kpiUpcoming": "Алдағы және ашық",
     "kpiCompleted": "Аяқталған",
-    "kpiAverage": "Орташа баға"
+    "kpiAverage": "Орташа баға",
+    "joinSession": "Сессияға кіру"
   },
   "state": {
     "Upcoming": "Жақында",

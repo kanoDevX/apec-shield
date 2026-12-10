@@ -29,12 +29,16 @@ import {
   toQuestionAnswer,
   toViewAnswer,
   toViewQuestion,
+  type PracticeFeedback as Feedback,
   type ViolationOutcome,
 } from "./api";
 import { useAnswerOutbox } from "./hooks/useAnswerOutbox";
 import { type GuardReport, useExamGuard } from "./hooks/useExamGuard";
 import { useExamHub } from "./hooks/useExamHub";
+import { PracticeFeedback } from "./PracticeFeedback";
+import { QuestionTimer } from "./QuestionTimer";
 import { QuestionView, type ViewAnswer } from "./questions/QuestionView";
+import { ReadingMenu, readingAttributes, useExamReading } from "./ReadingMenu";
 import { Watermark } from "./Watermark";
 
 /** Safest rules when the start data is not in this tab (e.g. storage disabled). The server still decides. */
@@ -112,6 +116,11 @@ export function ExamPage() {
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [hubGeneration, setHubGeneration] = useState(0);
   const env = usePageEnvironment();
+  const practice = session?.kind === "Practice";
+  const [reading, setReading] = useExamReading(me.user.id);
+  const [feedback, setFeedback] = useState<Record<number, Feedback>>({});
+  const [checking, setChecking] = useState(false);
+  const [expired, setExpired] = useState<Set<number>>(new Set());
 
   // Initial server state: position, answered questions, deadline; a finished attempt goes straight to its screen.
   useEffect(() => {
@@ -210,6 +219,8 @@ export function ExamPage() {
       },
       onForceSubmit: () => void finish(),
       onQuestionExpired: (m) => {
+        setExpired((prev) => new Set([...prev, m.position]));
+        toast.show({ title: t("questionTimer.expiredToast", { number: m.position }), tone: "info" });
         setPosition((p) => (p === m.position && state && p < state.questionCount ? p + 1 : p));
       },
       onSessionPaused: (m) => {
@@ -242,7 +253,8 @@ export function ExamPage() {
     [attemptId, handleOutcome, hub],
   );
 
-  useExamGuard({ attemptId, rules, active: running && !finishing, report, tabId });
+  // While paused nothing is reported (the guard still watches, so the page is ready on resume). Practice is not locked.
+  useExamGuard({ attemptId, rules, active: running && !finishing && !paused && !practice, report, tabId });
 
   // Current question (the server records timing on every GET).
   const questionQuery = useQuery({
@@ -274,6 +286,8 @@ export function ExamPage() {
     const pos = question.position;
     const payload = toQuestionAnswer(question.type, answer);
     setAnswers((prev) => ({ ...prev, [pos]: answer }));
+    // Practice answers are final once checked: they are sent by "Check answer", not autosaved.
+    if (practice) return;
     setAnswered((prev) => {
       const next = new Set(prev);
       if (payload) next.add(pos);
@@ -281,6 +295,23 @@ export function ExamPage() {
       return next;
     });
     outbox.queue(pos, payload);
+  };
+
+  const checkAnswer = async () => {
+    if (!question || checking) return;
+    const pos = question.position;
+    const payload = toQuestionAnswer(question.type, answers[pos] ?? null);
+    if (!payload) return;
+    setChecking(true);
+    try {
+      const result = await examApi.save(attemptId, pos, payload);
+      setAnswered((prev) => new Set([...prev, pos]));
+      if (result.feedback) setFeedback((prev) => ({ ...prev, [pos]: result.feedback as Feedback }));
+    } catch (error) {
+      toast.show({ title: describeError(error).message, tone: "danger" });
+    } finally {
+      setChecking(false);
+    }
   };
 
   // ---------- screens ----------
@@ -314,27 +345,34 @@ export function ExamPage() {
 
   const count = state.questionCount;
   const linear = state.navigationMode === "Linear";
-  const needsFullscreen = rules.requireFullscreen && !env.fullscreen;
+  const needsFullscreen = !practice && rules.requireFullscreen && !env.fullscreen;
   const connectionLost = hub.status === "reconnecting" || hub.status === "disconnected";
-  const blocker: "fullscreen" | "hidden" | "paused" | "connection" | null = !env.visible
-    ? "hidden"
-    : needsFullscreen
-      ? "fullscreen"
-      : paused
-        ? "paused"
-        : connectionLost
-          ? "connection"
-          : null;
+  const blocker: "fullscreen" | "hidden" | "paused" | "connection" | null =
+    !env.visible && !practice
+      ? "hidden"
+      : needsFullscreen
+        ? "fullscreen"
+        : paused
+          ? "paused"
+          : connectionLost
+            ? "connection"
+            : null;
   const unanswered = Array.from({ length: count }, (_, i) => i + 1).filter((n) => !answered.has(n));
   const title = session?.testTitle ?? "";
+  const pos = question?.position ?? position;
+  const questionDeadline = question?.questionDeadlineAt ? Date.parse(question.questionDeadlineAt) : null;
+  const locked = expired.has(pos) || (practice && !!feedback[pos]);
+  const currentFeedback = feedback[pos];
 
   return (
     <ExamShell
+      attributes={readingAttributes(reading)}
       header={
         <>
           <Logo size="sm" />
           <p className="hidden min-w-0 flex-1 truncate text-sm font-semibold text-fg sm:block">{title}</p>
           <p className="text-sm tabular-nums text-muted">{t("progress", { answered: answered.size, total: count })}</p>
+          <ReadingMenu value={reading} onChange={setReading} />
           <ConnectionChip status={hub.status} />
           <CountdownTimer deadline={deadline} now={serverNow} onExpire={onExpire} />
           <Button
@@ -357,7 +395,16 @@ export function ExamPage() {
               data-question
               className="relative select-none overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-low [&_input]:select-text [&_textarea]:select-text"
             >
-              <Watermark text={session?.watermarkText ?? me.user.fullName} />
+              {practice ? null : <Watermark text={session?.watermarkText ?? me.user.fullName} />}
+              {questionDeadline && !locked ? (
+                <div className="relative mb-2 flex justify-end">
+                  <QuestionTimer
+                    key={pos}
+                    deadline={questionDeadline}
+                    onExpire={() => setExpired((prev) => new Set([...prev, pos]))}
+                  />
+                </div>
+              ) : null}
               <div ref={headingRef} tabIndex={-1} className="relative outline-none" aria-live="off">
                 {view && question ? (
                   <QuestionView
@@ -365,9 +412,25 @@ export function ExamPage() {
                     number={question.position}
                     answer={answers[question.position] ?? null}
                     onAnswer={onAnswer}
-                    disabled={finishing}
+                    disabled={finishing || locked}
                   />
-                ) : questionQuery.isError ? (
+                ) : null}
+                {view && practice && currentFeedback ? (
+                  <PracticeFeedback question={view} feedback={currentFeedback} />
+                ) : null}
+                {view && practice && !currentFeedback ? (
+                  <div className="mt-5 flex justify-end">
+                    <Button
+                      variant="secondary"
+                      loading={checking}
+                      disabled={!question || !toQuestionAnswer(question.type, answers[question.position] ?? null)}
+                      onClick={() => void checkAnswer()}
+                    >
+                      {t("practice.check")}
+                    </Button>
+                  </div>
+                ) : null}
+                {view && question ? null : questionQuery.isError ? (
                   <p className="text-sm text-danger" role="alert">
                     {describeError(questionQuery.error).message}
                   </p>

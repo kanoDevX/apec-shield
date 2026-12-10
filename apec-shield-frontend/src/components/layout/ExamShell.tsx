@@ -5,9 +5,18 @@ import type { ReactNode } from "react";
  * `data-shell="exam"` switches off animations through styles/motion.css; only elements marked
  * `data-question` keep the short opacity fade between questions.
  */
-export function ExamShell({ header, children }: { header: ReactNode; children: ReactNode }) {
+export function ExamShell({
+  header,
+  children,
+  attributes,
+}: {
+  header: ReactNode;
+  children: ReactNode;
+  /** Extra data attributes (exam reading options). */
+  attributes?: Record<string, string | undefined>;
+}) {
   return (
-    <div data-shell="exam" className="flex min-h-dvh flex-col bg-canvas">
+    <div data-shell="exam" className="flex min-h-dvh flex-col bg-canvas text-fg" {...attributes}>
       <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-4 px-4 sm:px-6">{header}</div>
       </header>

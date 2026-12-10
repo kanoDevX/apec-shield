@@ -1,4 +1,5 @@
 import { ArrowLeft, CheckCircle2, Clock, ShieldAlert, XCircle } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
@@ -9,8 +10,10 @@ import { ErrorState, Skeleton } from "@/components/ui/States";
 import { useFormatDateTime } from "@/features/shared/hooks";
 import { describeError } from "@/lib/errors";
 
-import { type ReviewQuestion, type StudentResult, useStudentResult } from "./api";
+import { type ReviewQuestion, type StudentResult, useStudentResult, useStudentTest } from "./api";
 import { correctAnswerText, yourAnswerText } from "./review";
+
+const PracticeProgress = lazy(() => import("@/features/sessions/PracticeProgress"));
 
 /** `/student/attempts/:attemptId/result`: shaped by the test's ResultVisibility (the server already filtered it). */
 export function ResultPage() {
@@ -40,6 +43,7 @@ function ResultView({ result }: { result: StudentResult }) {
   const { dateTime } = useFormatDateTime();
   const terminated = result.status.startsWith("Terminated") || result.status === "Voided";
   const showScore = result.visibility !== "Hidden" && !result.gradingPending && result.score !== null;
+  const practice = useStudentTest(result.testId).data?.kind === "Practice";
 
   return (
     <>
@@ -80,6 +84,12 @@ function ResultView({ result }: { result: StudentResult }) {
           </p>
         ) : null}
       </section>
+
+      {practice ? (
+        <Suspense fallback={<Skeleton className="h-64" />}>
+          <PracticeProgress result={result} />
+        </Suspense>
+      ) : null}
 
       {result.visibility === "ScoreAndReview" && !result.reviewAvailable && !terminated ? (
         <p className="text-sm text-muted">{t("result.reviewLater")}</p>

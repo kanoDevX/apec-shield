@@ -10,6 +10,7 @@ import { Drawer, Modal } from "@/components/ui/Dialog";
 import { Input, Select, Textarea } from "@/components/ui/Input";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { applyPreset, KindCards, SessionNetworkSettings } from "@/features/sessions/KindCards";
 import { type FieldError, isApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { fieldErrorMessage } from "@/lib/errors";
@@ -89,7 +90,7 @@ type Props = {
 
 /** Right-hand drawer with every test setting; changes autosave like questions. */
 export function TestSettingsPanel({ test, open, onClose, onSaved, onStatus, timeZone }: Props) {
-  const { t } = useTranslation(["teacher", "common"]);
+  const { t } = useTranslation(["teacher", "common", "sessions"]);
   const [settings, setSettings] = useState<SaveTestRequest>(() => toSaveTest(test));
   const [serverProblems, setServerProblems] = useState<FieldError[]>([]);
   const [conflict, setConflict] = useState(false);
@@ -179,6 +180,12 @@ export function TestSettingsPanel({ test, open, onClose, onSaved, onStatus, time
               {test.attemptCount > 0 ? t("teacher:settings.lockedAttempts") : t("teacher:settings.lockedPublished")}
             </p>
           ) : null}
+
+          <KindCards
+            value={settings.kind}
+            onChange={(preset) => setSettings((s) => applyPreset(s, preset))}
+            disabled={!editable("kind")}
+          />
 
           <Group title={t("teacher:settings.general")}>
             <Input
@@ -375,106 +382,123 @@ export function TestSettingsPanel({ test, open, onClose, onSaved, onStatus, time
             </div>
           </Group>
 
-          <section
-            aria-labelledby="anti-cheat-title"
-            className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-primary/30 bg-brand-50 p-4 dark:bg-primary/10"
-          >
-            <h3 id="anti-cheat-title" className="flex items-center gap-2 text-sm font-semibold text-fg">
-              <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
-              {t("teacher:settings.anti.title")}
-            </h3>
-            <p className="text-sm text-fg">{summary}</p>
-            <RadioGroup<ViolationMode>
-              legend={t("teacher:settings.anti.mode")}
-              name="violation-mode"
-              value={a.violationMode}
-              onChange={(v) => editable("antiCheat") && setAnti({ violationMode: v })}
-              options={[
-                {
-                  value: "TerminateImmediately",
-                  label: t("teacher:settings.anti.terminate"),
-                  disabled: !editable("antiCheat"),
-                },
-                {
-                  value: "WarnThenTerminate",
-                  label: t("teacher:settings.anti.warn"),
-                  disabled: !editable("antiCheat"),
-                },
-              ]}
-            />
-            {a.violationMode === "WarnThenTerminate" ? (
-              <NumberInput
-                label={t("teacher:settings.anti.maxWarnings")}
-                value={a.maxWarnings}
-                onChange={(v) => setAnti({ maxWarnings: v ?? 0 })}
-                min={1}
-                max={3}
-                error={err("antiCheat.maxWarnings")}
+          {settings.kind !== "Practice" ? (
+            <Group title={t("sessions:settings.title")}>
+              <SessionNetworkSettings
+                requireSession={settings.requireSession}
+                networkIds={settings.allowedNetworkIds}
+                onChange={(patch) => set(patch)}
+                disabled={!editable("requireSession")}
+              />
+            </Group>
+          ) : null}
+
+          {settings.kind !== "Practice" ? (
+            <section
+              aria-labelledby="anti-cheat-title"
+              className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-primary/30 bg-brand-50 p-4 dark:bg-primary/10"
+            >
+              <h3 id="anti-cheat-title" className="flex items-center gap-2 text-sm font-semibold text-fg">
+                <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
+                {t("teacher:settings.anti.title")}
+              </h3>
+              <p className="text-sm text-fg">{summary}</p>
+              <RadioGroup<ViolationMode>
+                legend={t("teacher:settings.anti.mode")}
+                name="violation-mode"
+                value={a.violationMode}
+                onChange={(v) => editable("antiCheat") && setAnti({ violationMode: v })}
+                options={[
+                  {
+                    value: "TerminateImmediately",
+                    label: t("teacher:settings.anti.terminate"),
+                    disabled: !editable("antiCheat"),
+                  },
+                  {
+                    value: "WarnThenTerminate",
+                    label: t("teacher:settings.anti.warn"),
+                    disabled: !editable("antiCheat"),
+                  },
+                ]}
+              />
+              {a.violationMode === "WarnThenTerminate" ? (
+                <NumberInput
+                  label={t("teacher:settings.anti.maxWarnings")}
+                  value={a.maxWarnings}
+                  onChange={(v) => setAnti({ maxWarnings: v ?? 0 })}
+                  min={1}
+                  max={3}
+                  error={err("antiCheat.maxWarnings")}
+                  disabled={!editable("antiCheat")}
+                />
+              ) : null}
+              <Switch
+                checked={a.requireFullscreen}
+                onChange={(v) => setAnti({ requireFullscreen: v })}
+                label={t("teacher:settings.anti.fullscreen")}
                 disabled={!editable("antiCheat")}
               />
-            ) : null}
-            <Switch
-              checked={a.requireFullscreen}
-              onChange={(v) => setAnti({ requireFullscreen: v })}
-              label={t("teacher:settings.anti.fullscreen")}
-              disabled={!editable("antiCheat")}
-            />
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="blur-tolerance" className="text-sm font-medium text-fg">
-                {t("teacher:settings.anti.blur")}
-                <Help text={t("teacher:settings.anti.blurHelp")} />
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  id="blur-tolerance"
-                  type="range"
-                  min={0}
-                  max={5000}
-                  step={100}
-                  value={a.blurToleranceMs}
-                  disabled={!editable("antiCheat")}
-                  onChange={(e) => setAnti({ blurToleranceMs: Number(e.target.value) })}
-                  aria-describedby="blur-tolerance-hint"
-                  className="flex-1 accent-[var(--color-primary)]"
-                />
-                <output htmlFor="blur-tolerance" className="w-20 text-right font-mono text-sm tabular-nums">
-                  {(a.blurToleranceMs / 1000).toLocaleString(undefined, { minimumFractionDigits: 1 })} s
-                </output>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="blur-tolerance" className="text-sm font-medium text-fg">
+                  {t("teacher:settings.anti.blur")}
+                  <Help text={t("teacher:settings.anti.blurHelp")} />
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    id="blur-tolerance"
+                    type="range"
+                    min={0}
+                    max={5000}
+                    step={100}
+                    value={a.blurToleranceMs}
+                    disabled={!editable("antiCheat")}
+                    onChange={(e) => setAnti({ blurToleranceMs: Number(e.target.value) })}
+                    aria-describedby="blur-tolerance-hint"
+                    className="flex-1 accent-[var(--color-primary)]"
+                  />
+                  <output htmlFor="blur-tolerance" className="w-20 text-right font-mono text-sm tabular-nums">
+                    {(a.blurToleranceMs / 1000).toLocaleString(undefined, { minimumFractionDigits: 1 })} s
+                  </output>
+                </div>
+                <p id="blur-tolerance-hint" className="text-xs text-muted">
+                  {t("teacher:settings.anti.blurHint")}
+                </p>
               </div>
-              <p id="blur-tolerance-hint" className="text-xs text-muted">
-                {t("teacher:settings.anti.blurHint")}
-              </p>
-            </div>
-            <Switch
-              checked={a.blockClipboard}
-              onChange={(v) => setAnti({ blockClipboard: v })}
-              label={t("teacher:settings.anti.clipboard")}
-              disabled={!editable("antiCheat")}
-            />
-            <Switch
-              checked={a.blockExtendedDisplay}
-              onChange={(v) => setAnti({ blockExtendedDisplay: v })}
-              label={t("teacher:settings.anti.extended")}
-              description={t("teacher:settings.anti.extendedHint")}
-              disabled={!editable("antiCheat")}
-            />
-            <NumberInput
-              label={
-                <>
-                  {t("teacher:settings.anti.heartbeat")}
-                  <Help text={t("teacher:settings.anti.heartbeatHelp")} />
-                </>
-              }
-              value={a.heartbeatTimeoutSeconds}
-              onChange={(v) => setAnti({ heartbeatTimeoutSeconds: v ?? 0 })}
-              min={10}
-              max={120}
-              step={5}
-              unit={t("teacher:builder.seconds")}
-              error={err("antiCheat.heartbeatTimeoutSeconds")}
-              disabled={!editable("antiCheat")}
-            />
-          </section>
+              <Switch
+                checked={a.blockClipboard}
+                onChange={(v) => setAnti({ blockClipboard: v })}
+                label={t("teacher:settings.anti.clipboard")}
+                disabled={!editable("antiCheat")}
+              />
+              <Switch
+                checked={a.blockExtendedDisplay}
+                onChange={(v) => setAnti({ blockExtendedDisplay: v })}
+                label={t("teacher:settings.anti.extended")}
+                description={t("teacher:settings.anti.extendedHint")}
+                disabled={!editable("antiCheat")}
+              />
+              <NumberInput
+                label={
+                  <>
+                    {t("teacher:settings.anti.heartbeat")}
+                    <Help text={t("teacher:settings.anti.heartbeatHelp")} />
+                  </>
+                }
+                value={a.heartbeatTimeoutSeconds}
+                onChange={(v) => setAnti({ heartbeatTimeoutSeconds: v ?? 0 })}
+                min={10}
+                max={120}
+                step={5}
+                unit={t("teacher:builder.seconds")}
+                error={err("antiCheat.heartbeatTimeoutSeconds")}
+                disabled={!editable("antiCheat")}
+              />
+            </section>
+          ) : (
+            <p className="rounded-[var(--radius-card)] border border-line bg-sunken px-4 py-3 text-sm text-muted">
+              {t("sessions:kind.practiceNoLockdown")}
+            </p>
+          )}
         </div>
       </Drawer>
       <Modal

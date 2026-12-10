@@ -86,5 +86,31 @@
   },
   "navigator": "Сұрақтар",
   "navAnswered": "{{number}}-сұрақ, жауап берілген",
-  "navUnanswered": "{{number}}-сұрақ, жауап жоқ"
+  "navUnanswered": "{{number}}-сұрақ, жауап жоқ",
+  "questionTimer": {
+    "label_one": "Сұраққа {{count}} секунд қалды",
+    "label_other": "Сұраққа {{count}} секунд қалды",
+    "hurry": "Уақыт аз",
+    "over": "Уақыт бітті",
+    "expiredToast": "{{number}}-сұраққа уақыт бітті"
+  },
+  "reading": {
+    "open": "Оқу баптаулары",
+    "title": "Оқу баптаулары",
+    "size": "Мәтін өлшемі",
+    "contrast": "Жоғары контраст",
+    "spacing": "Үлкен жол аралығы",
+    "easyFont": "Оңай оқылатын қаріп",
+    "note": "Осы құрылғыда сақталады. Өзгерту емтиханды үзбейді."
+  },
+  "practice": {
+    "check": "Жауапты тексеру",
+    "feedback": "Жауапты тексеру",
+    "correct": "Дұрыс",
+    "wrong": "Дұрыс емес",
+    "pending": "Бұл жауапты оқытушы тексереді",
+    "points": "{{max}}-ден {{points}}",
+    "correctAnswer": "Дұрыс жауап",
+    "explanation": "Түсіндірме"
+  }
 }

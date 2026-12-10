@@ -10,7 +10,8 @@
     "emptyTitle": "Тестов пока нет",
     "kpiUpcoming": "Предстоящие и открытые",
     "kpiCompleted": "Завершено",
-    "kpiAverage": "Средняя оценка"
+    "kpiAverage": "Средняя оценка",
+    "joinSession": "Войти в сессию"
   },
   "state": {
     "Upcoming": "Скоро",

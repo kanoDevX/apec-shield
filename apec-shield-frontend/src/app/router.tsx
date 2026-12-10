@@ -95,6 +95,11 @@ export const routes: RouteObject[] = [
         element: <RequireRole roles={["Teacher"]} />,
         children: [
           {
+            // Full-screen projector view: outside the teacher layout, nothing but the code (ТЗ 10 §1).
+            path: "/teacher/tests/:testId/sessions/:sessionId/projector",
+            lazy: async () => ({ Component: (await import("@/features/sessions/ProjectorPage")).ProjectorPage }),
+          },
+          {
             path: "/teacher",
             lazy: async () => ({ Component: (await import("@/features/teacher/TeacherArea")).TeacherLayout }),
             children: [
@@ -111,6 +116,14 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import("@/features/teacher/builder/TestBuilderPage")).TestBuilderPage,
                 }),
+              },
+              {
+                path: "tests/:testId/sessions/:sessionId",
+                lazy: async () => ({ Component: (await import("@/features/sessions/LobbyPage")).LobbyPage }),
+              },
+              {
+                path: "tests/:testId/overrides",
+                lazy: async () => ({ Component: (await import("@/features/sessions/OverridesPage")).OverridesPage }),
               },
               {
                 path: "tests/:testId/preview",
@@ -189,6 +202,18 @@ export const routes: RouteObject[] = [
               {
                 path: "tests/:testId",
                 lazy: async () => ({ Component: (await import("@/features/student/PreExamPage")).PreExamPage }),
+              },
+              {
+                path: "join",
+                lazy: async () => ({
+                  Component: (await import("@/features/sessions/JoinSessionPage")).JoinSessionPage,
+                }),
+              },
+              {
+                path: "sessions/:sessionId",
+                lazy: async () => ({
+                  Component: (await import("@/features/sessions/WaitingRoomPage")).WaitingRoomPage,
+                }),
               },
               {
                 path: "attempts/:attemptId/result",

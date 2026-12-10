@@ -16,6 +16,8 @@ import {
   Radio,
   Languages,
   Library,
+  DoorOpen,
+  UserCog,
   ShieldCheck,
   Timer,
 } from "lucide-react";
@@ -30,6 +32,7 @@ import { useToast } from "@/components/ui/Toast";
 import { AddFromBankModal } from "@/features/bank/AddFromBankModal";
 import { DrawRules } from "@/features/bank/DrawRules";
 import "@/features/bank/locales";
+import { StartSessionDialog } from "@/features/sessions/StartSessionDialog";
 import { useFeature } from "@/features/shared/features";
 import { useFormatDateTime } from "@/features/shared/hooks";
 import { type FieldError, isApiError } from "@/lib/api";
@@ -121,7 +124,7 @@ function questionIndex(field: string): number | null {
 
 export function TestBuilderPage() {
   const { testId = "" } = useParams();
-  const { t } = useTranslation(["teacher", "common", "bank"]);
+  const { t } = useTranslation(["teacher", "common", "bank", "sessions"]);
   const toast = useToast();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -129,6 +132,8 @@ export function TestBuilderPage() {
   const aiGenerate = useFeature("AiQuestionGeneration");
   const aiTranslate = useFeature("AiTranslation");
   const aiQuality = useFeature("AiQualityReview");
+  const sessionsOn = useFeature("ExamSessions");
+  const [startSession, setStartSession] = useState(false);
   const queryClient = useQueryClient();
   const format = useFormatDateTime();
   const starters = useStarterTexts();
@@ -425,6 +430,10 @@ export function TestBuilderPage() {
           >
             {t("teacher:builder.settings")}
           </Button>
+          <Link to={`/teacher/tests/${test.id}/overrides`} className={buttonClasses("ghost", "sm")}>
+            <UserCog className="size-4" aria-hidden="true" />
+            {t("sessions:overrides.open")}
+          </Link>
           <Link to={`/teacher/tests/${test.id}/preview`} className={buttonClasses("secondary", "sm")}>
             <Eye className="size-4" aria-hidden="true" />
             {t("teacher:builder.preview")}
@@ -441,6 +450,16 @@ export function TestBuilderPage() {
           ) : null}
           {test.status === "Published" ? (
             <>
+              {sessionsOn && test.kind !== "Practice" ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  leftIcon={<DoorOpen className="size-4" aria-hidden="true" />}
+                  onClick={() => setStartSession(true)}
+                >
+                  {t("sessions:start.open")}
+                </Button>
+              ) : null}
               {hasAttempts ? null : (
                 <Button
                   size="sm"
@@ -560,6 +579,8 @@ export function TestBuilderPage() {
       </div>
 
       <DrawRules testId={testId} readOnly={questionsReadOnly} />
+
+      {startSession ? <StartSessionDialog testId={testId} onClose={() => setStartSession(false)} /> : null}
 
       {fromBank ? (
         <AddFromBankModal

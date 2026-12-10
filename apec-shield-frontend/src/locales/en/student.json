@@ -10,7 +10,8 @@
     "emptyTitle": "No tests yet",
     "kpiUpcoming": "Upcoming and open",
     "kpiCompleted": "Completed",
-    "kpiAverage": "Average grade"
+    "kpiAverage": "Average grade",
+    "joinSession": "Join session"
   },
   "state": {
     "Upcoming": "Upcoming",

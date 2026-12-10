@@ -46,6 +46,7 @@ await import("@/features/admin/locales");
 await import("@/features/teacher/locales");
 await import("@/features/ai/locales");
 await import("@/features/bank/locales");
+await import("@/features/sessions/locales");
 setupMotion();
 
 afterEach(() => cleanup());

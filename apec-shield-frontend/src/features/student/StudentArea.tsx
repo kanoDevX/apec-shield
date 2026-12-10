@@ -1,4 +1,13 @@
-import { CalendarClock, CheckCircle2, ClipboardList, Clock, Percent, PlayCircle, UserRound } from "lucide-react";
+import {
+  CalendarClock,
+  CheckCircle2,
+  DoorOpen,
+  ClipboardList,
+  Clock,
+  Percent,
+  PlayCircle,
+  UserRound,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -8,6 +17,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/Header";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { RoleLayout } from "@/features/auth/components/RoleLayout";
+import { useFeature } from "@/features/shared/features";
 import { useFormatDateTime } from "@/features/shared/hooks";
 import { serverNow } from "@/lib/server-clock";
 
@@ -65,6 +75,7 @@ export function StudentHome() {
   const { t } = useTranslation("student");
   const tests = useMyTests();
   const gradebook = useMyGradebook();
+  const sessionsOn = useFeature("ExamSessions");
 
   const groups = useMemo(() => {
     const map = new Map<string, StudentTestSummary[]>();
@@ -91,7 +102,17 @@ export function StudentHome() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("home.title")} />
+      <PageHeader
+        title={t("home.title")}
+        actions={
+          sessionsOn ? (
+            <Link to="/student/join" className={buttonClasses("primary")}>
+              <DoorOpen className="size-4" aria-hidden="true" />
+              {t("home.joinSession")}
+            </Link>
+          ) : null
+        }
+      />
 
       <dl className="grid gap-3 sm:grid-cols-3">
         <Kpi icon={CalendarClock} label={t("home.kpiUpcoming")} value={tests.data ? String(kpi.upcoming) : "—"} />

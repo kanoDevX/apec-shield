@@ -86,5 +86,31 @@
   },
   "navigator": "Questions",
   "navAnswered": "Question {{number}}, answered",
-  "navUnanswered": "Question {{number}}, not answered"
+  "navUnanswered": "Question {{number}}, not answered",
+  "questionTimer": {
+    "label_one": "{{count}} second left for this question",
+    "label_other": "{{count}} seconds left for this question",
+    "hurry": "Hurry",
+    "over": "Time is over",
+    "expiredToast": "Time for question {{number}} is over"
+  },
+  "reading": {
+    "open": "Reading options",
+    "title": "Reading options",
+    "size": "Text size",
+    "contrast": "High contrast",
+    "spacing": "More line spacing",
+    "easyFont": "Easy-to-read font",
+    "note": "Saved on this device. Changing them does not interrupt the exam."
+  },
+  "practice": {
+    "check": "Check answer",
+    "feedback": "Answer check",
+    "correct": "Correct",
+    "wrong": "Not quite",
+    "pending": "The teacher will check this answer",
+    "points": "{{points}} of {{max}}",
+    "correctAnswer": "Correct answer",
+    "explanation": "Explanation"
+  }
 }
