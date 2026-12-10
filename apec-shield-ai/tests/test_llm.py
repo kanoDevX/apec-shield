@@ -408,3 +408,19 @@ async def test_failing_model_cools_down_and_recovers():
     now[0] += 301
     assert client.chain(vision=False) == ["a/one:free", "b/two:free"]
     assert client.status()["coolingDown"] == []
+
+
+async def test_answer_cut_off_at_max_tokens_goes_to_the_next_model_without_repair():
+    cut = httpx.Response(
+        200,
+        json={
+            "choices": [{"message": {"role": "assistant", "content": '{"title": "o'}, "finish_reason": "length"}],
+            "usage": {"prompt_tokens": 11, "completion_tokens": 8192},
+        },
+    )
+    client, fake, _ = make_client({"a/think:free": [cut], "b/fast:free": [completion(GOOD)]}, ["a/think:free", "b/fast:free"])
+
+    result = await client.complete_json("test", MESSAGES, Answer)
+
+    assert result.model_used == "b/fast:free"
+    assert [r["model"] for r in fake.requests] == ["a/think:free", "b/fast:free"], "no repair request to the cut-off model"

@@ -295,6 +295,10 @@ class OpenRouterClient:
                     finish_reason=completion.finish_reason,
                     completion_tokens=completion.completion_tokens,
                 )
+                if completion.finish_reason == "length":
+                    # Cut off at max_tokens (a thinking model reasoning past the budget): asking the same model to
+                    # repair costs minutes and is cut off again, so the next model gets the request.
+                    raise _ModelFailedError("truncated", attempts) from None
                 conversation = [
                     *conversation,
                     {"role": "assistant", "content": completion.content[:20_000]},
