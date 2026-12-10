@@ -11,6 +11,7 @@ Every answer is `AiSuggested`: the teacher confirms each question before it is u
 
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 import os
@@ -28,7 +29,7 @@ from rapidfuzz import fuzz
 from app.config import Settings
 from app.generation.segment import MIN_USABLE_CHARS, Passage, segment, usable_characters
 from app.importer.detect import FileKind, detect_kind
-from app.importer.document import DocumentModel
+from app.importer.document import DocumentModel, PageImage
 from app.importer.draft import Candidate, finalize
 from app.importer.extract import extract_document
 from app.importer.llm_extract import normalise, similarity
@@ -44,6 +45,7 @@ from app.logging import get_logger
 log = get_logger("generation")
 
 BATCH_SIZE = 10
+OCR_PARALLEL_PAGES = 4
 MAX_PASSAGES_PER_BATCH = 3
 QUOTE_MAX = 300
 QUOTE_MIN_RATIO = 90
@@ -337,11 +339,17 @@ class QuestionGenerationHandler:
         """Reads scanned pages (rendered as images by the extractor, at most 10) with a vision model."""
         if not document.images or not self._settings.openrouter_vision_models:
             return None
-        model: str | None = None
-        for image in document.images:
-            text, used = await transcribe_page(self._llm, "question-generation-ocr", LECTURE_PROMPT, image)
-            model = model or used
+        # Pages are read in parallel (a vision call takes 20–40 s); the client's rate limiter still applies.
+        gate = asyncio.Semaphore(OCR_PARALLEL_PAGES)
+
+        async def read(image: PageImage) -> tuple[str, str]:
+            async with gate:
+                return await transcribe_page(self._llm, "question-generation-ocr", LECTURE_PROMPT, image)
+
+        results = await asyncio.gather(*(read(image) for image in document.images))
+        for image, (text, _) in zip(document.images, results, strict=True):
             replace_page_text(document, image.page, text)
+        model = results[0][1] if results else None
         log.info("generation.ocr", job_id=str(meta.job_id), pages=len(document.images))
         document.images = []
         document.warn("SCANNED_PDF_OCR_USED")
