@@ -36,7 +36,7 @@
     <!-- Feature flags (MIT), SMTP e-mail (MIT). -->
     <PackageVersion Include="Microsoft.FeatureManagement" Version="4.8.0" />
     <PackageVersion Include="Microsoft.FeatureManagement.AspNetCore" Version="4.8.0" />
-    <PackageVersion Include="MailKit" Version="5.0.0" />
+    <PackageVersion Include="MailKit" Version="5.1.0" />
   </ItemGroup>
 
   <ItemGroup Label="Observability (Apache-2.0)">
