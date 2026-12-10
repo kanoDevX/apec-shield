@@ -186,7 +186,10 @@
       "title": "Answers given at the same moments",
       "help": "Two students answered the same questions at nearly the same times."
     },
-    "SIMILAR_ESSAY": { "title": "Very similar essays", "help": "Two essays share an unusual amount of wording." },
+    "SIMILAR_ESSAY": {
+      "title": "Very similar essays",
+      "help": "Two essays share an unusual amount of wording."
+    },
     "PERFECT_SCORE_FAST": {
       "title": "Full score in very little time",
       "help": "A (nearly) perfect result in far less time than the class needed."
@@ -244,6 +247,87 @@
       "sync": "Timing sync",
       "essay": "Essay similarity",
       "compare": "Compare"
+    }
+  },
+  "tools": {
+    "aiBadge": "AI",
+    "sourceQuote": "From the lecture",
+    "bloom": {
+      "Remember": "Remember",
+      "Understand": "Understand",
+      "Apply": "Apply",
+      "Analyze": "Analyze",
+      "Evaluate": "Evaluate",
+      "Create": "Create"
+    },
+    "quota": "Uses {{units}} AI units",
+    "generate": {
+      "title": "Generate questions from a lecture",
+      "description": "Upload lecture notes. AI writes draft questions with the sentence each one is based on; nothing is saved until you check them.",
+      "file": "Lecture file",
+      "fileHint": "PDF, Word or text, up to 10 MB",
+      "count": "Number of questions",
+      "types": "Question types",
+      "mix": "Difficulty mix",
+      "mixHint": "Drag the two handles: easy on the left, hard on the right.",
+      "easyUntil": "Easy share ends at",
+      "hardFrom": "Hard share starts at",
+      "easy": "Easy {{percent}}%",
+      "medium": "Medium {{percent}}%",
+      "hard": "Hard {{percent}}%",
+      "language": "Question language",
+      "languageAuto": "Same as the lecture",
+      "topic": "Topic hint",
+      "topicHint": "Optional: what to focus on",
+      "target": "Put the questions into",
+      "targetTest": "Test «{{title}}»",
+      "targetBank": "Question bank category",
+      "start": "Generate",
+      "reviewTitle": "Check the generated questions",
+      "reviewBank": "{{count}} draft questions for the category «{{category}}». Each one is saved as a new bank question.",
+      "noTypes": "Choose at least one type.",
+      "progress": "AI is reading the lecture and writing questions…"
+    },
+    "translate": {
+      "title": "Translate «{{title}}»",
+      "description": "AI translates the questions into another language. Answers, points and formulas stay as they are; you check every text before a copy of the test is created.",
+      "target": "Translate into",
+      "questions": "Questions",
+      "all": "All questions ({{count}})",
+      "start": "Translate",
+      "progress": "AI is translating…",
+      "original": "Original",
+      "translated": "Translation",
+      "copyTitle": "Title of the translated test",
+      "create": "Create translated copy",
+      "created": "Translated test created",
+      "sameLanguage": "Choose a language different from the test language ({{language}})."
+    },
+    "quality": {
+      "title": "Quality review of «{{title}}»",
+      "description": "AI checks the questions for ambiguity, hints in the wording, wrong keys and bias. It only suggests: you decide what to change.",
+      "run": "Run review",
+      "progress": "AI is checking the questions…",
+      "history": "Earlier reviews",
+      "none": "No reviews yet.",
+      "noIssues": "No problems found. Well done!",
+      "count": "{{count}} findings",
+      "severity": {
+        "High": "Important",
+        "Medium": "Worth checking",
+        "Low": "Minor"
+      },
+      "question": "Question {{number}}",
+      "general": "Whole test",
+      "suggestion": "Suggestion",
+      "apply": "Open in editor",
+      "model": "Model: {{model}}",
+      "readOnly": "The test is published: open a draft copy to change questions."
+    },
+    "calc": {
+      "done": "AI suggestion is ready",
+      "apply": "Use suggestion",
+      "discard": "Discard"
     }
   }
 }

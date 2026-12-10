@@ -14,15 +14,23 @@ import {
   BarChart3,
   ClipboardList,
   Radio,
+  Languages,
+  Library,
+  ShieldCheck,
+  Timer,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Dialog";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
+import { AddFromBankModal } from "@/features/bank/AddFromBankModal";
+import { DrawRules } from "@/features/bank/DrawRules";
+import "@/features/bank/locales";
+import { useFeature } from "@/features/shared/features";
 import { useFormatDateTime } from "@/features/shared/hooks";
 import { type FieldError, isApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -113,9 +121,14 @@ function questionIndex(field: string): number | null {
 
 export function TestBuilderPage() {
   const { testId = "" } = useParams();
-  const { t } = useTranslation(["teacher", "common"]);
+  const { t } = useTranslation(["teacher", "common", "bank"]);
   const toast = useToast();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [fromBank, setFromBank] = useState(false);
+  const aiGenerate = useFeature("AiQuestionGeneration");
+  const aiTranslate = useFeature("AiTranslation");
+  const aiQuality = useFeature("AiQualityReview");
   const queryClient = useQueryClient();
   const format = useFormatDateTime();
   const starters = useStarterTexts();
@@ -136,6 +149,14 @@ export function TestBuilderPage() {
     [questionsQuery.data, hidden],
   );
   const selected = questions.find((q) => q.id === selectedId) ?? questions[0] ?? null;
+
+  // `?question=` (from the quality review) opens that question once.
+  const linked = params.get("question");
+  useEffect(() => {
+    if (!linked || !questionsQuery.data) return;
+    if (questionsQuery.data.some((q) => q.id === linked)) setSelectedId(linked);
+    setParams({}, { replace: true });
+  }, [linked, questionsQuery.data, setParams]);
 
   const hasAttempts = (test?.attemptCount ?? 0) > 0;
   const questionsReadOnly = !test || test.status !== "Draft" || hasAttempts;
@@ -321,6 +342,7 @@ export function TestBuilderPage() {
   }
 
   const savingNow = status === "saving" || status === "pending";
+  const timeTotal = questions.reduce((n, q) => n + (q.timeLimitSeconds ?? 0), 0);
   const sortedProblems = publishProblems
     ? [...publishProblems].sort((a, b) => (questionIndex(a.field) ?? -1) - (questionIndex(b.field) ?? -1))
     : [];
@@ -340,11 +362,39 @@ export function TestBuilderPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {questionsReadOnly ? null : (
+            <Button
+              size="sm"
+              variant="ghost"
+              leftIcon={<Library className="size-4" aria-hidden="true" />}
+              onClick={() => setFromBank(true)}
+            >
+              {t("bank:fromBank.open")}
+            </Button>
+          )}
+          {questionsReadOnly ? null : (
             <Link to={`/teacher/tests/${test.id}/import`} className={buttonClasses("ghost", "sm")}>
               <Sparkles className="size-4" aria-hidden="true" />
               {t("teacher:builder.importAi")}
             </Link>
           )}
+          {aiGenerate && !questionsReadOnly ? (
+            <Link to={`/teacher/ai/generate?testId=${test.id}`} className={buttonClasses("ghost", "sm")}>
+              <Sparkles className="size-4" aria-hidden="true" />
+              {t("bank:toolbar.generateQuestions")}
+            </Link>
+          ) : null}
+          {aiTranslate && questions.length > 0 ? (
+            <Link to={`/teacher/tests/${test.id}/translate`} className={buttonClasses("ghost", "sm")}>
+              <Languages className="size-4" aria-hidden="true" />
+              {t("bank:toolbar.translate")}
+            </Link>
+          ) : null}
+          {aiQuality && questions.length > 0 ? (
+            <Link to={`/teacher/tests/${test.id}/quality`} className={buttonClasses("ghost", "sm")}>
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              {t("bank:toolbar.quality")}
+            </Link>
+          ) : null}
           {test.status !== "Draft" ? (
             <Link to={`/teacher/tests/${test.id}/integrity`} className={buttonClasses("ghost", "sm")}>
               <ScanSearch className="size-4" aria-hidden="true" />
@@ -446,6 +496,22 @@ export function TestBuilderPage() {
         </div>
       ) : null}
 
+      {test.navigationMode === "Linear" && timeTotal > 0 ? (
+        <div
+          role="note"
+          className={cn(
+            "flex items-center gap-3 rounded-[var(--radius-card)] border px-4 py-3 text-sm",
+            timeTotal > test.durationMinutes * 60 ? "border-warning/50 bg-warning-tint" : "border-line bg-sunken/60",
+          )}
+        >
+          <Timer className="size-4 shrink-0 text-primary" aria-hidden="true" />
+          {t(timeTotal > test.durationMinutes * 60 ? "bank:timeLimit.tooLong" : "bank:timeLimit.total", {
+            total: Math.ceil(timeTotal / 60),
+            duration: test.durationMinutes,
+          })}
+        </div>
+      ) : null}
+
       <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="card p-3 lg:sticky lg:top-20">
           <QuestionList
@@ -463,6 +529,7 @@ export function TestBuilderPage() {
             <QuestionEditor
               key={selected.id}
               testId={testId}
+              test={test}
               question={selected}
               number={questions.indexOf(selected) + 1}
               readOnly={questionsReadOnly}
@@ -491,6 +558,23 @@ export function TestBuilderPage() {
           )}
         </div>
       </div>
+
+      <DrawRules testId={testId} readOnly={questionsReadOnly} />
+
+      {fromBank ? (
+        <AddFromBankModal
+          testId={testId}
+          onClose={() => setFromBank(false)}
+          onAdded={(created) => {
+            setFromBank(false);
+            setQuestions((list) => [...list, ...created]);
+            if (created[0]) setSelectedId(created[0].id);
+            void queryClient.invalidateQueries({ queryKey: teacherKeys.questions(testId) });
+            void queryClient.invalidateQueries({ queryKey: teacherKeys.test(testId) });
+            toast.show({ title: t("bank:fromBank.added", { count: created.length }), tone: "success" });
+          }}
+        />
+      ) : null}
 
       <TestSettingsPanel
         test={test}

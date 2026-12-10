@@ -3,7 +3,7 @@ import { escapeHtml, richTextToPlain, sanitizeRichText } from "@/lib/sanitize";
 import {
   type AnswerKey,
   type Question,
-  QUESTION_TYPES,
+  EDITABLE_TYPES,
   type QuestionType,
   type SaveQuestionRequest,
 } from "../teacher/api";
@@ -32,6 +32,8 @@ export type ReviewItem = {
   touchedAnswer: boolean;
   warnings: string[];
   sourcePage: number | null;
+  sourceQuote: string | null;
+  bloomLevel: string | null;
 };
 
 const DEFAULT_MATCH = { caseSensitive: false, ignoreDiacritics: false, ignorePunctuation: false, treatYoAsYe: true };
@@ -56,7 +58,7 @@ function normaliseKey(key: AnswerKey | null | undefined): AnswerKey | null {
 }
 
 export function toReviewItem(q: DraftQuestion, index: number): ReviewItem {
-  const type: QuestionType = (QUESTION_TYPES as readonly string[]).includes(q.type) ? q.type : "SingleChoice";
+  const type: QuestionType = (EDITABLE_TYPES as readonly string[]).includes(q.type) ? q.type : "SingleChoice";
   const asQuestion: Question = {
     id: `draft-${index}`,
     type,
@@ -92,6 +94,8 @@ export function toReviewItem(q: DraftQuestion, index: number): ReviewItem {
     touchedAnswer: false,
     warnings: q.warnings ?? [],
     sourcePage: q.sourcePage ?? null,
+    sourceQuote: q.sourceQuote ? richTextToPlain(q.sourceQuote) : null,
+    bloomLevel: q.bloomLevel ?? null,
   };
 }
 

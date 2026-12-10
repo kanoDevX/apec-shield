@@ -5,6 +5,7 @@ import backendCodes from "@/locales/backend-error-codes.json";
 
 import { adminResources } from "@/features/admin/locales";
 import { aiResources } from "@/features/ai/locales";
+import { bankResources } from "@/features/bank/locales";
 import { teacherResources } from "@/features/teacher/locales";
 
 import en from "@/locales/en/index";
@@ -16,9 +17,27 @@ import { NAMESPACES } from "./i18n";
 const bundled = { en, ru, kk };
 
 const resources = {
-  en: { ...bundled.en, ai: aiResources.en, admin: adminResources.en, teacher: teacherResources.en },
-  ru: { ...bundled.ru, ai: aiResources.ru, admin: adminResources.ru, teacher: teacherResources.ru },
-  kk: { ...bundled.kk, ai: aiResources.kk, admin: adminResources.kk, teacher: teacherResources.kk },
+  en: {
+    ...bundled.en,
+    ai: aiResources.en,
+    bank: bankResources.en,
+    admin: adminResources.en,
+    teacher: teacherResources.en,
+  },
+  ru: {
+    ...bundled.ru,
+    ai: aiResources.ru,
+    bank: bankResources.ru,
+    admin: adminResources.ru,
+    teacher: teacherResources.ru,
+  },
+  kk: {
+    ...bundled.kk,
+    ai: aiResources.kk,
+    bank: bankResources.kk,
+    admin: adminResources.kk,
+    teacher: teacherResources.kk,
+  },
 };
 
 import { formatClock, utcIsoToZonedInput, zonedInputToUtcIso } from "./time";
@@ -49,7 +68,7 @@ function keys(obj: object, prefix = ""): string[] {
 }
 
 describe("locales", () => {
-  it.each([...NAMESPACES, "ai" as const])("namespace %s has the same keys in en, ru and kk", (ns) => {
+  it.each([...NAMESPACES, "ai" as const, "bank" as const])("namespace %s has the same keys in en, ru and kk", (ns) => {
     const base = new Set(keys(resources.en[ns]));
     for (const lang of ["ru", "kk"] as const) {
       const other = new Set(keys(resources[lang][ns]));

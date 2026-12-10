@@ -150,8 +150,9 @@ export const QUESTION_TYPES = [
   "Ordering",
   "Essay",
 ] as const;
-/** `Calculated` (BE11) is edited by the prompt 09 tools; the builder shows it read-only. */
+/** `Calculated` (BE11) is not part of AI import; the builder and the bank edit it (prompt 09). */
 export type QuestionType = (typeof QUESTION_TYPES)[number] | "Calculated";
+export const EDITABLE_TYPES = [...QUESTION_TYPES, "Calculated"] as const satisfies readonly QuestionType[];
 export type Difficulty = "Easy" | "Medium" | "Hard";
 
 export type ChoiceKey = { type: "choice"; allOrNothing: boolean; partialOrdering: boolean };
@@ -356,7 +357,11 @@ export function useToday(until: string) {
 }
 
 export function useTest(id: string) {
-  return useQuery({ queryKey: teacherKeys.test(id), queryFn: ({ signal }) => teacherApi.test(id, signal) });
+  return useQuery({
+    queryKey: teacherKeys.test(id),
+    queryFn: ({ signal }) => teacherApi.test(id, signal),
+    enabled: !!id,
+  });
 }
 
 export function useQuestions(testId: string) {

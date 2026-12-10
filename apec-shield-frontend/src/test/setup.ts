@@ -45,6 +45,7 @@ registerLanguage("kk", kk);
 await import("@/features/admin/locales");
 await import("@/features/teacher/locales");
 await import("@/features/ai/locales");
+await import("@/features/bank/locales");
 setupMotion();
 
 afterEach(() => cleanup());

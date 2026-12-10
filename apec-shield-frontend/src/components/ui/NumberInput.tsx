@@ -21,6 +21,8 @@ type Props = {
   required?: boolean;
   disabled?: boolean;
   id?: string;
+  /** Dense tables: label for screen readers only, no +/- buttons (arrow keys still step). */
+  compact?: boolean;
 };
 
 /** Parses "3,5" and "3.5" (ru/kk use a comma decimal separator). */
@@ -45,6 +47,7 @@ export function NumberInput({
   required,
   disabled,
   id,
+  compact = false,
 }: Props) {
   const { t } = useTranslation();
   const format = (n: number | null) =>
@@ -80,19 +83,28 @@ export function NumberInput({
   const invalidText = parsedNow !== null && Number.isNaN(parsedNow);
 
   return (
-    <Field label={label} hint={hint} error={error} required={required ?? false} {...(id ? { id } : {})}>
+    <Field
+      label={label}
+      hint={hint}
+      error={error}
+      required={required ?? false}
+      hideLabel={compact}
+      {...(id ? { id } : {})}
+    >
       {(a11y) => (
         <div className="flex items-stretch">
-          <button
-            type="button"
-            className="rounded-l-[var(--radius-control)] border border-r-0 border-line-strong px-2.5 text-muted hover:bg-sunken disabled:opacity-55"
-            onClick={() => stepBy(-1)}
-            disabled={disabled || (min !== undefined && value !== null && value <= min)}
-            aria-label={t("actions.decrease")}
-            tabIndex={-1}
-          >
-            <Minus className="size-4" aria-hidden="true" />
-          </button>
+          {compact ? null : (
+            <button
+              type="button"
+              className="rounded-l-[var(--radius-control)] border border-r-0 border-line-strong px-2.5 text-muted hover:bg-sunken disabled:opacity-55"
+              onClick={() => stepBy(-1)}
+              disabled={disabled || (min !== undefined && value !== null && value <= min)}
+              aria-label={t("actions.decrease")}
+              tabIndex={-1}
+            >
+              <Minus className="size-4" aria-hidden="true" />
+            </button>
+          )}
           <input
             type="text"
             inputMode={decimals > 0 ? "decimal" : "numeric"}
@@ -122,7 +134,13 @@ export function NumberInput({
                 stepBy(-1);
               }
             }}
-            className={cn(controlBase, "h-10 rounded-none text-right tabular-nums", invalidText && "border-danger")}
+            className={cn(
+              controlBase,
+              "h-10 rounded-none text-right tabular-nums",
+              compact && "rounded-[var(--radius-control)] min-w-0",
+              compact && unit && "rounded-r-none",
+              invalidText && "border-danger",
+            )}
             {...a11y}
             aria-invalid={a11y["aria-invalid"] ?? (invalidText || undefined)}
           />
@@ -131,16 +149,18 @@ export function NumberInput({
               {unit}
             </span>
           ) : null}
-          <button
-            type="button"
-            className="rounded-r-[var(--radius-control)] border border-l-0 border-line-strong px-2.5 text-muted hover:bg-sunken disabled:opacity-55"
-            onClick={() => stepBy(1)}
-            disabled={disabled || (max !== undefined && value !== null && value >= max)}
-            aria-label={t("actions.increase")}
-            tabIndex={-1}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-          </button>
+          {compact ? null : (
+            <button
+              type="button"
+              className="rounded-r-[var(--radius-control)] border border-l-0 border-line-strong px-2.5 text-muted hover:bg-sunken disabled:opacity-55"
+              onClick={() => stepBy(1)}
+              disabled={disabled || (max !== undefined && value !== null && value >= max)}
+              aria-label={t("actions.increase")}
+              tabIndex={-1}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
     </Field>

@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { FieldError } from "@/lib/api";
 import { escapeHtml, richTextToPlain } from "@/lib/sanitize";
 
+import { defaultDefinition, toDefinition, toKey, variableProblems } from "./calculatedModel";
+
 import type {
   AnswerKey,
   BlankKey,
@@ -41,7 +43,7 @@ export type QuestionDraft = {
   pairs: MatchingPair[];
   maxWords: number;
   rubric: string;
-  /** Keys the builder does not edit (Calculated) are passed through untouched. */
+  /** Answer keys edited as a whole (Calculated: see calculatedModel.ts). */
   rawKey: AnswerKey | null;
 };
 
@@ -261,6 +263,10 @@ export function starterDraft(type: QuestionType, s: StarterTexts): QuestionDraft
     case "Essay":
       base.points = 5;
       break;
+    case "Calculated":
+      base.text = `<p>${s.question} {a} + {b}</p>`;
+      base.rawKey = toKey(defaultDefinition());
+      break;
     default:
       break;
   }
@@ -290,6 +296,13 @@ export function changeType(d: QuestionDraft, type: QuestionType, s: StarterTexts
             ? i === Math.max(firstCorrect, 0)
             : o.isCorrect || (firstCorrect < 0 && i === 0),
     }));
+  }
+  if (type === "Calculated" && d.type !== "Calculated" && !/\{[A-Za-z_]\w*\}/.test(d.text)) {
+    // Keep the teacher's text and append the starter placeholders, so the question stays valid.
+    const names = toDefinition(next.rawKey)
+      .variables.map((v) => `{${v.name}}`)
+      .join(", ");
+    next.text = `${d.text}<p>${names}</p>`;
   }
   if (type === "FillInTheBlanks")
     next.blanks = syncBlanks(next.text, d.type === "FillInTheBlanks" ? d.blanks : fresh.blanks, s.answer);
@@ -414,6 +427,17 @@ export function validateDraft(d: QuestionDraft): FieldError[] {
     ) {
       problems.push({ field: "text", code: "BLANKS_MISMATCH" });
     }
+  }
+  if (d.type === "Calculated") {
+    const def = toDefinition(d.rawKey);
+    const bad = variableProblems(def.variables).find((p) => p !== null);
+    const field = "answerKey";
+    if (def.variables.length < 1 || def.variables.length > 8) problems.push({ field, code: "CALC_VARIABLES_COUNT" });
+    else if (bad === "nameInvalid") problems.push({ field, code: "CALC_VARIABLE_NAME_INVALID" });
+    else if (bad === "nameDuplicate") problems.push({ field, code: "CALC_VARIABLE_DUPLICATE" });
+    else if (bad === "decimals") problems.push({ field, code: "CALC_VARIABLE_DECIMALS_INVALID" });
+    else if (bad) problems.push({ field, code: "CALC_VARIABLE_RANGE_INVALID" });
+    if (!def.formula.trim()) problems.push({ field, code: "FORMULA_EMPTY" });
   }
   if (d.imageFileId) {
     const alt = d.imageAltText.trim();

@@ -234,6 +234,33 @@
   }
 }
 
+/* AI job progress: a bar sliding across (motion.css stops it under reduced motion). */
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* Version diff (ТЗ 09): added words on brand-50, removed words struck on a danger tint. */
+.diff-add {
+  background: var(--color-brand-50);
+  color: var(--color-fg);
+  border-radius: 3px;
+  box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--color-primary) 55%, transparent);
+}
+.dark .diff-add {
+  background: color-mix(in oklab, var(--color-primary) 22%, transparent);
+}
+.diff-del {
+  background: var(--color-danger-tint);
+  color: var(--color-danger);
+  text-decoration: line-through;
+  border-radius: 3px;
+}
+
 /* Question HTML (editor and student view): the allow-listed tags only. */
 .rich-text p {
   margin: 0 0 0.5em;

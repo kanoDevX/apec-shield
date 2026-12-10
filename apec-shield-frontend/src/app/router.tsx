@@ -140,7 +140,23 @@ export const routes: RouteObject[] = [
                   Component: (await import("@/features/results/AttemptDetailPage")).AttemptDetailPage,
                 }),
               },
+              {
+                path: "bank",
+                lazy: async () => ({ Component: (await import("@/features/bank/BankPage")).BankPage }),
+              },
               // AI screens: teacher chunk only, never reachable from student routes (ТЗ 05).
+              {
+                path: "ai/generate",
+                lazy: async () => ({ Component: (await import("@/features/ai/tools/GeneratePage")).GeneratePage }),
+              },
+              {
+                path: "tests/:testId/translate",
+                lazy: async () => ({ Component: (await import("@/features/ai/tools/TranslatePage")).TranslatePage }),
+              },
+              {
+                path: "tests/:testId/quality",
+                lazy: async () => ({ Component: (await import("@/features/ai/tools/QualityPage")).QualityPage }),
+              },
               {
                 path: "tests/:testId/import",
                 lazy: async () => ({ Component: (await import("@/features/ai/import/ImportPage")).ImportPage }),

@@ -130,7 +130,7 @@ export function CodeInput({
         role="group"
         aria-labelledby={`${id}-label`}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="flex gap-2"
+        className="grid grid-cols-6 gap-2 sm:gap-3"
       >
         {digits.map((digit, index) => (
           <input
@@ -159,7 +159,7 @@ export function CodeInput({
             onPaste={onPaste}
             onFocus={(event) => event.target.select()}
             className={cn(
-              "h-14 w-12 rounded-[var(--radius-control)] border bg-surface text-center font-mono text-2xl font-semibold text-fg tabular",
+              "h-14 w-full min-w-0 rounded-[var(--radius-control)] border bg-surface text-center font-mono text-2xl font-semibold text-fg tabular",
               "transition-colors duration-[var(--duration-fast-min)] focus-visible:border-primary",
               error ? "border-danger" : "border-line-strong",
               "disabled:opacity-55",

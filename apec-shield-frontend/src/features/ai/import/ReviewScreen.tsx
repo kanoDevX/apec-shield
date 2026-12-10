@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CircleAlert, CircleCheck, FileText, Sparkles } from "lucide-react";
+import { AlertTriangle, CircleAlert, CircleCheck, FileText, GraduationCap, Quote, Sparkles } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -13,7 +13,14 @@ import { Select } from "@/components/ui/Input";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { EmptyState } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
-import { type Difficulty, QUESTION_TYPES, type QuestionType, type Test, teacherKeys } from "@/features/teacher/api";
+import {
+  type Difficulty,
+  EDITABLE_TYPES,
+  type QuestionType,
+  type SaveQuestionRequest,
+  type Test,
+  teacherKeys,
+} from "@/features/teacher/api";
 import { TypeEditor, useStarterTexts } from "@/features/teacher/builder/QuestionEditor";
 import { QuestionTypeIcon } from "@/features/teacher/builder/QuestionTypeIcon";
 import {
@@ -131,6 +138,11 @@ function DraftCard({
             {t(`ai:review.confidence.${confidence}`)} · {Math.round(item.confidence * 100)}%
           </Badge>
           <SourceBadge source={item.answerSource} />
+          {item.bloomLevel ? (
+            <Badge tone="info" icon={GraduationCap}>
+              {t(`ai:tools.bloom.${item.bloomLevel}` as never)}
+            </Badge>
+          ) : null}
           {item.sourcePage ? (
             <span className="inline-flex items-center gap-1 text-xs text-muted">
               <FileText className="size-3.5" aria-hidden="true" />
@@ -143,7 +155,7 @@ function DraftCard({
                 label={t("ai:review.changeType")}
                 hideLabel
                 value={item.draft.type}
-                options={QUESTION_TYPES.map((type) => ({ value: type, label: t(`teacher:types.${type}.name`) }))}
+                options={EDITABLE_TYPES.map((type) => ({ value: type, label: t(`teacher:types.${type}.name`) }))}
                 onChange={(e) =>
                   onChange({
                     draft: changeType(item.draft, e.target.value as QuestionType, starters),
@@ -161,6 +173,15 @@ function DraftCard({
         </header>
         {item.include ? (
           <div className="flex flex-col gap-5 px-5 py-4">
+            {item.sourceQuote ? (
+              <blockquote className="flex gap-2 border-l-4 border-primary/50 bg-brand-50/60 px-3 py-2 text-sm text-fg italic dark:bg-primary/10">
+                <Quote className="mt-0.5 size-4 shrink-0 text-primary not-italic" aria-hidden="true" />
+                <span>
+                  <span className="sr-only">{t("ai:tools.sourceQuote")}: </span>
+                  {item.sourceQuote}
+                </span>
+              </blockquote>
+            ) : null}
             {item.warnings.length > 0 ? (
               <ul className="flex flex-col gap-1 rounded-[var(--radius-control)] bg-warning-tint px-3 py-2 text-sm text-fg">
                 {item.warnings.map((w) => (
@@ -228,16 +249,25 @@ function DraftCard({
   );
 }
 
+/** Where reviewed questions go: the test (default, `/questions/bulk`) or a custom target (bank category). */
+export type ReviewTarget = {
+  title?: string;
+  description: string;
+  insert: (questions: SaveQuestionRequest[]) => Promise<{ count: number; to: string }>;
+};
+
 export function ReviewScreen({
   testId,
   test,
   draft,
   back,
+  target,
 }: {
   testId: string;
-  test: Test;
+  test: Test | null;
   draft: ImportDraft;
   back: ReactNode;
+  target?: ReviewTarget;
 }) {
   const { t } = useTranslation(["ai", "teacher", "common"]);
   const toast = useToast();
@@ -270,6 +300,12 @@ export function ReviewScreen({
     setFormError(null);
     setServerErrors(new Map());
     try {
+      if (target) {
+        const done = await target.insert(insertRequests(items));
+        toast.show({ title: t("ai:review.inserted", { count: done.count }), tone: "success" });
+        void navigate(done.to);
+        return;
+      }
       const result = await aiApi.bulkInsert(testId, insertRequests(items));
       await queryClient.invalidateQueries({ queryKey: teacherKeys.questions(testId) });
       void queryClient.invalidateQueries({ queryKey: teacherKeys.test(testId) });
@@ -313,14 +349,18 @@ export function ReviewScreen({
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       {back}
       <PageHeader
-        title={t("ai:review.title")}
-        description={t("ai:review.summary", {
-          count: items.length,
-          language: draft.detectedLanguage
-            ? t(`common:language.${draft.detectedLanguage}` as never)
-            : t("ai:review.languageUnknown"),
-          title: test.title,
-        })}
+        title={target?.title ?? t("ai:review.title")}
+        description={
+          target
+            ? target.description
+            : t("ai:review.summary", {
+                count: items.length,
+                language: draft.detectedLanguage
+                  ? t(`common:language.${draft.detectedLanguage}` as never)
+                  : t("ai:review.languageUnknown"),
+                title: test?.title ?? "",
+              })
+        }
       />
       {draft.warnings && draft.warnings.length > 0 ? (
         <ul className="flex flex-col gap-1 rounded-[var(--radius-card)] border border-warning/40 bg-warning-tint px-4 py-3 text-sm">

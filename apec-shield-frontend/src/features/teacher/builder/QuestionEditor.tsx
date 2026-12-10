@@ -13,7 +13,18 @@ import { NumberInput } from "@/components/ui/NumberInput";
 import { type FieldError, isApiError } from "@/lib/api";
 import { describeError } from "@/lib/errors";
 
-import { type Difficulty, fileUrl, type Question, QUESTION_TYPES, type QuestionType, teacherApi } from "../api";
+import {
+  type Difficulty,
+  EDITABLE_TYPES,
+  fileUrl,
+  type Question,
+  type QuestionType,
+  teacherApi,
+  type Test,
+} from "../api";
+import { BankLink } from "./BankLink";
+import { CalculatedEditor } from "./CalculatedEditor";
+import { NumericAiSuggest } from "./NumericAiSuggest";
 import {
   BlanksEditor,
   EssayEditor,
@@ -61,6 +72,8 @@ export function useStarterTexts(): StarterTexts {
 
 type Props = {
   testId: string;
+  /** Navigation mode decides whether the per-question time limit is offered (Linear only). */
+  test?: Pick<Test, "navigationMode"> | undefined;
   question: Question;
   number: number;
   readOnly: boolean;
@@ -73,6 +86,7 @@ type Props = {
 
 export function QuestionEditor({
   testId,
+  test,
   question,
   number,
   readOnly: lockedReadOnly,
@@ -90,8 +104,7 @@ export function QuestionEditor({
   const [conflictBusy, setConflictBusy] = useState(false);
   const rowVersion = useRef(question.rowVersion);
   const editor = useRef<RichTextApi | null>(null);
-  const calculated = question.type === "Calculated";
-  const readOnly = lockedReadOnly || calculated;
+  const readOnly = lockedReadOnly;
 
   const clientProblems = useMemo(() => validateDraft(draft), [draft]);
   const problems = clientProblems.length > 0 ? clientProblems : serverProblems;
@@ -156,7 +169,7 @@ export function QuestionEditor({
     }
   };
 
-  const typeOptions = [...QUESTION_TYPES, ...(calculated ? (["Calculated"] as const) : [])].map((type) => ({
+  const typeOptions = EDITABLE_TYPES.map((type) => ({
     value: type,
     label: t(`teacher:types.${type}.name`),
   }));
@@ -169,6 +182,19 @@ export function QuestionEditor({
 
   return (
     <article aria-labelledby={`question-${question.id}-heading`} className="card flex flex-col">
+      <BankLink
+        testId={testId}
+        question={question}
+        number={number}
+        readOnly={lockedReadOnly}
+        onReplaced={(next) => {
+          rowVersion.current = next.rowVersion;
+          autosave.reset();
+          setDraft(fromQuestion(next));
+          onSaved(next);
+          autosave.resume(false);
+        }}
+      />
       <header className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
         <span className="inline-flex size-8 items-center justify-center rounded-[var(--radius-control)] bg-brand-50 text-primary dark:bg-primary/15">
           <QuestionTypeIcon type={draft.type} className="size-4" />
@@ -217,7 +243,16 @@ export function QuestionEditor({
 
         <ImageField draft={draft} onChange={patch} problems={problems} readOnly={readOnly} />
 
-        <TypeEditor draft={draft} onChange={patch} problems={problems} readOnly={readOnly} />
+        <TypeEditor
+          draft={draft}
+          onChange={patch}
+          problems={problems}
+          readOnly={readOnly}
+          insertText={(text) => editor.current?.insertText(text)}
+        />
+        {draft.type === "Numeric" && !readOnly ? (
+          <NumericAiSuggest questionId={question.id} onApply={(next) => setDraft((d) => ({ ...d, ...next }))} />
+        ) : null}
 
         <Textarea
           label={t("teacher:builder.explanation")}
@@ -258,20 +293,22 @@ export function QuestionEditor({
             disabled={readOnly}
           />
         </div>
-        <div className="w-40">
-          <NumberInput
-            label={t("teacher:builder.timeLimit")}
-            hint={t("teacher:builder.timeLimitHint")}
-            value={draft.timeLimitSeconds}
-            onChange={(v) => patch({ timeLimitSeconds: v })}
-            min={10}
-            max={3600}
-            step={10}
-            unit={t("teacher:builder.seconds")}
-            error={message(problemFor(problems, "timeLimitSeconds"))}
-            disabled={readOnly}
-          />
-        </div>
+        {test && test.navigationMode !== "Linear" && draft.timeLimitSeconds === null ? null : (
+          <div className="w-40">
+            <NumberInput
+              label={t("teacher:builder.timeLimit")}
+              hint={t("teacher:builder.timeLimitHint")}
+              value={draft.timeLimitSeconds}
+              onChange={(v) => patch({ timeLimitSeconds: v })}
+              min={10}
+              max={3600}
+              step={10}
+              unit={t("teacher:builder.seconds")}
+              error={message(problemFor(problems, "timeLimitSeconds"))}
+              disabled={readOnly}
+            />
+          </div>
+        )}
         {lockedReadOnly ? null : (
           <div className="ml-auto flex gap-1">
             <IconButton
@@ -318,6 +355,7 @@ type EditorProps = {
   onChange: (patch: Partial<QuestionDraft>) => void;
   problems: readonly FieldError[];
   readOnly: boolean;
+  insertText?: ((text: string) => void) | undefined;
 };
 
 /** The answer part of a question (options, key…) for its type; shared by the builder and the AI review. */
@@ -340,6 +378,8 @@ export function TypeEditor(props: EditorProps) {
       return <MatchingEditor {...props} />;
     case "Essay":
       return <EssayEditor {...props} />;
+    case "Calculated":
+      return <CalculatedEditor {...props} />;
     default:
       return (
         <p className="rounded-[var(--radius-control)] bg-sunken p-3 text-sm text-muted">

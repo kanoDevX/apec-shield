@@ -42,6 +42,9 @@ export type DraftQuestion = {
   explanation?: string | null;
   warnings?: string[] | null;
   sourcePage?: number | null;
+  /** Generation: the lecture sentence the question is based on; Bloom level (Remember … Create). */
+  sourceQuote?: string | null;
+  bloomLevel?: string | null;
 };
 
 export type ImportDraft = {
@@ -147,6 +150,41 @@ export type AttemptDetail = {
   integrity: IntegrityReport | null;
 };
 
+export type QuotedJob = { jobId: string; quotaUnits: number };
+export type DifficultyMix = { easy: number; medium: number; hard: number };
+export type GenerateInput = {
+  file: File;
+  testId?: string | null;
+  bankCategoryId?: string | null;
+  count: number;
+  types: QuestionType[];
+  mix: DifficultyMix;
+  language?: string | null;
+  topicHint?: string | null;
+};
+export type QualityIssue = {
+  questionId: string | null;
+  code: string;
+  severity: RiskLevel;
+  message: string;
+  suggestion: string | null;
+};
+export type QualityReport = {
+  id: string;
+  testId: string;
+  createdAt: string;
+  summary: string | null;
+  language: string | null;
+  modelUsed: string | null;
+  issues: QualityIssue[];
+};
+export type CalculatedProposal = {
+  text: string;
+  answerKey: AnswerKey | null;
+  explanation: string | null;
+  warnings: string[];
+};
+
 export const aiKeys = {
   job: (id: string) => ["ai", "job", id] as const,
   reports: (testId: string) => ["ai", "reports", testId] as const,
@@ -177,6 +215,27 @@ export const aiApi = {
   verdict: (attemptId: string, verdict: "Cleared" | "Confirmed", note: string | null) =>
     api(`/attempts/${attemptId}/integrity-verdict`, { method: "PUT", body: { verdict, note } }),
   attempt: (attemptId: string, signal?: AbortSignal) => api<AttemptDetail>(`/attempts/${attemptId}`, { signal }),
+  generate: (input: GenerateInput) => {
+    const form = new FormData();
+    form.append("file", input.file);
+    if (input.testId) form.append("testId", input.testId);
+    if (input.bankCategoryId) form.append("bankCategoryId", input.bankCategoryId);
+    form.append("count", String(input.count));
+    form.append("types", input.types.join(","));
+    form.append("difficultyMix", JSON.stringify(input.mix));
+    if (input.language) form.append("language", input.language);
+    if (input.topicHint) form.append("topicHint", input.topicHint);
+    return api<QuotedJob>("/ai/generate-questions", { method: "POST", body: form });
+  },
+  translate: (testId: string, questionIds: string[], targetLanguage: string) =>
+    api<QuotedJob>("/ai/translate", { method: "POST", body: { testId, questionIds, targetLanguage } }),
+  createTranslatedTest: (jobId: string, title: string, questions: SaveQuestionRequest[]) =>
+    api<{ id: string }>(`/ai/jobs/${jobId}/translated-test`, { method: "POST", body: { title, questions } }),
+  qualityReview: (testId: string) => api<QuotedJob>("/ai/quality-review", { method: "POST", body: { testId } }),
+  qualityReports: (testId: string, signal?: AbortSignal) =>
+    api<QualityReport[]>(`/tests/${testId}/quality-reports`, { signal }),
+  calculatedVariants: (questionId: string) =>
+    api<QuotedJob>("/ai/calculated-variants", { method: "POST", body: { questionId } }),
   /** One results page (max 100 rows) is enough to name the students of the pairs on screen. */
   results: (testId: string, page = 1, signal?: AbortSignal) =>
     api<TestResults>(`/tests/${testId}/attempts?page=${page}&pageSize=100`, { signal }),
@@ -206,6 +265,7 @@ const level = (v: unknown): RiskLevel => (LEVELS.includes(v as RiskLevel) ? (v a
 const num = (v: unknown, fallback = 0) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
+const BLOOM = ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"];
 const codes = (v: unknown) =>
   Array.isArray(v) ? v.filter((c): c is string => typeof c === "string" && CODE.test(c)) : [];
 
@@ -232,6 +292,8 @@ export function parseImportDraft(result: unknown): ImportDraft {
       explanation: typeof raw.explanation === "string" ? raw.explanation : null,
       warnings: codes(raw.warnings),
       sourcePage: typeof raw.sourcePage === "number" ? raw.sourcePage : null,
+      sourceQuote: typeof raw.sourceQuote === "string" ? raw.sourceQuote.slice(0, 1000) : null,
+      bloomLevel: BLOOM.includes(str(raw.bloomLevel)) ? str(raw.bloomLevel) : null,
     });
   });
   return {
@@ -285,4 +347,27 @@ export function parsePairs(json: string): CohortPair[] {
       essaySimilarity: typeof p.essaySimilarity === "number" ? p.essaySimilarity : null,
       evidence: isRecord(p.evidence) ? p.evidence : null,
     }));
+}
+
+/** Quality issues from a job result or report, defensively (texts are shown as plain text only). */
+export function parseQualityIssues(result: unknown): QualityIssue[] {
+  const list = Array.isArray(result) ? result : isRecord(result) && Array.isArray(result.issues) ? result.issues : [];
+  return list.filter(isRecord).map((i) => ({
+    questionId: typeof i.questionId === "string" ? i.questionId : null,
+    code: CODE.test(str(i.code)) ? str(i.code) : "OTHER",
+    severity: level(i.severity),
+    message: str(i.message).slice(0, 2000),
+    suggestion: typeof i.suggestion === "string" ? i.suggestion.slice(0, 2000) : null,
+  }));
+}
+
+export function parseCalculatedProposal(result: unknown): CalculatedProposal | null {
+  if (!isRecord(result) || typeof result.text !== "string") return null;
+  return {
+    text: result.text,
+    answerKey:
+      isRecord(result.answerKey) && result.answerKey.type === "calculated" ? (result.answerKey as AnswerKey) : null,
+    explanation: typeof result.explanation === "string" ? result.explanation : null,
+    warnings: codes(result.warnings),
+  };
 }
