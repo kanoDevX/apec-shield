@@ -72,9 +72,15 @@ class FakeOpenRouter:
         return responses.pop(0) if len(responses) > 1 else responses[0]
 
 
-def make_client(script: dict[str, list[httpx.Response]], models: list[str], catalog_entries: list[dict[str, Any]] | None = None, **kwargs):
+def make_client(
+    script: dict[str, list[httpx.Response]],
+    models: list[str],
+    catalog_entries: list[dict[str, Any]] | None = None,
+    settings_overrides: dict[str, Any] | None = None,
+    **kwargs,
+):
     fake = FakeOpenRouter(script)
-    settings = make_settings(openrouter_models=models)
+    settings = make_settings(openrouter_models=models, **(settings_overrides or {}))
     http = create_http_client(settings, httpx.MockTransport(fake.handler))
     catalog = ModelCatalog(models, [])
     catalog.load(parse_models({"data": catalog_entries if catalog_entries is not None else [model_entry(m) for m in models]}))
@@ -155,7 +161,14 @@ async def test_daily_free_limit_raises_quota_and_marks_degraded():
         await client.complete_json("test", MESSAGES, Answer)
 
     assert len(fake.requests) == 1, "no further requests once the day's quota is gone"
-    assert client.status() == {"openrouter": "degraded", "requestsToday": 1, "budget": 45, "degraded": True}
+    status = client.status()
+    assert {k: status[k] for k in ("openrouter", "requestsToday", "budget", "degraded")} == {
+        "openrouter": "degraded",
+        "requestsToday": 1,
+        "budget": 45,
+        "degraded": True,
+    }
+    assert status["coolingDown"] == [], "a quota stop is not the model's fault"
 
 
 async def test_unauthorized_key_stops_without_fallback():
@@ -204,7 +217,7 @@ async def test_models_without_structured_outputs_get_json_mode_and_the_schema_in
 
 
 async def test_missing_configured_models_are_dropped_and_empty_chain_is_unavailable():
-    client, fake, _ = make_client({}, ["gone/model:free"], [model_entry("other/model:free")])
+    client, fake, _ = make_client({}, ["gone/model:free"], [model_entry("other/model:free")], settings_overrides={"openrouter_auto_free_models": 0})
     with pytest.raises(LlmUnavailableError):
         await client.complete_json("test", MESSAGES, Answer)
     assert fake.requests == []
@@ -325,3 +338,57 @@ async def test_avoid_model_moves_that_model_to_the_end_of_the_chain():
     client, _fake, _sleeps = make_client({"a/one:free": [completion(GOOD)], "b/two:free": [completion(GOOD)]}, ["a/one:free", "b/two:free"])
     result = await client.complete_json("verify", MESSAGES, Answer, avoid_model="a/one:free")
     assert result.model_used == "b/two:free"
+
+
+async def test_retired_configured_models_fall_back_to_live_free_models():
+    live = [
+        model_entry("small/ctx:free", context=8_192),
+        model_entry("big/ctx:free", context=262_144),
+        model_entry("json/mode:free", structured=False),
+        model_entry("no/format:free", structured=False),
+        model_entry("web/search:online"),
+    ]
+    live[2]["supported_parameters"].append("response_format")
+    paid = model_entry("paid/model")
+    paid["pricing"] = {"prompt": "0.000001", "completion": "0.000002"}
+    client, fake, _ = make_client(
+        {"big/ctx:free": [completion(GOOD)]}, ["retired/model:free"], [*live, paid], settings_overrides={"openrouter_auto_free_models": 2}
+    )
+
+    assert client.chain(vision=False) == ["big/ctx:free", "small/ctx:free"], "structured outputs first, then context size"
+    result = await client.complete_json("test", MESSAGES, Answer)
+    assert result.model_used == "big/ctx:free"
+    assert [r["model"] for r in fake.requests] == ["big/ctx:free"]
+    assert client.status()["degraded"] is False
+
+
+async def test_configured_models_stay_first_and_vision_fallback_needs_images():
+    catalog = ModelCatalog(["mine:free"], ["gone/vision:free"])
+    catalog.load(parse_models({"data": [model_entry("mine:free"), model_entry("other:free"), model_entry("eyes:free", vision=True)]}))
+    assert catalog.chain(False, 3) == ["mine:free", "eyes:free", "other:free"], "equal rank and context: by id"
+    assert catalog.chain(True, 3) == ["eyes:free"]
+    assert catalog.chain(False, 0) == ["mine:free"]
+
+
+async def test_failing_model_cools_down_and_recovers():
+    now = [1000.0]
+    broken = httpx.Response(400, json={"error": {"code": 400, "message": "provider error"}})
+    client, fake, _ = make_client(
+        {"a/one:free": [broken, broken, completion(GOOD)], "b/two:free": [completion(GOOD)]},
+        ["a/one:free", "b/two:free"],
+        settings_overrides={"openrouter_model_cooldown_seconds": 300, "openrouter_auto_free_models": 0},
+        clock=lambda: now[0],
+    )
+
+    first = await client.complete_json("test", MESSAGES, Answer)
+    assert first.model_used == "b/two:free"
+    assert client.chain(vision=False) == ["b/two:free", "a/one:free"]
+    assert client.status()["coolingDown"] == ["a/one:free"]
+
+    second = await client.complete_json("test", MESSAGES, Answer)
+    assert second.model_used == "b/two:free"
+    assert [r["model"] for r in fake.requests] == ["a/one:free", "b/two:free", "b/two:free"], "no retries on a cooling model"
+
+    now[0] += 301
+    assert client.chain(vision=False) == ["a/one:free", "b/two:free"]
+    assert client.status()["coolingDown"] == []

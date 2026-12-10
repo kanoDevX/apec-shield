@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     openrouter_data_collection: Literal["allow", "deny"] = "allow"
     openrouter_timeout_seconds: float = Field(default=90, gt=0, le=600)
     openrouter_models_refresh_hours: float = Field(default=6, gt=0, le=168)
+    # When configured models disappear from OpenRouter, try up to this many free models from the live list (0 = off).
+    openrouter_auto_free_models: int = Field(default=3, ge=0, le=10)
+    # A model that keeps failing (rate limits, outages, invalid output) moves to the end of the chain for this long.
+    openrouter_model_cooldown_seconds: float = Field(default=300, ge=0, le=3600)
     openrouter_app_url: str | None = None  # optional HTTP-Referer attribution
     integrity_llm_summary: bool = True  # False: integrity summaries always use the templates
 

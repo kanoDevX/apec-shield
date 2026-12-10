@@ -98,13 +98,32 @@ class ModelCatalog:
             log.warning("llm.models_refresh_failed", exception_type=type(error).__name__)
             return False
 
-    def chain(self, vision: bool) -> list[str]:
-        """Fallback order for a request; before the first refresh every configured model is tried."""
+    def chain(self, vision: bool, auto_free: int = 0) -> list[str]:
+        """Fallback order for a request; before the first refresh every configured model is tried.
+
+        With `auto_free` > 0, up to that many free models from the live list follow the configured ones, so the
+        service keeps working when OpenRouter retires the configured free models.
+        """
         # ":online" variants add web search (a plugin): never used, documents must not leave via browsing.
         configured = [m for m in (self._vision if vision else self._text) if not m.endswith(":online")]
         if self._known is None:
             return list(configured)
-        return [m for m in configured if m in self._known]
+        present = [m for m in configured if m in self._known]
+        return present + self.discovered(vision, auto_free, exclude=set(present))
+
+    def discovered(self, vision: bool, limit: int, exclude: set[str] | None = None) -> list[str]:
+        """Free models from the live list: structured-output support first, then the largest context."""
+        if limit <= 0 or not self._known:
+            return []
+        rank = {OutputMode.JSON_SCHEMA: 0, OutputMode.JSON_OBJECT: 1}
+        skip = exclude or set()
+        candidates = [
+            info
+            for info in self._known.values()
+            if info.free and not info.id.endswith(":online") and info.id not in skip and (info.vision or not vision) and info.output_mode in rank
+        ]
+        candidates.sort(key=lambda m: (rank[m.output_mode], -m.context_length, m.id))
+        return [m.id for m in candidates[:limit]]
 
     def info(self, model_id: str) -> ModelInfo | None:
         return (self._known or {}).get(model_id)

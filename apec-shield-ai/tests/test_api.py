@@ -136,7 +136,7 @@ def test_attempt_analysis_end_to_end_uses_the_template_without_llm(app_overrides
 def test_health_is_public_and_minimal(signed):
     response = signed.client.get("/health")
     assert response.status_code == 200
-    assert set(response.json()) == {"status", "openrouter", "requestsToday", "budget", "degraded", "queueDepth"}
+    assert set(response.json()) == {"status", "openrouter", "requestsToday", "budget", "degraded", "models", "coolingDown", "queueDepth"}
 
 
 def test_docs_are_disabled_outside_development(signed):

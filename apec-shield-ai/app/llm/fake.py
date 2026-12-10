@@ -65,7 +65,14 @@ class FakeLlmClient:
         return LlmResult(validate_output(text, schema), self.model, 0, 0, 1)
 
     def status(self) -> dict[str, Any]:
-        return {"openrouter": "ok", "requestsToday": len(self.calls), "budget": 0, "degraded": False}
+        return {
+            "openrouter": "ok",
+            "requestsToday": len(self.calls),
+            "budget": 0,
+            "degraded": False,
+            "models": ["fake/model"],
+            "coolingDown": [],
+        }
 
 
 def _dumps(value: dict[str, Any]) -> str:

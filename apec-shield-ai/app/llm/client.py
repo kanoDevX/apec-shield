@@ -36,6 +36,7 @@ log = get_logger("llm")
 
 Message = dict[str, Any]
 Sleep = Callable[[float], Awaitable[None]]
+Clock = Callable[[], float]
 
 MAX_TRIES_PER_MODEL = 3
 MAX_OUTPUT_CHARS = 200_000
@@ -152,6 +153,7 @@ class OpenRouterClient:
         budget: DailyBudget | None = None,
         sleep: Sleep = asyncio.sleep,
         rng: random.Random | None = None,
+        clock: Clock = time.monotonic,
     ) -> None:
         self._settings = settings
         self._http = http
@@ -162,6 +164,8 @@ class OpenRouterClient:
         self._rng = rng or random.Random()
         self._base = settings.openrouter_base_url.rstrip("/")
         self._recent: deque[bool] = deque(maxlen=5)  # outcome of the last calls, for /health
+        self._clock = clock
+        self._cooldown_until: dict[str, float] = {}  # model id -> clock value until which it goes last
 
     # ----- public -----------------------------------------------------------------------------------------------
 
@@ -179,14 +183,36 @@ class OpenRouterClient:
 
     def status(self) -> dict[str, Any]:
         failing = len(self._recent) == self._recent.maxlen and not any(self._recent)
-        no_models = self.catalog.loaded and not self.catalog.chain(False)
+        chain = self.chain(vision=False)
+        no_models = self.catalog.loaded and not chain
         degraded = self.budget.exhausted or failing or no_models
         return {
             "openrouter": "degraded" if degraded else "ok",
             "requestsToday": self.budget.used,
             "budget": self.budget.limit,
             "degraded": degraded,
+            "models": chain,
+            "coolingDown": sorted(m for m in chain if self._cooling(m)),
         }
+
+    def chain(self, *, vision: bool) -> list[str]:
+        """Models in the order a request tries them: healthy ones first, cooling-down ones last."""
+        chain = self.catalog.chain(vision, self._settings.openrouter_auto_free_models)
+        return [m for m in chain if not self._cooling(m)] + [m for m in chain if self._cooling(m)]
+
+    def _cooling(self, model: str) -> bool:
+        until = self._cooldown_until.get(model)
+        if until is None:
+            return False
+        if self._clock() >= until:
+            del self._cooldown_until[model]
+            return False
+        return True
+
+    def _cool_down(self, model: str) -> None:
+        seconds = self._settings.openrouter_model_cooldown_seconds
+        if seconds > 0:
+            self._cooldown_until[model] = self._clock() + seconds
 
     async def complete_json[T: BaseModel](
         self,
@@ -200,7 +226,7 @@ class OpenRouterClient:
         priority: Priority = Priority.BACKGROUND,
         avoid_model: str | None = None,
     ) -> LlmResult[T]:
-        chain = self.catalog.chain(vision)
+        chain = self.chain(vision=vision)
         if avoid_model is not None and len(chain) > 1:  # e.g. a verifier pass: prefer a second opinion from another model
             chain = [m for m in chain if m != avoid_model] + [m for m in chain if m == avoid_model]
         if not chain:
@@ -212,9 +238,11 @@ class OpenRouterClient:
                 result, used = await self._run_model(task, model, list(messages), schema, max_tokens, temperature, priority)
                 attempts += used
                 self._recent.append(True)
+                self._cooldown_until.pop(model, None)
                 return LlmResult(result.data, model, result.prompt_tokens, result.completion_tokens, attempts)
             except _ModelFailedError as failure:
                 attempts += failure.attempts
+                self._cool_down(model)
                 log.warning("llm.model_failed", task=task, model=model, reason=failure.reason, attempts=failure.attempts)
         self._recent.append(False)
         raise LlmUnavailableError("every configured model failed")

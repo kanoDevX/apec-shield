@@ -268,6 +268,10 @@ Code: `app/llm/`. Handlers use the `LlmClient` interface (`complete_json(task, m
   `OPENROUTER_VISION_MODELS` the order for scanned pages. Model metadata (`GET /api/v1/models`) is loaded at start-up
   and refreshed every `OPENROUTER_MODELS_REFRESH_HOURS`; a configured model that disappeared is skipped and logged as
   `MODEL_UNAVAILABLE`. `:online` variants (web search) are never used.
+- **Self-healing chain.** If the configured models are gone, up to `OPENROUTER_AUTO_FREE_MODELS` free models from
+  the live list are tried after them (structured-output support first, then the largest context). A model that fails
+  (rate limits, outages, invalid output) moves to the end of the chain for `OPENROUTER_MODEL_COOLDOWN_SECONDS`.
+  `GET /health` shows the current order (`models`) and the models cooling down (`coolingDown`).
 - **Choosing models:** run `uv run python scripts/list_free_models.py`. It lists the free models (price 0 or `:free`)
   with context length, output mode and vision support, and prints suggested `OPENROUTER_MODELS=` /
   `OPENROUTER_VISION_MODELS=` lines. Prefer large instruction-tuned models with ≥ 32k context and structured-output
