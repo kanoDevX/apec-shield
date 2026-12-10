@@ -2,7 +2,8 @@
   "nav": {
     "group": "Учёба",
     "dashboard": "Мои тесты",
-    "profile": "Профиль"
+    "profile": "Профиль",
+    "grades": "Мои оценки"
   },
   "home": {
     "title": "Мои тесты",

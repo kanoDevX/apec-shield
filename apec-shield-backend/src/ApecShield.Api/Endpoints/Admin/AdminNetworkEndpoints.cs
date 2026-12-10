@@ -23,6 +23,17 @@ internal static class AdminNetworkEndpoints
         networks.MapPut("/{id:guid}", async (Guid id, SaveNetworkRequest request, INetworkService service, CancellationToken ct) =>
                 (await service.UpdateAsync(id, request, ct)).ToHttp())
             .Validate<SaveNetworkRequest>();
+        // "Your current IP" helper for the CIDR editor: the address the network rules see for this request.
+        networks.MapGet("/my-ip", (HttpContext http) =>
+        {
+            var ip = http.Connection.RemoteIpAddress;
+            if (ip is { IsIPv4MappedToIPv6: true })
+            {
+                ip = ip.MapToIPv4();
+            }
+
+            return TypedResults.Ok(new { ip = ip?.ToString() });
+        });
         networks.MapDelete("/{id:guid}", async (Guid id, INetworkService service, CancellationToken ct) =>
             (await service.DeleteAsync(id, ct)).ToHttp());
 

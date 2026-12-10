@@ -5,6 +5,7 @@ import { Outlet, useNavigate } from "react-router";
 import { AppShell, type NavGroup } from "@/components/layout/AppShell";
 import { LanguageSyncContext } from "@/components/ui/Header";
 import { useToast } from "@/components/ui/Toast";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import type { Language } from "@/lib/preferences";
 
 import { useLogout, useUpdatePreferences } from "../api";
@@ -54,6 +55,7 @@ export function RoleLayout({ nav }: { nav: readonly NavGroup[] }) {
         nav={nav}
         user={{ name: me.user.fullName, roleLabel: t(`auth:roles.${me.user.role}`) }}
         onSignOut={signOut}
+        topBarExtra={<NotificationBell role={me.user.role} />}
       >
         <Outlet context={me} />
       </AppShell>

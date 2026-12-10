@@ -1,0 +1,71 @@
+{
+  "title": "Notifications",
+  "description": "Everything the platform told you.",
+  "bell": "Notifications",
+  "bellUnread_one": "Notifications, {{count}} unread",
+  "bellUnread_other": "Notifications, {{count}} unread",
+  "markAll": "Mark all as read",
+  "empty": "No notifications yet",
+  "noUnread": "Everything is read",
+  "seeAll": "See all",
+  "settings": "Settings",
+  "unread": "Unread",
+  "filter": "Show",
+  "all": "All",
+  "unreadTab": "Unread",
+  "types": {
+    "GradesPublished": {
+      "title": "Grades published",
+      "text": "Your teacher published new grades."
+    },
+    "AppealCreated": {
+      "title": "New appeal",
+      "text": "A student appealed a question."
+    },
+    "AppealResolved": {
+      "title": "Appeal reviewed",
+      "text": "Your teacher replied to your appeal."
+    },
+    "AttemptTerminated": {
+      "title": "Attempt stopped",
+      "text": "An exam attempt was stopped for violations."
+    },
+    "AccessRestored": {
+      "title": "Access restored",
+      "text": "You can continue the test."
+    },
+    "TestOpened": {
+      "title": "Test opened",
+      "text": "A test is open for you now."
+    },
+    "AiJobCompleted": {
+      "title": "AI task finished",
+      "text": "Your AI results are ready to review."
+    },
+    "AccountCreated": {
+      "title": "Account created",
+      "text": "Welcome to APEC Shield."
+    },
+    "DataRequestCompleted": {
+      "title": "Data request done",
+      "text": "Your personal data request was processed."
+    },
+    "ViolationAlert": {
+      "title": "Violation alert",
+      "text": "A student needs your attention in a live exam."
+    },
+    "generic": "Notification"
+  },
+  "prefs": {
+    "title": "Notification settings",
+    "description": "Choose what you hear about and where.",
+    "event": "Event",
+    "inApp": "In the app",
+    "email": "Email",
+    "inAppFor": "{{event}} in the app",
+    "emailFor": "{{event}} by email",
+    "saved": "Settings saved",
+    "unsubscribeNote": "Every email also has an unsubscribe link.",
+    "emailOff": "Email notifications are turned off by the college."
+  }
+}

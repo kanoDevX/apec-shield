@@ -12,6 +12,8 @@ import { describeError } from "@/lib/errors";
 
 import { type ReviewQuestion, type StudentResult, useStudentResult, useStudentTest } from "./api";
 import { correctAnswerText, yourAnswerText } from "./review";
+import { appealDaysLeft } from "@/features/records/api";
+import { QuestionAppeal, useMyAppeals } from "@/features/records/StudentAppeal";
 
 const PracticeProgress = lazy(() => import("@/features/sessions/PracticeProgress"));
 
@@ -39,11 +41,13 @@ export function ResultPage() {
 }
 
 function ResultView({ result }: { result: StudentResult }) {
-  const { t } = useTranslation(["student", "errors"]);
+  const { t } = useTranslation(["student", "errors", "records"]);
   const { dateTime } = useFormatDateTime();
   const terminated = result.status.startsWith("Terminated") || result.status === "Voided";
   const showScore = result.visibility !== "Hidden" && !result.gradingPending && result.score !== null;
   const practice = useStudentTest(result.testId).data?.kind === "Practice";
+  const appeals = useMyAppeals(result.attemptId, !!result.review?.length);
+  const daysLeft = result.appealClosesAt ? appealDaysLeft(result.appealClosesAt) : 0;
 
   return (
     <>
@@ -97,9 +101,14 @@ function ResultView({ result }: { result: StudentResult }) {
 
       {result.review?.length ? (
         <section className="flex flex-col gap-3" aria-labelledby="review-title">
-          <h2 id="review-title" className="text-base font-semibold text-fg">
-            {t("result.review")}
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="review-title" className="text-base font-semibold text-fg">
+              {t("result.review")}
+            </h2>
+            {daysLeft > 0 ? (
+              <p className="text-sm text-muted">{t("records:appeals.windowLeft", { count: daysLeft })}</p>
+            ) : null}
+          </div>
           <ol className="flex flex-col gap-3">
             {result.review.map((q) => (
               <li key={q.position} className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
@@ -113,6 +122,15 @@ function ResultView({ result }: { result: StudentResult }) {
                 </div>
                 <RichText html={q.text} className="text-sm text-fg" />
                 <ReviewAnswers q={q} />
+                {q.questionId ? (
+                  <QuestionAppeal
+                    attemptId={result.attemptId}
+                    questionId={q.questionId}
+                    position={q.position}
+                    closesAt={result.appealClosesAt ?? null}
+                    appeals={appeals.data ?? []}
+                  />
+                ) : null}
                 {q.explanation ? (
                   <p className="mt-2 text-sm text-muted">
                     <span className="font-medium text-fg">{t("result.explanation")}: </span>

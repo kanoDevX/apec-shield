@@ -1,0 +1,314 @@
+{
+  "title": "Settings",
+  "description": "College details and how the platform works.",
+  "sections": "Settings sections",
+  "section": {
+    "college": "College",
+    "grading": "Grading",
+    "calendar": "Academic calendar",
+    "networks": "Networks",
+    "retention": "Data retention",
+    "email": "Email",
+    "ai": "AI",
+    "features": "Features"
+  },
+  "edit": "Edit",
+  "saved": "Saved",
+  "reset": "Reset to default",
+  "remove": "Delete",
+  "removed": "Deleted",
+  "on": "On",
+  "off": "Off",
+  "notSet": "Not set",
+  "changed": "Changed",
+  "defaultValue": "Default: {{value}}",
+  "emailInvalid": "Enter an email like name@college.kz.",
+  "keys": {
+    "College.Name": {
+      "label": "College name",
+      "text": "Shown in the header, documents and legal pages."
+    },
+    "College.ShortName": {
+      "label": "Short name",
+      "text": "Used where space is tight."
+    },
+    "College.LegalName": {
+      "label": "Legal name",
+      "text": "The full registered name of the organisation."
+    },
+    "College.Address": {
+      "label": "Address",
+      "text": "Legal address for documents and legal pages."
+    },
+    "College.Bin": {
+      "label": "BIN",
+      "text": "Business identification number: 12 digits."
+    },
+    "College.ContactEmail": {
+      "label": "Contact email",
+      "text": "General contact address."
+    },
+    "College.ContactPhone": {
+      "label": "Phone",
+      "text": "Shown in the footer."
+    },
+    "College.SupportEmail": {
+      "label": "Support email",
+      "text": "Where users write about problems."
+    },
+    "College.DataProtectionContact": {
+      "label": "Data protection contact",
+      "text": "Who handles personal data questions."
+    },
+    "College.DpoName": {
+      "label": "Data protection officer",
+      "text": "Name of the responsible person."
+    },
+    "College.DpoEmail": {
+      "label": "Officer's email",
+      "text": "For personal data requests."
+    },
+    "College.TimeZone": {
+      "label": "Time zone",
+      "text": "Used for exam windows and documents."
+    },
+    "Retention.ExamEvidenceYears": {
+      "label": "Keep exam evidence, years",
+      "text": "Violations and logs, 1–10 years."
+    },
+    "Retention.NotificationDays": {
+      "label": "Keep notifications, days",
+      "text": "7–3650 days."
+    },
+    "Retention.DeactivatedAccountYears": {
+      "label": "Keep deactivated accounts, years",
+      "text": "1–50 years."
+    },
+    "Exam.DefaultHeartbeatTimeout": {
+      "label": "Connection timeout, seconds",
+      "text": "How long an exam waits for a lost connection."
+    },
+    "Privacy.DataRequestDueWorkingDays": {
+      "label": "Data request deadline, working days",
+      "text": "Time to answer a personal data request."
+    },
+    "Ai.Enabled": {
+      "label": "AI features",
+      "text": "Turns every AI tool on or off."
+    },
+    "Ai.DailyQuotaPerTeacher": {
+      "label": "AI requests per teacher a day",
+      "text": "Limits cost and load."
+    },
+    "Email.Enabled": {
+      "label": "Send email",
+      "text": "Turn on only when the mail server is set up."
+    }
+  },
+  "flags": {
+    "AiQuestionGeneration": {
+      "label": "AI question generation",
+      "text": "Teachers draft questions with AI."
+    },
+    "AiTranslation": {
+      "label": "AI translation",
+      "text": "Translate tests between languages."
+    },
+    "AiQualityReview": {
+      "label": "AI quality review",
+      "text": "Checks questions for mistakes."
+    },
+    "AiEssayAssist": {
+      "label": "AI essay hints",
+      "text": "Suggests points for essays; the teacher decides."
+    },
+    "ExamSessions": {
+      "label": "Classroom sessions",
+      "text": "Lobby, PIN and projector view."
+    },
+    "QtiImport": {
+      "label": "QTI import",
+      "text": "Import questions from other systems."
+    },
+    "EmailNotifications": {
+      "label": "Email notifications",
+      "text": "Send notifications by email too."
+    }
+  },
+  "college": {
+    "missing": "Fill these in — legal pages and the footer need them:",
+    "missingBadge": "Details missing",
+    "logo": "Logo",
+    "logoText": "Uploading a new logo is not available yet.",
+    "logoAlt": "College logo",
+    "binInvalid": "The BIN has exactly 12 digits."
+  },
+  "email": {
+    "smtpNote": "The mail server is set in the server configuration. A test email from here is not available yet."
+  },
+  "ai": {
+    "privacy": "Answers are sent to the AI without names or logins.",
+    "essayTitle": "Turn on AI essay hints?",
+    "essayWarning": "Student essays will be sent to the AI model without names. Teachers still set every grade.",
+    "essayConfirm": "Turn on"
+  },
+  "grading": {
+    "default": "Default",
+    "summary": "{{bands}} bands · used in {{modules}} modules",
+    "add": "Add scale",
+    "addTitle": "New grading scale",
+    "editTitle": "Edit grading scale",
+    "editName": "Edit {{name}}",
+    "removeName": "Delete {{name}}",
+    "removeTitle": "Delete the scale?",
+    "removeText": "“{{name}}” will be deleted.",
+    "dialogText": "Each band starts at its minimum percent and ends where the next one starts.",
+    "name": "Name",
+    "makeDefault": "Use for new modules",
+    "bands": "Bands",
+    "from": "From",
+    "to": "To",
+    "letter": "Letter",
+    "gpa": "GPA",
+    "traditional": "Grade",
+    "fromFor": "Band {{n}}: from, %",
+    "letterFor": "Band {{n}}: letter",
+    "gpaFor": "Band {{n}}: GPA",
+    "traditionalFor": "Band {{n}}: grade",
+    "removeBand": "Delete band {{n}}",
+    "addBand": "Add band",
+    "preview": "Preview, 0–100%",
+    "rowProblem": "Band {{n}}: {{problem}}",
+    "problems": {
+      "count": "A scale has 2 to 20 bands.",
+      "noZero": "One band must start at 0%.",
+      "range": "the minimum must be 0–100%.",
+      "duplicate": "two bands start at the same percent.",
+      "letter": "enter a letter.",
+      "gpa": "GPA must be 0–5.",
+      "traditional": "the grade must be 1–5.",
+      "order": "a higher band cannot have a lower GPA."
+    }
+  },
+  "calendar": {
+    "addYear": "Add academic year",
+    "editYear": "Edit {{name}}",
+    "editYearTitle": "Edit academic year",
+    "yearName": "Name",
+    "yearNameHint": "For example 2026/2027.",
+    "addSemester": "Add semester",
+    "editSemester": "Edit {{name}}",
+    "editSemesterTitle": "Edit semester",
+    "semesterName": "Semester name",
+    "term": "Term",
+    "terms": {
+      "Autumn": "Autumn",
+      "Spring": "Spring"
+    },
+    "starts": "Starts",
+    "ends": "Ends",
+    "endBeforeStart": "The end must be after the start.",
+    "outsideYear": "The semester must fit inside the academic year.",
+    "modules_one": "{{count}} module",
+    "modules_other": "{{count}} modules",
+    "current": "Current",
+    "archived": "Archived",
+    "archive": "Archive",
+    "archiveName": "Archive {{name}}",
+    "archiveTitle": "Archive {{name}}?",
+    "archiveText": "Its modules become read-only. Results and grades stay.",
+    "archivedDone_one": "Archived, {{count}} module",
+    "archivedDone_other": "Archived, {{count}} modules"
+  },
+  "networks": {
+    "intro": "A test can be limited to these networks, such as the college Wi-Fi.",
+    "usedBy_one": "Used by {{count}} test",
+    "usedBy_other": "Used by {{count}} tests",
+    "add": "Add network",
+    "editTitle": "Edit network",
+    "editName": "Edit {{name}}",
+    "removeName": "Delete {{name}}",
+    "removeTitle": "Delete {{name}}?",
+    "removeText": "The network will be deleted.",
+    "removeInUse_one": "{{count}} test uses this network and will no longer be limited by it.",
+    "removeInUse_other": "{{count}} tests use this network and will no longer be limited by it.",
+    "name": "Name",
+    "nameHint": "For example: Building A, room 204.",
+    "cidrs": "Addresses (CIDR)",
+    "cidrsHint": "One per line, for example 10.20.0.0/16 or 192.168.1.15.",
+    "invalid": "Not valid: {{list}}",
+    "yourIp": "Your current address: {{ip}}",
+    "ipUnknown": "Your current address is unknown.",
+    "addMine": "Add my address"
+  },
+  "privacy": {
+    "title": "Privacy and legal",
+    "description": "Legal texts, their versions and personal data requests.",
+    "legal": "Legal texts",
+    "requests": "Data requests",
+    "kind": "Document",
+    "kinds": {
+      "Privacy": "Privacy policy",
+      "Terms": "Terms of use",
+      "Cookies": "Cookie policy"
+    },
+    "newVersion": "New version {{version}}",
+    "noVersions": "No versions yet",
+    "version": "Version {{version}}",
+    "current": "Current",
+    "publishedOn": "Published {{date}}",
+    "draft": "Draft",
+    "publish": "Publish",
+    "publishTitle": "Publish version {{version}}?",
+    "publishText": "Everyone will be asked to accept it at next sign-in. A published version cannot be edited.",
+    "published": "Version published",
+    "missingLang": "No text in this language",
+    "template": "Template: needs legal review",
+    "write": "Write",
+    "frozen": "Published versions are frozen. Create a new version to change the text.",
+    "editTitle": "{{kind}}, version {{version}}",
+    "markdownHint": "Markdown. Placeholders like {{CollegeName}} are filled in from the college settings.",
+    "language": "Language",
+    "docTitle": "Title",
+    "body": "Text",
+    "status": "Status",
+    "allStatuses": "All",
+    "statuses": {
+      "Pending": "Waiting",
+      "Completed": "Done",
+      "Restricted": "Restricted",
+      "Rejected": "Rejected"
+    },
+    "requestKinds": {
+      "Export": "Copy of my data",
+      "Erase": "Delete my data"
+    },
+    "requested": "sent {{date}}",
+    "due": "due {{date}}",
+    "overdue": "Overdue",
+    "noRequests": "No requests",
+    "process": "Process",
+    "processTitle": "Process the request?",
+    "processExport": "A copy of the person's data is prepared, and they get a download link.",
+    "processErase": "Personal data is deleted. Records the college must keep by law are restricted instead. This cannot be undone.",
+    "processed": "Request processed",
+    "reject": "Reject",
+    "rejectTitle": "Reject the request",
+    "reason": "Reason",
+    "reasonHint": "The person sees it. At least 10 characters.",
+    "rejected": "Request rejected",
+    "cancel": "Cancel"
+  },
+  "consent": {
+    "title": "Please review the updated terms",
+    "text": "To keep using APEC Shield, read and accept these documents.",
+    "version": "version {{version}}",
+    "updated": "updated to version {{version}}",
+    "textOf": "Text of {{name}}",
+    "textUnavailable": "The text could not be loaded. Try again later.",
+    "agree": "I have read and accept the {{name}}",
+    "accept": "Accept and continue",
+    "signOut": "Sign out",
+    "withdraw": "You can withdraw consent at any time in your profile."
+  }
+}

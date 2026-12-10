@@ -90,7 +90,7 @@ export function AppShell({ nav, user, onSignOut, onLanguageChange, topBarExtra, 
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-[var(--duration-medium-min)] ease-standard lg:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] print:hidden duration-[var(--duration-medium-min)] ease-standard lg:flex",
           collapsed ? "w-[72px]" : "w-64",
         )}
       >
@@ -128,7 +128,7 @@ export function AppShell({ nav, user, onSignOut, onLanguageChange, topBarExtra, 
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-surface/75 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-surface/75 sm:px-6">
           <IconButton
             className="lg:hidden"
             label={t("nav.openMenu")}

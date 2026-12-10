@@ -16,6 +16,24 @@ const authPage = (load: () => Promise<{ Component: ComponentType }>): Pick<Route
   lazy: load,
 });
 
+/** The same two notification pages in every role area (one copy keeps the shared entry chunk small). */
+const notificationRoutes: RouteObject[] = [
+  {
+    path: "notifications",
+    lazy: async () => {
+      const m = await import("@/features/notifications/NotificationsPage");
+      return { Component: m.NotificationsPage };
+    },
+  },
+  {
+    path: "notifications/settings",
+    lazy: async () => {
+      const m = await import("@/features/notifications/NotificationsPage");
+      return { Component: m.NotificationSettingsPage };
+    },
+  },
+];
+
 export const routes: RouteObject[] = [
   { path: "/", element: <RootRedirect /> },
 
@@ -57,6 +75,10 @@ export const routes: RouteObject[] = [
     element: <RequireAuth />,
     children: [
       {
+        path: "/consent",
+        lazy: async () => ({ Component: (await import("@/features/settings/ConsentPage")).ConsentPage }),
+      },
+      {
         element: <RequireRole roles={["Admin"]} />,
         children: [
           {
@@ -87,6 +109,17 @@ export const routes: RouteObject[] = [
                 path: "audit",
                 lazy: async () => ({ Component: (await import("@/features/admin/audit/AuditPage")).AuditPage }),
               },
+              {
+                path: "settings",
+                lazy: async () => ({ Component: (await import("@/features/settings/SettingsPage")).SettingsPage }),
+              },
+              {
+                path: "privacy",
+                lazy: async () => ({
+                  Component: (await import("@/features/settings/PrivacyAdminPage")).PrivacyAdminPage,
+                }),
+              },
+              ...notificationRoutes,
             ],
           },
         ],
@@ -107,6 +140,19 @@ export const routes: RouteObject[] = [
                 index: true,
                 lazy: async () => ({ Component: (await import("@/features/teacher/TeacherHome")).TeacherHome }),
               },
+              {
+                path: "modules/:moduleId/gradebook",
+                lazy: async () => ({ Component: (await import("@/features/records/GradebookPage")).GradebookPage }),
+              },
+              {
+                path: "tests/:testId/appeals",
+                lazy: async () => ({ Component: (await import("@/features/records/AppealsPage")).AppealsPage }),
+              },
+              {
+                path: "tests/:testId/essays",
+                lazy: async () => ({ Component: (await import("@/features/records/EssayQueuePage")).EssayQueuePage }),
+              },
+              ...notificationRoutes,
               {
                 path: "modules/:moduleId",
                 lazy: async () => ({ Component: (await import("@/features/teacher/ModulePage")).ModulePage }),
@@ -223,6 +269,13 @@ export const routes: RouteObject[] = [
                 path: "profile",
                 lazy: async () => ({ Component: (await import("@/features/student/ProfilePage")).ProfilePage }),
               },
+              {
+                path: "grades",
+                lazy: async () => ({
+                  Component: (await import("@/features/records/StudentGradesPage")).StudentGradesPage,
+                }),
+              },
+              ...notificationRoutes,
             ],
           },
           {
@@ -234,6 +287,11 @@ export const routes: RouteObject[] = [
     ],
   },
 
+  {
+    // Public QR check for issued PDFs (ТЗ 11 §3): no sign-in, no personal data.
+    path: "/verify/:docId",
+    lazy: async () => ({ Component: (await import("@/features/records/VerifyPage")).VerifyPage }),
+  },
   { path: "/403", lazy: async () => ({ Component: (await import("@/features/errors/StatusPages")).ForbiddenPage }) },
 
   // Design-system demo: development builds only.

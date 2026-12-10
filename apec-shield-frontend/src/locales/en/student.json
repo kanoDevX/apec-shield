@@ -2,7 +2,8 @@
   "nav": {
     "group": "My studies",
     "dashboard": "My tests",
-    "profile": "Profile"
+    "profile": "Profile",
+    "grades": "My grades"
   },
   "home": {
     "title": "My tests",

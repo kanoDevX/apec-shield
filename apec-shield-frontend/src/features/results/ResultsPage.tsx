@@ -1,12 +1,23 @@
-import { ArrowLeft, BarChart3, Download, Flag, Radio, ScanSearch, Search } from "lucide-react";
+import {
+  ArrowLeft,
+  BarChart3,
+  Download,
+  Flag,
+  MessageSquareWarning,
+  NotebookPen,
+  Radio,
+  ScanSearch,
+  Search,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { type AttemptStatus as BadgeStatus, RiskBadge, StatusBadge } from "@/components/ui/Badge";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Choice";
 import { PageHeader } from "@/components/ui/Header";
+import { DocumentsButton } from "@/features/records/DocumentsMenu";
 import { Input, Select } from "@/components/ui/Input";
 import { Pagination } from "@/components/ui/Pagination";
 import { ErrorState } from "@/components/ui/States";
@@ -43,10 +54,13 @@ export const STATUS_FILTERS = [
 export function ResultsPage() {
   const { testId = "" } = useParams();
   const { t } = useTranslation(["teacher", "common"]);
+  const { t: tr } = useTranslation("records");
   const navigate = useNavigate();
   const { dateTime } = useFormatDateTime();
 
-  const [search, setSearch] = useState("");
+  const [initial] = useSearchParams();
+  // The gradebook links here with ?search=<login> (a cell has no attempt id).
+  const [search, setSearch] = useState(() => initial.get("search") ?? "");
   const [status, setStatus] = useState("");
   const [risk, setRisk] = useState<RiskLevel | "">("");
   const [flagged, setFlagged] = useState(false);
@@ -202,6 +216,15 @@ export function ResultsPage() {
               <ScanSearch className="size-4" aria-hidden="true" />
               {t("results.analyseClass")}
             </Link>
+            <Link to={`/teacher/tests/${testId}/appeals`} className={buttonClasses("secondary", "sm")}>
+              <MessageSquareWarning className="size-4" aria-hidden="true" />
+              {tr("links.appeals")}
+            </Link>
+            <Link to={`/teacher/tests/${testId}/essays`} className={buttonClasses("secondary", "sm")}>
+              <NotebookPen className="size-4" aria-hidden="true" />
+              {tr("links.essays")}
+            </Link>
+            <DocumentsButton context={{ kind: "test", testId }} />
           </div>
         }
       />

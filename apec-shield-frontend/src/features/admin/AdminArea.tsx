@@ -1,5 +1,14 @@
 import "@/features/admin/locales";
-import { BookOpen, FileSpreadsheet, LayoutDashboard, ScrollText, Users, UsersRound } from "lucide-react";
+import {
+  BookOpen,
+  FileSpreadsheet,
+  LayoutDashboard,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  Users,
+  UsersRound,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { RoleLayout } from "@/features/auth/components/RoleLayout";
@@ -27,6 +36,13 @@ export function AdminLayout() {
           items: [
             { to: "/admin/modules", label: t("nav.modules"), icon: BookOpen },
             { to: "/admin/audit", label: t("nav.audit"), icon: ScrollText },
+          ],
+        },
+        {
+          label: t("nav.system"),
+          items: [
+            { to: "/admin/settings", label: t("nav.settings"), icon: Settings },
+            { to: "/admin/privacy", label: t("nav.privacy"), icon: ShieldCheck },
           ],
         },
       ]}

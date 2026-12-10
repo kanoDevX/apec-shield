@@ -8,7 +8,10 @@
     "groups": "Groups",
     "content": "Content",
     "modules": "Modules",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "system": "System",
+    "settings": "Settings",
+    "privacy": "Privacy and legal"
   },
   "dashboard": {
     "greeting": "Hello, {{name}}",

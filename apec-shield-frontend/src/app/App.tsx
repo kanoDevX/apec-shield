@@ -24,7 +24,7 @@ export const queryClient = new QueryClient({
   },
 });
 
-const PUBLIC_PATHS = ["/login", "/mfa", "/setup", "/403"];
+const PUBLIC_PATHS = ["/login", "/mfa", "/setup", "/403", "/verify"];
 
 /** Connects the API client to the router, query cache and toasts. */
 function ApiBridge() {
@@ -53,8 +53,11 @@ function ApiBridge() {
         });
       },
       onConsentRequired: () => {
-        // Prompt 12 adds the consent page; until then explain what is needed.
-        toast.show({ title: i18n.t("errors:codes.CONSENT_REQUIRED"), tone: "warning" });
+        // A new Terms / Privacy version must be accepted before anything else (ТЗ 11 §8).
+        const { pathname, search } = window.location;
+        if (pathname === "/consent") return;
+        void queryClient.invalidateQueries({ queryKey: ["consent"] });
+        void router.navigate(`/consent?next=${encodeURIComponent(pathname + search)}`, { replace: true });
       },
     });
   }, [toast]);

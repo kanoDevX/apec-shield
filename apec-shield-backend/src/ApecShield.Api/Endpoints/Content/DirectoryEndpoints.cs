@@ -10,6 +10,9 @@ internal static class DirectoryEndpoints
         teacher.MapGet("/students/lookup", async (string? search, Guid? groupId, IStudentDirectory directory, CancellationToken ct) =>
             TypedResults.Ok(await directory.LookupAsync(search, groupId, ct))).WithTags("Directory");
 
+        teacher.MapGet("/teachers/lookup", async (string? search, IStudentDirectory directory, CancellationToken ct) =>
+            TypedResults.Ok(await directory.LookupTeachersAsync(search, ct))).WithTags("Directory");
+
         teacher.MapGet("/groups", async (IStudentDirectory directory, CancellationToken ct) =>
             TypedResults.Ok(await directory.GroupsAsync(ct))).WithTags("Directory");
     }

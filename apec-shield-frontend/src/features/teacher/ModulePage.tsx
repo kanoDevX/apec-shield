@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
   BarChart3,
+  BookOpenCheck,
   Copy,
   FilePlus2,
   Pencil,
@@ -23,6 +24,7 @@ import { Switch } from "@/components/ui/Choice";
 import { type ComboOption, Combobox } from "@/components/ui/Combobox";
 import { ConfirmDialog, Modal } from "@/components/ui/Dialog";
 import { Breadcrumbs, PageHeader } from "@/components/ui/Header";
+import { CollaboratorsCard } from "@/features/records/CollaboratorsCard";
 import { IconButton } from "@/components/ui/IconButton";
 import { Input, Select } from "@/components/ui/Input";
 import { Pagination } from "@/components/ui/Pagination";
@@ -783,6 +785,7 @@ function SettingsTab({ module }: { module: Module }) {
           }}
         />
       </Card>
+      <CollaboratorsCard module={module} />
       {owner ? (
         <Card title={module.isArchived ? t("teacher:module.restoreTitle") : t("teacher:module.archiveTitle")}>
           <div className="flex flex-col gap-3">
@@ -850,6 +853,7 @@ function SettingsTab({ module }: { module: Module }) {
 export function ModulePage() {
   const { moduleId = "" } = useParams();
   const { t } = useTranslation("teacher");
+  const { t: tr } = useTranslation("records");
   const [params, setParams] = useSearchParams();
   const module = useModule(moduleId);
   const requested = params.get("tab") as Tab | null;
@@ -878,10 +882,16 @@ export function ModulePage() {
           </span>
         }
         actions={
-          <Link to={`/teacher/modules/${m.id}/statistics`} className={buttonClasses("secondary", "sm")}>
-            <BarChart3 className="size-4" aria-hidden="true" />
-            {t("stats.moduleLink")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to={`/teacher/modules/${m.id}/gradebook`} className={buttonClasses("primary", "sm")}>
+              <BookOpenCheck className="size-4" aria-hidden="true" />
+              {tr("links.gradebook")}
+            </Link>
+            <Link to={`/teacher/modules/${m.id}/statistics`} className={buttonClasses("secondary", "sm")}>
+              <BarChart3 className="size-4" aria-hidden="true" />
+              {t("stats.moduleLink")}
+            </Link>
+          </div>
         }
       />
       <Tabs<Tab>

@@ -1,6 +1,7 @@
 using ApecShield.Application.Common.Results;
 using ApecShield.Application.Features.Exam;
 using ApecShield.Application.Features.StudentResults;
+using ApecShield.Domain.Appeals;
 using ApecShield.Domain.Attempts;
 using ApecShield.Domain.Common;
 using ApecShield.Domain.Questions;
@@ -63,7 +64,11 @@ internal sealed class StudentResultService(ApecShieldDbContext db, AttemptQuesti
             .OrderBy(q => q.Position)
             .Select(q => Review(q, questions[q.QuestionId], test.Language))
             .ToList();
-        return scored with { ReviewAvailable = true, Review = review };
+        var ended = attempt.EndedAt ?? attempt.SubmittedAt ?? attempt.StartedAt;
+        DateTimeOffset? appealClosesAt = test.AppealWindowDays > 0
+            ? AppealWindow.ClosesAt(ended, test.AvailableUntil, test.AppealWindowDays)
+            : null;
+        return scored with { ReviewAvailable = true, Review = review, AppealClosesAt = appealClosesAt };
     }
 
     private static StudentResultDto StatusOnly(Attempt attempt, Test test) =>
@@ -96,5 +101,6 @@ internal sealed class StudentResultService(ApecShieldDbContext db, AttemptQuesti
             slot.TeacherComment,
             question.AnswerKey is CalculatedKey key && slot.ExpectedValue is { } expected
                 ? CalculatedText.FormatAnswer(expected, key.AnswerDecimals, language)
-                : null);
+                : null,
+            slot.QuestionId);
 }

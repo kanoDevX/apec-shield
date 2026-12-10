@@ -6,7 +6,10 @@ import backendCodes from "@/locales/backend-error-codes.json";
 import { adminResources } from "@/features/admin/locales";
 import { aiResources } from "@/features/ai/locales";
 import { bankResources } from "@/features/bank/locales";
+import { notificationsResources } from "@/features/notifications/locales";
+import { recordsResources } from "@/features/records/locales";
 import { sessionsResources } from "@/features/sessions/locales";
+import { settingsResources } from "@/features/settings/locales";
 import { teacherResources } from "@/features/teacher/locales";
 
 import en from "@/locales/en/index";
@@ -23,6 +26,9 @@ const resources = {
     ai: aiResources.en,
     bank: bankResources.en,
     sessions: sessionsResources.en,
+    records: recordsResources.en,
+    notifications: notificationsResources.en,
+    settings: settingsResources.en,
     admin: adminResources.en,
     teacher: teacherResources.en,
   },
@@ -31,6 +37,9 @@ const resources = {
     ai: aiResources.ru,
     bank: bankResources.ru,
     sessions: sessionsResources.ru,
+    records: recordsResources.ru,
+    notifications: notificationsResources.ru,
+    settings: settingsResources.ru,
     admin: adminResources.ru,
     teacher: teacherResources.ru,
   },
@@ -39,6 +48,9 @@ const resources = {
     ai: aiResources.kk,
     bank: bankResources.kk,
     sessions: sessionsResources.kk,
+    records: recordsResources.kk,
+    notifications: notificationsResources.kk,
+    settings: settingsResources.kk,
     admin: adminResources.kk,
     teacher: teacherResources.kk,
   },
@@ -72,18 +84,23 @@ function keys(obj: object, prefix = ""): string[] {
 }
 
 describe("locales", () => {
-  it.each([...NAMESPACES, "ai" as const, "bank" as const, "sessions" as const])(
-    "namespace %s has the same keys in en, ru and kk",
-    (ns) => {
-      const base = new Set(keys(resources.en[ns]));
-      for (const lang of ["ru", "kk"] as const) {
-        const other = new Set(keys(resources[lang][ns]));
-        const missing = [...base].filter((k) => !other.has(k));
-        const extra = [...other].filter((k) => !base.has(k));
-        expect({ lang, missing, extra }).toEqual({ lang, missing: [], extra: [] });
-      }
-    },
-  );
+  it.each([
+    ...NAMESPACES,
+    "ai" as const,
+    "bank" as const,
+    "sessions" as const,
+    "records" as const,
+    "notifications" as const,
+    "settings" as const,
+  ])("namespace %s has the same keys in en, ru and kk", (ns) => {
+    const base = new Set(keys(resources.en[ns]));
+    for (const lang of ["ru", "kk"] as const) {
+      const other = new Set(keys(resources[lang][ns]));
+      const missing = [...base].filter((k) => !other.has(k));
+      const extra = [...other].filter((k) => !base.has(k));
+      expect({ lang, missing, extra }).toEqual({ lang, missing: [], extra: [] });
+    }
+  });
 
   it("every backend error code has a message in en, ru and kk", () => {
     for (const lang of ["en", "ru", "kk"] as const) {

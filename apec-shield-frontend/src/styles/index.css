@@ -418,3 +418,32 @@
 [data-shell="exam"][data-high-contrast] * {
   transition: none !important;
 }
+
+/* Subtle glare sweep on document cards (react-bits "Glare hover", CSS only). Off with reduced motion. */
+.glare-card {
+  position: relative;
+  overflow: hidden;
+}
+.glare-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    color-mix(in oklab, var(--color-primary) 12%, transparent) 50%,
+    transparent 60%
+  );
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  pointer-events: none;
+  transition: background-position 700ms var(--ease-standard, ease);
+}
+.glare-card:hover::after {
+  background-position: -20% 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glare-card::after {
+    display: none;
+  }
+}

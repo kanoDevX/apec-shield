@@ -139,6 +139,8 @@ export type ReviewQuestion = {
   correctAnswer: ReviewKey | null;
   options: ReviewOption[];
   correctValue?: string | null;
+  /** What an appeal names (ТЗ 11). */
+  questionId?: string | null;
 };
 
 export type StudentResult = {
@@ -157,13 +159,25 @@ export type StudentResult = {
   passed: boolean | null;
   reviewAvailable: boolean;
   review: ReviewQuestion[] | null;
+  /** Last moment a reviewed question can be appealed (null: appeals off or review hidden). */
+  appealClosesAt?: string | null;
 };
 
 export type StudentGradebook = {
   modules: {
     moduleId: string;
     subjectName: string;
-    items: { testId: string; title: string; percent: number | null }[];
+    code: string;
+    semesterName: string;
+    items: {
+      testId: string;
+      title: string;
+      weight: number;
+      percent: number | null;
+      letter: string | null;
+      publishedAt: string;
+    }[];
+    final: { percent: number; letter: string; gpa: number; traditional: number } | null;
   }[];
 };
 

@@ -20,6 +20,7 @@ import { type AttemptStatus as BadgeStatus, StatusBadge } from "@/components/ui/
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Choice";
 import { PageHeader } from "@/components/ui/Header";
+import { DocumentsButton } from "@/features/records/DocumentsMenu";
 import { Textarea } from "@/components/ui/Input";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { ErrorState, Skeleton } from "@/components/ui/States";
@@ -111,6 +112,11 @@ function AttemptView({ attempt }: { attempt: AttemptDetail }) {
         description={`${attempt.userName} · ${attempt.testTitle} · ${t("attempt.number", { number: attempt.attemptNumber })}`}
         actions={
           <div className="flex flex-wrap gap-2">
+            {terminated ? (
+              <DocumentsButton
+                context={{ kind: "test", testId: attempt.testId, attemptId: attempt.attemptId, terminated: true }}
+              />
+            ) : null}
             {terminated ? (
               <Button onClick={() => setDialog("restore")}>
                 <RotateCcw className="size-4" aria-hidden="true" />

@@ -4,6 +4,7 @@ import {
   DoorOpen,
   ClipboardList,
   Clock,
+  GraduationCap,
   Percent,
   PlayCircle,
   UserRound,
@@ -33,6 +34,7 @@ export function StudentLayout() {
           label: t("nav.group"),
           items: [
             { to: "/student", label: t("nav.dashboard"), icon: ClipboardList, end: true },
+            { to: "/student/grades", label: t("nav.grades"), icon: GraduationCap },
             { to: "/student/profile", label: t("nav.profile"), icon: UserRound },
           ],
         },
