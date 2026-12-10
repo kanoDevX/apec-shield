@@ -3,7 +3,7 @@ using ApecShield.Domain.Bank;
 namespace ApecShield.Infrastructure.Bank;
 
 /// <summary>
-/// Who may see and change what in the question bank (spec BE10 §1). Every bank query starts here, so a category
+/// Who may see and change what in the question bank. Every bank query starts here, so a category
 /// or question that is neither the caller's nor shared with them behaves like a missing one (404). Row-level
 /// security (<c>RowLevelSecurityV3</c>) enforces the same rule in SQL Server.
 /// <list type="bullet">

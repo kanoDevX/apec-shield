@@ -12,7 +12,7 @@ namespace ApecShield.Infrastructure.Retention;
 /// <summary>
 /// Deletes data past its retention period in batches, under the System session (row-level security allows
 /// deletion of exam evidence only to System). Attempts, answers, scores and the audit log are never purged here.
-/// Periods come from the <c>Retention.*</c> system settings (F19): exam evidence 3 years, notifications 180 days,
+/// Periods come from the <c>Retention.*</c> system settings: exam evidence 3 years, notifications 180 days,
 /// deactivated accounts anonymised after 5 years; processed outbox messages go after 7 days, dead letters after 30.
 /// </summary>
 public sealed class DataRetentionJob(IServiceScopeFactory scopes, IOptions<RetentionOptions> options, ISystemSettings systemSettings,
@@ -96,7 +96,7 @@ public sealed class DataRetentionJob(IServiceScopeFactory scopes, IOptions<Reten
         return due.Count;
     }
 
-    /// <summary>Drops the stored PDF of documents past their 30 days (F12); the record and its hash are kept.</summary>
+    /// <summary>Drops the stored PDF of documents past their 30 days; the record and its hash are kept.</summary>
     private async Task<int> ExpireDocumentsAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();

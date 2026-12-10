@@ -1,6 +1,6 @@
 namespace ApecShield.Api.Hubs;
 
-/// <summary>Server → student lobby messages of <c>/hubs/lobby</c> (F07).</summary>
+/// <summary>Server → student lobby messages of <c>/hubs/lobby</c>.</summary>
 public interface ILobbyClient
 {
     Task SessionChanged(LobbySessionMessage message);

@@ -1,4 +1,4 @@
-"""Local essay similarity (AI prompt 04 §2). Essay text never leaves this process: it is not logged and never sent
+"""Local essay similarity. Essay text never leaves this process: it is not logged and never sent
 to OpenRouter.
 
 Similarity of two essays answering the same question = 0.6 × cosine of character 3–5-gram vectors (sublinear TF)

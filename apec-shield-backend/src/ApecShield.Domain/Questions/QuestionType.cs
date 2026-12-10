@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Questions;
 
-/// <summary>Supported question types (PROJECT_SPEC §5).</summary>
+/// <summary>Supported question types.</summary>
 public enum QuestionType
 {
     SingleChoice = 0,
@@ -13,6 +13,6 @@ public enum QuestionType
     Ordering = 7,
     Essay = 8,
 
-    /// <summary>Parametric: per-attempt variable values, answer computed by a formula (BE11).</summary>
+    /// <summary>Parametric: per-attempt variable values, answer computed by a formula.</summary>
     Calculated = 9,
 }

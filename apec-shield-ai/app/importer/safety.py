@@ -1,4 +1,4 @@
-"""Defence-in-depth checks of untrusted files before any parser touches them (AI prompt 03 §1).
+"""Defence-in-depth checks of untrusted files before any parser touches them.
 
 The API already validated the upload; these checks assume it did not. They run inside the isolated child process.
 """

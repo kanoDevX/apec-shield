@@ -16,7 +16,7 @@ public sealed class HmacSignatureTests
 
         var signature = HmacSignature.Compute(Secret, 1_780_000_000, nonce, "post", "/v1/jobs/attempt-analysis", body);
 
-        // Independent computation of spec §12.1.
+        // Independent computation
         var canonical = $"1780000000.{nonce}.POST./v1/jobs/attempt-analysis.{Convert.ToHexStringLower(SHA256.HashData(body))}";
         var expected = "v1=" + Convert.ToHexStringLower(HMACSHA256.HashData(Secret, Encoding.UTF8.GetBytes(canonical)));
         signature.ShouldBe(expected);

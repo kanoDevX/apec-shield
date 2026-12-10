@@ -3,7 +3,7 @@ using ApecShield.Application.Common.Logging;
 
 namespace ApecShield.Infrastructure.Options;
 
-/// <summary>Signing settings for access tokens (spec §10 #12).</summary>
+/// <summary>Signing settings for access tokens.</summary>
 public sealed class JwtOptions
 {
     public const string SectionName = "Jwt";

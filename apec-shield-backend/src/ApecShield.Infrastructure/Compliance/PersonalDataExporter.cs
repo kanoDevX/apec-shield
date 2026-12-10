@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Compliance;
 
 /// <summary>
-/// Collects a person's data (F19) into a zip: <c>data.json</c> (everything), <c>summary.pdf</c> (what is held, by category)
+/// Collects a person's data into a zip: <c>data.json</c> (everything), <c>summary.pdf</c> (what is held, by category)
 /// and <c>README.txt</c>. Must run under the System session.
 /// </summary>
 internal sealed class PersonalDataExporter(ApecShieldDbContext db, TimeProvider time)

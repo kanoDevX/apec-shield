@@ -11,7 +11,7 @@ internal sealed class UserRoleConfiguration : IEntityTypeConfiguration<IdentityU
 
     public void Configure(EntityTypeBuilder<IdentityUserRole<Guid>> builder)
     {
-        // At most one user can ever hold the Admin role (spec §3): enforced by the database itself.
+        // At most one user can ever hold the Admin role: enforced by the database itself.
         builder.HasIndex(r => r.RoleId)
             .HasDatabaseName(SingleAdminIndex)
             .IsUnique()

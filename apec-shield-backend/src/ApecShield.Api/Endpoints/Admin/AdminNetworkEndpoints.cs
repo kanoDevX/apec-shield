@@ -5,7 +5,7 @@ using ApecShield.Application.Features.Networks;
 
 namespace ApecShield.Api.Endpoints.Admin;
 
-/// <summary>Admin: named networks (F08) and standing student accommodations (F09).</summary>
+/// <summary>Admin: named networks and standing student accommodations.</summary>
 internal static class AdminNetworkEndpoints
 {
     public static void MapAdminNetworkEndpoints(this RouteGroupBuilder admin)

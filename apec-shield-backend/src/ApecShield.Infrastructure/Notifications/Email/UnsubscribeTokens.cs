@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.Infrastructure.Notifications.Email;
 
 /// <summary>
-/// One-click unsubscribe tokens (spec §14 #18): <c>base64url(userId|eventType|exp).base64url(HMAC-SHA256)</c> under a key
+/// One-click unsubscribe tokens: <c>base64url(userId|eventType|exp).base64url(HMAC-SHA256)</c> under a key
 /// derived (HKDF, own purpose label) from the server secret. <c>*</c> as event type means every e-mail. Valid 60 days.
 /// </summary>
 internal sealed class UnsubscribeTokens

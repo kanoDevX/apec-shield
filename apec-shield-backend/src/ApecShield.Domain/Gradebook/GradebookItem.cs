@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Gradebook;
 
 /// <summary>
-/// A test counted in a module's gradebook with a weight (F11). Students see an item's grades only after the
+/// A test counted in a module's gradebook with a weight. Students see an item's grades only after the
 /// teacher publishes them (<see cref="GradesPublishedAt"/>).
 /// </summary>
 public sealed class GradebookItem : Entity, IAuditable

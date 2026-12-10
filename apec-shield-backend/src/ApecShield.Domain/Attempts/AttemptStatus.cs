@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Attempts;
 
-/// <summary>Attempt lifecycle (PROJECT_SPEC §6.4).</summary>
+/// <summary>Attempt lifecycle.</summary>
 public enum AttemptStatus
 {
     InProgress = 0,

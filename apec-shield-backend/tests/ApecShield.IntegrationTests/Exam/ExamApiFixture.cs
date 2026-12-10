@@ -131,7 +131,7 @@ public sealed class ExamApiFixture : AuthApiFixture
         return test.Id;
     }
 
-    /// <summary>Signs a callback body like the AI service does (independent implementation of spec §12.1).</summary>
+    /// <summary>Signs a callback body like the AI service does (independent implementation of).</summary>
     public SignedCallback SignCallback(object body, long? timestamp = null, string keyId = "ai-1", string? secret = null)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(body);
@@ -200,7 +200,7 @@ public sealed class ExamApiFixture : AuthApiFixture
         return test.Id;
     }
 
-    /// <summary>A named network (F08) created directly in the database.</summary>
+    /// <summary>A named network created directly in the database.</summary>
     public async Task<Guid> SeedNetworkAsync(params string[] cidrs)
     {
         await using var db = Database.AsSystem();
@@ -228,12 +228,12 @@ public sealed class ExamApiFixture : AuthApiFixture
         return await db.QuestionVisits.AsNoTracking().Where(v => v.AttemptId == attemptId).ToListAsync();
     }
 
-    /// <summary>BE14: runs the outbox dispatcher once (its background loop is off in tests).</summary>
+    /// <summary>Runs the outbox dispatcher once (its background loop is off in tests).</summary>
     public async Task<int> DispatchOutboxAsync() =>
         await Factory.Services.GetRequiredService<ApecShield.Infrastructure.Notifications.OutboxDispatcher>()
             .DispatchDueAsync(TestContext.Current.CancellationToken);
 
-    /// <summary>BE14: the types of the caller's in-app notifications, newest first.</summary>
+    /// <summary>The types of the caller's in-app notifications, newest first.</summary>
     public static async Task<IReadOnlyList<string>> NotificationTypesAsync(ApiClient client)
     {
         using var response = await client.GetAsync("/api/v1/me/notifications?pageSize=100");
@@ -262,7 +262,7 @@ public sealed class ExamApiFixture : AuthApiFixture
     /// <summary>The teacher's monitor hub connection.</summary>
     public HubConnection MonitorHub(ApiClient teacher) => HubAt(teacher, "https://localhost/hubs/monitor");
 
-    /// <summary>BE14: the notification centre hub of any signed-in user.</summary>
+    /// <summary>The notification centre hub of any signed-in user.</summary>
     public HubConnection NotificationHub(ApiClient client) => HubAt(client, "https://localhost/hubs/notifications");
 
     private HubConnection HubAt(ApiClient client, string url)

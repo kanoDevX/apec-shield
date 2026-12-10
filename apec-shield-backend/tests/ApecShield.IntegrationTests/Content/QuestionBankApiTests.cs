@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.IntegrationTests.Content;
 
-/// <summary>Acceptance criteria of backend prompt 10 (question bank, versioning, draw rules, import/export).</summary>
+/// <summary>Acceptance tests: question bank, versioning, draw rules, import/export.</summary>
 public sealed class QuestionBankApiTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     private const string MoodleSample = """

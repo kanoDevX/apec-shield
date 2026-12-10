@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Tests;
 
-/// <summary>What a test is for (F10). The kind sets presets the teacher can still adjust and a few hard rules.</summary>
+/// <summary>What a test is for. The kind sets presets the teacher can still adjust and a few hard rules.</summary>
 public enum TestKind
 {
     /// <summary>Full lockdown, one attempt, results after the test closes.</summary>

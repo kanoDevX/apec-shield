@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.IntegrationTests.Exam;
 
-/// <summary>BE12 F07: classroom sessions — PIN, lobby, "Start for everyone", pause, kick, late join.</summary>
+/// <summary>classroom sessions — PIN, lobby, "Start for everyone", pause, kick, late join.</summary>
 public sealed class ExamSessionApiTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     private static async Task<string?> CodeAsync(HttpResponseMessage response) =>

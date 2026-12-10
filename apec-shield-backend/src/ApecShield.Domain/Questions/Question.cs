@@ -56,7 +56,7 @@ public sealed class Question : Entity, IAuditable
     /// <summary>Set for the hidden pool questions of a draw rule (frozen at publish); <c>null</c> for fixed questions.</summary>
     public Guid? DrawRuleId { get; private set; }
 
-    /// <summary>Per-question time limit (F06, 10–3600 s); applies only in a test with linear navigation.</summary>
+    /// <summary>Per-question time limit (10–3600 s); applies only in a test with linear navigation.</summary>
     public int? TimeLimitSeconds { get; private set; }
 
     public DateTimeOffset CreatedAt { get; set; }

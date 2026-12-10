@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 
 namespace ApecShield.IntegrationTests.Security;
 
-/// <summary>Backend prompt 08 §4 / spec §10 #16: no CORS outside Development; an exact allowlist in Development.</summary>
+/// <summary>no CORS outside Development; an exact allowlist in Development.</summary>
 public sealed class CorsTests
 {
     private const string Evil = "https://evil.example";

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ApecShield.Application.Common.Options;
 
-/// <summary>Server-side exam engine timing (spec §6.3).</summary>
+/// <summary>Server-side exam engine timing.</summary>
 public sealed class ExamOptions
 {
     public const string SectionName = "Exam";

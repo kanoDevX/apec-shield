@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Slowly drifting contour lines for the AuthShell brand panel (design-factor: React Bits
+ * Slowly drifting contour lines for the AuthShell brand panel (idea of React Bits
  * "Topography", rewritten in canvas with the brand colours). Decorative only: `aria-hidden`
  * on the parent. Load it lazily and only via {@link shouldShowFx}.
  */
@@ -67,7 +67,7 @@ export default function Topography({ lines = 22 }: { lines?: number }) {
   return <canvas ref={canvasRef} className="size-full" />;
 }
 
-/** Off under reduced motion and on weak devices (prompt 02 design inputs). */
+/** Off under reduced motion and on weak devices. */
 export function shouldShowFx(): boolean {
   if (typeof window === "undefined") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;

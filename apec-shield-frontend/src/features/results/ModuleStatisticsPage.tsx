@@ -37,7 +37,7 @@ export function studentsAtRisk(gradebook: Gradebook) {
     .sort((a, b) => a.weightedPercent - b.weightedPercent);
 }
 
-/** `/teacher/modules/:moduleId/statistics` (prompt 07 §4). */
+/** `/teacher/modules/:moduleId/statistics`. */
 export function ModuleStatisticsPage() {
   const { moduleId = "" } = useParams();
   const { t } = useTranslation("teacher");

@@ -101,8 +101,8 @@ export function PageHeader({
 }
 
 /**
- * Changes the interface language. The stored choice is a non-sensitive preference; prompt 02 adds
- * the PATCH to the user profile when signed in via `onChange`.
+ * Changes the interface language. The stored choice is a non-sensitive preference; signed-in areas also
+ * PATCH the user profile via `onChange`.
  */
 /** Signed-in areas provide this to save the choice to the profile (PATCH /auth/me/preferences). */
 export const LanguageSyncContext = createContext<((lang: Language) => void) | null>(null);

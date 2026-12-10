@@ -24,7 +24,7 @@ public static class JwtKeys
         return keys;
     }
 
-    /// <summary>Validation rules for access tokens (spec §10 #12).</summary>
+    /// <summary>Validation rules for access tokens.</summary>
     public static TokenValidationParameters ValidationParameters(JwtOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);

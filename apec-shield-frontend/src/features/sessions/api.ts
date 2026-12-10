@@ -4,7 +4,7 @@ import type { AttemptStatus } from "@/features/student/api";
 import type { AntiCheatSettings, ResultVisibility, TestKind } from "@/features/teacher/api";
 import { api } from "@/lib/api";
 
-// ---------- types (BE12: sessions F07, networks F08, overrides/accommodations F09, kinds F10) ----------
+// ---------- types (sessions , networks , overrides/accommodations , kinds) ----------
 
 export type ExamSessionStatus = "Lobby" | "Running" | "Closed";
 export type LateJoinTimeMode = "FromSessionStart" | "FromOwnStart";

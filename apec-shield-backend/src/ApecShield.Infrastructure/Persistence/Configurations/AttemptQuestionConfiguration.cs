@@ -18,7 +18,7 @@ internal sealed class AttemptQuestionConfiguration : IEntityTypeConfiguration<At
 
         builder.Property(q => q.OptionOrderJson).HasMaxLength(DomainLimits.SmallJson).IsUnicode(false);
 
-        // Calculated questions (BE11): the drawn values and the expected answer stay server-side.
+        // Calculated questions: the drawn values and the expected answer stay server-side.
         builder.Property(q => q.VariablesJson).HasMaxLength(1000).IsUnicode(false);
         builder.Property(q => q.Answer)
             .HasColumnName("AnswerJson")

@@ -1,4 +1,4 @@
-# Secret scanning (spec §10 #13 #20). Run locally: gitleaks git . --config .gitleaks.toml --redact
+# Secret scanning. Run locally: gitleaks git . --config .gitleaks.toml --redact
 title = "APEC Shield gitleaks configuration"
 
 [extend]

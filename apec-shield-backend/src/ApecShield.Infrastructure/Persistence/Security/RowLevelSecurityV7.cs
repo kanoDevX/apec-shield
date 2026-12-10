@@ -1,7 +1,7 @@
 namespace ApecShield.Infrastructure.Persistence.Security;
 
 /// <summary>
-/// AI gateway extensions (BE15, F21–F24) in the row-level security policy:
+/// AI gateway extensions in the row-level security policy:
 /// <list type="bullet">
 /// <item><c>QualityReports</c>: read by the test's teachers (owner, collaborators) and Admin; written only by System (the
 /// AI result applier); never changed afterwards.</item>

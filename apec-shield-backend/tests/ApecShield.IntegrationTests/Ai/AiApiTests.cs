@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.IntegrationTests.Ai;
 
-/// <summary>Acceptance criteria of backend prompt 07 (AI gateway, file hand-off, HMAC signatures, callbacks).</summary>
+/// <summary>Acceptance tests: AI gateway, file hand-off, HMAC signatures, callbacks.</summary>
 public sealed partial class AiApiTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     private static readonly string[] UnknownRefs = ["q_unknown"];

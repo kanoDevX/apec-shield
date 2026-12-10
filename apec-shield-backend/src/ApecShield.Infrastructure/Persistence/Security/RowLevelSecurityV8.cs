@@ -1,7 +1,7 @@
 namespace ApecShield.Infrastructure.Persistence.Security;
 
 /// <summary>
-/// Legal &amp; privacy compliance (BE16, spec §14 #17) in the row-level security policy:
+/// Legal &amp; privacy compliance in the row-level security policy:
 /// <list type="bullet">
 /// <item><c>GuardianConsents</c>: read by the student it concerns and the Admin; written only by the Admin (System for
 /// erasure). Teachers never see it — they only see whether a student can sign in.</item>

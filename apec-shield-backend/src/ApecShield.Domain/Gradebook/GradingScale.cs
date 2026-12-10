@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Gradebook;
 
-/// <summary>A credit grading scale (F11, §13.2). Admin manages scales; a module picks one or uses the default.</summary>
+/// <summary>A credit grading scale. Admin manages scales; a module picks one or uses the default.</summary>
 public sealed class GradingScale : Entity, IAuditable
 {
     public const string BandsInvalidCode = "GRADING_SCALE_BANDS_INVALID";

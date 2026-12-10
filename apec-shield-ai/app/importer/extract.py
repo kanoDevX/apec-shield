@@ -1,4 +1,4 @@
-"""File → `DocumentModel` (AI prompt 03 §2). Runs in an isolated child process (see `app.jobs.isolation`).
+"""File → `DocumentModel`. Runs in an isolated child process (see `app.jobs.isolation`).
 
 Every function here treats the file as hostile: size and page limits, zip-bomb and XML checks first, and only type
 names (never messages, which may quote content) leave the process on failure.

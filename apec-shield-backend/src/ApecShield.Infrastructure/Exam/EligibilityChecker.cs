@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// "Can I start now?" (F08): runs the same checks as <see cref="AttemptStarter"/> without changing anything and
+/// "Can I start now?": runs the same checks as <see cref="AttemptStarter"/> without changing anything and
 /// lists every failing one. The access code is only reported as required, never checked here.
 /// </summary>
 internal sealed class EligibilityChecker(ApecShieldDbContext db, NetworkGuard networks, TermsResolver terms, ExamClock clock)

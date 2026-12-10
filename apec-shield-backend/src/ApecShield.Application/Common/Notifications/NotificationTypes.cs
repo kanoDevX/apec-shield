@@ -1,6 +1,6 @@
 namespace ApecShield.Application.Common.Notifications;
 
-/// <summary>Event types of user notifications (F16) and the channel defaults used when a user has no preference.</summary>
+/// <summary>Event types of user notifications and the channel defaults used when a user has no preference.</summary>
 public static class NotificationTypes
 {
     public const string GradesPublished = "GradesPublished";

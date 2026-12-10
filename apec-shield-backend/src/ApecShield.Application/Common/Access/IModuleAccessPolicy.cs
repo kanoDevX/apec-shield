@@ -3,7 +3,7 @@ using ApecShield.Domain.Modules;
 namespace ApecShield.Application.Common.Access;
 
 /// <summary>
-/// Module permissions of the signed-in teacher (F15): the owner may do everything, collaborators what their role
+/// Module permissions of the signed-in teacher: the owner may do everything, collaborators what their role
 /// allows (<see cref="ModulePermissions"/>). Every teacher endpoint that addresses a module, test, attempt, appeal or
 /// document declares the permission it needs; the API checks it here before the handler runs.
 /// </summary>

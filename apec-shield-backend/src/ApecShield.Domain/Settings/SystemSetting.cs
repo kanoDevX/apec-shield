@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Settings;
 
-/// <summary>A stored system setting (F17). Keys and their types are defined in the application layer; absent keys use defaults.</summary>
+/// <summary>A stored system setting. Keys and their types are defined in the application layer; absent keys use defaults.</summary>
 public sealed class SystemSetting
 {
     private SystemSetting()

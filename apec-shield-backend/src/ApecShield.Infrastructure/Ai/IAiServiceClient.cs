@@ -3,7 +3,7 @@ using ApecShield.Infrastructure.Ai.Contracts;
 
 namespace ApecShield.Infrastructure.Ai;
 
-/// <summary>Signed calls to the AI service (spec §12.2). The URL comes only from validated configuration.</summary>
+/// <summary>Signed calls to the AI service. The URL comes only from validated configuration.</summary>
 internal interface IAiServiceClient
 {
     Task<AiSubmitOutcome> SubmitImportAsync(ImportMeta meta, ReadOnlyMemory<byte> file, string contentType,

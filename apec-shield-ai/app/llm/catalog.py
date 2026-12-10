@@ -1,4 +1,4 @@
-"""Model metadata from `GET /api/v1/models`, refreshed at start-up and every few hours (AI prompt 02 §1).
+"""Model metadata from `GET /api/v1/models`, refreshed at start-up and every few hours.
 
 Model ids are configuration (`OPENROUTER_MODELS`, `OPENROUTER_VISION_MODELS`), never code: the free list changes
 often. Configured models that disappeared from OpenRouter are skipped with a `MODEL_UNAVAILABLE` warning.

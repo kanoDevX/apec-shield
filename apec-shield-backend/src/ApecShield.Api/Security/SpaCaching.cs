@@ -4,7 +4,7 @@ using Microsoft.Net.Http.Headers;
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// Caching for the built React SPA (frontend prompt 08 §3): Vite names every file under <c>/assets/</c> after its
+/// Caching for the built React SPA: Vite names every file under <c>/assets/</c> after its
 /// content hash, so those are cached for a year as immutable; <c>index.html</c> (and every other file, such as the
 /// favicon) is revalidated on each load, so a new deployment reaches browsers at once.
 /// </summary>

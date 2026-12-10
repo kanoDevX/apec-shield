@@ -2,7 +2,7 @@ using ApecShield.Domain.Integrity;
 
 namespace ApecShield.Infrastructure.Ai.Contracts;
 
-/// <summary>Result of an attempt analysis (spec §12.5).</summary>
+/// <summary>Result of an attempt analysis.</summary>
 internal sealed record AttemptAnalysisResult(
     int RiskScore,
     RiskLevel RiskLevel,

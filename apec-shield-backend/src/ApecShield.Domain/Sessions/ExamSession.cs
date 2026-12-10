@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Sessions;
 
 /// <summary>
-/// A classroom sitting of a test (F07): students join with a rotating PIN shown on the projector, the teacher starts
+/// A classroom sitting of a test: students join with a rotating PIN shown on the projector, the teacher starts
 /// everyone at once, may pause the whole room and closes the session. The PIN secret is stored protected by the
 /// application (it never leaves the server); the PIN itself is computed per 30-second step.
 /// </summary>

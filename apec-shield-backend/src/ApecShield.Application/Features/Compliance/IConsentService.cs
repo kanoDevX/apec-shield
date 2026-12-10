@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Compliance;
 
-/// <summary>Privacy notice consent (F19): accepted on first login and again whenever <c>Privacy.PolicyVersion</c> changes.</summary>
+/// <summary>Privacy notice consent: accepted on first login and again whenever <c>Privacy.PolicyVersion</c> changes.</summary>
 public interface IConsentService
 {
     Task<ConsentStatusDto> StatusAsync(Guid userId, CancellationToken cancellationToken);

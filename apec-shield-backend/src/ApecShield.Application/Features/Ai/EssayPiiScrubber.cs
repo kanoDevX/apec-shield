@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace ApecShield.Application.Features.Ai;
 
 /// <summary>
-/// Removes personal data from essay text before it leaves the platform (F24): e-mail addresses, URLs, Kazakhstan IINs
+/// Removes personal data from essay text before it leaves the platform: e-mail addresses, URLs, Kazakhstan IINs
 /// (12 digits), phone numbers (10+ digits) and the given names and logins — whole words, case-insensitive, and for
 /// name parts of 4+ letters also inflected forms (up to 3 extra letters: Иванов → Иванова, Иванову). The AI service
 /// scrubs a second time; this is the first and authoritative layer.

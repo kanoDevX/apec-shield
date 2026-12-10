@@ -19,7 +19,7 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.Infrastructure.Documents;
 
 /// <summary>
-/// Issues the official PDFs (F12): renders, hashes (SHA-256) and stores each for 30 days, with a QR code to the public
+/// Issues the official PDFs: renders, hashes (SHA-256) and stores each for 30 days, with a QR code to the public
 /// verification endpoint. Verification answers only whether the document is genuine, its type and issue date.
 /// </summary>
 internal sealed class DocumentService(

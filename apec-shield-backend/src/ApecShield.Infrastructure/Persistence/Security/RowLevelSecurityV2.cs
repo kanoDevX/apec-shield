@@ -1,7 +1,7 @@
 namespace ApecShield.Infrastructure.Persistence.Security;
 
 /// <summary>
-/// Adds the per-student test overrides (BE06) to the row-level security policy of
+/// Adds the per-student test overrides to the row-level security policy of
 /// <see cref="RowLevelSecurityV1"/>: a student sees their own rows, a teacher the rows of tests in
 /// modules they own, Admin and System everything.
 /// </summary>

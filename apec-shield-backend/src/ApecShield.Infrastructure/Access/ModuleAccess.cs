@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Access;
 
 /// <summary>
-/// Query building blocks for module permissions (F15): the modules in which the signed-in teacher holds a permission,
+/// Query building blocks for module permissions: the modules in which the signed-in teacher holds a permission,
 /// as the owner or as a collaborator whose role allows it. Row-level security (V5) applies the same rule in SQL Server.
 /// </summary>
 internal sealed class ModuleAccess(ApecShieldDbContext db, ICurrentUser currentUser)

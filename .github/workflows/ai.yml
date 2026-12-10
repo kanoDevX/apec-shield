@@ -1,4 +1,4 @@
-# AI service quality and security gates (AI prompts 01 §7 and 05): locked install → ruff → mypy --strict → tests with
+# AI service quality and security gates (and 05): locked install → ruff → mypy --strict → tests with
 # coverage ≥ 85 % (no live LLM; includes the contract-schema drift check) → pip-audit → gitleaks → Docker image.
 name: ai-service
 

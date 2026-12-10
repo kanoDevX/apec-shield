@@ -1,4 +1,4 @@
-"""AI prompt 03: question import — golden fixtures, tabular fast path, markers vs. model, hostile files."""
+"""Question import — golden fixtures, tabular fast path, markers vs. model, hostile files."""
 
 from __future__ import annotations
 

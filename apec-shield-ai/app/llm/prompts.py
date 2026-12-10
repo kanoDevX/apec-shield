@@ -1,4 +1,4 @@
-"""Prompt-injection hardening helpers (AI prompt 02 §4). Documents and student data are untrusted DATA."""
+"""Prompt-injection hardening helpers. Documents and student data are untrusted DATA."""
 
 from __future__ import annotations
 

@@ -11,7 +11,7 @@ import { describeError } from "@/lib/errors";
 
 import { PIN_LENGTH, sessionsApi } from "./api";
 
-/** `/student/join` (ТЗ 10 §2): the 6-digit room PIN from the projector, then the waiting room. */
+/** `/student/join`: the 6-digit room PIN from the projector, then the waiting room. */
 export function JoinSessionPage() {
   const { t } = useTranslation("sessions");
   const navigate = useNavigate();

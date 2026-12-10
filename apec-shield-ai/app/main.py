@@ -1,4 +1,4 @@
-"""App factory (AI prompt 01). Run with `uvicorn --factory app.main:create_app`.
+"""App factory. Run with `uvicorn --factory app.main:create_app`.
 
 The service is internal: it listens only on the private Docker network, has no database, no user accounts and no
 browser clients. Interactive docs exist only with ENVIRONMENT=development.

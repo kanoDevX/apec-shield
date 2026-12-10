@@ -4,7 +4,7 @@ import { type LegalKind, settingsApi, settingsKeys } from "@/features/settings/a
 import { api } from "@/lib/api";
 import type { Language } from "@/lib/preferences";
 
-/* Public legal pages, privacy self-service and guardian consents (ТЗ 12). Mirrors ApecShield.Application/Features/Compliance. */
+/* Public legal pages, privacy self-service and guardian consents. Mirrors ApecShield.Application/Features/Compliance. */
 
 export type CookieCategory = "StrictlyNecessary" | "Functional" | "Analytics";
 export type CookieEntry = { name: string; purpose: string; lifetime: string; category: CookieCategory };

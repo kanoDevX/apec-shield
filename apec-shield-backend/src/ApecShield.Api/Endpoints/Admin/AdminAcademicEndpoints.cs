@@ -5,7 +5,7 @@ using ApecShield.Application.Features.Gradebook;
 
 namespace ApecShield.Api.Endpoints.Admin;
 
-/// <summary>Academic years, semesters and grading scales (F14, F11), managed by Admin.</summary>
+/// <summary>Academic years, semesters and grading scales, managed by Admin.</summary>
 internal static class AdminAcademicEndpoints
 {
     public static void MapAdminAcademicEndpoints(this RouteGroupBuilder admin)

@@ -13,7 +13,7 @@ import { PrivacyTab } from "@/features/legal/PrivacyTab";
 
 type Tab = "general" | "privacy";
 
-/** `/student/profile`: interface language, password, and the Privacy tab (ТЗ 12 §4; `?tab=privacy`). */
+/** `/student/profile`: interface language, password, and the Privacy tab (`?tab=privacy`). */
 export function ProfilePage() {
   const { t } = useTranslation(["student", "legal"]);
   const me = useCurrentUser();

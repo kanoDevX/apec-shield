@@ -17,7 +17,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Content;
 
 /// <summary>
-/// Modules the teacher owns or collaborates on (F15) and their access lists. Which role may change what is checked
+/// Modules the teacher owns or collaborates on and their access lists. Which role may change what is checked
 /// by the endpoints (<c>ManageModule</c> is owner-only); this service only hides modules the caller has no role in.
 /// </summary>
 internal sealed class ModuleService(

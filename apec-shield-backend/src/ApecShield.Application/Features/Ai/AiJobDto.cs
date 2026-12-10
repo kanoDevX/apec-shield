@@ -4,7 +4,7 @@ using ApecShield.Domain.Ai;
 namespace ApecShield.Application.Features.Ai;
 
 /// <summary>
-/// Status of an AI job. <see cref="Result"/> is the question-import draft (spec §12.4) and is never inserted
+/// Status of an AI job. <see cref="Result"/> is the question-import draft and is never inserted
 /// automatically; analysis jobs list the integrity reports they produced instead.
 /// </summary>
 public sealed record AiJobDto(

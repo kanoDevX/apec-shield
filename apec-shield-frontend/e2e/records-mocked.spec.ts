@@ -1,7 +1,7 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 /**
- * ТЗ 11 screens against a mocked API: gradebook, notifications, student grades, admin settings, consent, verify.
+ * Screens against a mocked API: gradebook, notifications, student grades, admin settings, consent, verify.
  *   E2E_BASE_URL=https://localhost:5173 npx playwright test records-mocked --project=chromium
  * Screenshots go to build-report/ (git-ignored).
  */

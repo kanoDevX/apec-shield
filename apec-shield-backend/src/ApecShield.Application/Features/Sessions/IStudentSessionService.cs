@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Sessions;
 
-/// <summary>The student's side of classroom sessions (F07).</summary>
+/// <summary>The student's side of classroom sessions.</summary>
 public interface IStudentSessionService
 {
     /// <summary>Joins the open session whose current PIN matches (rate-limited per student).</summary>

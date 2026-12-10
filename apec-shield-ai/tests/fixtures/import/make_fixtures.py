@@ -1,4 +1,4 @@
-"""Generates the question-import fixtures (AI prompt 03 §7): `uv run python tests/fixtures/import/make_fixtures.py`.
+"""Generates the question-import fixtures: `uv run python tests/fixtures/import/make_fixtures.py`.
 
 For every document it writes three files:
 - the document itself (DOCX, PDF, XLSX, CSV, TXT) in Russian, Kazakh or English, petroleum-engineering topics;

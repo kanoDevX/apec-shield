@@ -8231,7 +8231,7 @@ export interface components {
       questionId: string;
     };
     /**
-     * @description Suggested grades for the essays of one question (F24). Without IReadOnlyList&lt;Guid&gt;? AiEssayAssistRequest.AttemptIds the essays of finished
+     * @description Suggested grades for the essays of one question. Without IReadOnlyList&lt;Guid&gt;? AiEssayAssistRequest.AttemptIds the essays of finished
      *     attempts that are not graded manually yet are used, at most int AiEssayAssistRequest.MaxEssays.
      */
     AiEssayAssistRequest: {
@@ -8245,7 +8245,7 @@ export interface components {
       /** Format: uuid */
       testId: string;
     };
-    /** @description Translate a whole test or some of its questions (F22). Only question content is sent. */
+    /** @description Translate a whole test or some of its questions. Only question content is sent. */
     AiTranslateRequest: {
       /** Format: uuid */
       testId: null | string;
@@ -8273,7 +8273,7 @@ export interface components {
       | components["schemas"]["AnswerKeyEssayKey"]
       | components["schemas"]["AnswerKeyCalculatedKey"];
     /**
-     * @description A parametric (calculated) question (spec §5, BE11): every attempt draws its own variable values, the text
+     * @description A parametric (calculated) question: every attempt draws its own variable values, the text
      *     shows them through `{name}` placeholders and the expected answer is string CalculatedKey.Formula evaluated
      *     with them. Kept server-side only — the formula, the ranges and the expected value never reach a student.
      */
@@ -8392,7 +8392,7 @@ export interface components {
       type?: "trueFalse";
       value: boolean;
     };
-    /** @description Per-test anti-cheat configuration with safe defaults (PROJECT_SPEC §6.1). */
+    /** @description Per-test anti-cheat configuration with safe defaults. */
     AntiCheatSettings: {
       violationMode?: components["schemas"]["ViolationMode"];
       /**
@@ -8502,14 +8502,14 @@ export interface components {
     };
     /**
      * @description All-or-nothing insert, used by the "Insert" action of AI drafts. QuestionSource BulkQuestionsRequest.Source discloses where the questions
-     *     came from: `AiImport` (default), `AiGenerated` or `AiTranslated` (BE15) — AI sources only.
+     *     Came from: `AiImport` (default), `AiGenerated` or `AiTranslated` — AI sources only.
      */
     BulkQuestionsRequest: {
       questions: components["schemas"]["SaveQuestionRequest"][];
       source?: components["schemas"]["QuestionSource"];
     };
     /**
-     * @description A parametric (calculated) question (spec §5, BE11): every attempt draws its own variable values, the text
+     * @description A parametric (calculated) question: every attempt draws its own variable values, the text
      *     shows them through `{name}` placeholders and the expected answer is string CalculatedKey.Formula evaluated
      *     with them. Kept server-side only — the formula, the ranges and the expected value never reach a student.
      */
@@ -8532,7 +8532,7 @@ export interface components {
       sharedVariableGroup?: null | string;
     };
     /**
-     * @description Try a calculated definition before saving it (BE11): int CalculatedPreviewRequest.Samples random value sets (1–20) with their
+     * @description Try a calculated definition before saving it: int CalculatedPreviewRequest.Samples random value sets (1–20) with their
      *     answers. With string? CalculatedPreviewRequest.Text each sample also shows the question text as a student in ContentLanguage CalculatedPreviewRequest.Language sees it.
      */
     CalculatedPreviewRequest: {
@@ -8591,7 +8591,7 @@ export interface components {
       required: boolean;
     };
     /**
-     * @description The caller's consent state. The top-level version fields describe the privacy notice (kept from prompt 14);
+     * @description The caller's consent state. The top-level version fields describe the privacy notice (kept from);
      *     IReadOnlyList&lt;ConsentDocumentStatusDto&gt; ConsentStatusDto.Documents lists every text that needs acceptance. bool ConsentStatusDto.Required is true while any of them has a
      *     version in force that the caller has not accepted.
      */
@@ -8613,7 +8613,7 @@ export interface components {
     ContentLanguage: "En" | "Ru" | "Kk";
     /**
      * @description Cookie categories the platform uses. Only strictly necessary cookies exist; a unit test fails if another category is
-     *     added, because that requires an opt-in consent banner with equally prominent Accept and Reject first (spec §14 #05).
+     *     Added, because that requires an opt-in consent banner with equally prominent Accept and Reject first.
      * @enum {unknown}
      */
     CookieCategory: "StrictlyNecessary";
@@ -8638,7 +8638,7 @@ export interface components {
       note?: null | string;
     };
     /**
-     * @description Opens a classroom session (F07). `RequireSession` makes the session the only way to start the test.
+     * @description Opens a classroom session. `RequireSession` makes the session the only way to start the test.
      *     `LateJoinCutoffMinutes` (0–60): how long after "Start for everyone" students may still join.
      */
     CreateExamSessionRequest: {
@@ -8653,7 +8653,7 @@ export interface components {
       lateJoinTimeMode?: components["schemas"]["LateJoinTimeMode"];
     };
     /**
-     * @description The reviewed translation (F22): creates a new draft test in the target language with these questions (marked
+     * @description The reviewed translation: creates a new draft test in the target language with these questions (marked
      *     `AiTranslated`). The source test is never changed.
      */
     CreateTranslatedTestRequest: {
@@ -8725,7 +8725,7 @@ export interface components {
       updatedAt: null | string;
     };
     /**
-     * @description Which attempt of a test counts when a student took it more than once (F11).
+     * @description Which attempt of a test counts when a student took it more than once.
      * @default Best
      * @enum {unknown}
      */
@@ -8833,13 +8833,13 @@ export interface components {
       pin: string;
     };
     /**
-     * @description Where a late joiner's time is counted from (F07).
+     * @description Where a late joiner's time is counted from.
      * @default FromSessionStart
      * @enum {unknown}
      */
     LateJoinTimeMode: "FromSessionStart" | "FromOwnStart";
     /**
-     * @description Public legal texts (spec §14 #01, #02, #04). Users accept Privacy and Terms; the cookie policy is information only.
+     * @description Public legal texts. Users accept Privacy and Terms; the cookie policy is information only.
      * @enum {unknown}
      */
     LegalDocumentKind: "Privacy" | "Terms" | "Cookies";
@@ -8863,7 +8863,7 @@ export interface components {
     };
     /**
      * @description A module with summary counts. string ModuleDto.RowVersion (base64) is echoed back on update. ModuleRole ModuleDto.MyRole is the
-     *     caller's role (owner or collaborator role, F15).
+     *     Caller's role (owner or collaborator role).
      */
     ModuleDto: {
       /** Format: uuid */
@@ -8889,7 +8889,7 @@ export interface components {
       gradingScaleId: null | string;
     };
     /**
-     * @description What a teacher is to a module (F15): its owner or a collaborator with one of three roles.
+     * @description What a teacher is to a module: its owner or a collaborator with one of three roles.
      * @enum {unknown}
      */
     ModuleRole: "Owner" | "Editor" | "Grader" | "Viewer";
@@ -8903,7 +8903,7 @@ export interface components {
      * @enum {unknown}
      */
     NavigationMode: "Free" | "Linear";
-    /** @description A named network (F08) with the number of tests restricted to it. */
+    /** @description A named network with the number of tests restricted to it. */
     NetworkDto: {
       /** Format: uuid */
       id: string;
@@ -8988,7 +8988,7 @@ export interface components {
       totalCount: number | string;
     };
     /**
-     * @description Business details for the footer and `/about` (spec §14 #16), as configured by the Admin — never invented. Empty
+     * @description Business details for the footer and `/about`, as configured by the Admin — never invented. Empty
      *     strings are details the Admin has not entered yet.
      */
     PublicInfoDto: {
@@ -9095,7 +9095,7 @@ export interface components {
      */
     QuestionSource: "Manual" | "AiImport" | "FileImport" | "AiGenerated" | "AiTranslated";
     /**
-     * @description Supported question types (PROJECT_SPEC §5).
+     * @description Supported question types.
      * @enum {unknown}
      */
     QuestionType:
@@ -9182,7 +9182,7 @@ export interface components {
     /**
      * @description Create a bank question in Guid SaveBankQuestionRequest.CategoryId, or save a new version of one (the category is then
      *     ignored: use the bulk move). string? SaveBankQuestionRequest.RowVersion guards against concurrent edits. QuestionSource? SaveBankQuestionRequest.Source (create only)
-     *     marks an AI draft inserted into the bank: `AiImport`, `AiGenerated` or `AiTranslated` (BE15).
+     *     Marks an AI draft inserted into the bank: `AiImport`, `AiGenerated` or `AiTranslated`.
      */
     SaveBankQuestionRequest: {
       /** Format: uuid */
@@ -9312,7 +9312,7 @@ export interface components {
       /** Format: int32 */
       extraAttempts?: null | number | string;
     };
-    /** @description Create or replace a test's settings. Omitted values take the safe defaults of spec §6.1. */
+    /** @description Create or replace a test's settings. Omitted values take the safe defaults */
     SaveTestRequest: {
       title: string;
       /** Format: date-time */
@@ -9384,7 +9384,7 @@ export interface components {
       moduleCount: number | string;
     };
     /**
-     * @description Half of an academic year (F14).
+     * @description Half of an academic year.
      * @enum {unknown}
      */
     SemesterTerm: "Autumn" | "Spring";
@@ -9518,12 +9518,12 @@ export interface components {
     /** @enum {unknown} */
     TeacherVerdict: "None" | "Cleared" | "Confirmed";
     /**
-     * @description What a test is for (F10). The kind sets presets the teacher can still adjust and a few hard rules.
+     * @description What a test is for. The kind sets presets the teacher can still adjust and a few hard rules.
      * @default Exam
      * @enum {unknown}
      */
     TestKind: "Exam" | "Quiz" | "Practice";
-    /** @description Starting values for a new test of a kind (F10); the teacher may change them afterwards. */
+    /** @description Starting values for a new test of a kind; the teacher may change them afterwards. */
     TestKindPreset: {
       kind: components["schemas"]["TestKind"];
       antiCheat: components["schemas"]["AntiCheatSettings"];

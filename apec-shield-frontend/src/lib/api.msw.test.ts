@@ -1,4 +1,4 @@
-// API client against MSW (prompt 08 §2): CSRF bootstrap, single-flight refresh and problem details over a mocked
+// API client against MSW: CSRF bootstrap, single-flight refresh and problem details over a mocked
 // network instead of a stubbed fetch, so the real Request/Response handling of the client is exercised.
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";

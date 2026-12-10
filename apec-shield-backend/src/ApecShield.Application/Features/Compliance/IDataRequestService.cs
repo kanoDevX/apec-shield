@@ -4,7 +4,7 @@ using ApecShield.Domain.Compliance;
 
 namespace ApecShield.Application.Features.Compliance;
 
-/// <summary>Data subject requests (F19): export and erasure, processed by the Admin and audited.</summary>
+/// <summary>Data subject requests: export and erasure, processed by the Admin and audited.</summary>
 public interface IDataRequestService
 {
     Task<Result<DataRequestDto>> CreateAsync(Guid userId, CreateDataRequestRequest request, CancellationToken cancellationToken);

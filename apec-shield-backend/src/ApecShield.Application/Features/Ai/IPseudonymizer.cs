@@ -1,7 +1,7 @@
 namespace ApecShield.Application.Features.Ai;
 
 /// <summary>
-/// Stable, non-reversible references for data sent to the AI service (spec §12.7):
+/// Stable, non-reversible references for data sent to the AI service:
 /// <c>HMAC_SHA256(PSEUDONYM_PEPPER, "&lt;kind&gt;:&lt;guid&gt;")</c> truncated to 16 hex characters with a kind prefix.
 /// Without the pepper a ref cannot be linked back to an id.
 /// </summary>

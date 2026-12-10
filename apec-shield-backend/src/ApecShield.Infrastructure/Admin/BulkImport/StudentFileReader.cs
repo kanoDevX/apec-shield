@@ -120,7 +120,7 @@ internal static class StudentFileReader
 
     private static string? NullIfEmpty(string value) => value.Length == 0 ? null : value;
 
-    /// <summary>The optional IsMinor column (spec §14 #17): empty means an adult; yes/no in en, ru or kk, or 1/0.</summary>
+    /// <summary>The optional IsMinor column: empty means an adult; yes/no in en, ru or kk, or 1/0.</summary>
     internal static bool? ParseMinor(string value) => value.Trim().ToLowerInvariant() switch
     {
         "" or "0" or "false" or "no" or "n" or "нет" or "жоқ" => false,

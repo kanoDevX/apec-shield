@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Ai;
 
 /// <summary>
-/// AI quality review of a test (F23): issues per question (ambiguity, several correct answers, answer leaks, poor item
+/// AI quality review of a test: issues per question (ambiguity, several correct answers, answer leaks, poor item
 /// statistics, …) and a short summary. Advisory only — the test is never changed automatically. Staff only.
 /// </summary>
 public sealed class QualityReport : Entity

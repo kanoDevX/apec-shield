@@ -13,7 +13,7 @@ namespace ApecShield.Application.Features.Exam;
 /// <c>MaxWords</c>: word limit of an essay. <c>SavedAnswer</c>: the answer saved so far, with the opaque ids.
 /// <c>Unit</c>: unit of a numeric or calculated answer (display only). A calculated question's <c>Text</c> already
 /// shows this attempt's values; its formula, ranges and expected value are never part of this DTO.
-/// <c>QuestionDeadlineAt</c>: end of the question's own time limit (F06), <c>null</c> when it has none.
+/// <c>QuestionDeadlineAt</c>: end of the question's own time limit, <c>null</c> when it has none.
 /// </para>
 /// </summary>
 public sealed record StudentQuestionDto(

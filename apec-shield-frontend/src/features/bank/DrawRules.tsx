@@ -67,7 +67,7 @@ function PoolBadge({ pool, count }: { pool: number; count: number }) {
   );
 }
 
-/** Random-draw rules of a test (BE09): each student gets their own set from bank categories. */
+/** Random-draw rules of a test: each student gets their own set from bank categories. */
 export function DrawRules({ testId, readOnly }: { testId: string; readOnly: boolean }) {
   const { t } = useTranslation(["bank", "common"]);
   const toast = useToast();

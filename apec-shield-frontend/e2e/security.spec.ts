@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { account, pagesFor, type Role, settle, signIn } from "./helpers";
 
 /**
- * Prompt 08 §1 #14: after a full flow through every role's pages, web storage holds only the theme / language /
+ * after a full flow through every role's pages, web storage holds only the theme / language /
  * cookie-notice preferences, IndexedDB is empty and no token is readable from script. With E2E_EXPECT_CSP=1 (the
  * built SPA served by the API) the page must also run under the backend CSP without a single violation.
  */

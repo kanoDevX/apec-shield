@@ -1,4 +1,4 @@
-# Integrity model (AI prompt 04)
+# Integrity model
 
 The attempt and cohort analyses give the teacher a **hint**, never a verdict. Every number is computed
 deterministically in `app/integrity/`; the LLM only rewrites the summary from facts with no refs, answers or essay
@@ -101,7 +101,7 @@ Each pair of attempts is checked in three ways.
 - Similarity = 0.6 × cosine + 0.4 × rapidfuzz `token_set_ratio`.
 - Essays of 30 words or fewer are ignored, at most 500 essays per question.
 - Pairs are flagged at ≥ 0.85; ≥ 0.92 is High.
-- **Deviation from the prompt:** the prompt suggests TF-IDF. IDF over a handful of essays on the same question pushed
+- **Why not TF-IDF:** IDF over a handful of essays on the same question pushed
   down exactly the shared phrases that make a paraphrase, and a light paraphrase scored 0.65. Term frequency with the
   common-n-gram filter scores it 0.93, while unrelated essays on the same question score about 0.36.
 

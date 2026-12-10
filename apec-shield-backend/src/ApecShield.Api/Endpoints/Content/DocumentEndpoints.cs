@@ -11,7 +11,7 @@ using ApecShield.Domain.Modules;
 namespace ApecShield.Api.Endpoints.Content;
 
 /// <summary>
-/// Official PDFs (F12). Generating a document only reads results (ViewResults), so the POSTs override the write
+/// Official PDFs. Generating a document only reads results (ViewResults), so the POSTs override the write
 /// permission. The public QR check lives in <see cref="MapDocumentVerification"/>.
 /// </summary>
 internal static class DocumentEndpoints

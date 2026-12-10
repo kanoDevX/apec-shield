@@ -1,4 +1,4 @@
-"""`verify_hmac` dependency for every `/v1/*` route (spec §12.1). Any failure → 401 with an empty body."""
+"""`verify_hmac` dependency for every `/v1/*` route. Any failure → 401 with an empty body."""
 
 from __future__ import annotations
 

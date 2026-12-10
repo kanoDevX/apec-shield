@@ -3,7 +3,7 @@ using ApecShield.Domain.Appeals;
 
 namespace ApecShield.Application.Features.Appeals;
 
-/// <summary>Appeals (F13).</summary>
+/// <summary>Appeals.</summary>
 public interface IAppealService
 {
     Task<Result<StudentAppealDto>> CreateAsync(Guid studentId, Guid attemptId, CreateAppealRequest request, CancellationToken cancellationToken);

@@ -5,16 +5,16 @@ using ApecShield.Domain.Tests;
 namespace ApecShield.Application.Features.Tests;
 
 /// <summary>
-/// Create or replace a test's settings. Omitted values take the safe defaults of spec §6.1.
+/// Create or replace a test's settings. Omitted values take the safe defaults
 /// </summary>
 /// <remarks>
 /// <c>AccessCode</c>: New access code; <c>null</c> keeps the current one.<br/>
 /// <c>RemoveAccessCode</c>: Removes the access code.<br/>
 /// <c>RowVersion</c>: Required on update (optimistic concurrency).<br/>
-/// <c>Kind</c>: Exam, Quiz or Practice (F10); on create an omitted <c>AntiCheat</c> takes the kind's preset.<br/>
-/// <c>RequireSession</c>: students may start only through an open classroom session (F07).<br/>
-/// <c>AllowedNetworkIds</c>: the test may be taken only from these named networks (F08).<br/>
-/// <c>AppealWindowDays</c>: days students may appeal after the review opens, 0 = no appeals (F13); <c>null</c> keeps the current value (3 on create).<br/>
+/// <c>Kind</c>: Exam, Quiz or Practice; on create an omitted <c>AntiCheat</c> takes the kind's preset.<br/>
+/// <c>RequireSession</c>: students may start only through an open classroom session.<br/>
+/// <c>AllowedNetworkIds</c>: the test may be taken only from these named networks.<br/>
+/// <c>AppealWindowDays</c>: days students may appeal after the review opens, 0 = no appeals; <c>null</c> keeps the current value (3 on create).<br/>
 /// </remarks>
 public sealed record SaveTestRequest(
     string Title,

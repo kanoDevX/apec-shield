@@ -8,7 +8,7 @@ namespace ApecShield.Api.Endpoints.Ai;
 /// <summary>
 /// Daily per-teacher AI budget: when used up, answers <c>429 AI_QUOTA_EXCEEDED</c> with <c>Retry-After</c> and the
 /// reset time (<c>resetsAt</c>, local midnight of the college) before the request is processed. Every answer carries
-/// <c>X-AI-Quota-Remaining</c>: the units left today after the request (BE15). Requests larger than one unit are checked
+/// <c>X-AI-Quota-Remaining</c>: the units left today after the request. Requests larger than one unit are checked
 /// again by the service (<c>AI_QUOTA_INSUFFICIENT</c>).
 /// </summary>
 internal sealed class AiQuotaFilter(IAiQuota quota, TimeProvider time) : IEndpointFilter

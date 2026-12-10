@@ -4,7 +4,7 @@ using ApecShield.Domain.Compliance;
 namespace ApecShield.Application.Features.Compliance;
 
 /// <summary>
-/// Versioned legal texts per kind and language (spec §14 #01, #02, #04), written in Markdown by the Admin and shown
+/// Versioned legal texts per kind and language, written in Markdown by the Admin and shown
 /// publicly as sanitised HTML.
 /// </summary>
 public interface ILegalDocumentService

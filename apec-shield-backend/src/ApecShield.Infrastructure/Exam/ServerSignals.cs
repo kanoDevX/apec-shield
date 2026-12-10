@@ -9,7 +9,7 @@ using Microsoft.Extensions.Caching.Memory;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// Server-detected, log-only signals for the AI analysis (spec §6.2): answers saved too fast for a
+/// Server-detected, log-only signals for the AI analysis: answers saved too fast for a
 /// long question, answers for a question that is not open, a client clock far from server time and a
 /// change of network or browser. Repeated clock / network signals are reported once per attempt.
 /// </summary>

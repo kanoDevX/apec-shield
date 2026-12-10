@@ -4,7 +4,7 @@ using System.Xml.Linq;
 namespace ApecShield.UnitTests.Architecture;
 
 /// <summary>
-/// Spec §10 #05 #18 #20: outbound HTTP only through the AI client, locked and reviewed dependencies,
+/// Outbound HTTP only through the AI client, locked and reviewed dependencies,
 /// no debug symbols in Release builds.
 /// </summary>
 public sealed partial class SupplyChainTests
@@ -14,7 +14,7 @@ public sealed partial class SupplyChainTests
     /// <summary>The only socket outside the AI client: the container HEALTHCHECK probe of its own loopback port.</summary>
     private static readonly string LoopbackHealthProbe = Path.Combine("ApecShield.Api", "Health", "HealthProbe.cs");
 
-    /// <summary>Packages whose current versions are commercially licensed (spec §10 #20).</summary>
+    /// <summary>Packages whose current versions are commercially licensed.</summary>
     private static readonly string[] Forbidden = ["MediatR", "AutoMapper", "MassTransit", "FluentAssertions", "Moq"];
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed partial class SupplyChainTests
             .Select(p => Path.GetRelativePath(src, p))
             .ToList();
 
-        offenders.ShouldBeEmpty("user-supplied URLs are never fetched (SSRF, spec §10 #05)");
+        offenders.ShouldBeEmpty("user-supplied URLs are never fetched (SSRF)");
     }
 
     /// <summary>The container HEALTHCHECK may open a socket, but only to the fixed loopback address.</summary>

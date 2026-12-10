@@ -1,5 +1,5 @@
 /**
- * Motion tokens for GSAP, in seconds. Same values as the CSS variables in `design-factor/astryx/README.md`
+ * Motion tokens for GSAP, in seconds. Same values as the CSS variables in `src/styles/motion.css`
  * (Astryx motion scale), so CSS transitions and GSAP tweens feel like one system.
  */
 export const duration = {

@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Gradebook;
 
-/// <summary>The module gradebook (F11). Changes need the Grade permission (owner or Grader; checked by the endpoint).</summary>
+/// <summary>The module gradebook. Changes need the Grade permission (owner or Grader; checked by the endpoint).</summary>
 internal sealed class GradebookService(
     ApecShieldDbContext db,
     ModuleAccess access,

@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ApecShield.IntegrationTests.Security;
 
 /// <summary>
-/// Backend prompt 08 §5 / spec §10 #19: runs the login, MFA, answer-save and AI-callback flows (including failures)
+/// runs the login, MFA, answer-save and AI-callback flows (including failures)
 /// and asserts that the captured production-level logs contain none of the secrets that passed through them.
 /// </summary>
 public sealed class LogRedactionTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>

@@ -1,4 +1,4 @@
-// Banned-phrase check over the frontend locales (ТЗ 12 §6). Same list as CI's tools/banned_phrases.py:
+// Banned-phrase check over the frontend locales. Same list as CI's tools/banned_phrases.py:
 // ../tools/banned-phrases.txt, one phrase per line, case-insensitive substring, "#" starts a comment.
 // Also flags the Hallmark/sloplint items that apply to copy: invented ratings and testimonials.
 //   npm run check:copy
@@ -14,7 +14,13 @@ const phrases = readFileSync(listFile, "utf8")
   .filter((l) => l && !l.startsWith("#"));
 
 // Wording the copy rules also forbid in the UI (fake social proof, fake urgency).
-const extra = [/★{3,}/u, /\b\d(\.\d)?\s*\/\s*5\s*(stars|rating)/i, /trusted by \d/i, /only \d+ (left|spots)/i, /hurry/i];
+const extra = [
+  /★{3,}/u,
+  /\b\d(\.\d)?\s*\/\s*5\s*(stars|rating)/i,
+  /trusted by \d/i,
+  /only \d+ (left|spots)/i,
+  /hurry/i,
+];
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {

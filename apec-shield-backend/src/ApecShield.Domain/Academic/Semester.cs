@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Academic;
 
 /// <summary>
-/// A semester of an academic year (F14). Every module belongs to one. Archiving a semester archives its modules:
+/// A semester of an academic year. Every module belongs to one. Archiving a semester archives its modules:
 /// they become read-only but stay in reports.
 /// </summary>
 public sealed class Semester : Entity, IAuditable

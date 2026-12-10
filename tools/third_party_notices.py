@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates the component table of THIRD_PARTY_NOTICES.md from CycloneDX JSON SBOMs (backend prompt 16 §7).
+"""Regenerates the component table of THIRD_PARTY_NOTICES.md from CycloneDX JSON SBOMs.
 
 Everything above the marker line is hand-written (attribution notes, fonts, pinned versions) and kept as is;
 everything below it is replaced by one table per SBOM. The API serves the file at /api/v1/legal/third-party.

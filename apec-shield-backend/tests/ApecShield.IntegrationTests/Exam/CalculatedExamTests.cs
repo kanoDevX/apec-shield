@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.SignalR.Client;
 
 namespace ApecShield.IntegrationTests.Exam;
 
-/// <summary>Acceptance criteria of backend prompt 11 (calculated questions, per-question time limits).</summary>
+/// <summary>Acceptance tests: calculated questions, per-question time limits.</summary>
 public sealed class CalculatedExamTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     private const string Formula = "0.0981 * rho * h";

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.IntegrationTests.Platform;
 
 /// <summary>
-/// Backend prompt 14, F17: system settings and feature flags are Admin-only, validated and audited with old/new values;
+/// system settings and feature flags are Admin-only, validated and audited with old/new values;
 /// a disabled feature answers 403 FEATURE_DISABLED. Own fixture: flags are global.
 /// </summary>
 public sealed class SettingsAndFeatureTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>

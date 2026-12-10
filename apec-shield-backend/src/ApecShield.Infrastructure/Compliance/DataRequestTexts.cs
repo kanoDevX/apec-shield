@@ -5,7 +5,7 @@ using ApecShield.Domain.Compliance;
 namespace ApecShield.Infrastructure.Compliance;
 
 /// <summary>
-/// What a data request's state means, in the person's language (spec §14 #20): the deadline while it is open, and for an
+/// What a data request's state means, in the person's language: the deadline while it is open, and for an
 /// erasure what had to be kept and why.
 /// </summary>
 internal static class DataRequestTexts

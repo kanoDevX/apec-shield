@@ -5,7 +5,7 @@ using ApecShield.Domain.Gradebook;
 namespace ApecShield.Infrastructure.Gradebook;
 
 /// <summary>
-/// Pure gradebook arithmetic (F11): the counted percentage of a test by its aggregation, the cell badges, the weighted
+/// Pure gradebook arithmetic: the counted percentage of a test by its aggregation, the cell badges, the weighted
 /// total and its letter / GPA / traditional grade. A test without a finished attempt counts as 0%. When the weights do
 /// not sum to 100 the total is normalised by their actual sum (the gradebook then warns that it is not final).
 /// </summary>

@@ -23,7 +23,7 @@ export function correctAnswerLines(question: ViewQuestion, feedback: Feedback): 
   return lines.filter((l) => l.trim() !== "");
 }
 
-/** Practice mode (ТЗ 10 §5): result with icon + text, fading in `fast`, the correct answer and the explanation. */
+/** Practice mode: result with icon + text, fading in `fast`, the correct answer and the explanation. */
 export function PracticeFeedback({ question, feedback }: { question: ViewQuestion; feedback: Feedback }) {
   const { t } = useTranslation("exam");
   const state = feedback.pendingManual ? "pending" : feedback.isCorrect ? "correct" : "wrong";

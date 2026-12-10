@@ -59,7 +59,7 @@ export function LoginPage() {
     } catch (error) {
       setValue("password", ""); // never keep a rejected password in the field
       if (isApiError(error) && error.status === 429) cooldown.start(error.retryAfter ?? 60);
-      // A minor without a guardian consent on file gets an explanation page, not an error line (ТЗ 12 §3).
+      // A minor without a guardian consent on file gets an explanation page, not an error line.
       if (isApiError(error) && error.code === "GUARDIAN_CONSENT_REQUIRED") {
         navigate("/guardian-consent");
         return;

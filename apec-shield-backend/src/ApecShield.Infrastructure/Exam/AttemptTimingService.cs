@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// Server-side time per question (spec §6.3.7): serving a question closes the open
+/// Server-side time per question: serving a question closes the open
 /// <see cref="QuestionVisit"/> and opens a new one; every closed visit adds its duration to
 /// <c>AttemptQuestion.TotalTimeMs</c>, so the total always equals the sum of the visits.
 /// </summary>

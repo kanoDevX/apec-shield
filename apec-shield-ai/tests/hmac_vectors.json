@@ -1,5 +1,5 @@
 {
-  "description": "Shared HMAC test vectors (spec §12.1). Checked by apec-shield-ai/tests and ApecShield.UnitTests.Ai.HmacVectorTests. signature = v1=hex(HMAC_SHA256(utf8(secret), \"{timestamp}.{nonce}.{METHOD}.{path}.{hex(SHA256(body))}\")).",
+  "description": "Shared HMAC test vectors. Checked by apec-shield-ai/tests and ApecShield.UnitTests.Ai.HmacVectorTests. signature = v1=hex(HMAC_SHA256(utf8(secret), \"{timestamp}.{nonce}.{METHOD}.{path}.{hex(SHA256(body))}\")).",
   "vectors": [
     {
       "name": "json body POST",

@@ -28,7 +28,7 @@ import {
 
 type Action = "start" | "pause" | "resume" | "close";
 
-/** `/teacher/tests/:testId/sessions/:sessionId` (ТЗ 10 §1): lobby, "Start for everyone", then session controls. */
+/** `/teacher/tests/:testId/sessions/:sessionId`: lobby, "Start for everyone", then session controls. */
 export function LobbyPage() {
   const { testId = "", sessionId = "" } = useParams();
   const { t } = useTranslation(["sessions", "common"]);

@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Compliance;
 
 /// <summary>
-/// Guardian consent of minors (spec §14 #17). The consent row keeps the paper form's number and who recorded it; the
+/// Guardian consent of minors. The consent row keeps the paper form's number and who recorded it; the
 /// account's <see cref="AppUser.GuardianConsentOnFile"/> mirrors it so sign-in and the teacher's "can sign in" column need
 /// no access to the consent itself. Revoking ends the student's sessions.
 /// </summary>

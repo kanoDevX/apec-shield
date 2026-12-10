@@ -1,4 +1,4 @@
-"""AI prompt 04: attempt signals, risk score, cohort collusion, essay similarity, summaries and privacy."""
+"""Attempt signals, risk score, cohort collusion, essay similarity, summaries and privacy."""
 
 from __future__ import annotations
 

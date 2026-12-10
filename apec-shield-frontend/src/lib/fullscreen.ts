@@ -1,5 +1,5 @@
 /**
- * Fullscreen helpers with the Safari (`webkit`) fallbacks (prompt 06 §4). The exam is shown only while
+ * Fullscreen helpers with the Safari (`webkit`) fallbacks. The exam is shown only while
  * `fullscreenElement()` is set; iOS Safari cannot put arbitrary elements into fullscreen at all.
  */
 type WebkitDocument = Document & {

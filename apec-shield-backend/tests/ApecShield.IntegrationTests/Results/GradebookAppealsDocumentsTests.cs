@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.IntegrationTests.Results;
 
 /// <summary>
-/// Acceptance criteria of backend prompt 13: co-teacher roles (F15), the gradebook and its publication (F11), official
-/// PDFs with QR verification (F12), appeals (F13) and semesters (F14).
+/// Acceptance tests: co-teacher roles, the gradebook and its publication, official
+/// PDFs with QR verification, appeals and semesters.
 /// </summary>
 public sealed class GradebookAppealsDocumentsTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {

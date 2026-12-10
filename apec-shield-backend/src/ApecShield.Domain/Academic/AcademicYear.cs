@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Academic;
 
-/// <summary>An academic year, e.g. "2026–2027" (F14). Managed by Admin.</summary>
+/// <summary>An academic year, e.g. "2026–2027". Managed by Admin.</summary>
 public sealed class AcademicYear : Entity, IAuditable
 {
     public const string DatesInvalidCode = "ACADEMIC_YEAR_DATES_INVALID";
@@ -29,7 +29,7 @@ public sealed class AcademicYear : Entity, IAuditable
         return year;
     }
 
-    /// <summary>The well-known year the migration creates for modules that existed before semesters (F14).</summary>
+    /// <summary>The well-known year the migration creates for modules that existed before semesters.</summary>
     public static AcademicYear Seed(Guid id, string name, DateOnly startsOn, DateOnly endsOn)
     {
         var year = Create(name, startsOn, endsOn);

@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Tests;
 
-/// <summary>Starting values for a new test of a kind (F10); the teacher may change them afterwards.</summary>
+/// <summary>Starting values for a new test of a kind; the teacher may change them afterwards.</summary>
 public sealed record TestKindPreset(
     TestKind Kind,
     AntiCheatSettings AntiCheat,

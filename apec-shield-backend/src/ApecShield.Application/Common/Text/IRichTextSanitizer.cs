@@ -1,7 +1,7 @@
 namespace ApecShield.Application.Common.Text;
 
 /// <summary>
-/// Allow-list HTML sanitizer for question content (spec §10 #05). The output is what gets stored;
+/// Allow-list HTML sanitizer for question content. The output is what gets stored;
 /// rendering never trusts stored HTML beyond this subset.
 /// </summary>
 public interface IRichTextSanitizer

@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Admin;
 
 /// <summary>
-/// Standing accommodations (F09). The note is private: it is never audited, only that an accommodation changed and
+/// Standing accommodations. The note is private: it is never audited, only that an accommodation changed and
 /// its numbers.
 /// </summary>
 internal sealed class AccommodationService(ApecShieldDbContext db, ICurrentUser currentUser, IAuditLogger audit, TimeProvider time)

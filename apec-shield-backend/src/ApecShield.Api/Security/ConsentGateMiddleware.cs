@@ -6,7 +6,7 @@ using ApecShield.Application.Features.Compliance;
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// Re-consent (F19): while a privacy notice version is in force that the signed-in user has not accepted, the API answers
+/// Re-consent: while a privacy notice version is in force that the signed-in user has not accepted, the API answers
 /// <c>403 CONSENT_REQUIRED</c> — except for signing in and out, reading the notice, giving consent, and an exam already in
 /// progress (a policy change never interrupts a running attempt).
 /// </summary>

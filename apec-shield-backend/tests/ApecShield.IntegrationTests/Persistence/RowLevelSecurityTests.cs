@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.IntegrationTests.Persistence;
 
-/// <summary>SQL Server row-level security and database-level invariants (backend prompt 02 acceptance criteria).</summary>
+/// <summary>SQL Server row-level security and database-level invariants.</summary>
 public sealed class RowLevelSecurityTests(SqlServerDatabaseFixture database)
     : IClassFixture<SqlServerDatabaseFixture>, IAsyncLifetime
 {

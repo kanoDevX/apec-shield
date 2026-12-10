@@ -1,6 +1,14 @@
-# APEC Shield — Backend (ASP.NET Core 10)
+# APEC Shield — Backend API
 
-Clean Architecture solution for the APEC Shield exam platform API.
+ASP.NET Core 10 API of APEC Shield, the college's online testing platform. It owns all data and every decision:
+authentication, modules and tests, the exam engine with server-side timing and integrity rules, results and the
+gradebook, official PDF documents, notifications, settings, privacy and legal compliance, and the gateway to the
+internal AI service. It also serves the built web client from `wwwroot`.
+
+**Stack:** .NET 10, minimal APIs, EF Core with SQL Server (row-level security), ASP.NET Core Identity with TOTP,
+SignalR, OpenTelemetry, Serilog, PDFsharp/MigraDoc, xUnit v3 with Testcontainers.
+
+Clean Architecture solution:
 
 ```
 src/
@@ -42,9 +50,9 @@ In Development the database is migrated on start-up (`Seed:MigrateOnStartup`). T
 accounts set `Seed:DemoData` to `true` (e.g. `dotnet user-secrets set "Seed:DemoData" "true"`):
 two teachers, five students, a group and a module are created, and their **random** passwords are
 printed once to the console. No user is ever seeded with a fixed password; the single Admin is
-created by the bootstrap flow (backend prompt 03).
+created by the bootstrap flow.
 
-## Authentication (summary)
+## Authentication
 - Access JWT (10 min) and rotating refresh token live only in HttpOnly, Secure, SameSite=Strict
   cookies (`as_access`, `as_refresh` on `/api/v1/auth`); no token is ever in a response body.
 - CSRF: call `GET /api/v1/auth/csrf` once, then send the `XSRF-TOKEN` cookie value in the
@@ -54,7 +62,7 @@ created by the bootstrap flow (backend prompt 03).
 - First start: `GET /api/v1/setup/status` → `POST /api/v1/setup/admin` with the bootstrap secret.
   After that the endpoint is 404 forever; a filtered unique index allows only one Admin.
 
-## Exam engine (summary)
+## Exam engine
 - The server is the only authority for time, state and violations. Student API: `/api/v1/me/*`;
   exam session cookie `as_exam` (HttpOnly, `Path=/`) is required by every exam call and by the hub.
 - Questions are served one at a time with per-attempt opaque option ids; keys never leave the server.
@@ -65,7 +73,7 @@ created by the bootstrap flow (backend prompt 03).
   `TerminatedConnectionLost` after the test's heartbeat timeout. Safe with several instances
   (row lock per attempt).
 
-## Teacher results and live controls (summary)
+## Teacher results and live controls
 
 - `GET /tests/{id}/attempts` — one row per assigned student (latest counted attempt, risk, verdict); filter by
   `status` / `risk` / `flagged` / `search`, sort by `name|score|startedAt|duration|violations|risk`, paged.
@@ -84,7 +92,7 @@ created by the bootstrap flow (backend prompt 03).
 - Students: `GET /me/attempts/{id}/result` honours `ResultVisibility`; answers are revealed only when the test is
   closed or past every window and no attempt is still active.
 
-## AI gateway (summary)
+## AI gateway
 
 The browser never talks to the AI service; the API queues jobs and calls it in the background.
 
@@ -92,7 +100,7 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   without attempts. Files ≤ 10 MB: `.pdf .docx .txt .xlsx .csv .png .jpg .jpeg`, verified by content (PDF/PNG/JPEG
   magic, strict UTF-8/UTF-16 text, OOXML `[Content_Types].xml` main part). Packages with > 1000 entries, an entry
   > 50 MB, > 100 MB in total, compression ratio > 100 or macros are rejected. Import files are deleted after 24 h.
-- `GET /ai/jobs/{id}` — owner only; the import draft (spec §12.4) is returned, never inserted automatically
+- `GET /ai/jobs/{id}` — owner only; the import draft is returned, never inserted automatically
   (the builder calls `POST /tests/{id}/questions/bulk` after review). `POST /ai/analysis/attempts/{id}`,
   `POST /ai/analysis/tests/{id}` re-run analyses; `GET /integrity-reports?testId=`, `GET /integrity-reports/{id}`.
 - Limits: rate policy `ai` (10/min per teacher) and `AiService:DailyQuotaPerTeacher` (100) per college day →
@@ -103,7 +111,7 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   the job). No names, logins, IPs or answer text leave the API — only essays in cohort requests, compared locally by
   the AI service.
 - Outgoing calls: `AiService:BaseUrl` must be on `AiService:AllowedHosts` (checked at start-up), no redirects,
-  HMAC-signed (`X-AS-KeyId/Timestamp/Nonce/Signature`, spec §12.1), retry with jitter + circuit breaker. If the AI
+  HMAC-signed (`X-AS-KeyId/Timestamp/Nonce/Signature`), retry with jitter + circuit breaker. If the AI
   service is down the job stays `Queued` and is retried 5 times with exponential back-off, then fails with
   `AI_SERVICE_UNAVAILABLE`. Jobs without a callback are polled after 5 min and fail with `AI_JOB_TIMEOUT` after 60.
 - Callback `POST /api/v1/internal/ai/callbacks`: HMAC with `API_CALLBACK_SECRET` (±300 s, nonce replay cache 10 min,
@@ -115,7 +123,7 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `AiService:*` settings) — at least 32 bytes, the two signing secrets different. The OpenRouter key lives only in the
   AI service.
 
-## Question bank (summary, BE10)
+## Question bank
 
 - Categories: a tree of at most 6 levels per teacher (`/bank/categories`, move with cycle/depth checks, delete only when
   empty). Sharing a category (and its subtree) with another teacher as **Viewer** (read, add to own tests, draw rules)
@@ -132,10 +140,10 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
 - Import/export (`/bank/import/preview`, `/bank/import`, `/bank/categories/{id}/export`; `format` = `ApecJson`,
   `MoodleXml`, `Gift`, `Aiken` (import only), `Qti21`): preview report per item (`Ok`, `ConvertedWithLoss` with loss
   codes, `Unsupported` with the reason), then the confirmed import in one transaction, optionally creating the
-  file's categories as subcategories. Calculated Moodle questions are converted since BE11 (below). APEC JSON is lossless; GIFT round-trips losslessly for what GIFT can
+  file's categories as subcategories. Calculated Moodle questions are converted (see Calculated questions below). APEC JSON is lossless; GIFT round-trips losslessly for what GIFT can
   express (ordering and multi-blank questions are skipped on export; metadata in `// [tag:…] [points:…]` comments).
 
-## Calculated questions and per-question time (summary, BE11)
+## Calculated questions and per-question time
 
 - Type `Calculated`: up to 8 variables (`min`/`max`/`step`/`decimals`), a formula, a tolerance (`Absolute` or
   `Relative` ≤ 1), answer decimals and an optional unit. The question text uses `{name}` placeholders.
@@ -168,23 +176,23 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `SIGNIFICANT_FIGURES_AS_DECIMALS`, `GEOMETRIC_TOLERANCE_AS_RELATIVE`, `DISTRIBUTION_SIMPLIFIED`,
   `DECIMALS_LIMITED`.
 
-## Classroom sessions, networks, accommodations and test kinds (summary, BE12)
+## Classroom sessions, networks, accommodations and test kinds
 
-- **Test kinds (F10)** — `kind`: `Exam` | `Quiz` | `Practice`; `GET /api/v1/tests/kind-presets` gives the starting
+- **Test kinds** — `kind`: `Exam` | `Quiz` | `Practice`; `GET /api/v1/tests/kind-presets` gives the starting
   values (a missing `antiCheat` block takes the kind's preset). Exam: full lockdown, terminate at once, results after
   the test closes. Quiz: warn then terminate (2 warnings), review right after submitting. Practice: no lockdown, **no
   violations recorded**, unlimited attempts, every answer is final and comes back with instant feedback (correct
   option ids in the attempt's opaque ids, accepted answers, the explanation); practice attempts are `isPractice`,
   left out of statistics (`?includePractice=true` to include them), out of the module gradebook and out of AI
   analysis. Practice tests cannot use sessions or networks. The kind is locked once students took the test.
-- **Networks (F08)** — Admin: `GET/POST /api/v1/admin/networks`, `PUT/DELETE /api/v1/admin/networks/{id}` (name +
+- **Networks** — Admin: `GET/POST /api/v1/admin/networks`, `PUT/DELETE /api/v1/admin/networks/{id}` (name +
   1–20 canonical CIDRs, IPv4/IPv6; host bits set or `/0` refused). Teachers list them (`GET /api/v1/networks`) and
   restrict a test with `allowedNetworkIds` (≤ 10). Start, resume and **every** exam request check the client address;
   leaving the networks during a running attempt is the violation `NetworkNotAllowed`. The address is the TCP peer,
   or `X-Forwarded-For` only from `ForwardedHeaders:KnownProxies` (one hop).
 - **Eligibility** — `GET /api/v1/me/tests/{id}/eligibility`: `eligible`, the failing codes, kind, whether an access
   code / session is needed, the student's own window, duration and attempts left.
-- **Classroom sessions (F07)** — teacher: `POST /api/v1/tests/{id}/sessions {room, lateJoinCutoffMinutes 0–60,
+- **Classroom sessions** — teacher: `POST /api/v1/tests/{id}/sessions {room, lateJoinCutoffMinutes 0–60,
   requireSession, lateJoinTimeMode FromSessionStart|FromOwnStart}`, `GET …/sessions[/{sessionId}]`,
   `GET …/{sessionId}/pin` (6 digits, changes every 30 s), `POST …/{sessionId}/start|pause|resume|close`,
   `DELETE …/{sessionId}/participants/{studentId}` (lobby only). Student: `POST /api/v1/me/sessions/join {pin}`
@@ -193,7 +201,7 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   one transaction with the same start time; the student's start call then receives its session token. Pause freezes
   the timers, hides questions (`ATTEMPT_PAUSED`) and counts no violations; the exam hub sends `SessionPaused`. Late
   joiners are accepted until the cutoff. The monitor hub sends `LobbyChanged`.
-- **Accommodations and overrides (F09)** — Admin: `GET /api/v1/admin/accommodations`,
+- **Accommodations and overrides** — Admin: `GET /api/v1/admin/accommodations`,
   `PUT/DELETE /api/v1/admin/students/{id}/accommodation {timeMultiplier 1.0–3.0, extraMinutes 0–240, note}` (the note
   is private and never logged). Teacher: `GET/POST /api/v1/tests/{id}/overrides`, `PUT/DELETE …/overrides/{id}`
   (student **or** group, window / duration / extra attempts, reason required) and `GET /api/v1/tests/{id}/terms`.
@@ -211,14 +219,14 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `OVERRIDE_EMPTY`, `OVERRIDE_REASON_REQUIRED`, `OVERRIDE_NOT_FOUND`, `OVERRIDE_EXISTS`,
   `OVERRIDE_STUDENT_NOT_ASSIGNED`, `OVERRIDE_GROUP_NOT_FOUND`.
 
-## Gradebook, documents, appeals, co-teachers and semesters (summary, BE13)
+## Gradebook, documents, appeals, co-teachers and semesters
 
-- **Semesters (F14)** — Admin: `GET/POST /api/v1/admin/academic-years`, `PUT/DELETE …/{id}`;
+- **Semesters** — Admin: `GET/POST /api/v1/admin/academic-years`, `PUT/DELETE …/{id}`;
   `GET/POST /api/v1/admin/semesters`, `PUT/DELETE …/{id}`, `POST …/{id}/archive` (archives every module of the
   semester; archived semesters take no new modules: `SEMESTER_ARCHIVED`). Teachers: `GET /api/v1/semesters`. Every
   module belongs to a semester (`semesterId` on create/update; default: the open semester containing today);
   `GET /api/v1/modules?semesterId=` filters. The migration puts existing modules into the seeded "Autumn 2026".
-- **Co-teachers (F15)** — `GET/POST /api/v1/modules/{id}/collaborators`, `PUT/DELETE …/{teacherId}` (owner only,
+- **Co-teachers** — `GET/POST /api/v1/modules/{id}/collaborators`, `PUT/DELETE …/{teacherId}` (owner only,
   ≤ 20). Roles and permissions:
 
   | Permission | Owner | Editor | Grader | Viewer |
@@ -233,7 +241,7 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   Every teacher endpoint declares the permission it needs (`ModuleAccessRule`); `ModuleAccessFilter` answers
   `403 MODULE_PERMISSION_DENIED` when the caller has a role in the module that lacks it, and a teacher with no role
   still gets `404`. `ModuleDto.myRole` tells the frontend what to show. Row-level security V5 enforces the same.
-- **Gradebook (F11)** — `GET /api/v1/modules/{id}/gradebook` (ViewResults): students × gradebook items with the
+- **Gradebook** — `GET /api/v1/modules/{id}/gradebook` (ViewResults): students × gradebook items with the
   counted percentage (`Best` | `Last` | `Average` of finished attempts; missing = 0 %), badges (`Missing`,
   `InProgress`, `PendingGrading`, `Violation`, `Terminated`, `AppealOpen`), the weighted total
   (Σ weight × % / Σ weight; a warning `GRADEBOOK_WEIGHTS_NOT_100` while weights do not sum to 100), the teacher
@@ -243,7 +251,7 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   {adjustedPercent?, comment, remove}`, `POST …/gradebook/items/{testId}/publish|unpublish`. Students see only
   published items: `GET /api/v1/me/gradebook`. `GET …/gradebook/export?lang=` → XLSX (rate limit `export`).
   Admin manages scales: `/api/v1/admin/grading-scales` (teachers: `GET /api/v1/grading-scales`).
-- **Official documents (F12)** — PDFs in en/ru/kk (Noto Sans embedded, so Kazakh letters render everywhere):
+- **Official documents** — PDFs in en/ru/kk (Noto Sans embedded, so Kazakh letters render everywhere):
   `POST /api/v1/tests/{id}/documents/exam-record?lang=` (exam record sheet with totals and signature lines),
   `POST /api/v1/modules/{id}/documents/student-result/{studentId}?testId=&lang=` (one test or the whole module with
   the final grade), `POST /api/v1/attempts/{id}/documents/incident-report?lang=` (timeline, the advisory AI analysis,
@@ -252,13 +260,13 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `GET /api/v1/documents/verify/{docId}` → `{valid, kind, issuedAt}` (nothing else). The PDF is stored with its
   SHA-256 for 30 days (`GET /api/v1/documents/{id}`; afterwards `DOCUMENT_EXPIRED`); the record and hash stay so the
   QR keeps verifying. Issuing is audited (`DOCUMENT_ISSUED`).
-- **Appeals (F13)** — student: `POST /api/v1/me/attempts/{id}/appeals {questionId, text ≥ 20}` while the window is
+- **Appeals** — student: `POST /api/v1/me/attempts/{id}/appeals {questionId, text ≥ 20}` while the window is
   open (test `appealWindowDays`, default 3, 0 disables; it opens at the later of the attempt end and the test window
   end), `GET …/appeals`. Teacher: `GET /api/v1/tests/{id}/appeals?status=Open|Accepted|Rejected` (ViewResults),
   `POST /api/v1/appeals/{id}/resolve {decision: Accept|Reject, reply, regrade?:{points}}` (a rejection needs a reply;
   an accepted appeal with `regrade` regrades the attempt) and `POST /api/v1/tests/{id}/appeals/accept-for-all
   {questionId, reply}` (full credit on that question for every finished attempt, open appeals on it accepted).
-  Students are notified through the notification outbox (BE14).
+  Students are notified through the notification outbox.
 - New codes: `MODULE_PERMISSION_DENIED`, `MODULE_SEMESTER_REQUIRED`, `ACADEMIC_YEAR_DATES_INVALID`,
   `ACADEMIC_YEAR_IN_USE`, `ACADEMIC_YEAR_NAME_INVALID`, `ACADEMIC_YEAR_NAME_TAKEN`, `ACADEMIC_YEAR_NOT_FOUND`,
   `SEMESTER_ARCHIVED`, `SEMESTER_DATES_INVALID`, `SEMESTER_IN_USE`, `SEMESTER_NAME_INVALID`, `SEMESTER_NAME_TAKEN`,
@@ -275,9 +283,9 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `APPEAL_QUERY_INVALID`, `GRADE_POINTS_INVALID`, `TEST_APPEAL_WINDOW_INVALID`, `DOCUMENT_NOT_FOUND`,
   `DOCUMENT_EXPIRED`, `DOCUMENT_STUDENT_NOT_IN_MODULE`, `DOCUMENT_QUERY_INVALID`.
 
-## Notifications, settings, observability and compliance (summary, BE14)
+## Notifications, settings, observability and compliance
 
-- **Notifications (F16)** — events are written to `OutboxMessages` in the same transaction as the change that raised
+- **Notifications** — events are written to `OutboxMessages` in the same transaction as the change that raised
   them (`INotificationPublisher.Publish` before `SaveChanges`). `OutboxDispatcherService` delivers them at least once
   (every 2 s, batches of 50, back-off 2ⁿ s up to 1 h, dead-letter after 10 failures); consumers are idempotent
   (unique `(SourceMessageId, UserId)` for in-app rows, `NotificationDeliveries` for e-mail), so a repeated dispatch
@@ -288,7 +296,7 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `Email.Enabled` setting and an `Smtp` section). `GET /api/v1/me/notifications?page&pageSize&unreadOnly`,
   `POST …/{id}/read`, `POST …/read-all`, `GET|PUT /api/v1/me/notification-preferences` (in-app on by default except
   `ViolationAlert`; e-mail opt-in).
-- **Settings and feature flags (F17)** — Admin: `GET /api/v1/admin/settings`, `PUT …/{key} {value}` (empty value →
+- **Settings and feature flags** — Admin: `GET /api/v1/admin/settings`, `PUT …/{key} {value}` (empty value →
   default), `GET /api/v1/admin/features`, `PUT …/{name} {enabled}`; both audited with before/after
   (`SETTING_CHANGED`, `FEATURE_FLAG_CHANGED`). Keys: `College.*` (name, legal name, address, BIN, contacts, logo,
   time zone), `Grading.DefaultScaleId`, `Retention.*`, `Ai.Enabled`, `Ai.DailyQuotaPerTeacher`,
@@ -297,14 +305,14 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `ExamSessions`, `QtiImport`, `EmailNotifications` (off). A disabled feature answers `403 FEATURE_DISABLED`;
   `Ai.Enabled=false` switches off every AI endpoint and AI flag. `GET /api/v1/features` lists the enabled ones;
   anonymous `GET /api/v1/about` gives the public business details.
-- **Observability (F18)** — OpenTelemetry traces (ASP.NET Core, HttpClient incl. the AI service, SqlClient,
+- **Observability** — OpenTelemetry traces (ASP.NET Core, HttpClient incl. the AI service, SqlClient,
   SignalR), metrics (`apec_attempts_active`, `apec_attempts_terminated{reason}`, `apec_violations{type}`,
   `apec_answer_save_duration_ms`, `apec_ai_jobs{status}`, `apec_notifications_delivered{channel}`,
   `apec_outbox_failures{dead}` plus runtime/HTTP) and logs over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` (or
   `Observability:OtlpEndpoint`) is set. The outbox stores the W3C `traceparent`, so a delivery continues the trace of
   the request that raised it. Dev: Aspire dashboard (`deploy/docker-compose.override.yml`); production:
   `deploy/observability/` (collector, Prometheus, Tempo, Loki, Grafana with 2 dashboards and 5 alert rules).
-- **Compliance (F19)** — [docs/COMPLIANCE.md](docs/COMPLIANCE.md). Privacy notice per version and language
+- **Compliance** — [docs/COMPLIANCE.md](docs/COMPLIANCE.md). Privacy notice per version and language
   (Admin `GET /api/v1/admin/legal/privacy`, `PUT …/{version}/{language} {title, body}`, frozen once anyone consented;
   public `GET /api/v1/legal/privacy?lang&version`). When `Privacy.PolicyVersion` is raised every user gets
   `403 CONSENT_REQUIRED` until `POST /api/v1/me/consent {version, language}` (exam-taking routes are exempt so a
@@ -323,16 +331,16 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `NOTIFICATION_PREFERENCES_TOO_MANY`, `DATA_REQUEST_NOT_FOUND`, `DATA_REQUEST_NOT_PENDING`,
   `DATA_REQUEST_ALREADY_OPEN`, `DATA_EXPORT_UNAVAILABLE`, `DATA_ERASE_ADMIN_FORBIDDEN`.
 
-## AI gateway extensions (summary, BE15)
+## AI gateway extensions
 
-Five more AI job types on the same queue, HMAC signing, callback and pseudonymiser as BE07. Every endpoint is
+Five more AI job types on the same queue, HMAC signing, callback and pseudonymiser as the import and analysis jobs. Every endpoint is
 Teacher + MFA, behind its feature flag (`403 FEATURE_DISABLED`), the `ai` rate limit and the daily quota, and only
 queues a job: `202 {jobId, quotaUnits}` with `Location: /api/v1/ai/jobs/{id}`. Results are suggestions a teacher
 reviews; nothing is inserted or graded automatically.
 
 | Endpoint | Flag | Permission | Sent to the AI service | Result |
 |---|---|---|---|---|
-| `POST /ai/generate-questions` (multipart: `file` ≤ 10 MB PDF/DOCX/TXT, `testId` or `bankCategoryId`, `count` 1–50, `types`, `difficultyMix` JSON `{easy, medium, hard}` = 100, `language`, `topicHint` ≤ 200) | `AiQuestionGeneration` | EditContent (draft test without attempts) or an editable bank category | the file and the parameters | §12.4 draft with `sourceQuote` and `bloomLevel` per question |
+| `POST /ai/generate-questions` (multipart: `file` ≤ 10 MB PDF/DOCX/TXT, `testId` or `bankCategoryId`, `count` 1–50, `types`, `difficultyMix` JSON `{easy, medium, hard}` = 100, `language`, `topicHint` ≤ 200) | `AiQuestionGeneration` | EditContent (draft test without attempts) or an editable bank category | the file and the parameters | import draft with `sourceQuote` and `bloomLevel` per question |
 | `POST /ai/translate {testId \| questionIds[], targetLanguage}` | `AiTranslation` | EditContent | question content only (no draw-pool questions) | draft in the target language; `POST /ai/jobs/{id}/translated-test {title?, questions}` creates a NEW draft test |
 | `POST /ai/quality-review {testId}` | `AiQualityReview` | ViewResults | questions + aggregated item statistics (p, D, point-biserial, option counts, median time) | `QualityReport`: `GET /tests/{id}/quality-reports`, `GET /quality-reports/{id}` |
 | `POST /ai/essay-assist {testId, questionId, attemptIds?}` | `AiEssayAssist` (off by default) | Grade | the question, its rubric and scrubbed, pseudonymised essays (≤ 100) | `EssaySuggestion`s: `GET /tests/{id}/essay-suggestions?questionId`, `POST /essay-suggestions/{id}/accept {points?, comment?}` |
@@ -362,7 +370,7 @@ reviews; nothing is inserted or graded automatically.
   `AI_JOB_NOT_READY`, `AI_JOB_TYPE_MISMATCH`, `QUALITY_REPORT_NOT_FOUND`, `ESSAY_SUGGESTION_NOT_FOUND`,
   `ESSAY_SUGGESTION_ALREADY_ACCEPTED`, `ESSAY_SUGGESTION_POINTS_INVALID`, `QUESTION_SOURCE_INVALID`.
 
-## Legal, privacy and compliance (summary, BE16)
+## Legal, privacy and compliance
 
 Details in [docs/COMPLIANCE.md](docs/COMPLIANCE.md) §3 and §8–§12.
 
@@ -409,8 +417,8 @@ Details in [docs/COMPLIANCE.md](docs/COMPLIANCE.md) §3 and §8–§12.
   `MINOR_ONLY_FOR_STUDENTS`, `IS_MINOR_INVALID`, `DATA_REQUEST_RATE_LIMITED`, `UNSUBSCRIBE_TOKEN_INVALID`,
   `RIGHTS_CONFIRMATION_REQUIRED`, `IMAGE_ALT_TEXT_REQUIRED` (an invalid BIN is the usual setting validation error).
 
-## Security (summary)
-The 20 controls of spec §10, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).
+## Security
+The 20 controls, where each is implemented and which tests prove it: [docs/SECURITY.md](docs/SECURITY.md).
 Production start-up refuses to run without: real host names in `AllowedHosts` (not `*`), `DataProtection:KeysPath`
 (persistent key ring) and, on non-Windows hosts, `DataProtection:CertificatePath` (+ `CertificatePassword` from the
 secret store) to encrypt the keys at rest. CORS exists only in Development (`Cors:DevOrigins`, default
@@ -444,7 +452,7 @@ SQL Server and the AI service on internal networks; migrations as a separate `mi
 First run, backups, retention, key rotation, exam outages and monitoring: [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Conventions
-See `../ENGINEERING_STANDARDS.md`. Highlights: warnings are errors, analyzers (NetAnalyzers,
+See [../CONTRIBUTING.md](../CONTRIBUTING.md). Highlights: warnings are errors, analyzers (NetAnalyzers,
 Meziantou, Sonar), central package versions in `Directory.Packages.props`, lock files committed,
 one type per file, `Result<T>` for expected failures, stable error codes in problem details.
 

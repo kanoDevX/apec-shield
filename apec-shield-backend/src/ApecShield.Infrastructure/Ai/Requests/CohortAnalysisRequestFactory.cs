@@ -6,7 +6,7 @@ using ApecShield.Infrastructure.Ai.Contracts;
 namespace ApecShield.Infrastructure.Ai.Requests;
 
 /// <summary>
-/// Builds the cohort (collusion) request (spec §12.6). Answers become opaque tokens keyed by question, so equal
+/// Builds the cohort (collusion) request. Answers become opaque tokens keyed by question, so equal
 /// answers match without revealing content; essay texts are included for the AI service's local comparison only.
 /// Times are ms after the earliest start in the cohort (the test epoch).
 /// </summary>

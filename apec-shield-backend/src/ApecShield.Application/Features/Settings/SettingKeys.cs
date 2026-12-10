@@ -1,6 +1,6 @@
 namespace ApecShield.Application.Features.Settings;
 
-/// <summary>Keys of the system settings (F17) and their definitions.</summary>
+/// <summary>Keys of the system settings and their definitions.</summary>
 public static class SettingKeys
 {
     public const string CollegeName = "College.Name";
@@ -59,7 +59,7 @@ public static class SettingKeys
     ];
 
     /// <summary>
-    /// Business details that must be entered before go-live (spec §14 #16): a warning is logged at start-up and shown on the
+    /// Business details that must be entered before go-live: a warning is logged at start-up and shown on the
     /// Admin dashboard while any is empty.
     /// </summary>
     public static IReadOnlyList<string> RequiredBusinessDetails { get; } =

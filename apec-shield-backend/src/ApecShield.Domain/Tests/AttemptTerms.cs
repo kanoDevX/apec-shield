@@ -5,7 +5,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Tests;
 
 /// <summary>
-/// The terms one student gets for a test (F09): window, duration and attempts after overrides, then the time
+/// The terms one student gets for a test: window, duration and attempts after overrides, then the time
 /// accommodation. Each field comes from the student's override, else the group's override, else the test.
 /// <para>
 /// <c>effective duration = round(base duration × multiplier + extra minutes)</c>, rounded half away from zero and

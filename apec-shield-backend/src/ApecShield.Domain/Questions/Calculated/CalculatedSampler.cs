@@ -13,7 +13,7 @@ public static class CalculatedSampler
 {
     public const int MaxTries = 20;
 
-    /// <summary>Samples checked before a test with the question can be published (BE11 §1).</summary>
+    /// <summary>Samples checked before a test with the question can be published.</summary>
     public const int PublishSamples = 1000;
 
     /// <summary>One value: <c>Min + k·Step</c> with uniform k, rounded half away from zero, kept inside the range.</summary>

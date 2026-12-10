@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Writes docs/DATA_INVENTORY.md from the [PersonalData] attributes (spec §14 #07). -->
+  <!-- Writes docs/DATA_INVENTORY.md from the [PersonalData] attributes. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>ApecShield.Tools.DataInventory</RootNamespace>

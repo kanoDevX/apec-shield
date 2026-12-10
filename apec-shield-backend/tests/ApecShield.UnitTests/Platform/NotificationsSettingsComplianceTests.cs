@@ -8,7 +8,7 @@ using ApecShield.Infrastructure.Settings;
 
 namespace ApecShield.UnitTests.Platform;
 
-/// <summary>Domain rules of backend prompt 14: outbox retries, one-time exports, setting validation and e-mail templates.</summary>
+/// <summary>Domain rules: outbox retries, one-time exports, setting validation and e-mail templates.</summary>
 public sealed class NotificationsSettingsComplianceTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);
@@ -109,7 +109,7 @@ public sealed class NotificationsSettingsComplianceTests
             mail.Html.ShouldNotContain("College <b>", Case.Sensitive, "nothing unencoded reaches the HTML part");
             mail.Html.ShouldNotContain("<img", Case.Insensitive, "no tracking pixels");
             mail.Html.ShouldNotContain("utm_", Case.Insensitive);
-            mail.Text.ShouldContain("BIN 123456789012", Case.Sensitive, "business details in every footer (spec §14 #16)");
+            mail.Text.ShouldContain("BIN 123456789012", Case.Sensitive, "business details in every footer");
             mail.Html.ShouldContain("https://exam.example.test/profile/notifications");
             if (EmailTemplates.IsTransactional(type))
             {

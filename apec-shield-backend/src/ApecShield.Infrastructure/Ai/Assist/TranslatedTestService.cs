@@ -17,7 +17,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Ai.Assist;
 
 /// <summary>
-/// Applies a reviewed translation (F22): a NEW draft test in the same module, with the source test's settings in the
+/// Applies a reviewed translation: a NEW draft test in the same module, with the source test's settings in the
 /// target language and the reviewed questions (marked <c>AiTranslated</c>), validated like any question. The source test
 /// is never changed. Only the teacher who requested the translation may apply it, and only with EditContent.
 /// </summary>

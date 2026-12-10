@@ -1,4 +1,4 @@
-"""Python port of the backend's safe formula evaluator (`ApecShield.Domain.Questions.Calculated.Formula`, BE11).
+"""Python port of the backend's safe formula evaluator (`ApecShield.Domain.Questions.Calculated.Formula`).
 
 Same grammar, functions, constants, limits and error codes, so a formula the AI service accepts is one the API
 accepts. A small recursive-descent parser builds an AST: no `eval`, no scripting engine.

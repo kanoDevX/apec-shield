@@ -29,7 +29,7 @@ internal sealed class AiAnalysisPlanner(
     {
         if (!await settings.GetBoolAsync(SettingKeys.AiEnabled, cancellationToken))
         {
-            return 0; // Ai.Enabled = false (F17): no automatic analysis
+            return 0; // Ai.Enabled = false: no automatic analysis
         }
 
         var now = time.GetUtcNow();

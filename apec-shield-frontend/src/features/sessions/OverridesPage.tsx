@@ -36,7 +36,7 @@ import {
   useTerms,
 } from "./api";
 
-/** `/teacher/tests/:testId/overrides` (ТЗ 10 §4): per-student / per-group exceptions and what each student gets. */
+/** `/teacher/tests/:testId/overrides`: per-student / per-group exceptions and what each student gets. */
 export function OverridesPage() {
   const { testId = "" } = useParams();
   const { t } = useTranslation(["sessions", "common"]);

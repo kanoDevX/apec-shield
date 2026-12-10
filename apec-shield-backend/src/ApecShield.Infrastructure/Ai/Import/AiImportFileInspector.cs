@@ -7,7 +7,7 @@ using ApecShield.Infrastructure.Files;
 namespace ApecShield.Infrastructure.Ai.Import;
 
 /// <summary>
-/// Decides what an AI import upload really is (spec BE07 §1.2). The extension must be allowed <b>and</b> agree with the
+/// Decides what an AI import upload really is. The extension must be allowed <b>and</b> agree with the
 /// content: PDF magic, PNG/JPEG signatures, strict UTF-8/UTF-16 text without NUL characters (or, failing UTF-8,
 /// Windows-1251 text without control characters, as the AI service also decodes it), or an Office Open XML
 /// package whose <c>[Content_Types].xml</c> declares the expected main part. Packages are rejected before any parsing if

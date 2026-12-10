@@ -14,7 +14,7 @@ using ApecShield.Infrastructure.Ai.Requests;
 namespace ApecShield.UnitTests.Ai;
 
 /// <summary>
-/// Spec §12.5/§12.7 and BE07 §3: a serialized analysis request contains only refs, enum names and numbers —
+/// a serialized analysis request contains only refs, enum names and numbers —
 /// no ids from the database (except the shared job id), no names, IP hashes, user agents, question or answer text,
 /// and no violation details. Essays appear only in cohort requests.
 /// </summary>

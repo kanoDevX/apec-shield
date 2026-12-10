@@ -5,7 +5,7 @@ using Testcontainers.MsSql;
 namespace ApecShield.IntegrationTests.Infrastructure;
 
 /// <summary>
-/// Backend prompt 09 §1: with <c>APECSHIELD_TEST_CONTAINERS=1</c> (CI) the whole test assembly runs against one
+/// With <c>APECSHIELD_TEST_CONTAINERS=1</c> (CI) the whole test assembly runs against one
 /// throw-away SQL Server 2022 container (Testcontainers), so RLS and filtered indexes are exercised on the real
 /// engine. Otherwise this fixture does nothing and LocalDB / <c>APECSHIELD_TEST_SQL</c> is used.
 /// </summary>

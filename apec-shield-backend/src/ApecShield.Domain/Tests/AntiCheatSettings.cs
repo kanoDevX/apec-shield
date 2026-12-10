@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Tests;
 
-/// <summary>Per-test anti-cheat configuration with safe defaults (PROJECT_SPEC §6.1).</summary>
+/// <summary>Per-test anti-cheat configuration with safe defaults.</summary>
 public sealed record AntiCheatSettings
 {
     public ViolationMode ViolationMode { get; init; } = ViolationMode.TerminateImmediately;

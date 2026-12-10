@@ -4,7 +4,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Documents;
 
 /// <summary>
-/// A generated official document (F12). The PDF is kept for <see cref="RetentionDays"/> days; the record with its
+/// A generated official document. The PDF is kept for <see cref="RetentionDays"/> days; the record with its
 /// SHA-256 stays so the QR code keeps verifying. The id is random (not sequential): it is the verification token.
 /// </summary>
 public sealed class IssuedDocument : Entity

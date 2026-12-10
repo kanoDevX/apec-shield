@@ -8,7 +8,7 @@ using ApecShield.Domain.Modules;
 
 namespace ApecShield.Api.Endpoints.Content;
 
-/// <summary>Teacher side of appeals (F13): list per test (ViewResults), resolve and accept-for-all (Grade).</summary>
+/// <summary>Teacher side of appeals: list per test (ViewResults), resolve and accept-for-all (Grade).</summary>
 internal static class AppealEndpoints
 {
     private const string StatusInvalid = "APPEAL_QUERY_INVALID";

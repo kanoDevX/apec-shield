@@ -3,7 +3,7 @@ using Microsoft.Net.Http.Headers;
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// Refuses to serve source maps even if one slips into <c>wwwroot</c> (spec §10 #18): any <c>*.map</c>
+/// Refuses to serve source maps even if one slips into <c>wwwroot</c>: any <c>*.map</c>
 /// request is a 404 before static files see it.
 /// </summary>
 internal sealed class SourceMapBlockingMiddleware(RequestDelegate next)

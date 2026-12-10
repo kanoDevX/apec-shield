@@ -1,4 +1,4 @@
-"""LLM extraction of questions from the marked-up document (AI prompt 03 §4) and its deterministic checks (§5).
+"""LLM extraction of questions from the marked-up document and its deterministic checks.
 
 The model sees the document as DATA between `<document>` delimiters, chunked on question boundaries. Its answer is a
 flat, strict JSON shape (`LlmExtraction`) that free models handle well; `to_candidate()` turns it into the API's

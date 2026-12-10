@@ -6,7 +6,7 @@ namespace ApecShield.Application.Features.Results;
 /// <summary>
 /// One assigned student on a test's results page, with their latest counted attempt (<c>null</c>
 /// attempt fields = not started). <c>Flagged</c>: a terminating violation happened (red badge). <c>Adjustment</c>:
-/// accommodation / override applied to the attempt, e.g. "+50 % time, override" (F09).
+/// Accommodation / override applied to the attempt, e.g. "+50 % time, override".
 /// </summary>
 public sealed record TestResultRowDto(
     Guid StudentId,

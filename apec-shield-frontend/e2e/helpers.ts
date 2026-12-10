@@ -25,7 +25,7 @@ export async function signIn(page: Page, role: Role): Promise<void> {
   await expect(page).toHaveURL(new RegExp(`/${role}`), { timeout: 15_000 });
 }
 
-/** Main pages per role (prompt 08 §2: login, teacher home, builder, results, exam entry). */
+/** Main pages per role (login, teacher home, builder, results, exam entry). */
 export function pagesFor(role: Role): string[] {
   const testId = process.env.E2E_TEST_ID;
   const moduleId = process.env.E2E_MODULE_ID;

@@ -4,7 +4,7 @@ import { currentLanguage, ensureLanguage, i18n } from "./i18n";
 import { isLanguage } from "./preferences";
 
 /**
- * Forces the exam page into the test's language (prompt 06) and restores the user's language
+ * Forces the exam page into the test's language and restores the user's language
  * when the page unmounts. The stored preference is not changed.
  */
 export function useExamLanguage(testLanguage: string | null | undefined): void {

@@ -3,7 +3,7 @@ using NetArchTest.Rules;
 
 namespace ApecShield.UnitTests.Architecture;
 
-/// <summary>Enforces the Clean Architecture dependency rule (ENGINEERING_STANDARDS §4).</summary>
+/// <summary>Enforces the Clean Architecture dependency rule.</summary>
 public sealed class LayerDependencyTests
 {
     private static readonly Assembly Domain = typeof(Domain.Common.DomainException).Assembly;

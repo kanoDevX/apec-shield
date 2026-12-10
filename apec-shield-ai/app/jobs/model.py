@@ -101,7 +101,7 @@ class Job:
         self.payload = None
 
     def envelope(self) -> dict[str, Any]:
-        """Callback body (spec §12.3), also returned by `GET /v1/jobs/{jobId}`; null members are omitted."""
+        """Callback body, also returned by `GET /v1/jobs/{jobId}`; null members are omitted."""
         body: dict[str, Any] = {"jobId": str(self.job_id), "type": self.type.value, "status": self.status.value}
         if self.result is not None:
             body["result"] = self.result

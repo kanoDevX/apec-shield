@@ -17,7 +17,7 @@ export function useExamReading(userId: string) {
   return [reading, update] as const;
 }
 
-/** Data attributes for the exam shell; CSS switches the variables instantly (ТЗ 10 §7). */
+/** Data attributes for the exam shell; CSS switches the variables instantly. */
 export function readingAttributes(r: ExamReading): Record<string, string | undefined> {
   return {
     "data-font-scale": String(r.fontScale),

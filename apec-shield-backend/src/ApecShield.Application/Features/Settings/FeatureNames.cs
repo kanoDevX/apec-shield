@@ -1,6 +1,6 @@
 namespace ApecShield.Application.Features.Settings;
 
-/// <summary>Feature flags (F17) and their defaults.</summary>
+/// <summary>Feature flags and their defaults.</summary>
 public static class FeatureNames
 {
     public const string AiQuestionGeneration = "AiQuestionGeneration";

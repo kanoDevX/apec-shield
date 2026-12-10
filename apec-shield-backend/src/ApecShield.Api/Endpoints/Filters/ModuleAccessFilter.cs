@@ -4,7 +4,7 @@ using ApecShield.Application.Common.Access;
 namespace ApecShield.Api.Endpoints.Filters;
 
 /// <summary>
-/// Enforces the module permission (F15) an endpoint declares with <see cref="ModuleAccessExtensions.RequireModule{TBuilder}"/>:
+/// Enforces the module permission an endpoint declares with <see cref="ModuleAccessExtensions.RequireModule{TBuilder}"/>:
 /// a collaborator whose role lacks it gets 403 <c>MODULE_PERMISSION_DENIED</c> before the handler runs. A resource the caller
 /// has no role in passes through, so the handler answers 404 exactly as for a missing id (existence is never revealed).
 /// Registered once on the teacher route group; endpoints without a rule are not affected.

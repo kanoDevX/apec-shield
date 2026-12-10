@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.IntegrationTests.Results;
 
-/// <summary>Acceptance criteria of backend prompt 06 (results, grading, restore, live controls, export).</summary>
+/// <summary>Acceptance tests: results, grading, restore, live controls, export.</summary>
 public sealed class ResultsApiTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     private const string Reason = "Network outage in computer lab 3";

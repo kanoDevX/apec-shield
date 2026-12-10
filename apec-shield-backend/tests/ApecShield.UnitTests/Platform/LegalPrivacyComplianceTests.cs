@@ -9,7 +9,7 @@ using ApecShield.Infrastructure.Options;
 
 namespace ApecShield.UnitTests.Platform;
 
-/// <summary>Backend prompt 16: cookie registry, legal templates and rendering, unsubscribe tokens, deadlines, alt text.</summary>
+/// <summary>Cookie registry, legal templates and rendering, unsubscribe tokens, deadlines, alt text.</summary>
 public sealed class LegalPrivacyComplianceTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 9, 0, 0, TimeSpan.Zero); // a Friday
@@ -17,7 +17,7 @@ public sealed class LegalPrivacyComplianceTests
     [Fact]
     public void CookieRegistry_HasOnlyStrictlyNecessaryCookies_AndNoOtherCategoryExists()
     {
-        // Adding an analytics/marketing category must fail CI until an opt-in consent banner exists (spec §14 #05).
+        // Adding an analytics/marketing category must fail CI until an opt-in consent banner exists.
         Enum.GetNames<CookieCategory>().ShouldBe([nameof(CookieCategory.StrictlyNecessary)]);
         CookieRegistry.Cookies.ShouldAllBe(c => c.Category == CookieCategory.StrictlyNecessary);
         CookieRegistry.Cookies.Select(c => c.Name).ShouldBeUnique();

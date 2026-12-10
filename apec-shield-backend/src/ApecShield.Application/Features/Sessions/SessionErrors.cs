@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Sessions;
 
-/// <summary>Stable error codes of classroom sessions (F07).</summary>
+/// <summary>Stable error codes of classroom sessions.</summary>
 public static class SessionErrors
 {
     public const string NotFoundCode = "SESSION_NOT_FOUND";

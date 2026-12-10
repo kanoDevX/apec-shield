@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.IntegrationTests.Platform;
 
 /// <summary>
-/// Backend prompt 14, F16: transactional outbox with at-least-once delivery and idempotent consumers, the real-time
+/// transactional outbox with at-least-once delivery and idempotent consumers, the real-time
 /// notification centre and per-user preferences. Own fixture: the clock moves for the back-off.
 /// </summary>
 public sealed class NotificationTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>

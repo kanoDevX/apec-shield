@@ -5,7 +5,7 @@ using ApecShield.Api.Health;
 
 namespace ApecShield.IntegrationTests.Operations;
 
-/// <summary>The container HEALTHCHECK probe (backend prompt 09 §2) against a minimal loopback HTTP server.</summary>
+/// <summary>The container HEALTHCHECK probe against a minimal loopback HTTP server.</summary>
 public sealed class HealthProbeTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

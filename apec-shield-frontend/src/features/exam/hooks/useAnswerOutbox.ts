@@ -26,7 +26,7 @@ function retryable(error: unknown): boolean {
 }
 
 /**
- * Auto-save queue (prompt 06 §3): every change is debounced 500 ms, the latest answer per question wins,
+ * Auto-save queue: every change is debounced 500 ms, the latest answer per question wins,
  * sends run one at a time and failures retry with back-off until they succeed. `stale` turns on when
  * saving has been failing for more than 30 s.
  */

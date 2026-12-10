@@ -1,4 +1,4 @@
-"""Pure ASGI middleware that refuses oversized bodies before they are read into memory (AI prompt 01 §3)."""
+"""Pure ASGI middleware that refuses oversized bodies before they are read into memory."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Structured JSON logs with redaction (AI prompt 01 §6, spec §10 #19).
+"""Structured JSON logs with redaction.
 
 Only metadata is logged: job ids, types, sizes, counts, durations, model ids and error codes. Any key that looks like
 it could carry content or a secret is replaced by "[redacted]" at every nesting level, as a safety net for mistakes.

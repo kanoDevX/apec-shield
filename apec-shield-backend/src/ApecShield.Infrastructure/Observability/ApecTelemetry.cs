@@ -4,7 +4,7 @@ using System.Diagnostics.Metrics;
 namespace ApecShield.Infrastructure.Observability;
 
 /// <summary>
-/// The custom <see cref="ActivitySource"/> and <see cref="Meter"/> <c>ApecShield.Exam</c> (F18, engineering standards §7).
+/// The custom <see cref="ActivitySource"/> and <see cref="Meter"/> <c>ApecShield.Exam</c>.
 /// Exported through OpenTelemetry; in Prometheus counters gain the <c>_total</c> suffix
 /// (<c>apec_attempts_terminated_total{reason}</c>). Labels are low-cardinality codes — never ids or names.
 /// </summary>

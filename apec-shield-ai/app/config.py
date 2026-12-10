@@ -1,4 +1,4 @@
-"""Service configuration from the environment (AI prompt 01 §2). Startup fails fast on missing or weak values."""
+"""Service configuration from the environment. Startup fails fast on missing or weak values."""
 
 from __future__ import annotations
 

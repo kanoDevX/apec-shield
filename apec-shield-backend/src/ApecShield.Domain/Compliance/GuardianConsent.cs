@@ -3,8 +3,8 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Compliance;
 
 /// <summary>
-/// Confirms that the college holds the signed consent of a parent or legal representative of a student under 18 (spec
-/// §14 #17). The paper form stays at the college office: only its number is stored. Without a consent on file a minor
+/// Confirms that the college holds the signed consent of a parent or legal representative of a student under 18.
+/// The paper form stays at the college office: only its number is stored. Without a consent on file a minor
 /// cannot sign in. One row per student; revoking keeps the row with the reason.
 /// </summary>
 public sealed class GuardianConsent : Entity

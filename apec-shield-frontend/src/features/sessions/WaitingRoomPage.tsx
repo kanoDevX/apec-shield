@@ -20,7 +20,7 @@ import { sessionKeys, sessionsApi } from "./api";
 import { useLobbyHub } from "./useLobbyHub";
 
 /**
- * `/student/sessions/:sessionId` (ТЗ 10 §2): calm, static waiting room in the test language. When the teacher starts
+ * `/student/sessions/:sessionId`: calm, static waiting room in the test language. When the teacher starts
  * the session the big button becomes active; it enters full-screen inside the click and opens the exam.
  */
 export function WaitingRoomPage() {

@@ -2,7 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * ТЗ 06 acceptance against the real backend. Each test needs a fresh available test for the student
+ * Acceptance tests against the real backend. Each test needs a fresh available test for the student
  * (one attempt each), so the ids come from the environment:
  *   E2E_STUDENT_USER, E2E_STUDENT_PASSWORD, E2E_EXAM_TEST_IDS=<id1>,<id2>,<id3>,<id4>
  * The test must use TerminateImmediately, blur tolerance 1500 ms and require full-screen.

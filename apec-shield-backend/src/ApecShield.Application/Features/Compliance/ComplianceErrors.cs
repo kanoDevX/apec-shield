@@ -15,7 +15,7 @@ public static class ComplianceErrors
     public const string ExportUnavailable = "DATA_EXPORT_UNAVAILABLE";
     public const string EraseAdmin = "DATA_ERASE_ADMIN_FORBIDDEN";
 
-    /// <summary>A minor tried to sign in without a guardian consent on file (spec §14 #17).</summary>
+    /// <summary>A minor tried to sign in without a guardian consent on file.</summary>
     public const string GuardianConsentRequired = "GUARDIAN_CONSENT_REQUIRED";
     public const string GuardianNotMinor = "GUARDIAN_CONSENT_NOT_MINOR";
     public const string GuardianNotOnFile = "GUARDIAN_CONSENT_NOT_ON_FILE";

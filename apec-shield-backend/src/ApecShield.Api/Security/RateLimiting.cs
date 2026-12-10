@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// Named rate-limit policies and the global API budget (backend prompt 08 §3). Rejections are 429
+/// Named rate-limit policies and the global API budget. Rejections are 429
 /// problems with the code <c>RATE_LIMITED</c> and <c>Retry-After</c>.
 /// </summary>
 internal static class RateLimiting

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ApecShield.Infrastructure.Options;
 
-/// <summary>Where uploaded files are stored (outside the web root — spec §10 #04).</summary>
+/// <summary>Where uploaded files are stored (outside the web root —).</summary>
 public sealed class FileStorageOptions
 {
     public const string SectionName = "FileStorage";

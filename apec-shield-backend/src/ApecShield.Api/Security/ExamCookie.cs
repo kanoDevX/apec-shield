@@ -3,7 +3,7 @@ using ApecShield.Application.Features.Exam;
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// The exam session cookie <c>as_exam</c> = <c>{attemptId}.{token}</c> (spec §6.3.2): HttpOnly, Secure,
+/// The exam session cookie <c>as_exam</c> = <c>{attemptId}.{token}</c>: HttpOnly, Secure,
 /// SameSite=Strict, host-only, <c>Path=/</c> so that both <c>/api/v1/me/attempts/*</c> and
 /// <c>/hubs/exam</c> receive it. A student has at most one active attempt, hence one cookie.
 /// </summary>

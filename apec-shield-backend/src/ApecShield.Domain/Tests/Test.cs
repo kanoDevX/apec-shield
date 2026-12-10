@@ -68,20 +68,20 @@ public sealed class Test : Entity, IAuditable
 
     public AntiCheatSettings AntiCheat { get; private set; }
 
-    /// <summary>Exam, Quiz or Practice (F10).</summary>
+    /// <summary>Exam, Quiz or Practice.</summary>
     public TestKind Kind { get; private set; }
 
-    /// <summary>Students can start only through an open classroom session (F07).</summary>
+    /// <summary>Students can start only through an open classroom session.</summary>
     public bool RequireSession { get; private set; }
 
-    /// <summary>Networks the test may be taken from; empty = anywhere (F08).</summary>
+    /// <summary>Networks the test may be taken from; empty = anywhere.</summary>
     public IReadOnlyList<TestAllowedNetwork> AllowedNetworks => _allowedNetworks.AsReadOnly();
 
     public bool IsPractice => Kind == TestKind.Practice;
 
     public DateTimeOffset? PublishedAt { get; private set; }
 
-    /// <summary>Days after the review opens in which students may appeal; 0 disables appeals (F13).</summary>
+    /// <summary>Days after the review opens in which students may appeal; 0 disables appeals.</summary>
     public int AppealWindowDays { get; private set; } = AppealWindow.DefaultDays;
 
     public bool IsArchived { get; private set; }
@@ -361,7 +361,7 @@ public sealed class Test : Entity, IAuditable
         }
     }
 
-    /// <summary>A per-question time limit only works when students cannot come back to the question (F06).</summary>
+    /// <summary>A per-question time limit only works when students cannot come back to the question.</summary>
     private void EnsureTimeLimitAllowed(QuestionContent content)
     {
         ArgumentNullException.ThrowIfNull(content);

@@ -1,4 +1,4 @@
-"""Splits lecture material into topical passages and scores how testable each one is (AI prompt 06 §1.2).
+"""Splits lecture material into topical passages and scores how testable each one is.
 
 Passages follow the document: a heading (a bold or short line without a final full stop) starts a new passage once
 the current one has enough text. Passages target 2 500–5 000 characters (≈ 800–1 500 tokens of Russian or Kazakh

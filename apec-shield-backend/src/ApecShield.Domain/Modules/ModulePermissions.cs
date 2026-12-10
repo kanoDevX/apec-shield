@@ -1,7 +1,7 @@
 namespace ApecShield.Domain.Modules;
 
 /// <summary>
-/// The permission matrix of F15. The owner may do everything; collaborators get what their role allows.
+/// The module permission matrix. The owner may do everything; collaborators get what their role allows.
 /// <code>
 ///                       Owner Editor Grader Viewer
 /// View                    ✓     ✓      ✓      ✓

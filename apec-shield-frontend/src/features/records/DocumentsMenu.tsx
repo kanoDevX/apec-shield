@@ -28,7 +28,7 @@ const ICONS: Record<DocumentKind, typeof FileText> = {
   IncidentReport: FileWarning,
 };
 
-/** The documents a context can issue (ТЗ 11 §2): incident reports only for terminated attempts. */
+/** The documents a context can issue: incident reports only for terminated attempts. */
 export function documentsFor(context: DocumentContext): DocumentKind[] {
   if (context.kind === "student") return ["StudentResultSheet"];
   return context.attemptId && context.terminated ? ["ExamRecordSheet", "IncidentReport"] : ["ExamRecordSheet"];

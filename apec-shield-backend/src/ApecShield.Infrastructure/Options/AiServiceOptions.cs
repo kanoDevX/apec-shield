@@ -4,7 +4,7 @@ using ApecShield.Application.Common.Logging;
 namespace ApecShield.Infrastructure.Options;
 
 /// <summary>
-/// Connection to the Python AI service (spec §12). Section <c>AiService</c>. The three secrets may also be given as
+/// Connection to the Python AI service. Section <c>AiService</c>. The three secrets may also be given as
 /// the environment variables <c>AI_INBOUND_SECRET</c>, <c>API_CALLBACK_SECRET</c> and <c>PSEUDONYM_PEPPER</c>
 /// (they win over the section). The OpenRouter key is never configured here — it lives only in the AI service.
 /// </summary>

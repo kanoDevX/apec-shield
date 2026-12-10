@@ -1,4 +1,4 @@
-"""AI prompt 07 §1: deterministic quality checks (each code positive and negative) and the review job's budget."""
+"""Deterministic quality checks (each code positive and negative) and the review job's budget."""
 
 from __future__ import annotations
 

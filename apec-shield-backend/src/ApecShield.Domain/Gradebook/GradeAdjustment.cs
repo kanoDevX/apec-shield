@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Gradebook;
 
-/// <summary>A teacher's manual change of a student's module total (F11), always with a comment and always audited.</summary>
+/// <summary>A teacher's manual change of a student's module total, always with a comment and always audited.</summary>
 public sealed class GradeAdjustment : Entity, IAuditable
 {
     private GradeAdjustment()

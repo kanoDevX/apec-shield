@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ApecShield.IntegrationTests.Operations;
 
 /// <summary>
-/// Backend prompt 14, F19 retention: notifications go after Retention.NotificationDays (180), processed outbox messages
+/// notifications go after Retention.NotificationDays (180), processed outbox messages
 /// after 7 days, and deactivated accounts are anonymised after Retention.DeactivatedAccountYears (5).
 /// Own fixture: the clock moves years ahead.
 /// </summary>

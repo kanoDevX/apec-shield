@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.Infrastructure.Ai.Background;
 
 /// <summary>
-/// Polling fallback for lost callbacks (spec §12.2): a job dispatched more than <c>PollAfterMinutes</c> ago is asked
+/// Polling fallback for lost callbacks: a job dispatched more than <c>PollAfterMinutes</c> ago is asked
 /// for with <c>GET /v1/jobs/{id}</c>; a final answer is applied like a callback. After <c>JobTimeoutMinutes</c> the job
 /// fails with <c>AI_JOB_TIMEOUT</c>.
 /// </summary>

@@ -11,7 +11,7 @@ namespace ApecShield.Infrastructure.Compliance.Legal;
 
 /// <summary>
 /// At start-up: seeds the draft legal texts (version 1 in en/ru/kk) for every kind that has no text yet, and logs a
-/// warning while required business details (spec §14 #16) are empty.
+/// Warning while required business details are empty.
 /// </summary>
 internal sealed partial class LegalStartupService(IServiceScopeFactory scopes, TimeProvider time, ILogger<LegalStartupService> logger)
     : BackgroundService

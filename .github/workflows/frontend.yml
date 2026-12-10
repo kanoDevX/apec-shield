@@ -1,4 +1,4 @@
-# Frontend quality and security gates (frontend prompt 08 §3):
+# Frontend quality and security gates:
 # npm ci (lockfile) → format → lint → typecheck → unit tests → build → source-map / secret / CSP / role-separation /
 # budget checks → contrast → unused dependencies → npm audit → Playwright in Chromium, Firefox and WebKit (PRs to main).
 name: frontend
@@ -6,9 +6,9 @@ name: frontend
 on:
   push:
     branches: [main]
-    paths: ["apec-shield-frontend/**", "frontend_implementation/design-factor/reference/README.md", ".github/workflows/frontend.yml"]
+    paths: ["apec-shield-frontend/**", ".github/workflows/frontend.yml"]
   pull_request:
-    paths: ["apec-shield-frontend/**", "frontend_implementation/design-factor/reference/README.md", ".github/workflows/frontend.yml"]
+    paths: ["apec-shield-frontend/**", ".github/workflows/frontend.yml"]
 
 permissions:
   contents: read

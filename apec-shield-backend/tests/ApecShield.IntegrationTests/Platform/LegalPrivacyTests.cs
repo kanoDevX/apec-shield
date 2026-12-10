@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ApecShield.IntegrationTests.Platform;
 
 /// <summary>
-/// Backend prompt 16 acceptance criteria: new Terms force re-acceptance, minors need recorded guardian consent, one-click
+/// Acceptance tests: new Terms force re-acceptance, minors need recorded guardian consent, one-click
 /// unsubscribe (POST only), data requests with a deadline and a daily limit, and the public legal endpoints.
 /// Own fixture: the Terms version is global.
 /// </summary>

@@ -1,7 +1,7 @@
 import type { ExamRules } from "@/features/student/api";
 import { fullscreenSupported, isIos } from "@/lib/fullscreen";
 
-/** Pre-exam system check (prompt 06 §2). `fail` blocks Start, `warn` only informs. */
+/** Pre-exam system check. `fail` blocks Start, `warn` only informs. */
 export type CheckStatus = "ok" | "warn" | "fail" | "checking";
 export type CheckId = "fullscreen" | "focus" | "display" | "server" | "cookies" | "browser";
 export type CheckItem = { id: CheckId; status: CheckStatus; reason?: string | undefined };

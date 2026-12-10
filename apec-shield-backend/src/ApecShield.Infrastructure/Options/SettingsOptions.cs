@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ApecShield.Infrastructure.Options;
 
-/// <summary>Caching of system settings and feature flags (F17). Section <c>Settings</c>.</summary>
+/// <summary>Caching of system settings and feature flags. Section <c>Settings</c>.</summary>
 public sealed class SettingsOptions
 {
     public const string SectionName = "Settings";

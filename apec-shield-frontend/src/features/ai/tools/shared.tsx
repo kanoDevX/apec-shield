@@ -11,7 +11,7 @@ import { useScrambleSwap } from "@/lib/motion/useScrambleSwap";
 import "../locales";
 import type { useJobPolling } from "../useJobPolling";
 
-/** "AI" pill: icon + text, never colour alone (ТЗ 09). */
+/** "AI" pill: icon + text, never colour alone. */
 export function AiBadge({ className }: { className?: string }) {
   const { t } = useTranslation("ai");
   return (

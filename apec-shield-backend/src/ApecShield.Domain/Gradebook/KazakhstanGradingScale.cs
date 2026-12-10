@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Gradebook;
 
-/// <summary>The default Kazakhstan credit grading scale of §13.2 (seeded; Admin can edit it).</summary>
+/// <summary>The default Kazakhstan credit grading scale (seeded; Admin can edit it).</summary>
 public static class KazakhstanGradingScale
 {
     public const string Name = "Kazakhstan credit scale";

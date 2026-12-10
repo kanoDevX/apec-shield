@@ -3,7 +3,7 @@ using System.Threading.RateLimiting;
 namespace ApecShield.Infrastructure.Identity.Services;
 
 /// <summary>
-/// Per-(client + user name) limiter for password attempts: 5 per minute (spec §10 #07). The
+/// Per-(client + user name) limiter for password attempts: 5 per minute. The
 /// per-IP limit (20/min) is enforced by the ASP.NET Core rate limiter on the endpoint.
 /// </summary>
 public sealed class LoginThrottle : IDisposable

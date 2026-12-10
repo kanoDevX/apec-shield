@@ -4,7 +4,7 @@ import type { ExamRules, ViolationType } from "@/features/student/api";
 import { FULLSCREEN_EVENTS, fullscreenElement } from "@/lib/fullscreen";
 
 /**
- * Browser-side detection (prompt 06 §3). The browser only detects and reports; the server decides what a
+ * Browser-side detection. The browser only detects and reports; the server decides what a
  * report means. Log-only signals (shortcuts, clipboard, brief focus loss, DevTools) are throttled.
  */
 
@@ -107,7 +107,7 @@ export function useExamGuard({ attemptId, rules, active, report, tabId }: Option
       blurStart = null;
     };
 
-    // Left fullscreen (Esc, F11, browser UI).
+    // Left fullscreen (Esc, browser UI).
     const onFullscreen = () => {
       if (rules.requireFullscreen && !fullscreenElement()) emit({ type: "FullscreenExit" });
     };

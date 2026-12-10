@@ -8,7 +8,7 @@ namespace ApecShield.UnitTests.Calculated;
 
 public sealed class CalculatedKeyTests
 {
-    /// <summary>The spec §5 example: hydrostatic pressure in bar.</summary>
+    /// <summary>Worked example: hydrostatic pressure in bar.</summary>
     public static CalculatedKey Hydrostatic(string formula = "0.0981 * rho * h", ToleranceType type = ToleranceType.Relative,
         decimal tolerance = 0.01m) => new(
         [new CalculatedVariable("rho", 1.05m, 1.40m, 0.01m, 2), new CalculatedVariable("h", 1000, 3000, 50, 0)],

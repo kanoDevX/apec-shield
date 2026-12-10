@@ -13,6 +13,6 @@ public interface IExamClient
 
     Task QuestionExpired(QuestionExpiredMessage message);
 
-    /// <summary>The classroom session was paused or resumed (F07).</summary>
+    /// <summary>The classroom session was paused or resumed.</summary>
     Task SessionPaused(SessionPausedMessage message);
 }

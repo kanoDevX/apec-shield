@@ -1,4 +1,4 @@
-"""Request rate limiter and daily budget for OpenRouter (AI prompt 02 §3).
+"""Request rate limiter and daily budget for OpenRouter.
 
 `RateLimiter` is a sliding-window limiter: at most `rpm` grants in any `window_seconds` window, shared by every worker
 of the process. Waiters are served by priority (teacher-facing imports before background summaries), then FIFO.

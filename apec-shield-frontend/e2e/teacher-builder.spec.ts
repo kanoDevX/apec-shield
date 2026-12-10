@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 /**
- * ТЗ 04 acceptance: a teacher creates a module, builds a test with 5 question types, sets the language
+ * Acceptance: a teacher creates a module, builds a test with 5 question types, sets the language
  * to RU and publishes it in under 10 minutes. Needs a running stack and a teacher account:
  *   E2E_TEACHER_USER=… E2E_TEACHER_PASSWORD=… npx playwright test
  */

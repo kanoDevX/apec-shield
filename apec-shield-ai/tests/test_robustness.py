@@ -1,4 +1,4 @@
-"""AI prompt 05 §1: malformed and random files never crash a parser; they end in a documented error code. Also checks
+"""Malformed and random files never crash a parser; they end in a documented error code. Also checks
 that the committed contract schemas match the models."""
 
 from __future__ import annotations

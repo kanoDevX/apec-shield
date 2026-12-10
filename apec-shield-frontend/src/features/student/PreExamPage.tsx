@@ -33,7 +33,7 @@ import { type Eligibility, type ExamRules, type StudentTestDetails, useEligibili
 import { FullscreenRefusedError, startAttempt } from "./startAttempt";
 import { type CheckItem, evaluateChecks, pingServer, readEnvironment } from "./systemCheck";
 
-/** `/student/tests/:testId` (prompt 06 §2): rules, system check, access code, then Start in one gesture. */
+/** `/student/tests/:testId`: rules, system check, access code, then Start in one gesture. */
 export function PreExamPage() {
   const { testId = "" } = useParams();
   const { t } = useTranslation(["student", "exam"]);
@@ -160,7 +160,7 @@ function PreExam({ test, eligibility }: { test: StudentTestDetails; eligibility:
   );
 }
 
-/** Each failed start condition with a plain explanation and, where there is one, the way forward (ТЗ 10 §3). */
+/** Each failed start condition with a plain explanation and, where there is one, the way forward. */
 export function EligibilityFailures({
   failures,
   availableFrom,

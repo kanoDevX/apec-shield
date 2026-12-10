@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ApecShield.Infrastructure.Options;
 
-/// <summary>Outbox dispatch (F16). Section <c>Notifications</c>.</summary>
+/// <summary>Outbox dispatch. Section <c>Notifications</c>.</summary>
 public sealed class NotificationOptions
 {
     public const string SectionName = "Notifications";

@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Ai.Results;
 
 /// <summary>
-/// Validates and stores the results of the BE15 jobs (system scope). Like <see cref="AiResultParser"/>, anything out of
+/// Validates and stores the results of the jobs (system scope). Like <see cref="AiResultParser"/>, anything out of
 /// range or any unknown ref makes the whole result invalid; AI-written text is reduced to plain text and cut to size.
 /// Each method returns the number of rows created, or −1 when the result is invalid.
 /// </summary>

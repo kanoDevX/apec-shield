@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Academic;
 
-/// <summary>Academic years and semesters (F14). Changes are Admin-only; every signed-in staff member may list them.</summary>
+/// <summary>Academic years and semesters. Changes are Admin-only; every signed-in staff member may list them.</summary>
 public interface IAcademicService
 {
     Task<IReadOnlyList<AcademicYearDto>> ListYearsAsync(CancellationToken cancellationToken);

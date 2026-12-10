@@ -4,7 +4,7 @@ using ApecShield.IntegrationTests.Infrastructure;
 
 namespace ApecShield.IntegrationTests.Exam;
 
-/// <summary>BE12 F08: tests restricted to named networks; the client address honours only trusted proxies.</summary>
+/// <summary>tests restricted to named networks; the client address honours only trusted proxies.</summary>
 public sealed class NetworkRestrictionTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     private const string Outside = "203.0.113.5";

@@ -5,7 +5,7 @@ using System.Text;
 namespace ApecShield.Infrastructure.Ai.Signing;
 
 /// <summary>
-/// The request signature shared by the API and the AI service (spec §12.1):
+/// The request signature shared by the API and the AI service:
 /// <c>v1=hex(HMAC_SHA256(secret, "{timestamp}.{nonce}.{METHOD}.{path}.{hex(SHA256(body))}"))</c>.
 /// </summary>
 public static class HmacSignature

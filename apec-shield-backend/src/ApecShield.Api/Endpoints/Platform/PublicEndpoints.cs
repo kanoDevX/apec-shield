@@ -10,7 +10,7 @@ using ApecShield.Application.Features.Settings;
 namespace ApecShield.Api.Endpoints.Platform;
 
 /// <summary>
-/// Anonymous pages (spec §14 #01, #02, #04, #16, #18, #19): the published legal texts and their history, the cookie
+/// Anonymous pages: the published legal texts and their history, the cookie
 /// registry, third-party notices, the college's business details and the e-mail unsubscribe link. Rate-limited per client
 /// address; the legal texts may be cached for five minutes.
 /// </summary>

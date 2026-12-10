@@ -3,7 +3,7 @@ using ApecShield.Application.Common.Results;
 namespace ApecShield.Application.Features.Compliance;
 
 /// <summary>
-/// Guardian consent of minors (spec §14 #17), managed by the Admin and audited. A student marked as a minor cannot sign in
+/// Guardian consent of minors, managed by the Admin and audited. A student marked as a minor cannot sign in
 /// until a consent is on file (<c>GUARDIAN_CONSENT_REQUIRED</c>).
 /// </summary>
 public interface IGuardianConsentService

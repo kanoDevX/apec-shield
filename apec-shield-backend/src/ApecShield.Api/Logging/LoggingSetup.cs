@@ -32,7 +32,7 @@ internal static class LoggingSetup
         return builder;
     }
 
-    /// <summary>Logs go to the OTLP collector too (correlated with traces) when one is configured (F18).</summary>
+    /// <summary>Logs go to the OTLP collector too (correlated with traces) when one is configured.</summary>
     private static void ExportToOtlp(LoggerConfiguration sink, Uri? endpoint)
     {
         if (endpoint is null)

@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.IntegrationTests.Scenario;
 
 /// <summary>
-/// Backend prompt 09 §1, end-to-end: admin bootstrap → teacher (temporary password, TOTP) → group of 30 students →
+/// admin bootstrap → teacher (temporary password, TOTP) → group of 30 students →
 /// module, test with 10 mixed questions, published → 30 students at once over HTTP + SignalR, 3 switch the tab and
 /// 1 loses the connection → statuses → the teacher restores one, who resumes and submits → statistics and export.
 /// </summary>

@@ -13,7 +13,7 @@ import { enterFullscreen } from "@/lib/fullscreen";
 import { activeParticipants, pinSecondsLeft, sessionKeys, sessionsApi, useSession } from "./api";
 
 /**
- * `/teacher/tests/:testId/sessions/:sessionId/projector` (ТЗ 10 §1): the room PIN for the classroom screen.
+ * `/teacher/tests/:testId/sessions/:sessionId/projector`: the room PIN for the classroom screen.
  * Ink background, huge mono digits, a linear 30-second ring; nothing sensitive, nothing else moves.
  */
 export function ProjectorPage() {

@@ -1,6 +1,6 @@
 namespace ApecShield.Application.Features.Ai;
 
-/// <summary>Units of the daily per-teacher AI budget a request uses (BE15).</summary>
+/// <summary>Units of the daily per-teacher AI budget a request uses.</summary>
 public static class AiUnits
 {
     /// <summary>Generation and translation: 1 unit per started 10 questions.</summary>

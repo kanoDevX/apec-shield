@@ -23,10 +23,10 @@ public sealed class Module : Entity, IAuditable
 
     public bool IsArchived { get; private set; }
 
-    /// <summary>The semester the module belongs to (F14).</summary>
+    /// <summary>The semester the module belongs to.</summary>
     public Guid SemesterId { get; private set; }
 
-    /// <summary>The grading scale of the gradebook; <c>null</c> uses the default scale (F11).</summary>
+    /// <summary>The grading scale of the gradebook; <c>null</c> uses the default scale.</summary>
     public Guid? GradingScaleId { get; private set; }
 
     public DateTimeOffset CreatedAt { get; set; }

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.SignalR;
 namespace ApecShield.Api.Hubs;
 
 /// <summary>
-/// <c>/hubs/lobby</c> — a student waiting in a classroom session (F07). The student joins the session's group only
+/// <c>/hubs/lobby</c> — a student waiting in a classroom session. The student joins the session's group only
 /// as an active participant (after <c>POST /me/sessions/join</c>); any other id is refused. Every connection also
 /// joins the student's own group, which receives <c>Kicked</c>.
 /// </summary>

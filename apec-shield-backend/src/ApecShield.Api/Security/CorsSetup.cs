@@ -1,7 +1,7 @@
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// CORS (spec §10 #16). Production serves the SPA from the same origin and registers no CORS policy at
+/// CORS. Production serves the SPA from the same origin and registers no CORS policy at
 /// all, so no <c>Access-Control-Allow-*</c> header is ever sent. Development allows exactly the Vite dev
 /// server origin(s) from <c>Cors:DevOrigins</c>, with credentials and an explicit method/header list.
 /// The same rules cover the SignalR hubs (they are ordinary endpoints behind the same middleware).

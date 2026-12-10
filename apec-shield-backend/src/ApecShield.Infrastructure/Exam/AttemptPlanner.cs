@@ -12,7 +12,7 @@ namespace ApecShield.Infrastructure.Exam;
 /// subset of the fixed questions when <c>QuestionsPerAttempt</c> is set, then the random draws of the draw
 /// rules (<see cref="DrawPlanner"/>), shuffled questions and options when enabled.
 /// Ordering questions are always shuffled (their natural order is the answer) and the right column
-/// of a matching question is always shuffled. Calculated questions get their own variable values (BE11): questions
+/// Of a matching question is always shuffled. Calculated questions get their own variable values: questions
 /// sharing a <see cref="CalculatedKey.SharedVariableGroup"/> reuse the values of same-named variables.
 /// </summary>
 internal static class AttemptPlanner

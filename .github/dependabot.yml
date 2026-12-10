@@ -1,4 +1,4 @@
-# Dependency updates (spec §10 #20). Security updates are additionally enabled in the repository settings.
+# Dependency updates. Security updates are additionally enabled in the repository settings.
 version: 2
 updates:
   - package-ecosystem: nuget

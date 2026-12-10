@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Sessions;
 
 /// <summary>
-/// "Start for everyone" (F07): one attempt per lobby participant without an active attempt, all with the session's
+/// "Start for everyone": one attempt per lobby participant without an active attempt, all with the session's
 /// start time, each under the same application lock a student's own start takes. The attempts wait for their
 /// student (<see cref="Attempt.AwaitingEntry"/>): the student's start call receives the session token. Participants
 /// the rules refuse (no attempts left, closed window) are skipped with the reason.

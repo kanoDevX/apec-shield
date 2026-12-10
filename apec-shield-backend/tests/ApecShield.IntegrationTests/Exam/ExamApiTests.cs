@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.IntegrationTests.Exam;
 
-/// <summary>Acceptance criteria of backend prompt 05 (exam engine, timing, anti-cheat).</summary>
+/// <summary>Acceptance tests: exam engine, timing, anti-cheat.</summary>
 public sealed class ExamApiTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     [Fact]

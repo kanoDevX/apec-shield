@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Sessions;
 
-/// <summary>The teacher's side of classroom sessions (F07). Foreign tests and sessions are 404.</summary>
+/// <summary>The teacher's side of classroom sessions. Foreign tests and sessions are 404.</summary>
 public interface IExamSessionService
 {
     Task<Result<ExamSessionDto>> CreateAsync(Guid testId, CreateExamSessionRequest request, CancellationToken cancellationToken);

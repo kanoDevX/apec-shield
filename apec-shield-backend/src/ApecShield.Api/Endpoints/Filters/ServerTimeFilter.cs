@@ -5,7 +5,7 @@ namespace ApecShield.Api.Endpoints.Filters;
 /// <summary>
 /// Adds <c>X-Server-Time</c> (ISO-8601, UTC) to exam responses. The client computes its clock offset
 /// from it; remaining time is always <c>deadlineAt − (Date.now() + offset)</c>, so changing the PC
-/// clock has no effect (spec §6.3.8).
+/// Clock has no effect.
 /// </summary>
 internal sealed class ServerTimeFilter(TimeProvider time) : IEndpointFilter
 {

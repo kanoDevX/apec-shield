@@ -1,4 +1,4 @@
-# Phrases that over-promise what the platform does (PROJECT_SPEC §14 #09 #11 #12, docs/UX_COPY_RULES.md).
+# Phrases that over-promise what the platform does (docs/UX_COPY_RULES.md).
 # One phrase per line, matched case-insensitively as a substring. Lines starting with # are comments.
 # English
 cheat-proof

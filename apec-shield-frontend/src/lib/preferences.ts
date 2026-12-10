@@ -1,7 +1,7 @@
 /**
  * The only module allowed to use web storage (ESLint rule `no-restricted-globals`).
- * Stores non-sensitive UI preferences only: theme, interface language (#14) and the exam reading options (ТЗ 10 §7).
- * Keys are listed on the /cookies page (prompt 12).
+ * Stores non-sensitive UI preferences only: theme, interface language and the exam reading options.
+ * Keys are listed on the /cookies page.
  */
 export type Theme = "light" | "dark" | "system";
 export type Language = "en" | "ru" | "kk";

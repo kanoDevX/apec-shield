@@ -1,4 +1,4 @@
-"""Lists OpenRouter's free models and suggests `OPENROUTER_MODELS` / `OPENROUTER_VISION_MODELS` (AI prompt 02 §1).
+"""Lists OpenRouter's free models and suggests `OPENROUTER_MODELS` / `OPENROUTER_VISION_MODELS`.
 
     uv run python scripts/list_free_models.py            # live list from https://openrouter.ai/api/v1/models
     uv run python scripts/list_free_models.py models.json  # from a saved response

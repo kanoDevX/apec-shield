@@ -37,7 +37,7 @@ type Props = {
   onSaved: () => void;
 };
 
-/** Create or edit a teacher/student. There is deliberately no way to pick Admin (spec §3). */
+/** Create or edit a teacher/student. There is deliberately no way to pick Admin. */
 export function UserFormDialog({ open, onClose, defaultRole, user, onCreated, onSaved }: Props) {
   return open ? (
     <UserForm onClose={onClose} defaultRole={defaultRole} user={user ?? null} onCreated={onCreated} onSaved={onSaved} />

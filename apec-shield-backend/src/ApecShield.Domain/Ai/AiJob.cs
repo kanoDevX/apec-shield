@@ -32,7 +32,7 @@ public sealed class AiJob : Entity
     /// <summary>Language of AI-written text (the requesting teacher's UI language).</summary>
     public ContentLanguage Language { get; private set; }
 
-    /// <summary>Units of the teacher's daily AI budget this job uses (BE15: 1 per 10 questions, 1 per 5 essays).</summary>
+    /// <summary>Units of the teacher's daily AI budget this job uses (1 per 10 questions, 1 per 5 essays).</summary>
     public int QuotaUnits { get; private set; } = 1;
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class AiJob : Entity
     /// <summary>Non-personal request parameters (import options).</summary>
     public string? ParametersJson { get; private set; }
 
-    /// <summary>Pseudonym ref → real id mapping of the request that was sent (spec §12.7).</summary>
+    /// <summary>Pseudonym ref → real id mapping of the request that was sent.</summary>
     public string? PseudonymMapJson { get; private set; }
 
     public string? ResultJson { get; private set; }
@@ -79,7 +79,7 @@ public sealed class AiJob : Entity
         return job;
     }
 
-    /// <summary>Question generation from an uploaded lecture file (F21), into a test or (no test) a bank category.</summary>
+    /// <summary>Question generation from an uploaded lecture file, into a test or (no test) a bank category.</summary>
     public static AiJob QueueGeneration(Guid requestedById, Guid? testId, Guid inputFileId, string parametersJson, int quotaUnits,
         ContentLanguage language, DateTimeOffset now)
     {

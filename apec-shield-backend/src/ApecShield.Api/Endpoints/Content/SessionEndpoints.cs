@@ -11,8 +11,8 @@ using ApecShield.Domain.Tests;
 namespace ApecShield.Api.Endpoints.Content;
 
 /// <summary>
-/// Teacher side of BE12: classroom sessions (F07), the networks a test may be restricted to (F08), per-student and
-/// per-group overrides with the effective terms (F09) and the presets of the test kinds (F10).
+/// Teacher side of exam sessions: classroom sessions, the networks a test may be restricted to, per-student and
+/// Per-group overrides with the effective terms and the presets of the test kinds.
 /// </summary>
 internal static class SessionEndpoints
 {

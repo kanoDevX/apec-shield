@@ -21,7 +21,7 @@ internal static class ExamRules
         ViolationType.MultipleSessions, ViolationType.HeartbeatLost, ViolationType.ClientTampering, ViolationType.ExtendedDisplay,
     ];
 
-    /// <summary>The rules of a test; a practice test has no lockdown and no ending actions (F10).</summary>
+    /// <summary>The rules of a test; a practice test has no lockdown and no ending actions.</summary>
     public static ExamRulesDto ToDto(Test test, int heartbeatIntervalSeconds)
     {
         ArgumentNullException.ThrowIfNull(test);

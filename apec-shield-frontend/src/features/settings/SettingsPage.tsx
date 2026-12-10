@@ -69,7 +69,7 @@ const SECTION_ICON: Record<Section, typeof Building2> = {
 const AI_FLAGS = ["AiQuestionGeneration", "AiTranslation", "AiQualityReview", "AiEssayAssist"] as const;
 
 /**
- * `/admin/settings` (ТЗ 11 §7, R9): a section menu on the left; each row has the label and description on the left
+ * `/admin/settings` (R9): a section menu on the left; each row has the label and description on the left
  * and the value with "Edit" on the right.
  */
 export function SettingsPage() {

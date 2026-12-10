@@ -15,7 +15,7 @@ using Microsoft.Extensions.Primitives;
 namespace ApecShield.Api.Endpoints.Ai;
 
 /// <summary>
-/// BE15 AI features (F21–F24 and calculated variants), each behind its feature flag (<c>403 FEATURE_DISABLED</c>), the
+/// AI assist features (generation, translation, quality review, essay assist and calculated variants), each behind its feature flag (<c>403 FEATURE_DISABLED</c>), the
 /// <c>ai</c> rate limit and the daily quota (units: 1 per 10 questions, 1 per 5 essays; <c>X-AI-Quota-Remaining</c>).
 /// They only queue jobs (<c>202 {jobId, quotaUnits}</c>); results are suggestions a teacher reviews.
 /// </summary>

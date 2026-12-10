@@ -120,7 +120,7 @@ export const SETTING_KEYS = {
     "College.DpoEmail",
     "College.TimeZone",
   ],
-  /** Shown on every legal page and in the footer (ТЗ 12 §5): a warning badge until they are filled. */
+  /** Shown on every legal page and in the footer: a warning badge until they are filled. */
   collegeRequired: ["College.Name", "College.LegalName", "College.Address", "College.Bin", "College.ContactEmail"],
   retention: ["Retention.ExamEvidenceYears", "Retention.NotificationDays", "Retention.DeactivatedAccountYears"],
   exam: ["Exam.DefaultHeartbeatTimeout", "Privacy.DataRequestDueWorkingDays"],

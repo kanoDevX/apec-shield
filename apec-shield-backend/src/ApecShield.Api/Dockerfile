@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# APEC Shield API image (backend prompt 09 §2). Build context: apec-shield-backend/
+# APEC Shield API image. Build context: apec-shield-backend/
 #   docker build -f src/ApecShield.Api/Dockerfile -t apec-shield-api .                    (API, default target)
 #   docker build -f src/ApecShield.Api/Dockerfile --target migrator -t apec-shield-migrator .
 # No secret is ever passed as a build argument or copied into a layer: everything comes from the environment at run

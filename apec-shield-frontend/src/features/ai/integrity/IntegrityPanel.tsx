@@ -37,7 +37,7 @@ const GAUGE_COLOR: Record<RiskLevel, string> = {
   High: "var(--color-danger)",
 };
 
-/** Static half-circle gauge 0–100 (no animation, ТЗ 05). */
+/** Static half-circle gauge 0–100 (no animation). */
 export function RiskGauge({ score, level }: { score: number; level: RiskLevel }) {
   const { t } = useTranslation("ai");
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
@@ -140,7 +140,7 @@ function SignalRow({
 type Props = {
   attemptId: string;
   report: IntegrityReport | null;
-  /** Highlights the question on the timing chart (attempt detail, prompt 07). */
+  /** Highlights the question on the timing chart (attempt detail). */
   onQuestion?: (questionId: string) => void;
 };
 

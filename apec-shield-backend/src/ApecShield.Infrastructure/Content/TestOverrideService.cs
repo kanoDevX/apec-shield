@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Content;
 
 /// <summary>
-/// Per-student and per-group overrides of a teacher's own test (F09). The student must be assigned to the test's
+/// Per-student and per-group overrides of a teacher's own test. The student must be assigned to the test's
 /// module; the group must exist and not be archived. One override per student and per group.
 /// </summary>
 internal sealed class TestOverrideService(ApecShieldDbContext db, OwnedContent owned, IAuditLogger audit) : ITestOverrideService

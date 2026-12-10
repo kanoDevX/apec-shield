@@ -4,7 +4,7 @@ using ApecShield.Infrastructure.Compliance;
 namespace ApecShield.UnitTests.Architecture;
 
 /// <summary>
-/// Spec §14 #07: no personal field the data inventory does not list. A property whose name looks like personal data the
+/// No personal field the data inventory does not list. A property whose name looks like personal data the
 /// platform decided not to collect fails the build unless it is allow-listed here with a reason, and the committed
 /// <c>docs/DATA_INVENTORY.md</c> must match what the <c>[PersonalData]</c> attributes generate.
 /// </summary>

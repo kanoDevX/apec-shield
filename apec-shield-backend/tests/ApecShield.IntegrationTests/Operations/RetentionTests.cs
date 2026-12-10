@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ApecShield.IntegrationTests.Operations;
 
 /// <summary>
-/// Backend prompt 09 §4: exam evidence (violations, visits) is deleted after 3 years, refresh tokens 30 days after
+/// Exam evidence (violations, visits) is deleted after 3 years, refresh tokens 30 days after
 /// expiry; recent data and the attempts themselves stay. Own fixture: the clock moves years ahead.
 /// </summary>
 public sealed class RetentionTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>

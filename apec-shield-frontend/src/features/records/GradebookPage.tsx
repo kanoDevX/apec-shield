@@ -66,7 +66,7 @@ const BADGE_COLOR: Record<Exclude<GradeBadge, "Missing">, string> = {
 
 const pct = (value: number) => `${Math.round(value * 10) / 10}%`;
 
-/** `/teacher/modules/:moduleId/gradebook` (ТЗ 11 §1): students × tests, weighted final grade, publish, adjust, export. */
+/** `/teacher/modules/:moduleId/gradebook`: students × tests, weighted final grade, publish, adjust, export. */
 export function GradebookPage() {
   const { moduleId = "" } = useParams();
   const { t } = useTranslation(["records", "common"]);

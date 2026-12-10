@@ -136,7 +136,7 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>BE14: notifications (outbox, in-app, e-mail), settings and feature flags, consent and data requests (F16–F19).</summary>
+    /// <summary>Notifications (outbox, in-app, e-mail), settings and feature flags, consent and data requests.</summary>
     private static void AddPlatformServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<NotificationOptions>().Bind(configuration.GetSection(NotificationOptions.SectionName))
@@ -223,7 +223,7 @@ public static class DependencyInjection
         services.AddBankServices();
     }
 
-    /// <summary>Semesters, co-teachers, gradebook, appeals and official documents (BE13).</summary>
+    /// <summary>Semesters, co-teachers, gradebook, appeals and official documents.</summary>
     private static void AddAcademicServices(this IServiceCollection services)
     {
         services.AddScoped<IAcademicService, AcademicService>();
@@ -296,7 +296,7 @@ public static class DependencyInjection
         services.AddSessionServices();
     }
 
-    /// <summary>BE12: classroom sessions, networks, accommodations, overrides and test kinds (F07–F10).</summary>
+    /// <summary>Classroom sessions, networks, accommodations, overrides and test kinds.</summary>
     private static void AddSessionServices(this IServiceCollection services)
     {
         services.TryAddSingleton<ILobbyNotifier, NullLobbyNotifier>();

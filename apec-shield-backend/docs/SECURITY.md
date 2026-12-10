@@ -1,10 +1,10 @@
 # APEC Shield backend — security controls
 
-Status of the 20 mandatory controls of `PROJECT_SPEC.md` §10 in the ASP.NET Core API, with the code that
+Status of the 20 mandatory security controls in the ASP.NET Core API, with the code that
 implements each one and the tests that prove it. Paths are relative to `apec-shield-backend/`; tests are
 `Class.Method` in `tests/ApecShield.UnitTests` (**U**) or `tests/ApecShield.IntegrationTests` (**I**).
-Controls that also have a frontend or AI-service side list that side under *Other layers*; it is delivered
-by the frontend and AI prompts and verified there.
+Controls that also have a frontend or AI-service side list that side under *Other layers*; it is implemented
+and verified in that project.
 
 | # | Control | Where implemented | How it is tested | Status |
 |---|---|---|---|---|
@@ -21,37 +21,37 @@ by the frontend and AI prompts and verified there.
 | 11 | Row-level security | `Security.ApecShieldAccessPolicy` + `Persistence/Interceptors/SessionContextConnectionInterceptor` | I `RowLevelSecurityTests.*` (12 tests) | ✅ |
 | 12 | JWT secret | ≥ 256-bit key from env/secret store, HS256 only, issuer/audience/lifetime/signature validated, 10-min tokens, `kid` rotation (`Identity/Tokens/JwtKeys`, `Options/JwtOptionsValidator`) | I `SecurityConfigurationTests.AccessTokens_AreShortLived_AndFullyValidated`, `PlatformTests.Startup_FailsWhenJwtKeyIsMissing`, `PlatformTests.Startup_FailsWhenJwtKeyIsTooShort` | ✅ |
 | 13 | API keys / secrets | All secrets from env / user-secrets (empty in `appsettings.json`); OpenRouter key exists only in the AI service; HMAC secrets validated for strength; gitleaks in CI (`/.gitleaks.toml`) | U `AiServiceOptionsValidatorTests.WeakOrSharedSecrets_Fail`; I `LogRedactionTests.Logs_ContainNoPasswordsTokensCodesAnswersOrSignatures`; CI job `secrets-scan` | ✅ |
-| 14 | No localStorage tokens | Access/refresh tokens only in HttpOnly, Secure, SameSite=Strict cookies; never in a response body (`Api/Security/AuthCookies`) | I `AuthFlowTests.Login_SetsHardenedCookies_AndNeverReturnsTokensInTheBody` | ✅ (frontend: no storage use — frontend prompts) |
+| 14 | No localStorage tokens | Access/refresh tokens only in HttpOnly, Secure, SameSite=Strict cookies; never in a response body (`Api/Security/AuthCookies`) | I `AuthFlowTests.Login_SetsHardenedCookies_AndNeverReturnsTokensInTheBody` | ✅ (frontend: no storage use) |
 | 15 | Default credentials | No seeded admin; one-time bootstrap secret, then 404 forever (`Identity/Services/SetupService`); random temporary passwords with `MustChangePassword` | I `SetupBootstrapTests.Bootstrap_CreatesTheOnlyAdmin_ThenDisappears`, `AdminApiTests.CreateTeacher_ReturnsTemporaryPasswordOnce_AndForcesChange`, `AuthFlowTests.TemporaryPassword_GivesPasswordChangeOnlySession` | ✅ |
 | 16 | CORS | No CORS policy outside Development; Development: exact `Cors:DevOrigins` (default `https://localhost:5173`), credentials, explicit methods/headers (`Api/Security/CorsSetup`); hubs behind the same middleware | I `CorsTests.NonDevelopmentHost_SendsNoCorsHeaders_EvenForItsOwnDevOrigin`, `CorsTests.DevelopmentHost_AllowsOnlyTheExactSpaOrigin_WithCredentials` | ✅ |
 | 17 | Webhook signatures | HMAC-SHA256 over `timestamp.nonce.method.path.sha256(body)`, 5-min window, nonce replay cache, constant-time compare, idempotent by job id; outbound requests signed the same way (`Ai/Signing/*`, `Endpoints/Ai/HmacValidationFilter`) | U `HmacSignatureTests.*`; I `AiApiTests.Callback_NeedsAValidFreshUnreplayedSignature_AndIsIdempotent`, `AiApiTests.UnreachableAiService_KeepsTheJobQueuedWithBackoff_ThenFailsAsUnavailable` (every retry re-signed) | ✅ |
-| 18 | Source maps | `Api/Security/SourceMapBlockingMiddleware` (404 for `*.map`), `SourceMap`/`X-SourceMap` headers stripped; `DebugType=none` in Release; CI artifact check | I `SourceMapTests.SourceMaps_Return404_WhileTheBundleIsServed`; U `SupplyChainTests.EveryProject_HasACommittedLockFile_AndLockedRestoreIsOn` (Release `DebugType`); CI job `publish-artifact-checks` | ✅ (frontend: `build.sourcemap=false` — frontend prompts) |
+| 18 | Source maps | `Api/Security/SourceMapBlockingMiddleware` (404 for `*.map`), `SourceMap`/`X-SourceMap` headers stripped; `DebugType=none` in Release; CI artifact check | I `SourceMapTests.SourceMaps_Return404_WhileTheBundleIsServed`; U `SupplyChainTests.EveryProject_HasACommittedLockFile_AndLockedRestoreIsOn` (Release `DebugType`); CI job `publish-artifact-checks` | ✅ (frontend: `build.sourcemap=false`) |
 | 19 | Clean production logs | Source-generated log messages with ids/codes only; request log = method, route template, status, user id; `[Sensitive]` masking (`Api/Logging/*`); ProblemDetails without stack traces (`ErrorHandling/GlobalExceptionHandler`) | I `LogRedactionTests.Logs_ContainNoPasswordsTokensCodesAnswersOrSignatures`, `SecurityConfigurationTests.UnhandledException_IsAProblemWithoutDetails_OutsideDevelopment`, `IdorTests.EmptyJsonBodies_AreClientErrors_NeverServerErrors`; U `SensitiveDataDestructuringPolicyTests.SensitiveProperties_AreMasked` | ✅ |
-| 20 | Dependencies | Central package versions, committed lock files, `--locked-mode` restore, vulnerable-package gate and Dependabot (`/.github/workflows/backend.yml`, `/.github/dependabot.yml`); no commercially licensed packages | U `SupplyChainTests.EveryProject_HasACommittedLockFile_AndLockedRestoreIsOn`, `SupplyChainTests.NoCommerciallyLicensedPackages_AreReferenced`; CI step "Vulnerable packages" | ✅ (npm audit / pip-audit — frontend and AI prompts) |
+| 20 | Dependencies | Central package versions, committed lock files, `--locked-mode` restore, vulnerable-package gate and Dependabot (`/.github/workflows/backend.yml`, `/.github/dependabot.yml`); no commercially licensed packages | U `SupplyChainTests.EveryProject_HasACommittedLockFile_AndLockedRestoreIsOn`, `SupplyChainTests.NoCommerciallyLicensedPackages_AreReferenced`; CI step "Vulnerable packages" | ✅ (npm audit / pip-audit) |
 
 **Additional controls:** HTTPS redirection + HSTS one year with sub-domains (`SecurityHeadersTests.Hsts_IsOneYearWithSubdomains`);
 account lockout after 5 failures for 15 minutes (`AuthFlowTests.SixthWrongPassword_IsThrottled_AndAccountIsLockedAfterFive`);
 session revocation on password reset/change (`AdminApiTests.ResetPassword_RevokesSessions`, `AuthFlowTests.RefreshTokenReuse_RevokesTheWholeFamily`);
 audit log of admin/teacher actions (`AdminApiTests.AuditLog_RecordsAdminActions_AndIsReadOnly`);
 uniform login failures (`AuthFlowTests.UnknownUserAndWrongPassword_GiveTheSameAnswer`);
-question import (BE10): XML with `DtdProcessing.Prohibit` and no resolver, DOCTYPE/ENTITY refused up front (`Interop/SafeXml`),
+question import: XML with `DtdProcessing.Prohibit` and no resolver, DOCTYPE/ENTITY refused up front (`Interop/SafeXml`),
 archives read in memory with entry/size/ratio limits counted while inflating (`Interop/SafeZip`), 10 MB / 1000 questions per file,
 every item validated and sanitised like the editor, images re-encoded by the upload pipeline
 (`InteropSecurityTests.*`, `QuestionBankApiTests.Import_RejectsXxe_AndAikenCannotBeExported`);
 question bank sharing answers **404** without a share (`QuestionBankApiTests.OtherTeacher_Gets404_UntilTheCategoryIsShared`, `IdorTests`);
-calculated questions (BE11): formulas are parsed by a hand-written evaluator with an ASCII allowlist and fixed function list,
+calculated questions: formulas are parsed by a hand-written evaluator with an ASCII allowlist and fixed function list,
 no compilation/`eval`/reflection, length/depth/node limits (`FormulaTests.*` incl. malicious and 10 000-parenthesis inputs, fuzzing;
 `CalculatedContentTests.InvalidFormula_IsRejectedWithItsPosition`); values drawn per attempt with a CSPRNG and the formula,
 ranges, tolerance and expected value never reach the student (`CalculatedExamTests.StudentPayloads_NeverContainTheFormulaRangesOrExpectedValue`);
 per-question time limits are enforced on the server (`CalculatedExamTests.QuestionTimeLimit_LocksTheAnswer_AndAutoAdvances`);
-network restriction (BE12): the client address comes from the forwarded-headers middleware, which trusts
+network restriction: the client address comes from the forwarded-headers middleware, which trusts
 `X-Forwarded-For` only from `ForwardedHeaders:KnownProxies` (one hop), so a spoofed header from any other peer is
 ignored (`NetworkRestrictionTests.SpoofedForwardedFor_FromAnUntrustedPeer_IsIgnored`,
 `NetworkRestrictionTests.ForwardedFor_FromTheTrustedProxy_IsHonoured`); every exam request is checked and leaving the
 networks ends a running attempt (`NetworkRestrictionTests.LeavingTheNetworkMidAttempt_TerminatesTheAttempt`); CIDRs
 must be canonical and `/0` is refused (`NetworkRangeTests.*`); the raw IP is passed only to this check (a `[Sensitive]`
 field), everything stored keeps the keyed hash;
-classroom PINs (BE12): HMAC-SHA256 over a 30-second step with a 160-bit CSPRNG secret stored protected by the
+classroom PINs: HMAC-SHA256 over a 30-second step with a 160-bit CSPRNG secret stored protected by the
 data-protection key ring, ±1 step, constant-time compare, 5 tries/min and a 5-minute lock after 10 failures per
 student, failures audited without the PIN (`SessionPinsTests.*`, `PinThrottleTests.*`,
 `ExamSessionApiTests.Pin_WrongAndOldAreRejected_CurrentAndPreviousAccepted`); the lobby hub admits only active
@@ -89,7 +89,7 @@ which host filtering (`AllowedHosts`) restricts to the configured names. The Dev
 | `export` | 5/min | user | `GET /data-exports/{token}`, `GET /tests/{id}/export`, `GET /admin/students/import/slips/{token}`, `GET /modules/{id}/gradebook/export`, the three `POST …/documents/…` PDFs |
 | `document-verify` | 30/min | IP | `GET /documents/verify/{docId}` (anonymous QR check) |
 | `setup` | 3/hour | IP | `POST /setup/admin` |
-| `public-info` | 60/min | IP | `GET /about`, `GET /legal/privacy` (anonymous, BE14) |
+| `public-info` | 60/min | IP | `GET /about`, `GET /legal/privacy` (anonymous) |
 
 A rejection is `429` with `Retry-After` and the problem code `RATE_LIMITED`. Limits are configured in the
 `RateLimits` section (`LoginPerIp`, `Mfa`, `Api`, `ExamAnswers`, `ExamViolations`, `Uploads`, `Ai`, `Exports`, `DocumentVerify`, `PublicInfo`, `SetupPerHour`).
@@ -98,15 +98,15 @@ A rejection is `429` with `Retry-After` and the problem code `RATE_LIMITED`. Lim
 
 `GET /auth/csrf`, `POST /auth/login`, `POST /auth/mfa/verify` (bound to the protected pending-login cookie),
 `POST /auth/refresh`, `POST /auth/logout`, `GET /setup/status`, `POST /setup/admin` (one-time secret),
-`POST /internal/ai/callbacks` (HMAC), `GET /documents/verify/{docId}` (BE13 QR check: random v4 id, answers only
+`POST /internal/ai/callbacks` (HMAC), `GET /documents/verify/{docId}` (QR check: random v4 id, answers only
 `valid`/`kind`/`issuedAt`, no personal data, rate limited), `GET /about`, `GET /legal/{kind}`,
-`GET /legal/{kind}/versions`, `GET /legal/cookies/registry`, `GET /legal/third-party` (BE14/BE16: business details and
+`GET /legal/{kind}/versions`, `GET /legal/cookies/registry`, `GET /legal/third-party` (business details and
 legal texts must be readable before login; published text only, rate limited, cacheable), `GET|POST /email/unsubscribe`
-(BE16: HMAC token, GET never changes anything, POST is CSRF-exempt by design for RFC 8058 one-click),
+(HMAC token, GET never changes anything, POST is CSRF-exempt by design for RFC 8058 one-click),
 `/health/live`, `/health/ready` (loopback only), and the
 `/api/{**path}` 404 fallback. Any other anonymous endpoint fails `EndpointPolicyTests`.
 
-## Consent gate and feature gates (BE14)
+## Consent gate and feature gates
 
 `ConsentGateMiddleware` runs after authorization: while `Privacy.PolicyVersion` or `Terms.Version` > 0 and the
 signed-in user has not accepted that version, every API call answers `403 CONSENT_REQUIRED` except `/auth`, `/setup`, `/me/consent`,
@@ -116,7 +116,7 @@ the handler runs. The notification hub joins only the caller's own group (`user:
 subscribe to by id. Data exports are one-time links: the token (32 random bytes) is shown once, only its SHA-256 is
 stored, the file is deleted after the download or after 24 h, and the link works only for the person or an Admin.
 
-## Minors, cookies and uploads (BE16)
+## Minors, cookies and uploads
 
 A minor without recorded guardian consent is refused at the password step (`403 GUARDIAN_CONSENT_REQUIRED`, audited)
 and on refresh; revoking consent rotates the security stamp and revokes refresh tokens. Every cookie the API sets is
@@ -124,7 +124,7 @@ in `CookieRegistry` (strictly necessary only); integration tests fail on any oth
 `rightsConfirmed=true`. Legal Markdown is rendered with raw HTML disabled and sanitised again (allow-listed tags,
 https/mailto links only).
 
-## AI data flow (BE15)
+## AI data flow
 
 Only the AI service talks to the model provider, and only with what each job needs:
 
@@ -142,7 +142,7 @@ Only the AI service talks to the model provider, and only with what each job nee
   size. Suggestions never change data by themselves: a teacher inserts, saves or accepts them.
 - Each request is audited (`AI_REQUESTED`: type, target, size, units), never its content.
 
-## Logging review (prompt 08 §5)
+## Logging review
 
 All 52 log statements in `src/` are source-generated `[LoggerMessage]` methods whose parameters are ids, codes,
 counts, statuses or exceptions — no request bodies, headers, cookies, answers, file contents, access codes, TOTP or
@@ -194,7 +194,7 @@ docker run --rm -v "${PWD}:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap-baseline
 Expected informational/low items: `Cache-Control` on static files and the Development-only `/scalar` page (not
 mapped in Production). Re-run after any change to headers, cookies or CORS.
 
-## Fixed while hardening (prompt 08)
+## Fixed while hardening
 
 - **Empty request bodies caused 500s.** `{}` sent to ten endpoints (add time, force end, grade, restore, assign
   students, questions save/bulk/reorder) threw `NullReferenceException` inside validators, because a rule kept

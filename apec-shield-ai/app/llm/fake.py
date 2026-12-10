@@ -1,4 +1,4 @@
-"""`FakeLlmClient`: the `LlmClient` interface with canned answers, for handler unit tests (AI prompt 02 §5)."""
+"""`FakeLlmClient`: the `LlmClient` interface with canned answers, for handler unit tests."""
 
 from __future__ import annotations
 

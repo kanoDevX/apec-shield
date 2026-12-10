@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Appeals;
 
-/// <summary>A student's dispute of the grade of one question of an attempt (F13).</summary>
+/// <summary>A student's dispute of the grade of one question of an attempt.</summary>
 public sealed class Appeal : Entity, IAuditable
 {
     public const int MinTextLength = 20;

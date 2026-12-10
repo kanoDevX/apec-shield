@@ -64,12 +64,12 @@ public static class ExamErrors
 
     public static Error ExtendedDisplayBlocked { get; } = Error.Conflict(ExtendedDisplayBlockedCode);
 
-    /// <summary>The client address is outside every network the test allows (F08).</summary>
+    /// <summary>The client address is outside every network the test allows.</summary>
     public static Error NetworkNotAllowed { get; } = Error.Forbidden(NetworkNotAllowedCode);
 
-    /// <summary>The classroom session is paused: questions are hidden and answers refused (F07).</summary>
+    /// <summary>The classroom session is paused: questions are hidden and answers refused.</summary>
     public static Error AttemptPaused { get; } = Error.Conflict(AttemptPausedCode);
 
-    /// <summary>A practice answer is final once its feedback was shown (F10).</summary>
+    /// <summary>A practice answer is final once its feedback was shown.</summary>
     public static Error PracticeAnswerFinal { get; } = Error.Conflict(PracticeAnswerFinalCode);
 }

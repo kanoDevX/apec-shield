@@ -7,7 +7,7 @@ using OpenTelemetry.Trace;
 namespace ApecShield.Api.Observability;
 
 /// <summary>
-/// OpenTelemetry (F18): traces of ASP.NET Core, outbound HTTP (the W3C <c>traceparent</c> goes to the AI service), SQL
+/// OpenTelemetry: traces of ASP.NET Core, outbound HTTP (the W3C <c>traceparent</c> goes to the AI service), SQL
 /// Server, SignalR and the custom <c>ApecShield.Exam</c> source; metrics of the same plus the business meters. Exported
 /// over OTLP only when <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> (or <c>Observability:OtlpEndpoint</c>) is set. SQL statement
 /// text is never recorded with parameter values; health probes are not traced.

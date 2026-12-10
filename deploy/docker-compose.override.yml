@@ -1,4 +1,4 @@
-# Development / single-host diagnostics (backend prompt 14, F18): the .NET Aspire dashboard receives traces, metrics and
+# Development / single-host diagnostics: the .NET Aspire dashboard receives traces, metrics and
 # logs over OTLP and shows them live. `docker compose up` merges this file automatically; for production use
 # deploy/observability/ (Grafana stack) instead and start with `-f docker-compose.yml` only.
 #

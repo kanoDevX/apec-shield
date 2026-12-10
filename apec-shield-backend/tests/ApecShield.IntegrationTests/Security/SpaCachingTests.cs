@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 
 namespace ApecShield.IntegrationTests.Security;
 
-/// <summary>Frontend prompt 08 §3: hashed assets are cached for a year, index.html is revalidated on every load.</summary>
+/// <summary>Hashed assets are cached for a year, index.html is revalidated on every load.</summary>
 public sealed class SpaCachingTests : IDisposable
 {
     private readonly string _webRoot = Path.Combine(Path.GetTempPath(), "apec-shield-tests", "spa-" + Guid.NewGuid().ToString("N"));

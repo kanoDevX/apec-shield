@@ -9,7 +9,7 @@ public interface ILiveMonitorService
     Task<Result<LiveTestDto>> GetAsync(Guid testId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Hub subscription check: the teacher owns the test's module or is its Editor (F15). Runs with the system identity;
+    /// Hub subscription check: the teacher owns the test's module or is its Editor. Runs with the system identity;
     /// the teacher id is explicit.
     /// </summary>
     Task<bool> CanMonitorAsync(Guid teacherId, Guid testId, CancellationToken cancellationToken);

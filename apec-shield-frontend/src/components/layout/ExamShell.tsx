@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Exam layout (prompt 06): no sidebar, no links out, no footer, no decorative motion.
+ * Exam layout: no sidebar, no links out, no footer, no decorative motion.
  * `data-shell="exam"` switches off animations through styles/motion.css; only elements marked
  * `data-question` keep the short opacity fade between questions.
  */

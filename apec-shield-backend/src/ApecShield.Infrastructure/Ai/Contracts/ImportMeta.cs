@@ -1,6 +1,6 @@
 namespace ApecShield.Infrastructure.Ai.Contracts;
 
-/// <summary><c>meta</c> part of <c>POST /v1/jobs/question-import</c> (spec §12.4).</summary>
+/// <summary><c>meta</c> part of <c>POST /v1/jobs/question-import</c>.</summary>
 internal sealed record ImportMeta(
     Guid JobId,
     string TeacherLanguage,

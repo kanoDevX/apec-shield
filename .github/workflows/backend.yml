@@ -1,4 +1,4 @@
-# Backend quality and security gates (backend prompt 08 §7 §8) and delivery (prompt 09 §3):
+# Backend quality and security gates and delivery:
 # locked restore → build → unit tests → integration tests (Testcontainers SQL Server 2022) → coverage gate →
 # vulnerable packages → gitleaks → Docker images (pushed to GHCR on main only).
 name: backend
@@ -97,7 +97,7 @@ jobs:
       - name: Publish the API (Release, no debug symbols)
         run: dotnet publish src/ApecShield.Api -c Release -o "$RUNNER_TEMP/api"
 
-      - name: No source maps, map references or PDBs in the deploy artifact (spec §10 #18)
+      - name: No source maps, map references or PDBs in the deploy artifact
         run: |
           found=$(find "$RUNNER_TEMP/api" -type f \( -name '*.map' -o -name '*.pdb' \))
           if [ -n "$found" ]; then echo "$found"; echo "::error::source maps or PDBs in the artifact"; exit 1; fi
@@ -141,7 +141,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # The API image serves the React SPA from wwwroot (frontend prompt 08 §3): build it into the Docker context first.
+      # The API image serves the React SPA from wwwroot: build it into the Docker context first.
       - uses: actions/setup-node@v4
         with:
           node-version: 24

@@ -66,7 +66,7 @@ function ApiBridge() {
         });
       },
       onConsentRequired: () => {
-        // A new Terms / Privacy version must be accepted before anything else (ТЗ 11 §8).
+        // A new Terms / Privacy version must be accepted before anything else.
         const { pathname, search } = window.location;
         if (pathname === "/consent") return;
         void queryClient.invalidateQueries({ queryKey: ["consent"] });

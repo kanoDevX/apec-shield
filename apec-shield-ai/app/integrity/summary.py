@@ -1,4 +1,4 @@
-"""Human explanation of the computed signals (AI prompt 04 §3).
+"""Human explanation of the computed signals.
 
 The LLM sees only signal codes, weights, evidence numbers, the score, the level and the language: no refs, no
 answers, no essays. Whatever happens (quota, errors, disabled) a template in en/ru/kk is used instead, and the

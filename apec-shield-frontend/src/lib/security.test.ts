@@ -1,4 +1,4 @@
-// Frontend security checklist (prompt 08 §1): XSS sanitiser vectors, CSRF on every unsafe method, web storage
+// Frontend security checklist: XSS sanitiser vectors, CSRF on every unsafe method, web storage
 // allow-list, no secrets or eval in the source. Evidence for SECURITY-FRONTEND.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

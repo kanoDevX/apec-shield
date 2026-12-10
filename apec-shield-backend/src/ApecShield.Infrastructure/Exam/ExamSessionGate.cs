@@ -10,7 +10,7 @@ namespace ApecShield.Infrastructure.Exam;
 /// <summary>
 /// The checks in front of every exam call: the attempt belongs to the caller (otherwise 404, the
 /// attempt's existence is not revealed), the presented exam session token matches the stored SHA-256
-/// hash (constant-time), the client is inside the test's networks (F08: leaving them ends a running attempt
+/// Hash (constant-time), the client is inside the test's networks (leaving them ends a running attempt
 /// with <c>NetworkNotAllowed</c>) and, when asked, the attempt is still in progress (a paused classroom
 /// session answers <c>ATTEMPT_PAUSED</c>).
 /// </summary>

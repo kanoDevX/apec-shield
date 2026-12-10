@@ -1,7 +1,7 @@
 # UX copy rules — frontend
 
 The full rules live in [`apec-shield-backend/docs/UX_COPY_RULES.md`](../../apec-shield-backend/docs/UX_COPY_RULES.md)
-(PROJECT_SPEC §14 #09 #11 #12). This page lists what they mean for screens in this app.
+. This page lists what they mean for screens in this app.
 
 ## Checks
 

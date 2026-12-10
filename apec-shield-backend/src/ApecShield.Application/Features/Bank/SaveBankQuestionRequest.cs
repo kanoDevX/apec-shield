@@ -6,7 +6,7 @@ namespace ApecShield.Application.Features.Bank;
 /// <summary>
 /// Create a bank question in <see cref="CategoryId"/>, or save a new version of one (the category is then
 /// ignored: use the bulk move). <see cref="RowVersion"/> guards against concurrent edits. <see cref="Source"/> (create only)
-/// marks an AI draft inserted into the bank: <c>AiImport</c>, <c>AiGenerated</c> or <c>AiTranslated</c> (BE15).
+/// Marks an AI draft inserted into the bank: <c>AiImport</c>, <c>AiGenerated</c> or <c>AiTranslated</c>.
 /// </summary>
 public sealed record SaveBankQuestionRequest(
     Guid CategoryId,

@@ -16,7 +16,7 @@ import { recordKeys, recordsApi } from "./api";
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * `/verify/:docId` (ТЗ 11 §2): anonymous check of a PDF's QR code. Shows only valid / not valid, the type and the
+ * `/verify/:docId`: anonymous check of a PDF's QR code. Shows only valid / not valid, the type and the
  * issue date — never personal data (the API returns none).
  */
 export function VerifyPage() {

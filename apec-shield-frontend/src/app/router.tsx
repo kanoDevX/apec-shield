@@ -135,7 +135,7 @@ export const routes: RouteObject[] = [
         element: <RequireRole roles={["Teacher"]} />,
         children: [
           {
-            // Full-screen projector view: outside the teacher layout, nothing but the code (ТЗ 10 §1).
+            // Full-screen projector view: outside the teacher layout, nothing but the code.
             path: "/teacher/tests/:testId/sessions/:sessionId/projector",
             lazy: async () => ({ Component: (await import("@/features/sessions/ProjectorPage")).ProjectorPage }),
           },
@@ -210,7 +210,7 @@ export const routes: RouteObject[] = [
                 path: "bank",
                 lazy: async () => ({ Component: (await import("@/features/bank/BankPage")).BankPage }),
               },
-              // AI screens: teacher chunk only, never reachable from student routes (ТЗ 05).
+              // AI screens: teacher chunk only, never reachable from student routes.
               {
                 path: "ai/generate",
                 lazy: async () => ({ Component: (await import("@/features/ai/tools/GeneratePage")).GeneratePage }),
@@ -323,7 +323,7 @@ export const routes: RouteObject[] = [
     lazy: async () => ({ Component: (await import("@/features/legal/PublicPages")).UnsubscribePage }),
   },
   {
-    // Public QR check for issued PDFs (ТЗ 11 §3): no sign-in, no personal data.
+    // Public QR check for issued PDFs: no sign-in, no personal data.
     path: "/verify/:docId",
     lazy: async () => ({ Component: (await import("@/features/records/VerifyPage")).VerifyPage }),
   },

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Sessions;
 
-/// <summary>Finds the session a student sits in for a test (F07).</summary>
+/// <summary>Finds the session a student sits in for a test.</summary>
 internal static class SessionSeats
 {
     /// <summary>The student's seat in a session of this test that is not closed (running first), not kicked.</summary>

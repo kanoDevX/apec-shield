@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Licence gate over CycloneDX JSON SBOMs (backend prompt 16 §7, PROJECT_SPEC §14 #08 #19).
+"""Licence gate over CycloneDX JSON SBOMs.
 
 Every component must carry a licence from the allow-list. A component whose licence is missing, unknown or not
 allowed fails the gate unless docs/LICENSE_EXCEPTIONS.md lists it (name or name prefix ending in '*') with a

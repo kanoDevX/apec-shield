@@ -25,7 +25,7 @@ export type MonitorHandlers = {
 
 export type MonitorStatus = "connecting" | "live" | "reconnecting" | "offline" | "denied";
 
-/** `/hubs/monitor` + `JoinTest(testId)` (prompt 07 §3), re-joined after every reconnect. */
+/** `/hubs/monitor` + `JoinTest(testId)`, re-joined after every reconnect. */
 export function useMonitorHub(testId: string, handlers: MonitorHandlers): MonitorStatus {
   const [status, setStatus] = useState<MonitorStatus>("connecting");
   const ref = useRef(handlers);

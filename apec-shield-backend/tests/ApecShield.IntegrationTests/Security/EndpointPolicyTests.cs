@@ -9,8 +9,8 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.IntegrationTests.Security;
 
 /// <summary>
-/// Backend prompt 08 §6 / spec §10 #06 #10: every endpoint states its policy; only the reviewed list is anonymous.
-/// Also pins the named rate-limit policies of prompt 08 §3 to their endpoints.
+/// every endpoint states its policy; only the reviewed list is anonymous.
+/// Also pins the named rate-limit policies to their endpoints.
 /// </summary>
 public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFixture<ApecShieldApiFactory>
 {
@@ -24,21 +24,21 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
         ["POST /api/v1/auth/logout"] = "revokes whatever refresh cookie is present",
         ["GET /api/v1/setup/status"] = "first-run detection",
         ["POST /api/v1/setup/admin"] = "first-run bootstrap, needs the one-time secret (3/hour)",
-        ["POST /api/v1/internal/ai/callbacks"] = "AI service callback, HMAC-signed (spec §10 #17)",
-        ["GET /api/v1/documents/verify/{docId:guid}"] = "QR check of an issued PDF: genuine / type / date only (F12, rate limited)",
-        ["GET /api/v1/about"] = "college business details for the footer and imprint (BE14 F17, rate limited)",
-        ["GET /api/v1/legal/{kind}"] = "privacy notice, terms and cookie policy readable before login (BE16 §1, rate limited, cacheable)",
-        ["GET /api/v1/legal/{kind}/versions"] = "history of published legal versions (BE16 §1, rate limited)",
-        ["GET /api/v1/legal/cookies/registry"] = "cookie registry behind the cookie policy (BE16 §1, rate limited)",
-        ["GET /api/v1/legal/third-party"] = "THIRD_PARTY_NOTICES.md (BE16 §7, rate limited)",
-        ["GET /api/v1/email/unsubscribe"] = "confirmation page of the e-mail unsubscribe link; never changes anything (BE16 §5)",
-        ["POST /api/v1/email/unsubscribe"] = "one-click unsubscribe (RFC 8058): HMAC token, CSRF-exempt by design, idempotent (BE16 §5)",
+        ["POST /api/v1/internal/ai/callbacks"] = "AI service callback, HMAC-signed",
+        ["GET /api/v1/documents/verify/{docId:guid}"] = "QR check of an issued PDF: genuine / type / date only (rate limited)",
+        ["GET /api/v1/about"] = "college business details for the footer and imprint (rate limited)",
+        ["GET /api/v1/legal/{kind}"] = "privacy notice, terms and cookie policy readable before login (rate limited, cacheable)",
+        ["GET /api/v1/legal/{kind}/versions"] = "history of published legal versions (rate limited)",
+        ["GET /api/v1/legal/cookies/registry"] = "cookie registry behind the cookie policy (rate limited)",
+        ["GET /api/v1/legal/third-party"] = "THIRD_PARTY_NOTICES.md (rate limited)",
+        ["GET /api/v1/email/unsubscribe"] = "confirmation page of the e-mail unsubscribe link; never changes anything",
+        ["POST /api/v1/email/unsubscribe"] = "one-click unsubscribe (RFC 8058): HMAC token, CSRF-exempt by design, idempotent",
         ["* /health/live"] = "liveness probe",
         ["* /health/ready"] = "readiness probe, loopback only",
         ["* /api/{**path}"] = "unknown API routes answer 404 problems",
     };
 
-    /// <summary>Endpoint → named rate-limit policy (prompt 08 §3).</summary>
+    /// <summary>Endpoint → named rate-limit policy.</summary>
     private static readonly Dictionary<string, string> RateLimited = new(StringComparer.Ordinal)
     {
         ["POST /api/v1/auth/login"] = "login",
@@ -101,7 +101,7 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
     }
 
     /// <summary>
-    /// BE13 (F15): every teacher endpoint that addresses a module, test, attempt, appeal or document by id declares the
+    /// Every teacher endpoint that addresses a module, test, attempt, appeal or document by id declares the
     /// module permission it needs, on a parameter of its own route; otherwise a co-teacher's role would not be checked.
     /// </summary>
     [Fact]

@@ -19,7 +19,7 @@ import { describeError } from "@/lib/errors";
 import { type Collaborator, COLLABORATOR_ROLES, type ModuleRole, recordKeys, recordsApi } from "./api";
 
 /**
- * Module settings → "Teachers" (ТЗ 11 §6): the owner and collaborators. Only the owner sees add / change role /
+ * Module settings → "Teachers": the owner and collaborators. Only the owner sees add / change role /
  * remove; the server enforces the same rule.
  */
 export function CollaboratorsCard({ module }: { module: Module }) {

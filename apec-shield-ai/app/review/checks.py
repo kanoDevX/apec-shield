@@ -1,4 +1,4 @@
-"""Deterministic quality checks (AI prompt 07 §1): fast, free and explainable; they run before any LLM call.
+"""Deterministic quality checks: fast, free and explainable; they run before any LLM call.
 
 Every check returns `Finding`s with the numbers that triggered it; `messages.py` turns them into teacher-language
 text. Thresholds are constants here and documented in the README.

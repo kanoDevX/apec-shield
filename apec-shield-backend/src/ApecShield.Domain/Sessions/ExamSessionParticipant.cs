@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Sessions;
 
-/// <summary>A student in a session's lobby (F07); later linked to the attempt the session created or the student started.</summary>
+/// <summary>A student in a session's lobby; later linked to the attempt the session created or the student started.</summary>
 public sealed class ExamSessionParticipant
 {
     private ExamSessionParticipant()

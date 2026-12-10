@@ -1,4 +1,4 @@
-"""What a translation must never change (AI prompt 06 §2), checked deterministically per text segment:
+"""What a translation must never change, checked deterministically per text segment:
 placeholders `{var}` and blanks `[[b1]]`, numbers, Latin formula/unit tokens such as H2S or psi/ft, plain text (no
 HTML). Option count and order cannot change: options travel as numbered segments and are put back by index."""
 

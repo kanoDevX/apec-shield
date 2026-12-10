@@ -1,7 +1,7 @@
 namespace ApecShield.Application.Features.Settings;
 
 /// <summary>
-/// Typed, cached read access to the system settings (F17). Values are cached in memory and the cache is invalidated on
+/// Typed, cached read access to the system settings. Values are cached in memory and the cache is invalidated on
 /// every change made through this instance; other API instances see a change within <c>Settings:CacheSeconds</c>.
 /// </summary>
 public interface ISystemSettings

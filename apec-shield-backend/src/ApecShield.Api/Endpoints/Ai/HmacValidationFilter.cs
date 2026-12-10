@@ -13,7 +13,7 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.Api.Endpoints.Ai;
 
 /// <summary>
-/// Authenticates AI service callbacks (spec §12.1, webhook #17). In order: optional source-network allow-list,
+/// Authenticates AI service callbacks (webhook). In order: optional source-network allow-list,
 /// body ≤ 2 MB (read once and kept for the handler), known key id, timestamp within ±300 s, signature over the exact
 /// bytes (constant-time compare; during a rotation the previous key id and secret are accepted too), and a nonce not seen in the last 10 minutes (recorded only after the signature
 /// matched). Every authentication failure answers the same <c>401 AI_SIGNATURE_INVALID</c>; the reason is logged.

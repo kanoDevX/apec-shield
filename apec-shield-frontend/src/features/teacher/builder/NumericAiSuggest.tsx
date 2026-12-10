@@ -4,7 +4,7 @@ import { useFeature } from "@/features/shared/features";
 
 import type { QuestionDraft } from "./questionModel";
 
-/** Loaded only when the AI flag is on: with AI off, the AI chunk is never downloaded (ТЗ 09). */
+/** Loaded only when the AI flag is on: with AI off, the AI chunk is never downloaded. */
 const CalculatedSuggest = lazy(async () => ({
   default: (await import("@/features/ai/tools/CalculatedSuggest")).CalculatedSuggest,
 }));

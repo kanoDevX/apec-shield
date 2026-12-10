@@ -1,4 +1,4 @@
-"""Calibrates the attempt-level integrity model on simulated students (AI prompt 04 §1).
+"""Calibrates the attempt-level integrity model on simulated students.
 
     uv run python scripts/calibrate.py [--honest 2000] [--cheaters 500] [--seed 7]
 

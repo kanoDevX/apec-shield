@@ -165,7 +165,7 @@ export function guessFormat(fileName: string): QuestionFormat {
   return "MoodleXml";
 }
 
-/* ---------- calculated questions (BE11) ---------- */
+/* ---------- calculated questions ---------- */
 
 export type ToleranceType = "Absolute" | "Relative";
 export type CalculatedVariable = {

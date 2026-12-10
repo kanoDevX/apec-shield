@@ -6,7 +6,7 @@
 
 /*
  * APEC Shield brand: the college green from the APEC PetroTechnic logo + ink from its black.
- * Contrast pairs are checked in design-factor/reference/README.md (all WCAG AA).
+ * Contrast pairs are checked against docs/DESIGN_TOKENS.md (all WCAG AA).
  * Semantic colours switch with the theme through the --app-* variables below.
  */
 @theme {
@@ -73,7 +73,7 @@
   --app-on-primary: #ffffff;
   --app-success: #006837;
   --app-success-tint: #e6f2ec;
-  --app-warning: #a94e08; /* AA 4.5:1 also on sunken (#b45309 was 4.33:1), prompt 08 contrast check */
+  --app-warning: #a94e08; /* AA 4.5:1 also on sunken (#b45309 was 4.33:1), contrast check */
   --app-warning-tint: #fef3c7;
   --app-danger: #b91c1c;
   --app-danger-solid: #dc2626;
@@ -253,7 +253,7 @@
   }
 }
 
-/* Version diff (ТЗ 09): added words on brand-50, removed words struck on a danger tint. */
+/* Version diff: added words on brand-50, removed words struck on a danger tint. */
 .diff-add {
   background: var(--color-brand-50);
   color: var(--color-fg);
@@ -345,7 +345,7 @@
   }
 }
 
-/* Live monitor: a new violation tints the tile once and fades out (prompt 07; never loops). */
+/* Live monitor: a new violation tints the tile once and fades out (never loops). */
 @keyframes violation-flash {
   from {
     background-color: var(--color-danger-tint);
@@ -363,7 +363,7 @@
   }
 }
 
-/* Exam reading options (ТЗ 10 §7): switched instantly through CSS variables, no transition. */
+/* Exam reading options: switched instantly through CSS variables, no transition. */
 [data-shell="exam"] {
   --exam-font-scale: 1;
   --exam-line: 1.6;

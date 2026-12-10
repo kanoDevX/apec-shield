@@ -11,7 +11,7 @@ namespace ApecShield.Infrastructure.Exam;
 /// The student's view of modules and tests: only modules the student is assigned to, only published or
 /// closed tests, each with a state computed from the window and the student's attempts (voided
 /// attempts do not count). Window, duration and attempts are the student's own terms (overrides and
-/// accommodation, F09); practice tests have no attempt limit (F10).
+/// Accommodation); practice tests have no attempt limit.
 /// </summary>
 internal sealed class StudentTestCatalog(ApecShieldDbContext db, TermsResolver terms, ExamClock clock) : IStudentTestCatalog
 {

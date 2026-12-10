@@ -16,7 +16,7 @@ public sealed class AppUser : IdentityUser<Guid>, IAuditable
     public bool IsActive { get; set; } = true;
 
     /// <summary>
-    /// The student is under 18 (spec §14 #17), set by the Admin. No birth date is stored. A minor signs in only while a
+    /// The student is under 18, set by the Admin. No birth date is stored. A minor signs in only while a
     /// guardian consent is on file.
     /// </summary>
     [PersonalData(Purpose = "Require a guardian consent before a minor signs in", Retention = "while the account exists")]

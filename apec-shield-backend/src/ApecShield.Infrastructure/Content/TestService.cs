@@ -79,7 +79,7 @@ internal sealed class TestService(
     public async Task<Result<TestDto>> UpdateAsync(Guid id, SaveTestRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        // Questions are loaded so the domain can refuse free navigation while a question has a time limit (F06).
+        // Questions are loaded so the domain can refuse free navigation while a question has a time limit.
         var test = await owned.Tests(includeArchived: false).Include(t => t.Questions).Include(t => t.AllowedNetworks)
             .SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
         if (test is null)
@@ -327,13 +327,13 @@ internal sealed class TestService(
         request.NavigationMode,
         request.ResultVisibility,
         request.PassingPercent,
-        // A missing anti-cheat block takes the kind's preset (F10); the teacher may adjust it afterwards.
+        // A missing anti-cheat block takes the kind's preset; the teacher may adjust it afterwards.
         request.AntiCheat?.Validated() ?? TestKindPreset.For(request.Kind).AntiCheat,
         request.Kind,
         request.RequireSession,
         request.AllowedNetworkIds?.Distinct().ToList() ?? []);
 
-    /// <summary>Every network the test is restricted to must exist (F08).</summary>
+    /// <summary>Every network the test is restricted to must exist.</summary>
     private async Task<Error?> UnknownNetworksAsync(SaveTestRequest request, CancellationToken cancellationToken)
     {
         var ids = request.AllowedNetworkIds?.Distinct().ToList() ?? [];

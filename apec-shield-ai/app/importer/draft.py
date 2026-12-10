@@ -1,4 +1,4 @@
-"""Question candidates → the §12.4 draft, enforcing the type rules of spec §5 (AI prompt 03 §5).
+"""Question candidates → the import draft, enforcing the type rules
 
 Both paths (deterministic tabular mapping and LLM extraction) produce `Candidate`s; `finalize()` is the single place
 that turns them into the JSON the API stores. The draft must pass the API's `SaveQuestionRequestValidator` when the
@@ -106,7 +106,7 @@ def points_of(value: float | None, default: Decimal) -> float:
 
 
 def finalize(candidate: Candidate, index: int, default_points: Decimal, suggest_answers: bool) -> dict[str, Any] | None:
-    """The §12.4 question, or None when nothing usable is left (empty text)."""
+    """The import question, or None when nothing usable is left (empty text)."""
     candidate.text = clean(candidate.text, MAX_TEXT)
     if not candidate.text:
         return None

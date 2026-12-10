@@ -88,7 +88,7 @@ internal sealed class DrawPoolResolver(ApecShieldDbContext db, IBankAccessPolicy
             .ToList();
     }
 
-    /// <summary>Every bank question a rule may draw must have real alternative text for its image (spec §14 #13).</summary>
+    /// <summary>Every bank question a rule may draw must have real alternative text for its image.</summary>
     public static List<FieldError> AltTextProblems(IReadOnlyList<RulePool> pools, IReadOnlyList<DrawPool> loaded)
     {
         ArgumentNullException.ThrowIfNull(pools);

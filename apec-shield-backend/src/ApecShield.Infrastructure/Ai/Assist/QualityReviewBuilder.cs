@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Ai.Assist;
 
 /// <summary>
-/// Body of a quality review (F23): the test's own questions and their aggregated item statistics (p, D, point-biserial,
+/// Body of a quality review: the test's own questions and their aggregated item statistics (p, D, point-biserial,
 /// option counts, median time). Nothing about individual students is sent — not even the most common wrong answer,
 /// which is a student's own text.
 /// </summary>

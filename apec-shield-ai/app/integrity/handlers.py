@@ -1,4 +1,4 @@
-"""Attempt- and cohort-analysis jobs (spec §12.5, §12.6). The numbers are computed deterministically; the LLM only
+"""Attempt- and cohort-analysis jobs. The numbers are computed deterministically; the LLM only
 phrases the summary and is optional (`INTEGRITY_LLM_SUMMARY`). The result is validated against the contract before
 the callback."""
 

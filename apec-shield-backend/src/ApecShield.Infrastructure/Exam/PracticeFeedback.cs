@@ -9,7 +9,7 @@ using ApecShield.Domain.Questions.Keys;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// Instant feedback of a practice question (F10): the answer is graded at once (and the grade stored on the slot),
+/// Instant feedback of a practice question: the answer is graded at once (and the grade stored on the slot),
 /// and the correct answer is shown in the attempt's own opaque ids, so the page can highlight its options without
 /// learning any real id.
 /// </summary>

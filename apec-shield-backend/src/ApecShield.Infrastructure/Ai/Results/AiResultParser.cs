@@ -9,7 +9,7 @@ using ApecShield.Infrastructure.Ai.Contracts;
 namespace ApecShield.Infrastructure.Ai.Results;
 
 /// <summary>
-/// Validates AI results against the typed contracts of spec §12.4–12.6 and hard limits. The AI service is trusted to
+/// Validates AI results against the typed contracts–12.6 and hard limits. The AI service is trusted to
 /// sign its callbacks, not to be correct: anything out of range, any unknown ref and any unexpected evidence shape makes
 /// the whole result invalid (<c>AI_RESULT_INVALID</c>). Each method returns <c>null</c> when the result is invalid.
 /// </summary>
@@ -31,7 +31,7 @@ internal static partial class AiResultParser
     public static string? ParseImport(JsonElement result) =>
         ParseDraft(result) is { } draft ? JsonSerializer.Serialize(draft, AiJson.Options) : null;
 
-    /// <summary>A validated draft of import, generation or translation (spec §12.4 shape).</summary>
+    /// <summary>A validated draft of import, generation or translation (shape).</summary>
     public static ImportDraft? ParseDraft(JsonElement result)
     {
         var draft = Deserialize<ImportDraft>(result);

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Academic;
 
-/// <summary>Picks and checks the semester of a module (F14).</summary>
+/// <summary>Picks and checks the semester of a module.</summary>
 internal sealed class SemesterResolver(ApecShieldDbContext db, TimeProvider time)
 {
     /// <summary>The open semester that contains today, else the latest open one; <c>null</c> when none exists.</summary>

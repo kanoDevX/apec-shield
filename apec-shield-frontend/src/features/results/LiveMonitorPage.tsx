@@ -52,7 +52,7 @@ function beep() {
 
 type Dialog = { kind: "addTime" | "forceEnd" | "restore" | "addTimeAll"; attempt: LiveAttempt | null } | null;
 
-/** `/teacher/tests/:testId/live` (prompt 07 §3). */
+/** `/teacher/tests/:testId/live`. */
 export function LiveMonitorPage() {
   const { testId = "" } = useParams();
   const { t } = useTranslation("teacher");

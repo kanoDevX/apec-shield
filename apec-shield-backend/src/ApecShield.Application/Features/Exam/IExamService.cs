@@ -9,7 +9,7 @@ namespace ApecShield.Application.Features.Exam;
 /// </summary>
 public interface IExamService
 {
-    /// <summary>Starts a new attempt or resumes a restored one (spec §6.3.1).</summary>
+    /// <summary>Starts a new attempt or resumes a restored one.</summary>
     Task<Result<AttemptStarted>> StartAsync(Guid testId, StartAttemptRequest request, ExamCaller caller,
         CancellationToken cancellationToken);
 
@@ -35,7 +35,7 @@ public interface IExamService
     /// <summary>Validates a hub connection: ownership, token and <c>InProgress</c>.</summary>
     Task<Result<ExamConnectionInfo>> VerifyConnectionAsync(Guid attemptId, ExamCaller caller, CancellationToken cancellationToken);
 
-    /// <summary>Pre-exam check: which start conditions fail right now (F08). 404 when the test is not visible.</summary>
+    /// <summary>Pre-exam check: which start conditions fail right now. 404 when the test is not visible.</summary>
     Task<Result<EligibilityDto>> EligibilityAsync(Guid testId, ExamCaller caller, CancellationToken cancellationToken);
 
     /// <summary>Persists the last heartbeat time (cheap single-row update; no-op unless in progress).</summary>

@@ -31,7 +31,7 @@ import {
 
 type View = "legal" | "requests";
 
-/** `/admin/privacy` (ТЗ 11 §7, ТЗ 12 §6): legal texts by version and language, and data-subject requests. */
+/** `/admin/privacy`: legal texts by version and language, and data-subject requests. */
 export function PrivacyAdminPage() {
   const { t } = useTranslation("settings");
   const [view, setView] = useState<View>("legal");

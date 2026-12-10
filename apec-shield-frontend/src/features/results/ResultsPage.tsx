@@ -50,7 +50,7 @@ export const STATUS_FILTERS = [
   "Voided",
 ] as const;
 
-/** `/teacher/tests/:testId/results` (prompt 07 §1). */
+/** `/teacher/tests/:testId/results`. */
 export function ResultsPage() {
   const { testId = "" } = useParams();
   const { t } = useTranslation(["teacher", "common"]);

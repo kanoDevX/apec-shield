@@ -139,7 +139,7 @@ export type ReviewQuestion = {
   correctAnswer: ReviewKey | null;
   options: ReviewOption[];
   correctValue?: string | null;
-  /** What an appeal names (ТЗ 11). */
+  /** What an appeal names. */
   questionId?: string | null;
 };
 

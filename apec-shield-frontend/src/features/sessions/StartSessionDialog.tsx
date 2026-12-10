@@ -13,7 +13,7 @@ import { describeError } from "@/lib/errors";
 
 import { type LateJoinTimeMode, sessionsApi } from "./api";
 
-/** Test page → "Start classroom session": room, late-join cutoff, time mode (ТЗ 10 §1). */
+/** Test page → "Start classroom session": room, late-join cutoff, time mode. */
 export function StartSessionDialog({ testId, onClose }: { testId: string; onClose: () => void }) {
   const { t } = useTranslation(["sessions", "common"]);
   const navigate = useNavigate();

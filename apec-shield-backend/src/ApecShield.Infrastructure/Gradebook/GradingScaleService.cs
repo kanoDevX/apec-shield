@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Gradebook;
 
-/// <summary>Grading scales (F11). Exactly one scale is the default; it cannot be deleted.</summary>
+/// <summary>Grading scales. Exactly one scale is the default; it cannot be deleted.</summary>
 internal sealed class GradingScaleService(ApecShieldDbContext db, IAuditLogger audit) : IGradingScaleService
 {
     private const string Entity = "GradingScale";

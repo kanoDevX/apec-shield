@@ -26,7 +26,7 @@ internal sealed class TeacherResultsService(
         return source is null ? ResultsErrors.TestNotFound : TestResultsReader.Page(source, query);
     }
 
-    /// <summary>The review of another person's attempt; every view is audited (F19).</summary>
+    /// <summary>The review of another person's attempt; every view is audited.</summary>
     public async Task<Result<AttemptDetailDto>> GetAttemptAsync(Guid attemptId, CancellationToken cancellationToken)
     {
         var detail = await LoadAsync(attemptId, cancellationToken);

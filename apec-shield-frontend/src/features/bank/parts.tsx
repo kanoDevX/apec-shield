@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/Badge";
 
-/** "AI" pill: icon + text; the tooltip says what it means (ТЗ 09). */
+/** "AI" pill: icon + text; the tooltip says what it means. */
 export function AiPill() {
   const { t } = useTranslation("bank");
   return (

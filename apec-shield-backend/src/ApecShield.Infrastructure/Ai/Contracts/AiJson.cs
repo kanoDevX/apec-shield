@@ -6,7 +6,7 @@ using System.Text.Unicode;
 namespace ApecShield.Infrastructure.Ai.Contracts;
 
 /// <summary>
-/// JSON settings of the API ↔ AI contract (spec §12): camelCase, enums as their names (numbers are rejected),
+/// JSON settings of the API ↔ AI contract: camelCase, enums as their names (numbers are rejected),
 /// required constructor parameters and non-nullable members enforced, unknown members ignored and dropped when
 /// a validated result is re-serialized for storage.
 /// </summary>

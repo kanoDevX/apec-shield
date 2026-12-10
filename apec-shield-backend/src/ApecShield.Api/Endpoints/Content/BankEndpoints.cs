@@ -4,7 +4,7 @@ using ApecShield.Application.Features.Bank;
 
 namespace ApecShield.Api.Endpoints.Content;
 
-/// <summary>Question bank (BE10): categories, sharing, questions with versions, search and statistics.</summary>
+/// <summary>Question bank: categories, sharing, questions with versions, search and statistics.</summary>
 internal static class BankEndpoints
 {
     public static void MapBankEndpoints(this RouteGroupBuilder teacher)

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ApecShield.Api.Security;
 
-/// <summary>Request budgets (spec §10 #07, backend prompt 08 §3). Section <c>RateLimits</c>. Per minute unless named otherwise.</summary>
+/// <summary>Request budgets. Section <c>RateLimits</c>. Per minute unless named otherwise.</summary>
 internal sealed class RateLimitOptions
 {
     public const string SectionName = "RateLimits";

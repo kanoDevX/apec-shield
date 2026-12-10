@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 
 namespace ApecShield.IntegrationTests.Security;
 
-/// <summary>Backend prompt 08 §8 / spec §10 #18: a source map that slips into wwwroot is never served.</summary>
+/// <summary>a source map that slips into wwwroot is never served.</summary>
 public sealed class SourceMapTests : IDisposable
 {
     private readonly string _webRoot = Path.Combine(Path.GetTempPath(), "apec-shield-tests", "wwwroot-" + Guid.NewGuid().ToString("N"));

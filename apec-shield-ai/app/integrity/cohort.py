@@ -1,4 +1,4 @@
-"""Cohort-level collusion signals between attempts of one test (AI prompt 04 §2, spec §12.6).
+"""Cohort-level collusion signals between attempts of one test.
 
 - Shared rare wrong answers: pairs choosing the same *rare wrong* answer token (one picked by at most 20 % of the
   class on that question) far more often than chance. Chance per question is Σ p(t)² over the rare wrong tokens t (two

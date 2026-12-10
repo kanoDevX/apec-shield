@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 /**
- * ТЗ 12 screens against a mocked API: public legal pages, cookie registry, about, guardian consent, unsubscribe,
+ * Screens against a mocked API: public legal pages, cookie registry, about, guardian consent, unsubscribe,
  * the student Privacy tab and the admin guardian-consent list. axe (WCAG 2.1 AA) on every public page.
  *   E2E_BASE_URL=http://localhost:5173 npx playwright test legal-mocked --project=chromium
  * Screenshots go to build-report/ (git-ignored).

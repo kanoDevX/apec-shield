@@ -4,7 +4,7 @@ using ApecShield.Domain.Questions.Calculated;
 namespace ApecShield.Domain.Questions.Keys;
 
 /// <summary>
-/// A parametric (calculated) question (spec §5, BE11): every attempt draws its own variable values, the text
+/// A parametric (calculated) question: every attempt draws its own variable values, the text
 /// shows them through <c>{name}</c> placeholders and the expected answer is <see cref="Formula"/> evaluated
 /// with them. Kept server-side only — the formula, the ranges and the expected value never reach a student.
 /// </summary>

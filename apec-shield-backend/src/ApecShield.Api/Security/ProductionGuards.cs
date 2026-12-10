@@ -3,7 +3,7 @@ namespace ApecShield.Api.Security;
 /// <summary>Start-up checks for settings that are only dangerous in production.</summary>
 internal static class ProductionGuards
 {
-    /// <summary>Host filtering must name the real host(s) in production (prompt 08 §9).</summary>
+    /// <summary>Host filtering must name the real host(s) in production.</summary>
     public static void EnsureSafeHostSettings(IConfiguration configuration, IHostEnvironment environment)
     {
         if (!environment.IsProduction())

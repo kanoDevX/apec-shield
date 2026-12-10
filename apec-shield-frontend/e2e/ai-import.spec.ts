@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * ТЗ 05: import a file with 20 mixed questions, fix the review and insert.
+ * Import a file with 20 mixed questions, fix the review and insert.
  * Needs the AI service running and a teacher with a draft test:
  *   E2E_TEACHER_USER=… E2E_TEACHER_PASSWORD=… E2E_DRAFT_TEST_ID=… npx playwright test ai-import
  */

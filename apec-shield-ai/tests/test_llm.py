@@ -1,4 +1,4 @@
-"""AI prompt 02: OpenRouter client, fallback, repair, limits, schema, prompts, model list script."""
+"""OpenRouter client, fallback, repair, limits, schema, prompts, model list script."""
 
 from __future__ import annotations
 

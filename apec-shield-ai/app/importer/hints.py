@@ -1,4 +1,4 @@
-"""Deterministic pre-processing of the marked-up document (AI prompt 03 §3).
+"""Deterministic pre-processing of the marked-up document.
 
 It finds numbered questions, their options and correct-answer markers (bold/highlight, `*`/`+`, "(правильный)",
 "Ответ: B", an answer key at the end). The result helps the LLM (expected count, chunk boundaries) and verifies it:

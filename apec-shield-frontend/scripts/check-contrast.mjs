@@ -1,10 +1,10 @@
-// WCAG AA contrast of the colour tokens (frontend prompt 08, design inputs).
-// 1. Every colour of the brand token table (design-factor/reference/README.md) must be the one in src/styles/index.css.
+// WCAG AA contrast of the colour tokens.
+// 1. Every colour of the brand token table (docs/DESIGN_TOKENS.md) must be the one in src/styles/index.css.
 // 2. Every text colour must reach 4.5:1 on every background it is used on, in light and dark.
 // Usage: node scripts/check-contrast.mjs
 import { readFileSync } from "node:fs";
 
-const TABLE = "../frontend_implementation/design-factor/reference/README.md";
+const TABLE = "docs/DESIGN_TOKENS.md";
 const CSS = "src/styles/index.css";
 const AA = 4.5;
 
@@ -39,14 +39,14 @@ try {
   console.log(`(token table ${TABLE} not found: drift check skipped)`);
 }
 const ROLE_TOKEN = {
-  Основной: "primary",
-  Нажатие: "primary-hover",
-  "Подложка выделения": "primary-tint",
-  Текст: "fg",
-  "Второстепенный текст": "muted",
-  Предупреждение: "warning",
-  Нарушение: "danger",
-  Инфо: "info",
+  "Primary pressed": "primary-hover",
+  Primary: "primary",
+  "Selection tint": "primary-tint",
+  Text: "fg",
+  "Secondary text": "muted",
+  Warning: "warning",
+  Danger: "danger",
+  Info: "info",
 };
 for (const line of table.split("\n").filter((l) => l.startsWith("| ") && /#[0-9A-Fa-f]{6}/.test(l))) {
   const cells = line.split("|").map((c) => c.trim());

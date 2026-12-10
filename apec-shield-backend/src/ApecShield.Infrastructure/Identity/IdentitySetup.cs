@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ApecShield.Infrastructure.Identity;
 
-/// <summary>ASP.NET Core Identity configuration (spec §10 #08, #09, #15).</summary>
+/// <summary>ASP.NET Core Identity configuration.</summary>
 public static class IdentitySetup
 {
     /// <summary>PBKDF2-HMAC-SHA512 iterations (OWASP 2023+ recommendation for SHA-512 is ≥ 210 000).</summary>

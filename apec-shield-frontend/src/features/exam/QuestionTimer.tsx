@@ -10,7 +10,7 @@ export function secondsLeft(deadline: number, now: number): number {
 }
 
 /**
- * Small ring timer for a per-question time limit (ТЗ 10 §6): progress only, red with text from 10 s; no pulsing.
+ * Small ring timer for a per-question time limit: progress only, red with text from 10 s; no pulsing.
  * `total` is the limit in seconds when known (the ring shows the share left), else the ring is full until 10 s.
  */
 export function QuestionTimer({

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * ТЗ 05: a student can never load an AI route or chunk.
+ * A student can never load an AI route or chunk.
  *   E2E_STUDENT_USER=… E2E_STUDENT_PASSWORD=… npx playwright test student-no-ai
  */
 const user = process.env.E2E_STUDENT_USER;

@@ -4,7 +4,7 @@ using ApecShield.Application.Common.Logging;
 namespace ApecShield.Application.Common.Options;
 
 /// <summary>
-/// One-time secret that allows creating the single Admin account on first start (spec §10 #15).
+/// One-time secret that allows creating the single Admin account on first start.
 /// Remove it from the environment after the admin has been created.
 /// </summary>
 public sealed class BootstrapOptions

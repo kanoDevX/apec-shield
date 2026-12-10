@@ -18,7 +18,7 @@ import { isLanguage, type Language } from "@/lib/preferences";
 
 import { legalApi, legalKeys, PATH_KIND, useLegalDocument, useLegalVersions } from "./api";
 
-/** Editorial layout for public pages: ~70ch measure, 1.5 line height, no decorative motion (ТЗ 12 design). */
+/** Editorial layout for public pages: ~70ch measure, 1.5 line height, no decorative motion (design). */
 export function LegalLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation(["legal", "common"]);
   return (
@@ -127,7 +127,7 @@ export function PublicLegalPage() {
   );
 }
 
-/** Live cookie registry and the browser-storage keys (ТЗ 12 §1: theme, lang, cookieNotice, examReading). */
+/** Live cookie registry and the browser-storage keys (theme, lang, cookieNotice, examReading). */
 function CookieRegistryTables() {
   const { t } = useTranslation("legal");
   const registry = useQuery({ queryKey: legalKeys.registry(), queryFn: legalApi.registry, retry: false });
@@ -259,7 +259,7 @@ export function ThirdPartyPage() {
   );
 }
 
-/** `/guardian-consent`: the sign-in answer for a minor without a guardian consent on file (ТЗ 12 §3). */
+/** `/guardian-consent`: the sign-in answer for a minor without a guardian consent on file. */
 export function GuardianConsentPage() {
   const { t } = useTranslation("legal");
   const about = useCollegeAbout();
@@ -298,7 +298,7 @@ export function GuardianConsentPage() {
   );
 }
 
-/** `/email/unsubscribe?t=…`: opening the link changes nothing; only the button sends the POST (ТЗ 12 §4). */
+/** `/email/unsubscribe?t=…`: opening the link changes nothing; only the button sends the POST. */
 export function UnsubscribePage() {
   const { t } = useTranslation("legal");
   const [params] = useSearchParams();

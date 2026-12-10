@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 namespace ApecShield.Infrastructure.Sessions;
 
 /// <summary>
-/// PIN entries per student (F07): at most 5 per minute; after 10 failures in a row the student is locked out of
+/// PIN entries per student: at most 5 per minute; after 10 failures in a row the student is locked out of
 /// joining for 5 minutes. In memory per server, like the access-code throttle.
 /// </summary>
 internal sealed class PinThrottle(TimeProvider time)

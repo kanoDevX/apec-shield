@@ -1,7 +1,7 @@
 namespace ApecShield.Infrastructure.Persistence.Security;
 
 /// <summary>
-/// Co-teachers (BE13, F15), gradebook, appeals and issued documents in the row-level security policy.
+/// Co-teachers, gradebook, appeals and issued documents in the row-level security policy.
 /// <para>
 /// The V1–V4 functions are schema-bound and frozen, so V5 creates collaborator-aware <c>*V5</c> functions and switches
 /// every existing predicate to them with <c>ALTER FILTER/BLOCK PREDICATE</c> (Down switches back):
@@ -227,7 +227,7 @@ internal static class RowLevelSecurityV5
         ("StudentAccommodations", "FILTER", "fn_AccommodationRead]([StudentId])", "fn_AccommodationReadV5]([StudentId])"),
     ];
 
-    /// <summary>(table, predicate kind incl. operation, function call) of the BE13 tables.</summary>
+    /// <summary>(table, predicate kind incl. operation, function call) of the tables.</summary>
     private static readonly (string Table, string Kind, string Function)[] Added =
     [
         ("ModuleCollaborators", "BLOCK AFTER INSERT", "fn_ModuleOwnerWrite]([ModuleId])"),

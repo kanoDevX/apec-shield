@@ -1,8 +1,8 @@
 namespace ApecShield.Domain.Modules;
 
-/// <summary>Actions on a module and everything inside it (F15). See <see cref="ModulePermissions"/> for who may do what.</summary>
+/// <summary>Actions on a module and everything inside it. See <see cref="ModulePermissions"/> for who may do what.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix",
-    Justification = "Name from the F15 specification (IModuleAccessPolicy.Can(user, module, Permission)).")]
+    Justification = "Name from the module access model (IModuleAccessPolicy.Can(user, module, Permission)).")]
 public enum ModulePermission
 {
     /// <summary>See the module, its students, tests and questions.</summary>

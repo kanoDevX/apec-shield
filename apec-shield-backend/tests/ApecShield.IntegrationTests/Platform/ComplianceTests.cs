@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.IntegrationTests.Platform;
 
 /// <summary>
-/// Backend prompt 14, F19: consent with forced re-consent on a new privacy notice, data subject requests (one-time
+/// consent with forced re-consent on a new privacy notice, data subject requests (one-time
 /// export, erasure restricted where records must be kept) and the audit of views of another person's results.
 /// Own fixture: the policy version is global.
 /// </summary>
@@ -152,7 +152,7 @@ public sealed class ComplianceTests(ExamApiFixture fixture) : IClassFixture<Exam
 
         await using var db = fixture.Database.AsSystem();
         var kept = await db.Users.AsNoTracking().SingleAsync(u => u.Id == examinee.Id, Ct);
-        // Backend prompt 16 §6: the person is anonymised in every case; official records stay, linked to the anonymous identity.
+        // The person is anonymised in every case; official records stay, linked to the anonymous identity.
         kept.AnonymisedAt.ShouldNotBeNull();
         kept.UserName.ShouldNotBe(examinee.UserName);
         kept.FullName.ShouldNotBe(examinee.FullName);

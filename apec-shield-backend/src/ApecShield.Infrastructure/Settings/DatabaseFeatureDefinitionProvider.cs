@@ -4,7 +4,7 @@ using Microsoft.FeatureManagement;
 namespace ApecShield.Infrastructure.Settings;
 
 /// <summary>
-/// Microsoft.FeatureManagement definitions from the <c>FeatureFlags</c> table (F17): a flag is on (filter
+/// Microsoft.FeatureManagement definitions from the <c>FeatureFlags</c> table: a flag is on (filter
 /// <c>AlwaysOn</c>) or off. Flags without a row use <see cref="FeatureNames.Defaults"/>; unknown names are off. The AI
 /// flags are also off while the <c>Ai.Enabled</c> setting is false.
 /// </summary>

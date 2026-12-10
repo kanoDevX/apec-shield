@@ -1,7 +1,7 @@
 namespace ApecShield.Domain.Academic;
 
 /// <summary>
-/// Reference rows the BE13 migration creates: the year and semester that modules created before semesters
+/// Reference rows the migration creates: the year and semester that modules created before semesters
 /// existed are assigned to, and the default Kazakhstan grading scale.
 /// </summary>
 public static class AcademicDefaults

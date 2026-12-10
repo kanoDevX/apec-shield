@@ -1,4 +1,4 @@
-"""`quality-review` job (AI prompt 07 §1, F23): deterministic checks, then an LLM review, never a rewrite.
+"""`quality-review` job: deterministic checks, then an LLM review, never a rewrite.
 
 Budget: the questions go to the model in at most `MAX_REVIEW_CALLS` batches, then one call writes the summary
 from the findings (codes, severities, positions; no question text), so a review costs at most 4 calls. When the

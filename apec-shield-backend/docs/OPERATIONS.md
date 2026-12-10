@@ -98,7 +98,7 @@ Use `FULL` recovery so you can take log backups (run once):
   3. Compare row counts of `Attempts` and `AuditLogs` with production.
   4. Drop the scratch database and record the result.
 
-## 5. Data retention (spec, backend prompt 09 §4)
+## 5. Data retention (spec)
 
 | Data | Kept | Mechanism |
 |---|---|---|
@@ -106,12 +106,12 @@ Use `FULL` recovery so you can take log backups (run once):
 | Refresh tokens | until 30 days after expiry (`Retention:RefreshTokenDaysAfterExpiry`) | same job |
 | AI import files | 24 h (`AiService:ImportFileRetentionHours`) | `AiImportFileCleaner`: the blob first, then its row |
 | Attempts, scores, audit log | not deleted automatically | the audit log is append-only for `apec_app` |
-| Notifications, e-mail delivery records | 180 days (`Retention.NotificationDays` setting, 7–3650) | same job (BE14) |
+| Notifications, e-mail delivery records | 180 days (`Retention.NotificationDays` setting, 7–3650) | same job |
 | Outbox messages | processed: 7 days; dead-lettered: 30 days | same job |
 | Data export files | until downloaded, at most 24 h | same job |
 | Deactivated accounts | anonymised after 5 years (`Retention.DeactivatedAccountYears`, 200 per run) | same job; records the college must keep stay, linked to "Deleted user" |
 
-BE14 moved the evidence period to the `Retention.ExamEvidenceYears` setting (Admin → settings); the configuration
+The evidence period moved to the `Retention.ExamEvidenceYears` setting (Admin → settings); the configuration
 value is the fallback. See [COMPLIANCE.md](COMPLIANCE.md).
 
 The purge job runs as role `System`, because row-level security allows only that role to delete exam evidence. Its
@@ -205,7 +205,7 @@ in SQL Server, and the sweep picks up any deadlines that passed while the server
     docker compose logs --since 3h api | grep -o '{.*}' | jq -c 'select(.Lost? > 0) | {t: .["@t"], lost: .Lost}'
     ```
   - **Many students at the same minute, in one room:** a network problem (Wi-Fi, switch, power). Restore them
-    (§7) and fix the network.
+    and fix the network.
   - **A single student, repeatedly, across tests:** more likely deliberate (cable pulled, airplane mode). Compare
     the attempt timeline with the violations (`TabHidden`, `WindowBlur`) and the integrity report before deciding.
   - **Also watch:** `AI callback rejected (…)` (a wrong secret or a replay), repeated `RATE_LIMITED` for logins
@@ -213,7 +213,7 @@ in SQL Server, and the sweep picks up any deadlines that passed while the server
 - **Disk.** Watch the `sqldata` and `storage` volumes and `BACKUP_DIR`. SQL Server Express stops at 10 GB per
   database.
 
-- **Telemetry (BE14).** Set `OTEL_EXPORTER_OTLP_ENDPOINT` for the API and start `deploy/observability/`
+- **Telemetry.** Set `OTEL_EXPORTER_OTLP_ENDPOINT` for the API and start `deploy/observability/`
   (see its README): Grafana on `127.0.0.1:3000` with the dashboards "exam operations" and "platform and AI" and
   alerts for terminations, 5xx, answer-save latency, outbox dead letters and AI failures. Without an endpoint
   nothing is exported.
@@ -229,7 +229,7 @@ in SQL Server, and the sweep picks up any deadlines that passed while the server
 p95 answer save < 200 ms. See [tests/load/README.md](../tests/load/README.md). Never run it against production: it
 creates accounts.
 
-## 10. Legal go-live checklist (BE16)
+## 10. Legal go-live checklist
 
 1. Admin → settings: fill `College.LegalName`, `ShortName`, `Address`, `Bin` (12 digits), `ContactEmail`,
    `ContactPhone`, `DpoName`, `DpoEmail`, `SupportEmail`. The start-up log and the Admin overview list what is missing.

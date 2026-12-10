@@ -7,7 +7,7 @@ using Microsoft.Extensions.Caching.Memory;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// Network restriction of a test (F08): the client address must lie inside one of the test's named networks. The
+/// Network restriction of a test: the client address must lie inside one of the test's named networks. The
 /// address is the one the forwarded-headers middleware settled on, which trusts <c>X-Forwarded-For</c> only from
 /// configured proxies. Ranges are cached per test for a few seconds (every exam request is checked).
 /// </summary>

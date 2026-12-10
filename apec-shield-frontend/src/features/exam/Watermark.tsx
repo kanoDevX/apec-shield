@@ -7,7 +7,7 @@ function clock(): string {
 }
 
 /**
- * Repeated name + current time across the question card (prompt 06 §3). React re-renders it every
+ * Repeated name + current time across the question card. React re-renders it every
  * 30 s, so removing it with a quick CSS toggle in DevTools does not last.
  */
 export function Watermark({ text }: { text: string }) {

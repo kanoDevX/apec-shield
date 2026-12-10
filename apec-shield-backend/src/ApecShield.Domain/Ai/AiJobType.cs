@@ -6,18 +6,18 @@ public enum AiJobType
     AttemptAnalysis = 1,
     CohortAnalysis = 2,
 
-    /// <summary>Draft questions generated from lecture material (F21).</summary>
+    /// <summary>Draft questions generated from lecture material.</summary>
     QuestionGeneration = 3,
 
-    /// <summary>Questions translated between en/ru/kk (F22).</summary>
+    /// <summary>Questions translated between en/ru/kk.</summary>
     Translation = 4,
 
-    /// <summary>Quality review of a test (F23).</summary>
+    /// <summary>Quality review of a test.</summary>
     QualityReview = 5,
 
-    /// <summary>Suggested essay grades (F24, off by default).</summary>
+    /// <summary>Suggested essay grades (off by default).</summary>
     EssayAssist = 6,
 
-    /// <summary>A proposed calculated definition for a numeric question (F05 helper).</summary>
+    /// <summary>A proposed calculated definition for a numeric question.</summary>
     CalculatedVariants = 7,
 }

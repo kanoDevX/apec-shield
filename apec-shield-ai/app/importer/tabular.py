@@ -1,4 +1,4 @@
-"""Deterministic mapping of a tabular question bank (XLSX/CSV) — no LLM (AI prompt 03 §2).
+"""Deterministic mapping of a tabular question bank (XLSX/CSV) — no LLM.
 
 A sheet is a question bank when one of its first rows is a header with a question column and either two or more
 option columns or a correct-answer column, in English, Russian or Kazakh. Each later row becomes a question exactly

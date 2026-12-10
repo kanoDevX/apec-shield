@@ -16,7 +16,7 @@ using SkiaSharp;
 namespace ApecShield.IntegrationTests.Security;
 
 /// <summary>
-/// Backend prompt 08 §6 / spec §10 #06: generated from the route table. Every endpoint with an id in its route is
+/// generated from the route table. Every endpoint with an id in its route is
 /// called with ids owned by another teacher (and another student's attempt); the answer must be 404, never data,
 /// 403 or a change. Admin endpoints are global by design and excluded. A new route whose id kind is unknown fails the test.
 /// </summary>
@@ -120,7 +120,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
     private async Task<Dictionary<string, Guid>> SeedOwnedResourcesAsync()
     {
         var (student, studentClient) = await fixture.NewStudentAsync();
-        // A quiz shows its review right after submitting, so the student can appeal at once (BE13).
+        // A quiz shows its review right after submitting, so the student can appeal at once.
         var testId = await fixture.SeedTestAsync([student.Id],
             [ExamQuestions.SingleChoice("Q1"), ExamQuestions.AllTypes()[^1]],
             s => s with { Kind = ApecShield.Domain.Tests.TestKind.Quiz, ResultVisibility = ApecShield.Domain.Tests.ResultVisibility.ScoreAndReview });
@@ -160,7 +160,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         };
     }
 
-    /// <summary>BE15 (F23): a stored quality report of the owned test (written as the AI result applier would).</summary>
+    /// <summary>A stored quality report of the owned test (written as the AI result applier would).</summary>
     private async Task<Guid> QualityReportAsync(ApecShield.Infrastructure.Persistence.ApecShieldDbContext db, Guid testId, Guid jobId)
     {
         var report = ApecShield.Domain.Ai.QualityReport.Create(testId, "[]", 0, "No issues.", ApecShield.Domain.Common.ContentLanguage.En,
@@ -170,7 +170,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         return report.Id;
     }
 
-    /// <summary>BE15 (F24): an essay suggestion nobody accepted yet.</summary>
+    /// <summary>An essay suggestion nobody accepted yet.</summary>
     private async Task<Guid> EssaySuggestionAsync(ApecShield.Infrastructure.Persistence.ApecShieldDbContext db, Guid testId, Guid attemptId,
         Guid questionId, Guid jobId)
     {
@@ -181,7 +181,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         return suggestion.Id;
     }
 
-    /// <summary>BE14 (F16): an unread in-app notification of the student (written as the outbox dispatcher would).</summary>
+    /// <summary>An unread in-app notification of the student (written as the outbox dispatcher would).</summary>
     private async Task<Guid> NotificationAsync(ApecShield.Infrastructure.Persistence.ApecShieldDbContext db, Guid studentId)
     {
         var notification = ApecShield.Domain.Notifications.Notification.Create(studentId, "GradesPublished", "{}", Guid.NewGuid(), fixture.Time.GetUtcNow());
@@ -190,7 +190,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         return notification.Id;
     }
 
-    /// <summary>BE13: the student's open appeal on the first question and an exam record sheet issued by teacher A.</summary>
+    /// <summary>The student's open appeal on the first question and an exam record sheet issued by teacher A.</summary>
     private async Task<(Guid AppealId, Guid DocumentId)> AppealAndDocumentAsync(ApiClient teacher, ApiClient student, Guid testId,
         Guid attemptId, Guid questionId)
     {
@@ -204,7 +204,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
             await db.IssuedDocuments.Where(d => d.TestId == testId).OrderByDescending(d => d.IssuedAt).Select(d => d.Id).FirstAsync(Ct));
     }
 
-    /// <summary>BE12: a classroom session of the test and a per-student override.</summary>
+    /// <summary>A classroom session of the test and a per-student override.</summary>
     private static async Task<(Guid SessionId, Guid OverrideId)> SessionAndOverrideAsync(ApiClient teacher, Guid testId, Guid studentId)
     {
         using var session = await teacher.PostAsync($"/api/v1/tests/{testId}/sessions", new { room = "Lab 2", requireSession = false });
@@ -234,7 +234,7 @@ public sealed class IdorTests(ExamApiFixture fixture) : IClassFixture<ExamApiFix
         return (jobId, await db.IntegrityReports.Where(r => r.SourceJobId == jobId).Select(r => r.Id).SingleAsync(Ct));
     }
 
-    /// <summary>Teacher A's bank: one category with one question (BE10).</summary>
+    /// <summary>Teacher A's bank: one category with one question.</summary>
     private static async Task<(Guid CategoryId, Guid QuestionId)> BankAsync(ApiClient teacher)
     {
         using var category = await teacher.PostAsync("/api/v1/bank/categories", new { name = $"IDOR bank {Guid.NewGuid():N}" });

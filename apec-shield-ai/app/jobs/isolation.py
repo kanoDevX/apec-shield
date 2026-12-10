@@ -1,4 +1,4 @@
-"""Runs CPU-heavy parsing of untrusted files in a separate process with a hard timeout (AI prompt 01 §4).
+"""Runs CPU-heavy parsing of untrusted files in a separate process with a hard timeout.
 
 A `ProcessPoolExecutor` cannot stop a task that hangs (a crafted PDF can loop forever), so every call gets its own
 short-lived process from a "spawn" context; on timeout the process is killed. The event loop never blocks: the

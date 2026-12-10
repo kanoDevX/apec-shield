@@ -1,4 +1,4 @@
-"""`essay-assist` job (AI prompt 07 §2, F24): a suggested grade per essay for the teacher to accept or change.
+"""`essay-assist` job: a suggested grade per essay for the teacher to accept or change.
 
 1. Every essay goes through `guard.prepare` (PII, injected instructions, 5000-character cap) before any prompt.
 2. The model grades each rubric criterion separately with an evidence quote, at temperature 0, in batches of essays of

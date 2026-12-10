@@ -1,4 +1,4 @@
-"""Signed callbacks to the API (spec §12.3): fixed URL from config, retried 5× with exponential back-off and jitter.
+"""Signed callbacks to the API: fixed URL from config, retried 5× with exponential back-off and jitter.
 
 Every attempt is signed anew (fresh timestamp and nonce: the API rejects a replayed nonce). When all attempts fail,
 the result stays available through `GET /v1/jobs/{jobId}` until the TTL ends, so the API can still poll it.

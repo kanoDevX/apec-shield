@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Ai;
 
 /// <summary>
-/// An AI-suggested grade for one essay answer (F24). Only a suggestion: nothing is graded until a teacher accepts it
+/// An AI-suggested grade for one essay answer. Only a suggestion: nothing is graded until a teacher accepts it
 /// (optionally with other points), which then goes through the normal manual grading.
 /// </summary>
 public sealed class EssaySuggestion : Entity

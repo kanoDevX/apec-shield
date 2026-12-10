@@ -4,7 +4,7 @@ namespace ApecShield.Infrastructure.Ai.Contracts;
 
 /// <summary>
 /// Timing and outcome of one question of the analysed attempt; offsets are ms after the attempt started.
-/// <c>TimeLimitMs</c> is the question's own limit when one applied (F06): a fast answer under a short limit is expected.
+/// <c>TimeLimitMs</c> is the question's own limit when one applied: a fast answer under a short limit is expected.
 /// Every variant of a calculated question is the same question (one <c>QuestionRef</c>).
 /// </summary>
 internal sealed record AnalysisQuestion(

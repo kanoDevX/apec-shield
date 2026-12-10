@@ -295,7 +295,7 @@ export function CohortPage() {
   );
 }
 
-/** `/teacher/attempts/:attemptId/integrity` until the attempt detail page (prompt 07) hosts the panel. */
+/** `/teacher/attempts/:attemptId/integrity` until the attempt detail page hosts the panel. */
 export function AttemptIntegrityPage() {
   const { attemptId = "" } = useParams();
   const { t } = useTranslation("ai");

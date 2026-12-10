@@ -6,7 +6,7 @@ using ApecShield.Domain.Tests;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// The window and attempt-count rules of a start (spec §6.3.1 with F09 overrides and F10 practice), shared by the
+/// The window and attempt-count rules of a start (with  overrides and  practice), shared by the
 /// student's own start, "Start for everyone" and the eligibility check.
 /// </summary>
 internal static class StartRules

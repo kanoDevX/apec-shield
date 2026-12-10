@@ -17,7 +17,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Appeals;
 
 /// <summary>
-/// Appeals (F13). A student appeals one question while the review is visible and the window of the test is open; the
+/// Appeals. A student appeals one question while the review is visible and the window of the test is open; the
 /// owner or a Grader resolves it. Accepting with points regrades the attempt (and with it the gradebook).
 /// </summary>
 internal sealed class AppealService(

@@ -16,7 +16,7 @@ import { ACCOMMODATION_LIMITS, effectiveMinutes, sessionKeys, sessionsApi } from
 const { minMultiplier, maxMultiplier, maxExtraMinutes } = ACCOMMODATION_LIMITS;
 
 /**
- * Admin → student → Accommodations (ТЗ 10 §4): time multiplier ×1.0–×3.0 (a plain range slider with a numeric
+ * Admin → student → Accommodations: time multiplier ×1.0–×3.0 (a plain range slider with a numeric
  * input beside it, both keyboard-accessible), extra minutes and a private note. Applies to every test.
  */
 export function AccommodationCard({ studentId, studentName }: { studentId: string; studentName: string }) {

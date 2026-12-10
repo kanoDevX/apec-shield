@@ -1,4 +1,4 @@
-# Manual smoke test of the AI service against the real OpenRouter API (AI prompt 05 §3). Never runs on push or PR:
+# Manual smoke test of the AI service against the real OpenRouter API. Never runs on push or PR:
 # it spends free-tier quota. The key comes from the repository secret OPENROUTER_API_KEY and is never printed.
 name: ai-live-smoke
 

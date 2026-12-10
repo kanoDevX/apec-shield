@@ -1,4 +1,4 @@
-// Backend prompt 09 §1 — load sanity: 300 concurrent attempts on one instance, SignalR heartbeats every 5 s,
+// Load sanity: 300 concurrent attempts on one instance, SignalR heartbeats every 5 s,
 // p95 of answer saves < 200 ms. Run against a dev/staging instance only — never production (it creates accounts).
 //
 //   k6 run -e BASE_URL=https://localhost:7266 -e ADMIN_USER=admin -e ADMIN_PASSWORD=... \

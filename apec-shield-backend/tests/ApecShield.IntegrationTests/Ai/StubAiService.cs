@@ -8,7 +8,7 @@ namespace ApecShield.IntegrationTests.Ai;
 
 /// <summary>
 /// In-memory stand-in for the Python AI service (primary handler of the API's typed client). It verifies the request
-/// signature with its own implementation of spec §12.1, records every request and answers <see cref="ResponseStatus"/>.
+/// Signature with its own implementation, records every request and answers <see cref="ResponseStatus"/>.
 /// </summary>
 public sealed class StubAiService(Func<string> inboundSecret) : HttpMessageHandler
 {

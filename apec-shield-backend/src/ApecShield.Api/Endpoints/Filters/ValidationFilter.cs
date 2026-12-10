@@ -27,7 +27,7 @@ internal sealed class ValidationFilter<T>(IValidator<T> validator) : IEndpointFi
 
         var fields = result.Errors
             .Select(e => new FieldError(ValidationCodes.FieldPath(e.PropertyName), ValidationCodes.Normalize(e.ErrorCode),
-                // A formula problem carries the character position (BE11) for the teacher's editor.
+                // A formula problem carries the character position for the teacher's editor.
                 e.CustomState is int position ? new Dictionary<string, int>(StringComparer.Ordinal) { ["position"] = position } : null))
             .Distinct()
             .ToList();

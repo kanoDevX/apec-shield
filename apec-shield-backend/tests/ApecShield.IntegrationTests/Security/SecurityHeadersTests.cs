@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 
 namespace ApecShield.IntegrationTests.Security;
 
-/// <summary>Backend prompt 08 §2: security headers on every response (spec §10 #02 #18).</summary>
+/// <summary>Security headers on every response.</summary>
 public sealed class SecurityHeadersTests(ApecShieldApiFactory factory) : IClassFixture<ApecShieldApiFactory>
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

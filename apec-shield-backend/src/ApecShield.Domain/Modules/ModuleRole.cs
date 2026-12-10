@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Modules;
 
-/// <summary>What a teacher is to a module (F15): its owner or a collaborator with one of three roles.</summary>
+/// <summary>What a teacher is to a module: its owner or a collaborator with one of three roles.</summary>
 public enum ModuleRole
 {
     Owner = 0,

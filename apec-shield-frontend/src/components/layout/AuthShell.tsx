@@ -11,7 +11,7 @@ import { CookieNotice, LegalLinks } from "./LegalFooter";
 /**
  * Sign-in layout (R10, layout only): brand panel on the left, form on the right.
  * No gradients, no social sign-in. Below 1024 px the brand panel collapses to a header strip.
- * Prompt 02 adds the lazy Topography background to the brand panel.
+ * The brand panel shows the lazy Topography background.
  */
 export function AuthShell({
   children,

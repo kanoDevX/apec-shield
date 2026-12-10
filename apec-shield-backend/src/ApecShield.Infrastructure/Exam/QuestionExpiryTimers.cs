@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// Pushes <c>QuestionExpired</c> when a timed question's deadline passes, so an idle client still advances (F06).
+/// Pushes <c>QuestionExpired</c> when a timed question's deadline passes, so an idle client still advances.
 /// One timer per attempt (linear navigation serves one question at a time); a newer question replaces it. Timers live
 /// in this process only: after a restart the client relies on <c>questionDeadlineAt</c> of the question it shows, and
 /// the server refuses late answers either way.

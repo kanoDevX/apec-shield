@@ -1,7 +1,7 @@
 namespace ApecShield.Application.Features.Settings;
 
 /// <summary>
-/// Business details for the footer and <c>/about</c> (spec §14 #16), as configured by the Admin — never invented. Empty
+/// Business details for the footer and <c>/about</c>, as configured by the Admin — never invented. Empty
 /// strings are details the Admin has not entered yet.
 /// </summary>
 public sealed record PublicInfoDto(string CollegeName, string LegalName, string Address, string Bin, string ContactEmail,

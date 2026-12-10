@@ -3,7 +3,7 @@ using ApecShield.Application.Common.Results;
 namespace ApecShield.Application.Features.Ai;
 
 /// <summary>
-/// The BE15 AI features (F21–F24 and calculated variants). Each request is checked (permission, target, quota units),
+/// The AI features (including calculated variants). Each request is checked (permission, target, quota units),
 /// audited without content and queued; the AI service is called in the background.
 /// </summary>
 public interface IAiAssistService

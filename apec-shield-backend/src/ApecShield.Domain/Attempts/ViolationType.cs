@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Attempts;
 
-/// <summary>Violation and integrity signal types (PROJECT_SPEC §6.2).</summary>
+/// <summary>Violation and integrity signal types.</summary>
 public enum ViolationType
 {
     TabHidden = 0,

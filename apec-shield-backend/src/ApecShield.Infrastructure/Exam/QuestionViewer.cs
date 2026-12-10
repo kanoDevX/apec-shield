@@ -47,7 +47,7 @@ internal sealed class QuestionViewer(
             return ExamErrors.PositionInvalid;
         }
 
-        // F06: the question's own clock starts when it is first served (linear navigation only).
+        // the question's own clock starts when it is first served (linear navigation only).
         if (test.NavigationMode == NavigationMode.Linear && question.TimeLimitSeconds is { } limit && item.QuestionDeadlineAt is null)
         {
             item.StartQuestionClock(now, limit);
@@ -84,7 +84,7 @@ internal sealed class QuestionViewer(
 
     /// <summary>
     /// Linear mode: stay on the furthest question, or move one forward once it is answered or its own time ran out
-    /// (auto-advance, F06). No going back.
+    /// (auto-advance). No going back.
     /// </summary>
     private static bool LinearAllows(Attempt attempt, AttemptQuestion target, DateTimeOffset now)
     {

@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ApecShield.IntegrationTests.Auth;
 
-/// <summary>Cookie sessions, CSRF, throttling, lockout, refresh rotation and MFA enforcement (backend prompt 03).</summary>
+/// <summary>Cookie sessions, CSRF, throttling, lockout, refresh rotation and MFA enforcement.</summary>
 public sealed class AuthFlowTests(AuthApiFixture fixture) : IClassFixture<AuthApiFixture>
 {
     [Fact]

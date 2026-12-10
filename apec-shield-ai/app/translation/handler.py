@@ -1,4 +1,4 @@
-"""`translation` job (AI prompt 06 §2, F22): questions translated between en/ru/kk with the petroleum glossary.
+"""`translation` job: questions translated between en/ru/kk with the petroleum glossary.
 
 Every translatable string travels as a numbered *segment*: the question text, each option (by index), the
 explanation and the text inside the answer key (accepted answers, blank answers, matching sides, the essay rubric).
@@ -6,7 +6,7 @@ The model returns the same segment ids; the question is rebuilt here, so option 
 and every non-text field are kept by construction. Each segment is then checked (`invariants.py`); a question with a
 broken segment gets one repair call, and is left out if it still fails (the API reports it as missing).
 
-The result is a §12.4 draft. Type, points, difficulty and correctness come from the original question on the API side
+The result is an import draft. Type, points, difficulty and correctness come from the original question on the API side
 (`TranslationMerge`), so a translation can never change how a question is scored.
 """
 

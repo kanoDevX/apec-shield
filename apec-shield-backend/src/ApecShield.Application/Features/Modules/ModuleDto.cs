@@ -4,7 +4,7 @@ namespace ApecShield.Application.Features.Modules;
 
 /// <summary>
 /// A module with summary counts. <see cref="RowVersion"/> (base64) is echoed back on update. <see cref="MyRole"/> is the
-/// caller's role (owner or collaborator role, F15).
+/// Caller's role (owner or collaborator role).
 /// </summary>
 public sealed record ModuleDto(
     Guid Id,

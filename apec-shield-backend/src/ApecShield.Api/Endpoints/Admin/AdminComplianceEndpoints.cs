@@ -8,7 +8,7 @@ namespace ApecShield.Api.Endpoints.Admin;
 
 /// <summary>
 /// <c>/admin/legal/{kind}</c> — legal texts in Markdown, publishing a version (privacy, terms: everyone accepts again) —
-/// and <c>/admin/guardian-consents</c> — minors' guardian consents (spec §14 #01, #02, #04, #17). Everything is audited.
+/// And <c>/admin/guardian-consents</c> — minors' guardian consents. Everything is audited.
 /// </summary>
 internal static class AdminComplianceEndpoints
 {

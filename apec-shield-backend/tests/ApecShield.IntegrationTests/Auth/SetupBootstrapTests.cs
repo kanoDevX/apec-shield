@@ -3,7 +3,7 @@ using ApecShield.IntegrationTests.Infrastructure;
 
 namespace ApecShield.IntegrationTests.Auth;
 
-/// <summary>Single-Admin bootstrap (spec §10 #15). Own database: the flow can run only once.</summary>
+/// <summary>Single-Admin bootstrap. Own database: the flow can run only once.</summary>
 public sealed class SetupBootstrapTests(AuthApiFixture fixture) : IClassFixture<AuthApiFixture>
 {
     [Fact]

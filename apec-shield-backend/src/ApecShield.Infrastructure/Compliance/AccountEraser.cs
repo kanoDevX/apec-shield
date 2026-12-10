@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Compliance;
 
 /// <summary>
-/// Erasure and anonymisation of an account (F19, spec §14 #20). Must run under the System session. Notifications,
+/// Erasure and anonymisation of an account. Must run under the System session. Notifications,
 /// preferences, sessions and sign-in data are deleted and the identity (name, user name, e-mail, phone) is anonymised.
 /// Official records the college must keep — attempts and grades, appeals, issued documents, owned modules — stay, linked to
 /// the anonymised account; the request is then completed as restricted and lists what was kept. Consent and guardian

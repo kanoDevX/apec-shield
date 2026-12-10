@@ -1,4 +1,4 @@
-"""Exports the API ↔ AI contract (spec §12) as JSON Schemas from the Pydantic models (AI prompt 05 §1).
+"""Exports the API ↔ AI contract as JSON Schemas from the Pydantic models.
 
     uv run python scripts/export_schemas.py           # writes contracts/*.schema.json
     uv run python scripts/export_schemas.py --check   # exit 1 when the committed files are out of date

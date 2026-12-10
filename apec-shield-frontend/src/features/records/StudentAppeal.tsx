@@ -29,7 +29,7 @@ export function useMyAppeals(attemptId: string, enabled: boolean) {
 }
 
 /**
- * Per-question appeal control in the student's review (ТЗ 11 §3): a status chip for an existing appeal, otherwise
+ * Per-question appeal control in the student's review: a status chip for an existing appeal, otherwise
  * "Appeal this question" while the window is open.
  */
 export function QuestionAppeal({

@@ -5,7 +5,7 @@ using ApecShield.IntegrationTests.Infrastructure;
 
 namespace ApecShield.IntegrationTests.Content;
 
-/// <summary>Teacher side of backend prompt 11: preview, validation with positions, time-limit rules, publish stability.</summary>
+/// <summary>Teacher side: preview, validation with positions, time-limit rules, publish stability.</summary>
 public sealed class CalculatedContentTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

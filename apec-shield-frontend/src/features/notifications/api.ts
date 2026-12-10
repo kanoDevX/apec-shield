@@ -98,7 +98,7 @@ export function notificationLink(n: Pick<AppNotification, "type" | "payload">, r
   }
 }
 
-/** High-priority events also show a toast when they arrive (ТЗ 11 §5). */
+/** High-priority events also show a toast when they arrive. */
 export const URGENT_TYPES: ReadonlySet<string> = new Set(["ViolationAlert", "AttemptTerminated"]);
 
 /** Base path of the notification pages for a role. */

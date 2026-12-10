@@ -1,6 +1,6 @@
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
-/** College time zone; prompt 02 replaces the default with the value from /auth/me config. */
+/** College time zone; the default is replaced with the value from /auth/me. */
 export const DEFAULT_TIME_ZONE = "Asia/Almaty";
 
 const LOCAL_INPUT_FORMAT = "yyyy-MM-dd'T'HH:mm";

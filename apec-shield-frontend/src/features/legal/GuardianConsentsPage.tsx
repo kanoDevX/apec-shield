@@ -21,7 +21,7 @@ const fmt = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat(currentLocaleTag(), { dateStyle: "medium" }).format(new Date(iso)) : "—";
 
 /**
- * `/admin/guardian-consents` (ТЗ 12 §5): minors who cannot sign in until a parent's or guardian's consent is on file.
+ * `/admin/guardian-consents`: minors who cannot sign in until a parent's or guardian's consent is on file.
  * The API lists only the students still missing one; recording takes them off the list.
  */
 export function GuardianConsentsPage() {

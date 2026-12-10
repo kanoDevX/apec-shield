@@ -1,4 +1,4 @@
-"""Attempt-level integrity signals and the risk score (AI prompt 04 §1, spec §12.5).
+"""Attempt-level integrity signals and the risk score.
 
 Deterministic and explainable: every signal carries the numbers behind it (ms, rates, counts). The output is a hint
 for the teacher, never a verdict.

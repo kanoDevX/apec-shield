@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Tests;
 
 /// <summary>
-/// A teacher's exception to a test's settings for one student or one group (F09): another window, another duration
+/// A teacher's exception to a test's settings for one student or one group: another window, another duration
 /// and/or extra attempts. A reason is required. A student's own override wins over their group's, field by field.
 /// </summary>
 public sealed class TestOverride : Entity, IAuditable

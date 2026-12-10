@@ -4,7 +4,7 @@ using ApecShield.Application.Features.Files;
 namespace ApecShield.Application.Features.Documents;
 
 /// <summary>
-/// Official PDF documents (F12) in en/ru/kk. Each is generated on demand, stored for 30 days with its SHA-256 and
+/// Official PDF documents in en/ru/kk. Each is generated on demand, stored for 30 days with its SHA-256 and
 /// carries a QR code to <c>GET /api/v1/documents/verify/{docId}</c>.
 /// </summary>
 public interface IDocumentService

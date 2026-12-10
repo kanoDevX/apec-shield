@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Collaborators;
 
-/// <summary>Co-teachers of a module (F15). Listing needs <c>View</c>; changes need <c>ManageCollaborators</c> (owner only).</summary>
+/// <summary>Co-teachers of a module. Listing needs <c>View</c>; changes need <c>ManageCollaborators</c> (owner only).</summary>
 public interface IModuleCollaboratorService
 {
     Task<Result<IReadOnlyList<CollaboratorDto>>> ListAsync(Guid moduleId, CancellationToken cancellationToken);

@@ -45,7 +45,7 @@ type Options = {
 };
 
 /**
- * `/hubs/exam` connection (prompt 06 §3): cookie auth, automatic reconnect [0, 1, 2, 5 s], a heartbeat every
+ * `/hubs/exam` connection: cookie auth, automatic reconnect [0, 1, 2, 5 s], a heartbeat every
  * few seconds and the server pushes. `report` prefers the hub and returns `null` when it is not connected so
  * the caller can fall back to REST.
  */

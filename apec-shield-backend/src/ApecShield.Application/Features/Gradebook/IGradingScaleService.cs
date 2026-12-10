@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Gradebook;
 
-/// <summary>Grading scales (F11). Admin creates and edits them; teachers list them to pick one for a module.</summary>
+/// <summary>Grading scales. Admin creates and edits them; teachers list them to pick one for a module.</summary>
 public interface IGradingScaleService
 {
     Task<IReadOnlyList<GradingScaleDto>> ListAsync(CancellationToken cancellationToken);

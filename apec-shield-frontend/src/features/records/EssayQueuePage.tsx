@@ -32,7 +32,7 @@ export function stepQueue(index: number, length: number, key: string): number {
 }
 
 /**
- * `/teacher/tests/:testId/essays` (ТЗ 11 §4): one essay question across all students. J / K move instantly
+ * `/teacher/tests/:testId/essays`: one essay question across all students. J / K move instantly
  * (no slide); the AI panel is a hint, the teacher's points are the grade.
  */
 export function EssayQueuePage() {

@@ -21,7 +21,7 @@ import { currentLanguage } from "@/lib/i18n";
 import { type ConsentDocumentStatus, type LegalKind, settingsApi, settingsKeys } from "./api";
 
 /**
- * `/consent` (ТЗ 11 §8): a new Terms or Privacy version must be accepted. Each document has its own unticked box,
+ * `/consent`: a new Terms or Privacy version must be accepted. Each document has its own unticked box,
  * the text is readable right here, and "Sign out" has the same weight as "Accept" (no dark pattern).
  */
 export function ConsentPage() {

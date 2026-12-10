@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Academic;
 
-/// <summary>Academic years and semesters (F14). Archiving a semester archives its modules in the same transaction.</summary>
+/// <summary>Academic years and semesters. Archiving a semester archives its modules in the same transaction.</summary>
 internal sealed class AcademicService(ApecShieldDbContext db, TimeProvider time, IAuditLogger audit) : IAcademicService
 {
     private const string YearEntity = "AcademicYear";

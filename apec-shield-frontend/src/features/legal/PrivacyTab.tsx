@@ -28,7 +28,7 @@ const STATUS_TONE: Record<MyDataRequest["status"], "warning" | "success" | "neut
   Rejected: "danger",
 };
 
-/** Profile → Privacy (ТЗ 12 §4): what is stored, accepted documents, copy / deletion requests. */
+/** Profile → Privacy: what is stored, accepted documents, copy / deletion requests. */
 export function PrivacyTab() {
   const { t } = useTranslation("legal");
   const toast = useToast();

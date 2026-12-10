@@ -5,7 +5,7 @@ using ApecShield.Domain.Questions;
 namespace ApecShield.Application.Features.Ai;
 
 /// <summary>
-/// Form fields of <c>POST /ai/generate-questions</c> besides the lecture file (F21): the target is a draft test
+/// Form fields of <c>POST /ai/generate-questions</c> besides the lecture file: the target is a draft test
 /// (<see cref="TestId"/>) or a question bank category (<see cref="BankCategoryId"/>), exactly one of them.
 /// </summary>
 public sealed record AiGenerateRequest(

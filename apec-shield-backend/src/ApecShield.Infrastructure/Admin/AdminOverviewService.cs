@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Admin;
 
 /// <summary>
-/// Dashboard counters, plus the compliance warnings (spec §14 #16, #17): business details still empty and minors who cannot
+/// Dashboard counters, plus the compliance warnings: business details still empty and minors who cannot
 /// sign in until their guardian consent is recorded.
 /// </summary>
 internal sealed class AdminOverviewService(ApecShieldDbContext db, ISystemSettings settings, TimeProvider time) : IAdminOverviewService

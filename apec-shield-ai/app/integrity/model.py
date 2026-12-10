@@ -1,4 +1,4 @@
-"""Thresholds and result types of the integrity analysis (AI prompt 04). All numbers are tunable; the values below
+"""Thresholds and result types of the integrity analysis. All numbers are tunable; the values below
 are the calibrated defaults documented in `docs/INTEGRITY_MODEL.md`."""
 
 from __future__ import annotations

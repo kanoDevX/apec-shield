@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.SignalR;
 namespace ApecShield.Api.Hubs;
 
 /// <summary>
-/// <c>/hubs/exam?attemptId=…&amp;tabId=…</c> — one connection per running attempt (spec §6.3.3).
+/// <c>/hubs/exam?attemptId=…&amp;tabId=…</c> — one connection per running attempt.
 /// The connection is accepted only for the Student owning the attempt with a valid <c>as_exam</c>
 /// cookie while the attempt is in progress. A second connection from another tab or device is a
 /// <c>MultipleSessions</c> violation and the older connection is aborted; a reconnect of the same tab

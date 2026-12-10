@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Sessions;
 
 /// <summary>
-/// The teacher's classroom sessions (F07). Every change runs in one exam unit of work (pushes after the commit).
+/// The teacher's classroom sessions. Every change runs in one exam unit of work (pushes after the commit).
 /// Pause and resume act on every attempt of the session under the attempts' row locks.
 /// </summary>
 internal sealed class ExamSessionService(

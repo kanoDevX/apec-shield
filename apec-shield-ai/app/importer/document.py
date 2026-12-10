@@ -1,4 +1,4 @@
-"""Normalised document model shared by every extractor (AI prompt 03 §2).
+"""Normalised document model shared by every extractor.
 
 Extractors run in a child process, so everything here is a plain picklable dataclass. `to_markup()` renders the
 compact marked-up text given to the LLM and to the deterministic hint parser: `**bold**`, `==highlight==`,

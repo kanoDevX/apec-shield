@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.Infrastructure.Notifications;
 
 /// <summary>
-/// Delivers due outbox messages at least once (F16). Each message is handled in its own scope under the System session:
+/// Delivers due outbox messages at least once. Each message is handled in its own scope under the System session:
 /// recipients are resolved, every channel delivers idempotently, then the message is marked processed. A failure schedules
 /// a retry with back-off; the tenth failure dead-letters the message. Several instances may run: consumers tolerate
 /// duplicates (unique keys), so no distributed lock is needed.

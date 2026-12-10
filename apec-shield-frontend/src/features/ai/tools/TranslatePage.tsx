@@ -28,7 +28,7 @@ import { AiBadge, JobProgress } from "./shared";
 
 const LANGS: Language[] = ["en", "ru", "kk"];
 
-/** Translate a test with AI, check side by side, then create a translated copy (BE13). */
+/** Translate a test with AI, check side by side, then create a translated copy. */
 export function TranslatePage() {
   const { testId = "" } = useParams();
   const { t } = useTranslation(["ai", "teacher", "common"]);

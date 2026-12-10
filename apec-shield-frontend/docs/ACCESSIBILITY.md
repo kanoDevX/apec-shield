@@ -1,6 +1,6 @@
 # Accessibility
 
-Target: **WCAG 2.2 level AA** for every screen, including the exam runner (PROJECT_SPEC §14, frontend prompt 12).
+Target: **WCAG 2.2 level AA** for every screen, including the exam runner.
 
 ## How it is checked
 

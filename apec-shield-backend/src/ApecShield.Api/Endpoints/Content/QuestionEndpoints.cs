@@ -8,7 +8,7 @@ internal static class QuestionEndpoints
 {
     public static void MapQuestionEndpoints(this RouteGroupBuilder teacher)
     {
-        // BE11: try a calculated definition before saving it (no test needed, nothing stored).
+        // Try a calculated definition before saving it (no test needed, nothing stored).
         teacher.MapPost("/questions/calculated/preview", (CalculatedPreviewRequest request, ICalculatedPreviewService service) =>
                 service.Preview(request).ToHttp())
             .WithTags("Questions")

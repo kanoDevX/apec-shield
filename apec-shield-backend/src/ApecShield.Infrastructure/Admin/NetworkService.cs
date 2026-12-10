@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Admin;
 
-/// <summary>Named networks (F08). Changes drop the cached ranges of every test restricted to the network.</summary>
+/// <summary>Named networks. Changes drop the cached ranges of every test restricted to the network.</summary>
 internal sealed class NetworkService(ApecShieldDbContext db, NetworkGuard guard, IAuditLogger audit) : INetworkService
 {
     public const string NotFoundCode = "NETWORK_NOT_FOUND";

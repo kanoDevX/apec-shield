@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Ai.Assist;
 
 /// <summary>
-/// Body of essay assist (F24). Each essay is referenced by its attempt's pseudonym and scrubbed before it leaves the
+/// Body of essay assist. Each essay is referenced by its attempt's pseudonym and scrubbed before it leaves the
 /// server: e-mail addresses, links, IINs, phone numbers and the names and user names of the test's students and of the
 /// teacher are replaced by placeholders (<see cref="EssayPiiScrubber"/>). No name, user name or id is sent.
 /// </summary>

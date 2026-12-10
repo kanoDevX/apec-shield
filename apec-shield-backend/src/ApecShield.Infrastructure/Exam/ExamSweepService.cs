@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// Hosts the two exam sweeps (spec BE05 §6): the deadline enforcer and the heartbeat watchdog, every
+/// Hosts the two exam sweeps: the deadline enforcer and the heartbeat watchdog, every
 /// <c>Exam:SweepIntervalSeconds</c> (5 s) on a <see cref="PeriodicTimer"/> driven by <see cref="TimeProvider"/>.
 /// With a 5 s grace and a 5 s interval an expired attempt is auto-submitted at most 10 s after its deadline.
 /// </summary>

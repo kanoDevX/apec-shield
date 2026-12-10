@@ -1,4 +1,4 @@
-# APEC Shield — single-host production stack (backend prompt 09 §2).
+# APEC Shield — single-host production stack.
 #
 #   cp .env.example .env          # fill in every value (see docs/OPERATIONS.md in the backend)
 #   docker compose up -d --build

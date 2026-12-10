@@ -7,7 +7,7 @@ using ApecShield.Infrastructure.Interop.Qti;
 
 namespace ApecShield.UnitTests.Interop;
 
-/// <summary>Spec §10 #05: XXE, entity expansion and archive bombs are refused before any question is read.</summary>
+/// <summary>XXE, entity expansion and archive bombs are refused before any question is read.</summary>
 public sealed class InteropSecurityTests
 {
     private const string Xxe = """

@@ -1,9 +1,9 @@
-"""`question-generation` job (AI prompt 06 §1, F21): draft questions from a lecture file.
+"""`question-generation` job: draft questions from a lecture file.
 
-Pipeline: extract (prompt 03 document model, isolated process) → segment into passages and score them → **plan** (1
+Pipeline: extract (document model, isolated process) → segment into passages and score them → **plan** (1
 LLM call; the counts per difficulty and type are then enforced exactly here) → **generate** per batch of ≤ 10
 questions → **verify** each batch blind on another model when one is configured → deterministic checks (verbatim
-`sourceQuote`, distractor rules, duplicates, the §12.4 type rules of prompt 03).
+`sourceQuote`, distractor rules, duplicates, the question-type rules).
 
 LLM budget: 1 plan + B generate + B verify calls with B = ceil(count / 10), within the prompt's 2 + 2·ceil(count/10).
 Every answer is `AiSuggested`: the teacher confirms each question before it is used.

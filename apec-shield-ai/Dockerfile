@@ -1,4 +1,4 @@
-# APEC Shield AI service (AI prompt 01). Internal only: listens on the private "ai" Docker network, never published.
+# APEC Shield AI service. Internal only: listens on the private "ai" Docker network, never published.
 FROM ghcr.io/astral-sh/uv:0.11 AS uv
 
 FROM python:3.13-slim AS build

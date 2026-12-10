@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { account, pagesFor, type Role, settle, signIn, usePreferences } from "./helpers";
 
-/** Prompt 08 §2: axe on the main pages, light and dark — no serious or critical violations. */
+/** axe on the main pages, light and dark — no serious or critical violations. */
 async function audit(page: Page, label: string) {
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const blocking = result.violations.filter((v) => v.impact === "serious" || v.impact === "critical");

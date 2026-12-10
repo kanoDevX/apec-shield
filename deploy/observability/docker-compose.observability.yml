@@ -1,4 +1,4 @@
-# Production telemetry stack (F18). Use together with the main file:
+# Production telemetry stack. Use together with the main file:
 #   docker compose -f docker-compose.yml -f observability/docker-compose.observability.yml up -d
 # Nothing here is reachable from outside the host: Grafana binds to 127.0.0.1, everything else is internal.
 services:

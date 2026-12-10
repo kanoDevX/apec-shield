@@ -6881,7 +6881,7 @@
             }
           }
         },
-        "description": "Suggested grades for the essays of one question (F24). Without IReadOnlyList&lt;Guid&gt;? AiEssayAssistRequest.AttemptIds the essays of finished\r\nattempts that are not graded manually yet are used, at most int AiEssayAssistRequest.MaxEssays."
+        "description": "Suggested grades for the essays of one question. Without IReadOnlyList&lt;Guid&gt;? AiEssayAssistRequest.AttemptIds the essays of finished\r\nattempts that are not graded manually yet are used, at most int AiEssayAssistRequest.MaxEssays."
       },
       "AiQualityReviewRequest": {
         "required": ["testId"],
@@ -6912,7 +6912,7 @@
             "type": "string"
           }
         },
-        "description": "Translate a whole test or some of its questions (F22). Only question content is sent."
+        "description": "Translate a whole test or some of its questions. Only question content is sent."
       },
       "AnonymousTypeOfint": {
         "required": ["marked"],
@@ -7019,7 +7019,7 @@
             "description": "Questions of one attempt in the same group reuse the values of same-named variables."
           }
         },
-        "description": "A parametric (calculated) question (spec §5, BE11): every attempt draws its own variable values, the text\r\nshows them through `{name}` placeholders and the expected answer is string CalculatedKey.Formula evaluated\r\nwith them. Kept server-side only — the formula, the ranges and the expected value never reach a student."
+        "description": "A parametric (calculated) question: every attempt draws its own variable values, the text\r\nshows them through `{name}` placeholders and the expected answer is string CalculatedKey.Formula evaluated\r\nwith them. Kept server-side only — the formula, the ranges and the expected value never reach a student."
       },
       "AnswerKeyChoiceKey": {
         "properties": {
@@ -7215,7 +7215,7 @@
             "type": "boolean"
           }
         },
-        "description": "Per-test anti-cheat configuration with safe defaults (PROJECT_SPEC §6.1)."
+        "description": "Per-test anti-cheat configuration with safe defaults."
       },
       "AppealDecision": {
         "enum": ["Accept", "Reject"]
@@ -7467,7 +7467,7 @@
             "$ref": "#/components/schemas/QuestionSource"
           }
         },
-        "description": "All-or-nothing insert, used by the \"Insert\" action of AI drafts. QuestionSource BulkQuestionsRequest.Source discloses where the questions\r\ncame from: `AiImport` (default), `AiGenerated` or `AiTranslated` (BE15) — AI sources only."
+        "description": "All-or-nothing insert, used by the \"Insert\" action of AI drafts. QuestionSource BulkQuestionsRequest.Source discloses where the questions\r\ncame from: `AiImport` (default), `AiGenerated` or `AiTranslated` — AI sources only."
       },
       "CalculatedKey": {
         "required": ["variables", "formula", "tolerance"],
@@ -7504,7 +7504,7 @@
             "description": "Questions of one attempt in the same group reuse the values of same-named variables."
           }
         },
-        "description": "A parametric (calculated) question (spec §5, BE11): every attempt draws its own variable values, the text\r\nshows them through `{name}` placeholders and the expected answer is string CalculatedKey.Formula evaluated\r\nwith them. Kept server-side only — the formula, the ranges and the expected value never reach a student."
+        "description": "A parametric (calculated) question: every attempt draws its own variable values, the text\r\nshows them through `{name}` placeholders and the expected answer is string CalculatedKey.Formula evaluated\r\nwith them. Kept server-side only — the formula, the ranges and the expected value never reach a student."
       },
       "CalculatedPreviewRequest": {
         "required": ["definition"],
@@ -7533,7 +7533,7 @@
             "$ref": "#/components/schemas/ContentLanguage"
           }
         },
-        "description": "Try a calculated definition before saving it (BE11): int CalculatedPreviewRequest.Samples random value sets (1–20) with their\r\nanswers. With string? CalculatedPreviewRequest.Text each sample also shows the question text as a student in ContentLanguage CalculatedPreviewRequest.Language sees it."
+        "description": "Try a calculated definition before saving it: int CalculatedPreviewRequest.Samples random value sets (1–20) with their\r\nanswers. With string? CalculatedPreviewRequest.Text each sample also shows the question text as a student in ContentLanguage CalculatedPreviewRequest.Language sees it."
       },
       "CalculatedTolerance": {
         "required": ["type", "value"],
@@ -7681,7 +7681,7 @@
             }
           }
         },
-        "description": "The caller's consent state. The top-level version fields describe the privacy notice (kept from prompt 14);\r\nIReadOnlyList&lt;ConsentDocumentStatusDto&gt; ConsentStatusDto.Documents lists every text that needs acceptance. bool ConsentStatusDto.Required is true while any of them has a\r\nversion in force that the caller has not accepted."
+        "description": "The caller's consent state. The top-level version fields describe the privacy notice (kept for compatibility);\r\nIReadOnlyList&lt;ConsentDocumentStatusDto&gt; ConsentStatusDto.Documents lists every text that needs acceptance. bool ConsentStatusDto.Required is true while any of them has a\r\nversion in force that the caller has not accepted."
       },
       "ContentLanguage": {
         "enum": ["En", "Ru", "Kk"],
@@ -7690,7 +7690,7 @@
       },
       "CookieCategory": {
         "enum": ["StrictlyNecessary"],
-        "description": "Cookie categories the platform uses. Only strictly necessary cookies exist; a unit test fails if another category is\r\nadded, because that requires an opt-in consent banner with equally prominent Accept and Reject first (spec §14 #05)."
+        "description": "Cookie categories the platform uses. Only strictly necessary cookies exist; a unit test fails if another category is\r\nadded, because that requires an opt-in consent banner with equally prominent Accept and Reject first."
       },
       "CookieEntry": {
         "required": ["name", "purpose", "lifetime", "category"],
@@ -7777,7 +7777,7 @@
             "$ref": "#/components/schemas/LateJoinTimeMode"
           }
         },
-        "description": "Opens a classroom session (F07). `RequireSession` makes the session the only way to start the test.\r\n`LateJoinCutoffMinutes` (0–60): how long after \"Start for everyone\" students may still join."
+        "description": "Opens a classroom session. `RequireSession` makes the session the only way to start the test.\r\n`LateJoinCutoffMinutes` (0–60): how long after \"Start for everyone\" students may still join."
       },
       "CreateTranslatedTestRequest": {
         "required": ["title", "questions"],
@@ -7793,7 +7793,7 @@
             }
           }
         },
-        "description": "The reviewed translation (F22): creates a new draft test in the target language with these questions (marked\r\n`AiTranslated`). The source test is never changed."
+        "description": "The reviewed translation: creates a new draft test in the target language with these questions (marked\r\n`AiTranslated`). The source test is never changed."
       },
       "CreateUserRequest": {
         "required": ["role", "fullName"],
@@ -7949,7 +7949,7 @@
       },
       "GradeAggregation": {
         "enum": ["Best", "Last", "Average"],
-        "description": "Which attempt of a test counts when a student took it more than once (F11).",
+        "description": "Which attempt of a test counts when a student took it more than once.",
         "default": "Best"
       },
       "GradeAttemptRequest": {
@@ -8238,12 +8238,12 @@
       },
       "LateJoinTimeMode": {
         "enum": ["FromSessionStart", "FromOwnStart"],
-        "description": "Where a late joiner's time is counted from (F07).",
+        "description": "Where a late joiner's time is counted from.",
         "default": "FromSessionStart"
       },
       "LegalDocumentKind": {
         "enum": ["Privacy", "Terms", "Cookies"],
-        "description": "Public legal texts (spec §14 #01, #02, #04). Users accept Privacy and Terms; the cookie policy is information only."
+        "description": "Public legal texts. Users accept Privacy and Terms; the cookie policy is information only."
       },
       "LoginRequest": {
         "required": ["userName", "password"],
@@ -8367,11 +8367,11 @@
             "format": "uuid"
           }
         },
-        "description": "A module with summary counts. string ModuleDto.RowVersion (base64) is echoed back on update. ModuleRole ModuleDto.MyRole is the\r\ncaller's role (owner or collaborator role, F15)."
+        "description": "A module with summary counts. string ModuleDto.RowVersion (base64) is echoed back on update. ModuleRole ModuleDto.MyRole is the\r\ncaller's role (owner or collaborator role)."
       },
       "ModuleRole": {
         "enum": ["Owner", "Editor", "Grader", "Viewer"],
-        "description": "What a teacher is to a module (F15): its owner or a collaborator with one of three roles."
+        "description": "What a teacher is to a module: its owner or a collaborator with one of three roles."
       },
       "MoveCategoryRequest": {
         "required": ["parentId"],
@@ -8411,7 +8411,7 @@
             "format": "int32"
           }
         },
-        "description": "A named network (F08) with the number of tests restricted to it."
+        "description": "A named network with the number of tests restricted to it."
       },
       "NotificationDto": {
         "required": ["id", "type", "payload", "createdAt", "readAt"],
@@ -8684,7 +8684,7 @@
             "default": 0
           }
         },
-        "description": "Business details for the footer and `/about` (spec §14 #16), as configured by the Admin — never invented. Empty\r\nstrings are details the Admin has not entered yet."
+        "description": "Business details for the footer and `/about`, as configured by the Admin — never invented. Empty\r\nstrings are details the Admin has not entered yet."
       },
       "QuestionAnswer": {
         "required": ["type"],
@@ -8896,7 +8896,7 @@
           "Essay",
           "Calculated"
         ],
-        "description": "Supported question types (PROJECT_SPEC §5)."
+        "description": "Supported question types."
       },
       "ReasonRequest": {
         "required": ["reason"],
@@ -9113,7 +9113,7 @@
             ]
           }
         },
-        "description": "Create a bank question in Guid SaveBankQuestionRequest.CategoryId, or save a new version of one (the category is then\r\nignored: use the bulk move). string? SaveBankQuestionRequest.RowVersion guards against concurrent edits. QuestionSource? SaveBankQuestionRequest.Source (create only)\r\nmarks an AI draft inserted into the bank: `AiImport`, `AiGenerated` or `AiTranslated` (BE15)."
+        "description": "Create a bank question in Guid SaveBankQuestionRequest.CategoryId, or save a new version of one (the category is then\r\nignored: use the bulk move). string? SaveBankQuestionRequest.RowVersion guards against concurrent edits. QuestionSource? SaveBankQuestionRequest.Source (create only)\r\nmarks an AI draft inserted into the bank: `AiImport`, `AiGenerated` or `AiTranslated`."
       },
       "SaveCategoryRequest": {
         "required": ["name"],
@@ -9514,7 +9514,7 @@
             "format": "int32"
           }
         },
-        "description": "Create or replace a test's settings. Omitted values take the safe defaults of spec §6.1."
+        "description": "Create or replace a test's settings. Omitted values take the safe defaults."
       },
       "SaveToBankRequest": {
         "required": ["categoryId"],
@@ -9593,7 +9593,7 @@
       },
       "SemesterTerm": {
         "enum": ["Autumn", "Spring"],
-        "description": "Half of an academic year (F14)."
+        "description": "Half of an academic year."
       },
       "SettingDto": {
         "required": ["key", "kind", "value", "default", "isDefault", "isPublic", "updatedAt"],
@@ -9944,7 +9944,7 @@
       },
       "TestKind": {
         "enum": ["Exam", "Quiz", "Practice"],
-        "description": "What a test is for (F10). The kind sets presets the teacher can still adjust and a few hard rules.",
+        "description": "What a test is for. The kind sets presets the teacher can still adjust and a few hard rules.",
         "default": "Exam"
       },
       "TestKindPreset": {
@@ -9969,7 +9969,7 @@
             "type": "boolean"
           }
         },
-        "description": "Starting values for a new test of a kind (F10); the teacher may change them afterwards."
+        "description": "Starting values for a new test of a kind; the teacher may change them afterwards."
       },
       "ToleranceType": {
         "enum": ["Absolute", "Relative"]

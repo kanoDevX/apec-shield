@@ -8,7 +8,7 @@ namespace ApecShield.Api.Logging;
 
 /// <summary>
 /// When an object is destructured into a log event (<c>{@Value}</c>), properties marked with
-/// <see cref="SensitiveAttribute"/> are replaced by <c>***</c> (spec §10 #19).
+/// <see cref="SensitiveAttribute"/> are replaced by <c>***</c>.
 /// </summary>
 internal sealed class SensitiveDataDestructuringPolicy : IDestructuringPolicy
 {

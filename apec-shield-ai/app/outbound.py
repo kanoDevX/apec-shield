@@ -1,4 +1,4 @@
-"""The only way the service makes HTTP requests (AI prompt 01 §5, spec §10 #05 SSRF).
+"""The only way the service makes HTTP requests (SSRF).
 
 Every request goes through one `httpx.AsyncClient` whose request hook rejects hosts outside
 `OUTBOUND_ALLOWED_HOSTS`; redirects are never followed. The service never fetches URLs found in documents.

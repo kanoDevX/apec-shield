@@ -1,4 +1,4 @@
-"""AI prompt 06 §1: question generation from a lecture — segmentation, plan, budget, verification, quotes."""
+"""Question generation from a lecture — segmentation, plan, budget, verification, quotes."""
 
 from __future__ import annotations
 

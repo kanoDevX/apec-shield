@@ -9,8 +9,8 @@ using ApecShield.Application.Features.Settings;
 namespace ApecShield.Api.Endpoints.Platform;
 
 /// <summary>
-/// Every signed-in user (any role, full session): notification centre and preferences (F16), privacy consent and own
-/// data requests (F19), and the list of enabled features (F17).
+/// Every signed-in user (any role, full session): notification centre and preferences, privacy consent and own
+/// Data requests, and the list of enabled features.
 /// </summary>
 internal static class MeEndpoints
 {

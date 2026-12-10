@@ -63,7 +63,7 @@ public static class AuditActions
     public const string TestRegraded = "TEST_REGRADED";
     public const string TestResultsExported = "TEST_RESULTS_EXPORTED";
 
-    // AI gateway (backend prompt 07)
+    // AI gateway
     public const string AiImportRequested = "AI_IMPORT_REQUESTED";
     public const string AiAnalysisRequested = "AI_ANALYSIS_REQUESTED";
     public const string AiRequested = "AI_REQUESTED";
@@ -72,7 +72,7 @@ public static class AuditActions
     public const string AiJobCompleted = "AI_JOB_COMPLETED";
     public const string AiJobFailed = "AI_JOB_FAILED";
 
-    // Question bank (BE10)
+    // Question bank
     public const string BankCategoryCreated = "BANK_CATEGORY_CREATED";
     public const string BankCategoryChanged = "BANK_CATEGORY_CHANGED";
     public const string BankCategoryMoved = "BANK_CATEGORY_MOVED";
@@ -88,7 +88,7 @@ public static class AuditActions
     public const string TestQuestionUpdatedFromBank = "TEST_QUESTION_UPDATED_FROM_BANK";
     public const string TestDrawRulesChanged = "TEST_DRAW_RULES_CHANGED";
 
-    // Classroom sessions, networks, accommodations and overrides (BE12)
+    // Classroom sessions, networks, accommodations and overrides
     public const string NetworkCreated = "NETWORK_CREATED";
     public const string NetworkUpdated = "NETWORK_UPDATED";
     public const string NetworkDeleted = "NETWORK_DELETED";
@@ -108,7 +108,7 @@ public static class AuditActions
     public const string TestOverrideUpdated = "TEST_OVERRIDE_UPDATED";
     public const string TestOverrideDeleted = "TEST_OVERRIDE_DELETED";
 
-    // Gradebook, documents, appeals, semesters and co-teachers (BE13)
+    // Gradebook, documents, appeals, semesters and co-teachers
     public const string AcademicYearCreated = "ACADEMIC_YEAR_CREATED";
     public const string AcademicYearUpdated = "ACADEMIC_YEAR_UPDATED";
     public const string AcademicYearDeleted = "ACADEMIC_YEAR_DELETED";
@@ -133,7 +133,7 @@ public static class AuditActions
     public const string AppealResolved = "APPEAL_RESOLVED";
     public const string AppealAcceptedForAll = "APPEAL_ACCEPTED_FOR_ALL";
 
-    // Settings, feature flags and compliance (BE14)
+    // Settings, feature flags and compliance
     public const string SettingChanged = "SETTING_CHANGED";
     public const string FeatureFlagChanged = "FEATURE_FLAG_CHANGED";
     public const string ConsentAccepted = "CONSENT_ACCEPTED";
@@ -149,7 +149,7 @@ public static class AuditActions
     public const string DataRequestRejected = "DATA_REQUEST_REJECTED";
     public const string DataExportDownloaded = "DATA_EXPORT_DOWNLOADED";
 
-    /// <summary>Someone opened another person's results (attempt review) — F19 access accountability.</summary>
+    /// <summary>Someone opened another person's results (attempt review) (access accountability).</summary>
     public const string ResultViewed = "RESULT_VIEWED";
 
     /// <summary>Someone opened an AI integrity (incident) report about a student.</summary>

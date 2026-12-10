@@ -3,7 +3,7 @@ using ApecShield.Domain.Questions;
 
 namespace ApecShield.Infrastructure.Ai.Contracts;
 
-/// <summary>One question of a quality review (F23).</summary>
+/// <summary>One question of a quality review.</summary>
 internal sealed record ReviewQuestion(
     string QuestionRef,
     int Position,

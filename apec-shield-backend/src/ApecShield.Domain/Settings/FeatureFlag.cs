@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Settings;
 
-/// <summary>A stored feature flag (F17). Flags without a row use their default.</summary>
+/// <summary>A stored feature flag. Flags without a row use their default.</summary>
 public sealed class FeatureFlag
 {
     private FeatureFlag()

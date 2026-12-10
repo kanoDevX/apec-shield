@@ -54,7 +54,7 @@ internal static class FileEndpoints
             return Error.Validation("FILE_REQUIRED", [new FieldError("file", "REQUIRED")]).ToProblem();
         }
 
-        // Spec §14 #19: the teacher confirms having the right to use the image (never pre-ticked in the UI).
+        //  the teacher confirms having the right to use the image (never pre-ticked in the UI).
         if (!bool.TryParse(form["rightsConfirmed"], out var confirmed) || !confirmed)
         {
             return Error.Validation(RightsConfirmationRequired, [new FieldError("rightsConfirmed", RightsConfirmationRequired)]).ToProblem();

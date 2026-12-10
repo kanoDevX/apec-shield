@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Sessions;
 
 /// <summary>
-/// Joining a classroom session by its room PIN (F07). Only sessions of tests the student is assigned to are
+/// Joining a classroom session by its room PIN. Only sessions of tests the student is assigned to are
 /// candidates; the PIN is rate-limited per student (5/min, 5-minute lock after 10 failures) and failures are
 /// audited (without the PIN).
 /// </summary>

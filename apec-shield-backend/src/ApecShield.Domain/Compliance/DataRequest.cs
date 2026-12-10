@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Compliance;
 
 /// <summary>
-/// A data subject request (F19, spec §14 #20): made by the user or by the Admin for them, processed by the Admin. An
+/// A data subject request: made by the user or by the Admin for them, processed by the Admin. An
 /// export is downloaded once through a random token whose hash is stored here; the zip is dropped after download or
 /// expiry.
 /// </summary>
@@ -25,7 +25,7 @@ public sealed class DataRequest : Entity
 
     public DateTimeOffset RequestedAt { get; private set; }
 
-    /// <summary>By when the college should answer (stated to the user; spec §14 #20).</summary>
+    /// <summary>By when the college should answer (stated to the user).</summary>
     public DateTimeOffset DueAt { get; private set; }
 
     /// <summary>Optional note written by the person making the request.</summary>

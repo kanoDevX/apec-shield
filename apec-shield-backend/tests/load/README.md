@@ -1,4 +1,4 @@
-# Load sanity test (backend prompt 09 §1)
+# Load sanity test
 
 `exam-load.js` ([k6](https://k6.io), AGPL-3.0, used as a standalone tool — not linked into the product):
 

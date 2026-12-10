@@ -16,7 +16,7 @@ using NSubstitute.ExceptionExtensions;
 
 namespace ApecShield.IntegrationTests.Security;
 
-/// <summary>Spec §10 #08 #12 #19 and the "additional" lockout rule, verified on the configured host.</summary>
+/// <summary> "additional" lockout rule, verified on the configured host.</summary>
 public sealed class SecurityConfigurationTests(ApecShieldApiFactory factory) : IClassFixture<ApecShieldApiFactory>
 {
     [Fact]

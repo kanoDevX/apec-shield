@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Compliance;
 
-/// <summary>Proof that a user accepted a version of the privacy notice or the terms of use (F19, §14 #02). Append-only.</summary>
+/// <summary>Proof that a user accepted a version of the privacy notice or the terms of use. Append-only.</summary>
 public sealed class ConsentRecord : Entity
 {
     private ConsentRecord()

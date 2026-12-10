@@ -1,5 +1,5 @@
 /**
- * Server clock from the `X-Server-Time` header (spec §6.3.8). `serverNow()` advances with the monotonic
+ * Server clock from the `X-Server-Time` header. `serverNow()` advances with the monotonic
  * `performance.now()` from the last sync, so changing the PC clock does not change the remaining exam time.
  * Kept in memory only.
  */

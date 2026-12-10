@@ -1,7 +1,7 @@
 namespace ApecShield.Infrastructure.Persistence.Security;
 
 /// <summary>
-/// Question bank (BE10) in the row-level security policy of <see cref="RowLevelSecurityV1"/>.
+/// Question bank in the row-level security policy of <see cref="RowLevelSecurityV1"/>.
 /// <para>
 /// A teacher reads categories they own and categories inside a subtree another teacher shared with them
 /// (<c>BankShares.CategoryPath</c> is a prefix of the category path). Questions, versions and tags follow

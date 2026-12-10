@@ -1,5 +1,5 @@
-"""Question-import job (AI prompts 01 §4 and 03): intake checks → isolated extraction → tabular fast path or
-OCR + hints + LLM extraction → deterministic post-validation → the §12.4 draft.
+"""Question-import job (and 03): intake checks → isolated extraction → tabular fast path or
+OCR + hints + LLM extraction → deterministic post-validation → the import draft.
 
 The uploaded bytes live in memory only until they are written to a private temporary directory; the directory is
 removed in `finally`, whatever happens. Nothing from the document is ever logged: only kinds, counts and codes.

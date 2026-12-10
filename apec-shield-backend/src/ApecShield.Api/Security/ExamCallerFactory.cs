@@ -5,7 +5,7 @@ namespace ApecShield.Api.Security;
 
 /// <summary>
 /// Builds the <see cref="ExamCaller"/> of a request or hub connection. The raw IP is passed on only for the network
-/// check of F08 (a <c>[Sensitive]</c> field, never logged or stored); everything stored uses its keyed hash.
+/// check of a restricted test (a <c>[Sensitive]</c> field, never logged or stored); everything stored uses its keyed hash.
 /// </summary>
 internal sealed class ExamCallerFactory(IClientHasher hasher)
 {

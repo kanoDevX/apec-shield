@@ -1,4 +1,4 @@
-"""Request signatures shared with the API (spec §12.1).
+"""Request signatures shared with the API.
 
     X-AS-Signature: v1=hex(HMAC_SHA256(secret, "{timestamp}.{nonce}.{METHOD}.{path}.{hex(SHA256(body))}"))
 

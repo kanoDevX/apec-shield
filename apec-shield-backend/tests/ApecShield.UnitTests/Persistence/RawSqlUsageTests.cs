@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace ApecShield.UnitTests.Persistence;
 
 /// <summary>
-/// Raw SQL rule (ENGINEERING_STANDARDS, security control #01): only the interpolated, parameterized
+/// Raw SQL rule (security control): only the interpolated, parameterized
 /// APIs (<c>FromSql</c>, <c>ExecuteSql</c>, <c>SqlQuery</c>) may be used. The <c>*Raw</c> variants accept
 /// concatenated strings and are banned from production code.
 /// </summary>

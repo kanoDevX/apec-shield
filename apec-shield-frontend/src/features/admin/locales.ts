@@ -4,7 +4,7 @@ import ru from "@/locales/ru/admin.json";
 import { i18n } from "@/lib/i18n";
 
 /**
- * The `admin` namespace ships with the admin chunks only (prompt 08 bundle budget: the login, student and exam
+ * The `admin` namespace ships with the admin chunks only (bundle budget: the login, student and exam
  * paths do not download these texts). Every admin entry module imports this file before its first render.
  */
 export const adminResources = { en, ru, kk } as const;

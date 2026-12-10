@@ -6,7 +6,7 @@ using ClosedXML.Excel;
 
 namespace ApecShield.Infrastructure.Gradebook;
 
-/// <summary>The gradebook as XLSX (F11): localised headers, every text cell neutralised against formula injection.</summary>
+/// <summary>The gradebook as XLSX: localised headers, every text cell neutralised against formula injection.</summary>
 internal static class GradebookExport
 {
     private const string XlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

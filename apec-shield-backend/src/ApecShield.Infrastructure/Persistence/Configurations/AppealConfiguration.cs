@@ -10,7 +10,7 @@ namespace ApecShield.Infrastructure.Persistence.Configurations;
 
 internal sealed class AppealConfiguration : IEntityTypeConfiguration<Appeal>
 {
-    /// <summary>At most one open appeal per question of an attempt (F13).</summary>
+    /// <summary>At most one open appeal per question of an attempt.</summary>
     public const string OneOpenIndex = "UX_Appeals_AttemptId_QuestionId_Open";
 
     public void Configure(EntityTypeBuilder<Appeal> builder)

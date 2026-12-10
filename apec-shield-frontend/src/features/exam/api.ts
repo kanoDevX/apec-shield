@@ -49,7 +49,7 @@ export type AttemptState = {
   maxWarnings: number;
 };
 
-/** Practice attempts only (F10): the result right after answering, with the correct answer and explanation. */
+/** Practice attempts only: the result right after answering, with the correct answer and explanation. */
 export type PracticeFeedback = {
   isCorrect: boolean | null;
   points: number;

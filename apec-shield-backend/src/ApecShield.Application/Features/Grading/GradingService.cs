@@ -6,7 +6,7 @@ using ApecShield.Domain.Questions.Keys;
 namespace ApecShield.Application.Features.Grading;
 
 /// <summary>
-/// Implements the scoring table of PROJECT_SPEC §5. Points are rounded to 2 decimals (away from zero);
+/// Implements the scoring table Points are rounded to 2 decimals (away from zero);
 /// an answer of the wrong type or a question without a usable key scores 0.
 /// </summary>
 public sealed class GradingService : IGradingService

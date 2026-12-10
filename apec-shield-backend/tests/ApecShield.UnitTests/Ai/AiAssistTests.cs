@@ -9,7 +9,7 @@ using ApecShield.Infrastructure.Ai.Results;
 
 namespace ApecShield.UnitTests.Ai;
 
-/// <summary>Backend prompt 15: PII scrubbing of essays, quota units and the validation of the new AI results.</summary>
+/// <summary>PII scrubbing of essays, quota units and the validation of the new AI results.</summary>
 public sealed class AiAssistTests
 {
     private static readonly string[] People = ["Айгерім Нұрланқызы", "a.nurlankyzy", "Иван Петров", "ivan.petrov7"];

@@ -39,7 +39,7 @@ function useInvalidate(testId: string, attemptId: string) {
 
 type Base = { open: boolean; onClose: () => void; attemptId: string; testId: string; studentName: string };
 
-/** Restore access to a terminated attempt (prompt 07 §2). Reason is required (10–500 characters). */
+/** Restore access to a terminated attempt. Reason is required (10–500 characters). */
 export function RestoreDialog({
   open,
   onClose,

@@ -1,4 +1,4 @@
-/** AuthShell preview for prompt 01 (the real sign-in arrives in prompt 02). Developer page. */
+/** AuthShell preview. Developer page. */
 import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";

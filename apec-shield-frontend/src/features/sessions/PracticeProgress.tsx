@@ -20,7 +20,7 @@ export function practiceBars(result: StudentResult): { name: number; value: numb
 }
 
 /**
- * Practice result (ТЗ 10 §5): the score counts up once, a per-question chart animates once, and "Try again".
+ * Practice result: the score counts up once, a per-question chart animates once, and "Try again".
  * Loaded only for practice tests, so the chart library never reaches exam or quiz pages.
  */
 export default function PracticeProgress({ result }: { result: StudentResult }) {

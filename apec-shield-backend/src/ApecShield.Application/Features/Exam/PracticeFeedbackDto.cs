@@ -1,7 +1,7 @@
 namespace ApecShield.Application.Features.Exam;
 
 /// <summary>
-/// Instant feedback after answering a practice question (F10): the result, the correct answer in the attempt's own
+/// Instant feedback after answering a practice question: the result, the correct answer in the attempt's own
 /// option ids and the explanation. Never sent for Exam or Quiz attempts.
 /// </summary>
 public sealed record PracticeFeedbackDto(

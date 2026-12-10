@@ -31,7 +31,7 @@ const tr = (key: string, values?: Record<string, unknown>): string =>
   i18n.t(key as never, values as never) as unknown as string;
 
 /**
- * Plain-language explanation of why a question should be reviewed (prompt 07 §4). Built from the numbers so the
+ * Plain-language explanation of why a question should be reviewed. Built from the numbers so the
  * teacher sees "Only 12% answered correctly…", plus the server's review codes.
  */
 export function reviewNotes(item: ItemStatistics): string[] {
@@ -52,7 +52,7 @@ export function reviewNotes(item: ItemStatistics): string[] {
   return notes;
 }
 
-/** `/teacher/tests/:testId/statistics` (prompt 07 §4). */
+/** `/teacher/tests/:testId/statistics`. */
 export function StatisticsPage() {
   const { testId = "" } = useParams();
   const { t } = useTranslation("teacher");

@@ -28,7 +28,7 @@ export function applyPreset(settings: SaveTestRequest, preset: KindPreset): Save
   };
 }
 
-/** Three cards Exam / Quiz / Practice with what changes (ТЗ 10 §5). A radio group underneath. */
+/** Three cards Exam / Quiz / Practice with what changes. A radio group underneath. */
 export function KindCards({
   value,
   onChange,
@@ -80,7 +80,7 @@ export function KindCards({
   );
 }
 
-/** Classroom session and network restriction for Exam / Quiz (F07–F08). */
+/** Classroom session and network restriction for Exam / Quiz. */
 export function SessionNetworkSettings({
   requireSession,
   networkIds,

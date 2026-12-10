@@ -1,4 +1,4 @@
-"""Job registry (idempotent by the API's jobId, TTL purge) and the asyncio worker pool (AI prompt 01 §4)."""
+"""Job registry (idempotent by the API's jobId, TTL purge) and the asyncio worker pool."""
 
 from __future__ import annotations
 

@@ -7,7 +7,7 @@ namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
 /// Loads what <see cref="AttemptTerms.Resolve"/> needs for one student: their own overrides, their group's
-/// overrides and their accommodation (F09), in three queries for any number of tests.
+/// Overrides and their accommodation, in three queries for any number of tests.
 /// </summary>
 internal sealed class TermsResolver(ApecShieldDbContext db)
 {

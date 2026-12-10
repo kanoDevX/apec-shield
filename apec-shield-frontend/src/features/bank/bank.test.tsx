@@ -265,7 +265,7 @@ describe("calculated questions", () => {
   });
 });
 
-describe("AI output for prompt 09 is untrusted too", () => {
+describe("AI output in the question bank is untrusted too", () => {
   it("parses quality issues and calculated proposals defensively", () => {
     const issues = parseQualityIssues([
       { questionId: "q1", code: "AMBIGUOUS", severity: "High", message: "Two answers fit", suggestion: "Say which" },

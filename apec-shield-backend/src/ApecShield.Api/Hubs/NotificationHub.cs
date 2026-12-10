@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.SignalR;
 namespace ApecShield.Api.Hubs;
 
 /// <summary>
-/// <c>/hubs/notifications</c> — real-time notification centre for every signed-in user (F16). A connection joins only
+/// <c>/hubs/notifications</c> — real-time notification centre for every signed-in user. A connection joins only
 /// the caller's own group; there is nothing to subscribe to, so no id can be guessed.
 /// </summary>
 [Authorize(Policy = AuthPolicies.FullSession)]

@@ -11,7 +11,7 @@ using ApecShield.Domain.Modules;
 namespace ApecShield.Api.Endpoints.Content;
 
 /// <summary>
-/// Gradebook (F11), co-teachers (F15) and the academic calendar for teachers (F14). Module permissions are declared
+/// Gradebook, co-teachers and the academic calendar for teachers. Module permissions are declared
 /// per endpoint and checked by <see cref="ModuleAccessFilter"/>.
 /// </summary>
 internal static class GradebookEndpoints

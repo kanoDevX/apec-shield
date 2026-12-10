@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.IntegrationTests.Ai;
 
 /// <summary>
-/// Acceptance criteria of backend prompt 15 (AI gateway extensions): feature flags, quota units, generation and
+/// Acceptance tests: AI gateway extensions: feature flags, quota units, generation and
 /// translation flowing through the normal question validation, quality reports, essay assist without personal data,
 /// calculated variants. Own fixture: feature flags and the quota setting are global.
 /// </summary>

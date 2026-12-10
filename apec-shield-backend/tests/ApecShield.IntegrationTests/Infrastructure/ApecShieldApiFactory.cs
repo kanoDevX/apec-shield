@@ -26,7 +26,7 @@ public class ApecShieldApiFactory : WebApplicationFactory<Program>
     /// <summary>Uploaded files of this host; deleted when the host is disposed.</summary>
     public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "apec-shield-tests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Every log event the host writes (spec §10 #19 tests search it for secrets).</summary>
+    /// <summary>Every log event the host writes (tests search it for secrets).</summary>
     public CapturedLogs Logs { get; } = new();
 
     /// <summary>Settings applied on top of appsettings; override to add or remove values.</summary>

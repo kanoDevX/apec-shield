@@ -5,7 +5,7 @@ using System.Xml.Linq;
 namespace ApecShield.Infrastructure.Interop;
 
 /// <summary>
-/// Secure XML loading for imports (spec §10 #05): DTDs are refused (so no external entities, no entity expansion
+/// Secure XML loading for imports: DTDs are refused (so no external entities, no entity expansion
 /// "billion laughs"), no resolver can fetch anything, and the document size is capped.
 /// </summary>
 internal static class SafeXml

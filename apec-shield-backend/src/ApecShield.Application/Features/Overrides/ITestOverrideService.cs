@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Overrides;
 
-/// <summary>Per-student and per-group overrides of the caller's tests (F09). Foreign ids are 404.</summary>
+/// <summary>Per-student and per-group overrides of the caller's tests. Foreign ids are 404.</summary>
 public interface ITestOverrideService
 {
     Task<Result<IReadOnlyList<TestOverrideDto>>> ListAsync(Guid testId, CancellationToken cancellationToken);

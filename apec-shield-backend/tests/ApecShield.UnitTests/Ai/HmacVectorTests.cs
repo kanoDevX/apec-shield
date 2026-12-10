@@ -5,8 +5,8 @@ using ApecShield.Infrastructure.Ai.Signing;
 namespace ApecShield.UnitTests.Ai;
 
 /// <summary>
-/// Spec §12.1: the API and the AI service compute the same signature. The vectors live in
-/// <c>apec-shield-ai/tests/hmac_vectors.json</c> and are checked by both test suites (AI prompt 01).
+/// the API and the AI service compute the same signature. The vectors live in
+/// <c>apec-shield-ai/tests/hmac_vectors.json</c> and are checked by both test suites.
 /// </summary>
 public sealed class HmacVectorTests
 {

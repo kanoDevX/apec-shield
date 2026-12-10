@@ -1,4 +1,4 @@
-"""OpenRouter chat-completions client with a model fallback chain and validated JSON output (AI prompt 02 §2).
+"""OpenRouter chat-completions client with a model fallback chain and validated JSON output.
 
 Flow per call: for each configured model in order → up to 3 HTTP tries on 429/5xx/timeout (exponential back-off
 with jitter, honouring `Retry-After`) → parse and validate the answer with Pydantic → on invalid output one repair

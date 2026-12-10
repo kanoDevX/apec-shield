@@ -1,4 +1,4 @@
-"""Request models of the API ↔ AI contract (spec §12.4–§12.6), mirroring the .NET records exactly.
+"""Request models of the API ↔ AI contract, mirroring the .NET records exactly.
 
 JSON is camelCase; unknown fields are rejected (`extra="forbid"`); optional fields may be missing because the API
 omits nulls. Sizes are bounded so a request cannot exhaust memory. Refs are pseudonyms (`a_…`, `t_…`, `q_…`).
@@ -101,7 +101,7 @@ class ViolationAction(StrEnum):
     TERMINATED = "Terminated"
 
 
-# ---- §12.4 question import ---------------------------------------------------------------------------------------
+# ---- Question import ---------------------------------------------------------------------------------------
 
 
 class ImportMeta(ContractModel):
@@ -113,7 +113,7 @@ class ImportMeta(ContractModel):
     file_name: Annotated[str, AfterValidator(_safe_file_name)]
 
 
-# ---- §12.5 attempt analysis --------------------------------------------------------------------------------------
+# ---- Attempt analysis --------------------------------------------------------------------------------------
 
 
 class AnalysisQuestion(ContractModel):
@@ -174,7 +174,7 @@ class AttemptAnalysisRequest(ContractModel):
     cohort: CohortBaseline
 
 
-# ---- §12.6 cohort analysis ---------------------------------------------------------------------------------------
+# ---- Cohort analysis ---------------------------------------------------------------------------------------
 
 
 class CohortAnswer(ContractModel):
@@ -204,7 +204,7 @@ class CohortAnalysisRequest(ContractModel):
     essays: list[CohortEssay] = Field(default_factory=list, max_length=20_000)
 
 
-# ---- §13.3 F21 question generation (multipart: meta + lecture file) ------------------------------------------------
+# ---- Question generation (multipart: meta + lecture file) ------------------------------------------------
 
 
 class DifficultyMix(ContractModel):
@@ -225,7 +225,7 @@ class GenerationMeta(ContractModel):
     file_name: Annotated[str, AfterValidator(_safe_file_name)]
 
 
-# ---- F22 translation ------------------------------------------------------------------------------------------------
+# ---- Translation ------------------------------------------------------------------------------------------------
 
 
 class TranslationQuestion(ContractModel):
@@ -244,7 +244,7 @@ class TranslationRequest(ContractModel):
     questions: list[TranslationQuestion] = Field(min_length=1, max_length=200)
 
 
-# ---- F05 calculated variants ----------------------------------------------------------------------------------------
+# ---- Calculated variants ----------------------------------------------------------------------------------------
 
 
 class CalculatedSource(ContractModel):
@@ -262,7 +262,7 @@ class CalculatedVariantsRequest(ContractModel):
     source_question: CalculatedSource
 
 
-# ---- F23 quality review ---------------------------------------------------------------------------------------------
+# ---- Quality review ---------------------------------------------------------------------------------------------
 
 
 class ReviewOption(ContractModel):
@@ -305,7 +305,7 @@ class QualityReviewRequest(ContractModel):
     shuffle_options: bool | None = None
 
 
-# ---- F24 essay assist (enabled only by the Admin flag in the API; PII already scrubbed there) -------------------------
+# ---- Essay assist (enabled only by the Admin flag in the API; PII already scrubbed there) -------------------------
 
 
 class EssayItem(ContractModel):

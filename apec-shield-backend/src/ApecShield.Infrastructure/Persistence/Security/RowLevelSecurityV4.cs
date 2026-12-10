@@ -1,7 +1,7 @@
 namespace ApecShield.Infrastructure.Persistence.Security;
 
 /// <summary>
-/// Classroom sessions, networks, accommodations and overrides (BE12) in the row-level security policy of
+/// Classroom sessions, networks, accommodations and overrides in the row-level security policy of
 /// <see cref="RowLevelSecurityV1"/>.
 /// <list type="bullet">
 /// <item><c>ExamSessions</c>, <c>TestAllowedNetworks</c>: read like the test's content (owner teacher, students of the

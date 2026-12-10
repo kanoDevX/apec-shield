@@ -1,6 +1,6 @@
 namespace ApecShield.Application.Features.Interop;
 
-/// <summary>Question exchange formats (BE10 §4).</summary>
+/// <summary>Question exchange formats.</summary>
 public enum QuestionFormat
 {
     /// <summary>APEC Shield JSON (<c>.asq.json</c>), or a zip with <c>questions.asq.json</c> and images. Import and export, lossless.</summary>

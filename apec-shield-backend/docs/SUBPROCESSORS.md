@@ -1,6 +1,6 @@
 # Sub-processors
 
-Who else receives personal data when APEC Shield runs, and what they get (PROJECT_SPEC §14 #19). The college, as
+Who else receives personal data when APEC Shield runs, and what they get. The college, as
 data controller, fills in the provider names before go-live and keeps this list current; changes are announced
 by publishing a new Privacy Policy version (which forces re-acceptance).
 
@@ -8,7 +8,7 @@ by publishing a new Privacy Policy version (which forces re-acceptance).
 |---|---|---|---|---|
 | **Hosting provider** – *to be filled in by the college* | Runs the API, the AI service, SQL Server and backups | Kazakhstan (required: data stays in the country) | Everything stored in the database and the file store (accounts, attempts, answers, grades, audit log, uploaded images) | — |
 | **SMTP provider** – *only if e-mail is enabled* (`Notifications:Email`) | Delivers notification e-mails | per provider contract | Recipient e-mail address, name, notification text (test titles, dates, grade released notice); no answers, no grades | Passwords, answers, integrity data |
-| **OpenRouter, Inc.** (USA) | Routes AI requests from the AI service to the configured model | USA | Question text, rubrics and anonymised student answers for AI features (question generation, grading suggestions, integrity summaries). The AI service strips names, user names, e-mail addresses and IDs before sending (AI prompts 01–07). | Names, e-mail, user names, IP addresses, IIN |
+| **OpenRouter, Inc.** (USA) | Routes AI requests from the AI service to the configured model | USA | Question text, rubrics and anonymised student answers for AI features (question generation, grading suggestions, integrity summaries). The AI service strips names, user names, e-mail addresses and IDs before sending. | Names, e-mail, user names, IP addresses, IIN |
 | **Model providers behind the configured OpenRouter models** (the provider of each model configured in the AI service) | Run the model inference | per provider (see OpenRouter's provider list) | The same prompt content OpenRouter forwards | Same as above |
 
 Notes:

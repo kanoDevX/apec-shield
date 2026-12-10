@@ -1,7 +1,7 @@
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// Security headers on every response (spec §10 #02 #18, backend prompt 08 §2). HSTS is added by
+/// Security headers on every response. HSTS is added by
 /// <c>UseHsts</c> outside Development (<see cref="SecurityHeaders.ConfigureHsts"/>).
 /// </summary>
 internal sealed class SecurityHeadersMiddleware(RequestDelegate next, IWebHostEnvironment environment)

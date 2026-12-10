@@ -28,7 +28,7 @@ internal static class AuthenticationSetup
                 bearer.Events = new JwtBearerEvents
                 {
                     // Tokens are never accepted from the Authorization header or the query string:
-                    // the SPA holds no token in JavaScript-readable storage (spec §10 #12).
+                    // The SPA holds no token in JavaScript-readable storage.
                     OnMessageReceived = context =>
                     {
                         context.Token = context.Request.Cookies.TryGetValue(AuthCookies.Access, out var token) ? token : null;

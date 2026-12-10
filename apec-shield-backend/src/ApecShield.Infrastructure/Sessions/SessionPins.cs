@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.DataProtection;
 namespace ApecShield.Infrastructure.Sessions;
 
 /// <summary>
-/// The rotating room PIN of a classroom session (F07), RFC 6238 style: HMAC-SHA256 over the 30-second time step with
+/// The rotating room PIN of a classroom session, RFC 6238 style: HMAC-SHA256 over the 30-second time step with
 /// the session's 160-bit secret, dynamic truncation to 6 digits. The current step and one step either side are
 /// accepted (a student typing during the change-over). The secret is stored protected by the data-protection key
 /// ring, so a database copy alone does not reveal PINs.

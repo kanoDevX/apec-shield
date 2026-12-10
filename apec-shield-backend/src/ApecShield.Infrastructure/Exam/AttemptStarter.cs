@@ -17,14 +17,14 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// Start / resume (spec §6.3.1–2). Runs inside the caller's transaction under an exclusive application
+/// Start / resume (–2). Runs inside the caller's transaction under an exclusive application
 /// lock on test + student, so concurrent starts are serialised; the filtered unique index "one active
 /// attempt per student and test" is the last line of defence.
 /// <para>
-/// BE12: the client must be inside the test's networks (F08); the window, duration and attempts come from the
-/// student's overrides and accommodation (F09); a test that requires a classroom session starts only through a
-/// running one, and an attempt "Start for everyone" created is handed its session token here (F07); practice tests
-/// have no attempt limit (F10).
+/// The client must be inside the test's networks; the window, duration and attempts come from the
+/// Student's overrides and accommodation; a test that requires a classroom session starts only through a
+/// Running one, and an attempt "Start for everyone" created is handed its session token here; practice tests
+/// Have no attempt limit.
 /// </para>
 /// </summary>
 internal sealed class AttemptStarter(

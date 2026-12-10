@@ -1,6 +1,6 @@
 /**
- * Design-system demo (prompt 01 placeholder). Shows every component with the tokens in light and
- * dark. Developer page: copy is intentionally English-only and the route is replaced in prompt 02.
+ * Design-system demo (placeholder). Shows every component with the tokens in light and
+ * Dark. Developer page: copy is intentionally English-only.
  */
 import {
   BookOpen,
@@ -157,7 +157,7 @@ export function DemoPage() {
         description="Calm Shield Green: warm paper canvas, white cards, one accent — the college green. Every status is colour + icon + text."
         meta={
           <Badge tone="brand" dot>
-            Prompt 01
+            Preview
           </Badge>
         }
         actions={

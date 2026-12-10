@@ -7,7 +7,7 @@ using FluentValidation;
 
 namespace ApecShield.Application.Features.Questions;
 
-/// <summary>Type-specific rules of backend prompt 04 §3 (stricter than the domain invariants).</summary>
+/// <summary>Type-specific rules (stricter than the domain invariants).</summary>
 internal sealed partial class SaveQuestionRequestValidator : RequestValidator<SaveQuestionRequest>
 {
     public const int MinOptions = 2;
@@ -21,7 +21,7 @@ internal sealed partial class SaveQuestionRequestValidator : RequestValidator<Sa
             .Must(p => p * 2 == decimal.Truncate(p * 2)).WithErrorCode("POINTS_STEP");
         RuleFor(r => r.Difficulty).IsInEnum();
         RuleFor(r => r.Explanation).MaximumLength(DomainLimits.Explanation);
-        // Spec §14 #13: an image needs real alternative text (5–250 characters, not the import placeholder).
+        //  an image needs real alternative text (5–250 characters, not the import placeholder).
         RuleFor(r => r.ImageAltText).Must(QuestionImageRules.IsUsable).WithErrorCode(QuestionImageRules.AltTextRequiredCode)
             .When(r => r.ImageFileId is not null);
         RuleFor(r => r.AiConfidence).InclusiveBetween(0, 1).When(r => r.AiConfidence is not null);

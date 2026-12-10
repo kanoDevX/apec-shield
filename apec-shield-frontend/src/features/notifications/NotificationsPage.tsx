@@ -23,7 +23,7 @@ import { NotificationItem, useMarkAllRead } from "./NotificationList";
 type Filter = "all" | "unread";
 const PAGE_SIZE = 20;
 
-/** `/{role}/notifications` (ТЗ 11 §5): every notification, all or unread, paged. */
+/** `/{role}/notifications`: every notification, all or unread, paged. */
 export function NotificationsPage() {
   const { t } = useTranslation("notifications");
   const me = useCurrentUser();

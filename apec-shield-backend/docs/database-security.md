@@ -42,7 +42,7 @@ Attempts and violation events can be deleted only by `System`.
 Identity tables (`AspNet*`), `RefreshTokens` and `AuditLogs` are not under RLS because login and
 token refresh happen before the user is known; they are protected by layer 1 and layer 3.
 
-## Question bank (RowLevelSecurityV3, BE10)
+## Question bank (RowLevelSecurityV3)
 | Table | Admin | System | Teacher |
 |---|---|---|---|
 | QuestionBankCategories | read | all | read: own, or inside a subtree shared with them (`BankShares.CategoryPath` prefix); write: owner only |
@@ -57,7 +57,7 @@ apply to it. Shares are stored with the category path (`/id/id/…/`) and rebase
 predicates compare paths with `LIKE path + '%'` and never walk the tree. Enum columns are stored as strings
 (`BankShares.Role = 'Editor'`).
 
-## Sessions, networks, overrides, accommodations (RowLevelSecurityV4, BE12)
+## Sessions, networks, overrides, accommodations (RowLevelSecurityV4)
 | Table | Admin / System | Teacher | Student |
 |---|---|---|---|
 | ExamSessions | all | read/write sessions of their own tests (`fn_TestContentRead/Write`) | read sessions of tests assigned to them |
@@ -70,7 +70,7 @@ predicates compare paths with `LIKE path + '%'` and never walk the tree. Enum co
 The accommodation **note** is readable by teachers at row level but no teacher or student API returns it (only the
 numbers and the "+50 % time" label); see "Answer keys" below for why columns are protected by the API.
 
-## Co-teachers, gradebook, appeals, documents (RowLevelSecurityV5, BE13)
+## Co-teachers, gradebook, appeals, documents (RowLevelSecurityV5)
 The V1–V4 functions are schema-bound and frozen, so V5 adds collaborator-aware `*V5` functions and switches every
 existing predicate to them with `ALTER FILTER/BLOCK PREDICATE` (the migration's Down switches back and drops them).
 
@@ -89,7 +89,7 @@ existing predicate to them with `ALTER FILTER/BLOCK PREDICATE` (the migration's 
 Academic years, semesters and grading scales are reference data without personal information and stay outside the
 policy (only Admin endpoints change them).
 
-## Notifications and compliance (RowLevelSecurityV6, BE14)
+## Notifications and compliance (RowLevelSecurityV6)
 
 | Table | Read | Insert | Update | Delete |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ policy (only Admin endpoints change them).
 New functions `fn_OwnRow(@UserId)` and `fn_OwnOrAdminRow(@UserId)`. `SystemSettings`, `FeatureFlags` and
 `LegalDocuments` contain no personal data and stay outside the policy (Admin-only API).
 
-## AI quality reports and essay suggestions (RowLevelSecurityV7, BE15)
+## AI quality reports and essay suggestions (RowLevelSecurityV7)
 
 | Table | Read | Insert | Update | Delete |
 |---|---|---|---|---|
@@ -112,7 +112,7 @@ New functions `fn_OwnRow(@UserId)` and `fn_OwnOrAdminRow(@UserId)`. `SystemSetti
 
 Uses the existing `fn_TeacherOfTestV5`, `fn_TestGradeWrite` and `fn_SystemOnly`; no new functions.
 
-## Guardian consents (RowLevelSecurityV8, BE16)
+## Guardian consents (RowLevelSecurityV8)
 
 | Table | Read | Insert | Update | Delete |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ Teachers cannot read the table at all; they see only the derived `canSignIn` fla
 ## Answer keys are never sent to students
 RLS filters **rows**, not columns. Answer secrecy (`Questions.AnswerKeyJson`,
 `QuestionOptions.IsCorrect`) is enforced by the student API, which projects dedicated DTOs that do
-not contain those columns (backend prompt 05, covered by tests). Column-level `DENY` is not used
+not contain those columns (covered by tests). Column-level `DENY` is not used
 because a single application login serves all roles; a separate student login would double the
 connection pools for little gain.
 

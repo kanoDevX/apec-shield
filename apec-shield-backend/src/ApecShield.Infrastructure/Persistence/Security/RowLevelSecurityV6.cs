@@ -1,7 +1,7 @@
 namespace ApecShield.Infrastructure.Persistence.Security;
 
 /// <summary>
-/// Notifications and compliance (BE14, F16/F19) in the row-level security policy. Personal rows are the user's own:
+/// Notifications and compliance (/) in the row-level security policy. Personal rows are the user's own:
 /// <list type="bullet">
 /// <item><c>Notifications</c>: read and marked read by the owner; created and deleted by System only (the outbox
 /// dispatcher and retention).</item>

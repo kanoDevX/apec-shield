@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ApecShield.Infrastructure.Content;
 
 /// <summary>
-/// Access filters for teacher content: tests of modules the teacher owns or collaborates on (F15). Every query starts
+/// Access filters for teacher content: tests of modules the teacher owns or collaborates on. Every query starts
 /// here, so a foreign id behaves exactly like a missing one (404). The permission a request needs (edit, grade, …) is
 /// checked by the endpoint before the service runs; row-level security enforces the same rules in SQL Server.
 /// </summary>

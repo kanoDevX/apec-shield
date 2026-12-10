@@ -1,4 +1,4 @@
-// Post-build gates (frontend prompt 08): source maps (#18), secrets (#13), CSP-safe index.html,
+// Post-build gates: source maps, secrets, CSP-safe index.html,
 // hashed asset names, role separation of the student/exam chunks and the initial-JS budget.
 // Usage: node scripts/check-build.mjs [outDir]   (default: the API wwwroot, same as vite.config.ts)
 import { readdirSync, readFileSync, statSync } from "node:fs";

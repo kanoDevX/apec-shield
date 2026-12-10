@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { account, pagesFor, settle, signIn, usePreferences } from "./helpers";
 
 /**
- * Prompt 08 design inputs:
+ * Design checks:
  *  - reduced motion: no running transform animations and no decorative canvas background;
  *  - visual sanity: light/dark × en/ru/kk screenshots (attached to the report for review), with the logo visible
  *    and no horizontal overflow from long Kazakh/Russian strings.

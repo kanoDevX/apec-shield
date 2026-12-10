@@ -9,7 +9,7 @@ using ApecShield.Domain.Questions.Keys;
 namespace ApecShield.Infrastructure.Interop.Moodle;
 
 /// <summary>
-/// Moodle <c>calculated</c> / <c>calculatedsimple</c> ⇄ <see cref="CalculatedKey"/> (BE11). Moodle draws each wildcard
+/// Moodle <c>calculated</c> / <c>calculatedsimple</c> ⇄ <see cref="CalculatedKey"/>. Moodle draws each wildcard
 /// uniformly between minimum and maximum with N decimals; that becomes a variable with step 10^-N. The formula's
 /// <c>{a}</c> placeholders become plain names, <c>log()</c> (natural in Moodle) becomes <c>ln()</c>, <c>pi()</c> becomes
 /// <c>pi</c>. Placeholders in the question text are the same in both systems.

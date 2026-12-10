@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Networks;
 
-/// <summary>An address range a test may be restricted to, e.g. "Computer lab 2: 10.12.2.0/24" (F08). Managed by Admin.</summary>
+/// <summary>An address range a test may be restricted to, e.g. "Computer lab 2: 10.12.2.0/24". Managed by Admin.</summary>
 public sealed class NamedNetwork : Entity, IAuditable
 {
     private List<string> _cidrs = [];

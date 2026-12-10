@@ -1,4 +1,4 @@
-"""`calculated-variants` job (AI prompt 06 §3, F05 helper): turns a Numeric question with fixed numbers into a
+"""`calculated-variants` job: turns a Numeric question with fixed numbers into a
 Calculated definition — `{var}` placeholders, ranges, a formula — and proves it deterministically before returning it.
 
 The model proposes; this module decides. A proposal is accepted only when:
@@ -74,7 +74,7 @@ class CalculatedProposalLlm(_Model):
 
 
 class CalculatedResult(_Model):
-    """What the job returns (backend `CalculatedProposal`): the text with placeholders and a §5 calculated key."""
+    """What the job returns (backend `CalculatedProposal`): the text with placeholders and a calculated key."""
 
     text: str
     answer_key: dict[str, Any]

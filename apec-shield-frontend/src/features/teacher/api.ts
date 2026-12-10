@@ -99,7 +99,7 @@ export type Test = {
   appealWindowDays: number;
 };
 
-/** Body of POST/PUT tests. Fields that BE10 screens own (sessions, networks) are passed through unchanged. */
+/** Body of POST/PUT tests. Fields that other screens own (sessions, networks) are passed through unchanged. */
 export type SaveTestRequest = {
   title: string;
   availableFrom: string;
@@ -150,7 +150,7 @@ export const QUESTION_TYPES = [
   "Ordering",
   "Essay",
 ] as const;
-/** `Calculated` (BE11) is not part of AI import; the builder and the bank edit it (prompt 09). */
+/** `Calculated` is not part of AI import; the builder and the bank edit it. */
 export type QuestionType = (typeof QUESTION_TYPES)[number] | "Calculated";
 export const EDITABLE_TYPES = [...QUESTION_TYPES, "Calculated"] as const satisfies readonly QuestionType[];
 export type Difficulty = "Easy" | "Medium" | "Hard";

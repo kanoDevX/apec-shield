@@ -3,7 +3,7 @@ using System.Net;
 namespace ApecShield.Domain.Networks;
 
 /// <summary>
-/// CIDR ranges of a <see cref="NamedNetwork"/> (F08). Only canonical ranges are accepted (no host bits set), and a
+/// CIDR ranges of a <see cref="NamedNetwork"/>. Only canonical ranges are accepted (no host bits set), and a
 /// range covering a whole address family (<c>0.0.0.0/0</c>, <c>::/0</c>) is refused because it allows everyone.
 /// IPv4 clients that reach the server over IPv6 (<c>::ffff:a.b.c.d</c>) are compared as IPv4.
 /// </summary>

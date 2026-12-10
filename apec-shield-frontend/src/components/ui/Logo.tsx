@@ -1,12 +1,12 @@
 /**
- * APEC Shield logo: the college three-stripe shield (design-factor/reference/README.md, "Логотипы").
+ * APEC Shield logo: the college three-stripe shield (docs/DESIGN_TOKENS.md).
  *
  * The paths are a hand tracing of the logo image; replace STRIPES with the official vector when the
  * college provides it (keep the viewBox). Two looks:
  *  - on light backgrounds: solid green stripes;
  *  - on dark backgrounds (`tone="onDark"`): white stripes with a green outline, as in the logo.
  * The drawing animation lives in `AnimatedShieldMark.tsx` (sign-in only), so this file has no GSAP and the
- * student/exam chunks stay free of it (prompt 08 bundle check).
+ * Student/exam chunks stay free of it (bundle check).
  */
 import { type Ref, useId } from "react";
 

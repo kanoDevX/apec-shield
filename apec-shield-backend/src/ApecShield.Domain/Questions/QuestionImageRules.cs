@@ -1,7 +1,7 @@
 namespace ApecShield.Domain.Questions;
 
 /// <summary>
-/// Alternative text of question images (spec §14 #13): 5–250 characters, required whenever a question has an image.
+/// Alternative text of question images: 5–250 characters, required whenever a question has an image.
 /// Importers that receive an image without usable text store <see cref="AltTextPlaceholder"/> and warn: the teacher must
 /// replace it before the test can be published.
 /// </summary>

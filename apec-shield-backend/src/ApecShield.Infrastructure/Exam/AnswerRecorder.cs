@@ -8,10 +8,10 @@ using ApecShield.Domain.Tests;
 namespace ApecShield.Infrastructure.Exam;
 
 /// <summary>
-/// Auto-save of answers (spec §6.3.6): shape validated against the question type, ids translated from
+/// Auto-save of answers: shape validated against the question type, ids translated from
 /// the attempt's opaque ids, stamped with server time; identical payloads are idempotent. Late answers
 /// (after the deadline plus network grace) are rejected. Feeds the server-side anomaly signals. A practice answer
-/// is final once given and comes back with instant feedback (F10).
+/// Is final once given and comes back with instant feedback.
 /// </summary>
 internal sealed class AnswerRecorder(
     ExamSessionGate gate,
@@ -23,7 +23,7 @@ internal sealed class AnswerRecorder(
     PracticeFeedback practice,
     ExamClock clock)
 {
-    /// <summary>Network grace after a question's own deadline (BE11 §2).</summary>
+    /// <summary>Network grace after a question's own deadline.</summary>
     public static readonly TimeSpan QuestionGrace = TimeSpan.FromSeconds(2);
 
     public async Task<Result<SaveAnswerResultDto>> SaveAsync(Guid attemptId, int position, SaveAnswerRequest request,
@@ -99,7 +99,7 @@ internal sealed class AnswerRecorder(
             return ExamErrors.PositionInvalid;
         }
 
-        // F06: after the question's own deadline (plus the network grace) its answer is locked.
+        // after the question's own deadline (plus the network grace) its answer is locked.
         if (item.IsQuestionTimeOver(now, QuestionGrace))
         {
             return ExamErrors.QuestionTimeExpired;

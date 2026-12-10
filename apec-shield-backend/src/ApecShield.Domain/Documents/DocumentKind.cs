@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Documents;
 
-/// <summary>Official PDF documents (F12).</summary>
+/// <summary>Official PDF documents.</summary>
 public enum DocumentKind
 {
     /// <summary>Exam record sheet (экзаменационная ведомость / емтихан ведомосы) of one test.</summary>

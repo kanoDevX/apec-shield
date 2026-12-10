@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Notifications;
 
 /// <summary>
-/// An event written in the same transaction as the change that caused it (transactional outbox, F16). A background
+/// An event written in the same transaction as the change that caused it (transactional outbox). A background
 /// dispatcher delivers it at least once; consumers are idempotent. After <see cref="MaxAttempts"/> failures the message is
 /// dead-lettered and kept for the operator.
 /// </summary>

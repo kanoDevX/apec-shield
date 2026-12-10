@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "What the job returns (backend `CalculatedProposal`): the text with placeholders and a §5 calculated key.",
+  "description": "What the job returns (backend `CalculatedProposal`): the text with placeholders and a calculated key.",
   "properties": {
     "answerKey": {
       "additionalProperties": true,

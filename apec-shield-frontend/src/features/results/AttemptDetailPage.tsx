@@ -43,7 +43,7 @@ import {
 import { RestoreDialog, TimeActionDialog } from "./AttemptActions";
 import { answerKeyText, CHART, formatDuration, formatPercent, VIOLATION_ICONS, violationLabel } from "./format";
 
-/** `/teacher/attempts/:attemptId` (prompt 07 §2). */
+/** `/teacher/attempts/:attemptId`. */
 export function AttemptDetailPage() {
   const { attemptId = "" } = useParams();
   const attempt = useAttempt(attemptId);
@@ -255,7 +255,7 @@ export function ScoreRing({ percent, pending }: { percent: number | null; pendin
   );
 }
 
-/** Chart card with a "show as table" toggle (text alternative, prompt 07 acceptance). */
+/** Chart card with a "show as table" toggle (text alternative,  acceptance). */
 export function ChartCard({
   title,
   table,

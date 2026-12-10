@@ -29,7 +29,7 @@ internal static class StudentEndpoints
         me.MapGet("/tests/{id:guid}/eligibility", async (Guid id, HttpContext http, ExamCallerFactory callers, IExamService exam,
             CancellationToken ct) => (await exam.EligibilityAsync(id, callers.Create(http, token: null), ct)).ToHttp());
 
-        // Classroom sessions (F07): join by the room PIN (rate-limited per student in the service), then wait in the lobby.
+        // Classroom sessions: join by the room PIN (rate-limited per student in the service), then wait in the lobby.
         me.MapPost("/sessions/join", async (JoinSessionRequest request, HttpContext http, IStudentSessionService sessions,
                 CancellationToken ct) => (await sessions.JoinAsync(http.User.RequiredUserId(), request, ct)).ToHttp())
             .RequireFeature(FeatureNames.ExamSessions).Validate<JoinSessionRequest>();
@@ -44,7 +44,7 @@ internal static class StudentEndpoints
         me.MapGet("/attempts/{id:guid}/result", async (Guid id, HttpContext http, IStudentResultService results, CancellationToken ct) =>
             (await results.GetAsync(http.User.RequiredUserId(), id, ct)).ToHttp());
 
-        // Appeals (F13) and the published gradebook (F11).
+        // Appeals and the published gradebook.
         me.MapPost("/attempts/{id:guid}/appeals", async (Guid id, CreateAppealRequest request, HttpContext http, IAppealService appeals,
                 CancellationToken ct) => (await appeals.CreateAsync(http.User.RequiredUserId(), id, request, ct)).ToHttp())
             .Validate<CreateAppealRequest>();

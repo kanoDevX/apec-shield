@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ApecShield.Infrastructure.Access;
 
-/// <summary>Co-teachers of a module (F15). Only the owner changes them (checked by the endpoint and again here).</summary>
+/// <summary>Co-teachers of a module. Only the owner changes them (checked by the endpoint and again here).</summary>
 internal sealed class ModuleCollaboratorService(ApecShieldDbContext db, ModuleAccess access, IAuditLogger audit)
     : IModuleCollaboratorService
 {

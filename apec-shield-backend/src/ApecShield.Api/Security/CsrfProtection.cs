@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Antiforgery;
 namespace ApecShield.Api.Security;
 
 /// <summary>
-/// CSRF protection (spec §10 #09): a secret HttpOnly cookie token (<c>as_csrf_c</c>) paired with a
+/// CSRF protection: a secret HttpOnly cookie token (<c>as_csrf_c</c>) paired with a
 /// request token that the SPA reads from the <c>XSRF-TOKEN</c> cookie and echoes in the
 /// <c>X-XSRF-TOKEN</c> header on every unsafe request.
 /// </summary>

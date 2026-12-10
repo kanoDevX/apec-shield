@@ -15,7 +15,7 @@ public interface IMonitorClient
 
     Task HeartbeatState(HeartbeatStateMessage state);
 
-    /// <summary>A student joined or left the lobby of a classroom session (F07).</summary>
+    /// <summary>A student joined or left the lobby of a classroom session.</summary>
     Task LobbyChanged(LobbyChangedMessage message);
 
     /// <summary>An AI job of the connected teacher finished; load it with <c>GET /ai/jobs/{jobId}</c>.</summary>

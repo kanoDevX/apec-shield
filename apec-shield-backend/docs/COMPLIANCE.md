@@ -1,4 +1,4 @@
-# Compliance — personal data (backend prompt 14, F19)
+# Compliance — personal data
 
 This document describes what the platform does with personal data and how the college operates it. It is a technical
 description, not legal advice: the college's lawyer or data protection officer should review it against the current
@@ -13,7 +13,7 @@ college's own rules before go-live.
 - **What leaves the server.** Only the AI service sends text to an external model provider (OpenRouter), and only
   pseudonymised content: question text, answers and anonymous ids (HMAC with `PSEUDONYM_PEPPER`), never names, user
   names, e-mail addresses or IP addresses. AI features can be switched off entirely (`Ai.Enabled = false`) or per
-  feature (Admin → features). Essay assist (BE15, off by default) sends students' essays for suggested grades:
+  feature (Admin → features). Essay assist (off by default) sends students' essays for suggested grades:
   each essay goes with its attempt's pseudonym only, and e-mail addresses, links, IINs, phone numbers and the names
   and user names of the test's students and teacher are replaced by placeholders before it is sent. The AI only
   suggests a grade; a teacher confirms every one. Every AI request is audited without its content. E-mail notifications (off by default) go through the college's SMTP server and contain
@@ -32,7 +32,7 @@ college's own rules before go-live.
 | Consent | accepted policy version, language, time, hashed IP | proof of consent |
 | Security log | audit log (who did what and when) | accountability, investigation |
 
-## 3. Consent and the legal documents (BE14, extended in BE16)
+## 3. Consent and the legal documents (extended in)
 
 - Three documents — **Privacy**, **Terms**, **Cookies** — per **version** and **language** (en / ru / kk), written in
   Markdown: Admin → legal, `PUT /api/v1/admin/legal/{kind}/{version}/{language} {title, body}`. The server renders
@@ -77,7 +77,7 @@ or rejects it (with a reason) in Admin → data requests; the person is notified
   `README.txt`. The download link `GET /api/v1/data-exports/{token}` is shown once to the Admin, works once, for the
   person or an Admin only, and expires after 24 h; only a SHA-256 hash of the token is stored.
 - **Erasure.** Notifications, preferences, sessions and sign-in data are always deleted and the identity (name, user
-  name, e-mail, phone) is always replaced by "Deleted user" (BE16). Exam records the college must keep (attempts and
+  name, e-mail, phone) is always replaced by "Deleted user". Exam records the college must keep (attempts and
   grades, appeals, issued documents, owned modules) stay, linked to the anonymous identity; the request is then
   completed as **Restricted** with a note "Anonymised. Kept (records the college must keep): …" and the person gets
   the explanation in their language. Consent records are kept as proof. Admin accounts cannot be erased this way
@@ -96,19 +96,19 @@ and `INCIDENT_REPORT_VIEWED`. The audit log is append-only for the application's
 ## 7. Breach handling
 
 1. Contain: disable the affected accounts or features (Admin → features, `Ai.Enabled`), rotate secrets
-   (OPERATIONS.md §6).
+   (OPERATIONS.md).
 2. Investigate with the audit log, the application logs and traces (`deploy/observability/`).
 3. Inform the college's data protection contact (`College.DataProtectionContact`, shown on `/about`), who decides on
    notifying the authorities and the people concerned within the legally required time.
 
-## 8. Business details (BE16)
+## 8. Business details
 
 Settings `College.LegalName`, `College.ShortName`, `College.Address`, `College.Bin` (12 digits), `College.ContactEmail`,
 `College.ContactPhone`, `College.DpoName`, `College.DpoEmail`, `College.SupportEmail`. They fill the legal templates,
 the e-mail footer and `GET /api/v1/about`. While a required one is empty the API logs a warning at start-up and the
 Admin overview lists it (`missingBusinessDetails`).
 
-## 9. Minors and guardian consent (BE16)
+## 9. Minors and guardian consent
 
 No birth date is stored: the Admin marks a student as a minor (`isMinor` on create/edit, CSV column `IsMinor`). A minor
 without recorded guardian consent cannot sign in (`403 GUARDIAN_CONSENT_REQUIRED`; the page tells them to contact the
@@ -117,14 +117,14 @@ college office; audited `LOGIN_BLOCKED_GUARDIAN_CONSENT`). The Admin records the
 missing consents and records many at once from CSV — all audited. Teachers never see guardian documents, only whether a
 student can sign in (`canSignIn`). Row-level security: `RowLevelSecurityV8` (see database-security.md).
 
-## 10. Data minimisation (BE16)
+## 10. Data minimisation
 
 Every personal field carries `[PersonalData(Purpose, Retention)]`; [DATA_INVENTORY.md](DATA_INVENTORY.md) is generated
 from them (`dotnet run --project tools/DataInventory`). Unit tests fail when the file is stale or when an entity
 property matches `Birth|Iin|Phone|Address|Passport|Photo|Location` without an allow-list entry (only the unused
 Identity columns `PhoneNumber`/`PhoneNumberConfirmed` are allowed).
 
-## 11. E-mail (BE16)
+## 11. E-mail
 
 Notification e-mails carry `List-Unsubscribe: <https://…/api/v1/email/unsubscribe?t=…>, <mailto:…>` and
 `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, plus a localised footer with the college details, "Manage
@@ -133,7 +133,7 @@ from `Security:IpHashKey`). `GET` only shows a confirmation page (mail scanners 
 without login, idempotently, audited `EMAIL_UNSUBSCRIBED`. Transactional e-mails (account created, data request
 completed) carry only the manage link.
 
-## 12. Third parties, licences, wording and accessibility (BE16)
+## 12. Third parties, licences, wording and accessibility
 
 - Sub-processors and what each receives: [SUBPROCESSORS.md](SUBPROCESSORS.md).
 - CI produces CycloneDX SBOMs, runs the licence gate (allow-list; exceptions with justification in

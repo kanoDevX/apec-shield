@@ -6,7 +6,7 @@ using ApecShield.Infrastructure.Ai.Contracts;
 namespace ApecShield.Infrastructure.Ai.Requests;
 
 /// <summary>
-/// Builds the pseudonymized attempt-analysis request (spec §12.5) from domain data. Only refs, enum names and numbers
+/// Builds the pseudonymized attempt-analysis request from domain data. Only refs, enum names and numbers
 /// leave the API: no ids, names, logins, IP hashes, user agents, answer content or violation details.
 /// </summary>
 internal static class AttemptAnalysisRequestFactory

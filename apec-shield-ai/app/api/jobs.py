@@ -1,4 +1,4 @@
-"""Job endpoints (spec §12.2). All require a valid HMAC signature; bodies are validated against the contract models.
+"""Job endpoints. All require a valid HMAC signature; bodies are validated against the contract models.
 
 Validation errors list only field locations and error types — never the submitted values.
 """
@@ -62,7 +62,7 @@ def _parse[T: BaseModel](model: type[T], body: bytes) -> T | JSONResponse:
 
 
 async def _multipart[T: BaseModel](request: Request, model: type[T], job_type: JobType) -> Response:
-    """`meta` (JSON) + `file` parts: question import (§12.4) and question generation (F21)."""
+    """`meta` (JSON) + `file` parts: question import and question generation."""
     if not request.headers.get("content-type", "").startswith("multipart/form-data"):
         return _problem(415, "MULTIPART_REQUIRED")
     form = await request.form(max_files=1, max_fields=2, max_part_size=MAX_META_BYTES)
@@ -117,7 +117,7 @@ async def quality_review(request: Request, body: SignedBody) -> Response:
 
 @router.post("/essay-assist", status_code=202)
 async def essay_assist(request: Request, body: SignedBody) -> Response:
-    """Reachable only when the Admin enabled F24 in the API, which alone decides whether to send essays (BE15)."""
+    """Reachable only when the Admin enabled essay assist in the API, which alone decides whether to send essays."""
     parsed = _parse(EssayAssistRequest, body)
     if isinstance(parsed, JSONResponse):
         return parsed

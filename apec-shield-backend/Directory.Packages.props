@@ -23,7 +23,7 @@
     <PackageVersion Include="HtmlSanitizer" Version="11.0.74" />
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
-    <!-- BE13 official PDF documents: MIT (PDFsharp-MigraDoc), MIT (QRCoder).
+    <!-- Official PDF documents: MIT (PDFsharp-MigraDoc), MIT (QRCoder).
          PDFsharp-MigraDoc is pinned to 6.2.4, the last MIT release: 6.5.0 and later are AGPL-3.0-only with a runtime license check. -->
     <PackageVersion Include="PDFsharp-MigraDoc" Version="6.2.4" />
     <PackageVersion Include="QRCoder" Version="1.9.0" />
@@ -31,13 +31,13 @@
     <PackageVersion Include="SkiaSharp" Version="4.159.0" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.2" />
-    <!-- BE14: feature flags (MIT), SMTP e-mail (MIT). -->
+    <!-- Feature flags (MIT), SMTP e-mail (MIT). -->
     <PackageVersion Include="Microsoft.FeatureManagement" Version="4.8.0" />
     <PackageVersion Include="Microsoft.FeatureManagement.AspNetCore" Version="4.8.0" />
     <PackageVersion Include="MailKit" Version="5.0.0" />
   </ItemGroup>
 
-  <ItemGroup Label="Observability (BE14, Apache-2.0)">
+  <ItemGroup Label="Observability (Apache-2.0)">
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />

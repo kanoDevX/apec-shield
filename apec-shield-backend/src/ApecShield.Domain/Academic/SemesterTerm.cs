@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Academic;
 
-/// <summary>Half of an academic year (F14).</summary>
+/// <summary>Half of an academic year.</summary>
 public enum SemesterTerm
 {
     Autumn = 1,

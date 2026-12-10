@@ -79,7 +79,7 @@ function usePageEnvironment() {
   return env;
 }
 
-/** `/exam/:attemptId` (prompt 06 §3): the locked exam page. No links out, no navigation. */
+/** `/exam/:attemptId`: the locked exam page. No links out, no navigation. */
 export function ExamPage() {
   const { attemptId = "" } = useParams();
   const { t } = useTranslation("exam");

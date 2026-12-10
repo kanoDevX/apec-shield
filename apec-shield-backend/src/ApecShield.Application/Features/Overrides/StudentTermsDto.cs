@@ -1,7 +1,7 @@
 namespace ApecShield.Application.Features.Overrides;
 
 /// <summary>
-/// What one assigned student gets on a test after overrides and accommodation (F09): the teacher's overview.
+/// What one assigned student gets on a test after overrides and accommodation: the teacher's overview.
 /// <c>Adjustment</c> is the short label shown in results, e.g. "+50 % time, override".
 /// </summary>
 public sealed record StudentTermsDto(

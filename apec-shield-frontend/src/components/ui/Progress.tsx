@@ -108,7 +108,7 @@ export function ProgressBar({
 type CountdownProps = {
   /** Server deadline (epoch ms). */
   deadline: number;
-  /** serverTime − clientTime, from the X-Server-Time header (prompt 02/06). */
+  /** serverTime − clientTime, from the X-Server-Time header (/06). */
   serverOffsetMs?: number;
   onExpire?: () => void;
   className?: string;

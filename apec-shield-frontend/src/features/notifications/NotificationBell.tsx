@@ -22,7 +22,7 @@ const NotificationDropdown = lazy(() =>
 );
 
 /**
- * Top-bar bell (ТЗ 11 §5): unread badge kept live by `/hubs/notifications` (SignalR is loaded on demand, so it
+ * Top-bar bell: unread badge kept live by `/hubs/notifications` (SignalR is loaded on demand, so it
  * never weighs on the first page), a dropdown with the latest items, toasts for urgent events.
  */
 export function NotificationBell({ role }: { role: Role }) {

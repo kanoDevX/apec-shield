@@ -1,5 +1,5 @@
 /**
- * Fetch wrapper for the APEC Shield API (prompt 02 §2).
+ * Fetch wrapper for the APEC Shield API.
  *
  * - Session tokens are HttpOnly cookies: this module never reads, stores or sends them itself (#14).
  * - CSRF: double-submit. `GET /auth/csrf` sets the readable `XSRF-TOKEN` cookie; every unsafe
@@ -54,7 +54,7 @@ export type ApiHandlers = {
   onSessionExpired?: () => void;
   /** 429 from any request. */
   onRateLimited?: (error: ApiError) => void;
-  /** 403 CONSENT_REQUIRED (prompt 12). */
+  /** 403 CONSENT_REQUIRED. */
   onConsentRequired?: () => void;
   /** A successful refresh (used by the session-expiry watcher). */
   onRefreshed?: () => void;

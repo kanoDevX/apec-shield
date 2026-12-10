@@ -3,7 +3,7 @@ using ApecShield.Application.Features.Files;
 
 namespace ApecShield.Application.Features.Gradebook;
 
-/// <summary>The module gradebook (F11).</summary>
+/// <summary>The module gradebook.</summary>
 public interface IGradebookService
 {
     Task<Result<GradebookDto>> GetAsync(Guid moduleId, CancellationToken cancellationToken);

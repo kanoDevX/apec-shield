@@ -1,7 +1,7 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 /**
- * ТЗ 10 screens against a mocked API: lobby, projector, PIN entry with a wrong code, waiting room and overrides.
+ * Screens against a mocked API: lobby, projector, PIN entry with a wrong code, waiting room and overrides.
  *   E2E_BASE_URL=https://localhost:5173 npx playwright test sessions-mocked --project=chromium
  * Screenshots go to build-report/ (git-ignored).
  */

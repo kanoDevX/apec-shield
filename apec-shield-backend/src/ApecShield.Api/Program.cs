@@ -81,7 +81,7 @@ var app = builder.Build();
 // HTTP pipeline — order matters:
 // forwarded headers → exception handler → HSTS → HTTPS → security headers → source-map block →
 // static files → routing → CORS (Development only) → authentication → rate limiter (partitions by user) → authorization →
-// consent gate (F19) → endpoints
+// Consent gate → endpoints
 // (CSRF is an endpoint filter on /api/v1) → SPA fallback
 // ---------------------------------------------------------------------------------------------
 app.UseForwardedHeaders();

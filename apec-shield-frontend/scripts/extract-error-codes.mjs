@@ -1,5 +1,5 @@
 // Collects the error codes the backend can return and writes src/locales/backend-error-codes.json.
-// A unit test fails when a listed code has no translation in en/ru/kk (prompt 02 acceptance).
+// A unit test fails when a listed code has no translation in en/ru/kk (acceptance).
 // Also writes src/locales/backend-audit-actions.json for the audit log labels.
 // Usage: npm run codes:extract   (needs ../apec-shield-backend next to this folder)
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -80,7 +80,7 @@ const list = [...codes].sort();
 writeFileSync(out, `${JSON.stringify(list, null, 2)}\n`);
 console.log(`${list.length} codes → ${out}`);
 
-// Audit action names, for the localised labels of the audit log (admin prompt 03).
+// Audit action names, for the localised labels of the audit log (admin).
 const actionsFile = join(root, "ApecShield.Application/Common/Auditing/AuditActions.cs");
 const actions = [...readFileSync(actionsFile, "utf8").matchAll(/public const string \w+ = "([A-Z][A-Z0-9_]+)"/g)]
   .map((m) => m[1])

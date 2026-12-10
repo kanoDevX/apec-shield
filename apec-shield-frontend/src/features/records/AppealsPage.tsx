@@ -30,7 +30,7 @@ import { APPEAL_TONE } from "./appealTone";
 
 type Filter = "open" | "resolved";
 
-/** `/teacher/tests/:testId/appeals` (ТЗ 11 §3): inbox of student appeals; accept (with regrade) or reject. */
+/** `/teacher/tests/:testId/appeals`: inbox of student appeals; accept (with regrade) or reject. */
 export function AppealsPage() {
   const { testId = "" } = useParams();
   const { t } = useTranslation(["records", "common"]);

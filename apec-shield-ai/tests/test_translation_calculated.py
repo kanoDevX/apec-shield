@@ -1,4 +1,4 @@
-"""AI prompt 06 §2–§3: translation invariants and glossary; calculated variants proven by the formula port."""
+"""Translation invariants and glossary; calculated variants proven by the formula port."""
 
 from __future__ import annotations
 

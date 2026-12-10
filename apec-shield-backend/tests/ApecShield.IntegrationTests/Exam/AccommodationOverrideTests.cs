@@ -3,7 +3,7 @@ using ApecShield.IntegrationTests.Infrastructure;
 
 namespace ApecShield.IntegrationTests.Exam;
 
-/// <summary>BE12 F09: standing accommodations (Admin) and per-student / per-group overrides (teacher).</summary>
+/// <summary>standing accommodations (Admin) and per-student / per-group overrides (teacher).</summary>
 public sealed class AccommodationOverrideTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     [Fact]

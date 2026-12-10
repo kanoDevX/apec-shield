@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace ApecShield.Infrastructure.Ai;
 
-/// <summary><see cref="IPseudonymizer"/> with <c>PSEUDONYM_PEPPER</c> as the HMAC key (spec §12.7).</summary>
+/// <summary><see cref="IPseudonymizer"/> with <c>PSEUDONYM_PEPPER</c> as the HMAC key.</summary>
 internal sealed class HmacPseudonymizer(IOptions<AiServiceOptions> options) : IPseudonymizer
 {
     private const int RefHexLength = 16;

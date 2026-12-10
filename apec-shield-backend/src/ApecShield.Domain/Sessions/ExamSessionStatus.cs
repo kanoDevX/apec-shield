@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Sessions;
 
-/// <summary>Lifecycle of a classroom exam session (F07).</summary>
+/// <summary>Lifecycle of a classroom exam session.</summary>
 public enum ExamSessionStatus
 {
     /// <summary>Students join with the room PIN and wait.</summary>

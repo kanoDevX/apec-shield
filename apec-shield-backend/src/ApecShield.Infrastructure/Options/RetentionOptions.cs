@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ApecShield.Infrastructure.Options;
 
-/// <summary>Data retention (backend prompt 09 §4). Section <c>Retention</c>. AI import files: <c>AiService:ImportFileRetentionHours</c>.</summary>
+/// <summary>Data retention. Section <c>Retention</c>. AI import files: <c>AiService:ImportFileRetentionHours</c>.</summary>
 public sealed class RetentionOptions
 {
     public const string SectionName = "Retention";

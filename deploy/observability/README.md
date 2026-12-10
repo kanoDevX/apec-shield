@@ -1,4 +1,4 @@
-# Observability stack (F18)
+# Observability stack
 
 Production telemetry for APEC Shield: the API (and later the AI service) export **traces, metrics and logs over
 OTLP** to an OpenTelemetry Collector, which forwards them to **Tempo** (traces), **Prometheus** (metrics) and

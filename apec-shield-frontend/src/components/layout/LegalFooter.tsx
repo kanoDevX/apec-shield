@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { dismissCookieNotice, isCookieNoticeDismissed } from "@/lib/preferences";
 
-/* The legal links, the college footer and the cookie notice (ТЗ 12 §1–2). Never rendered on the exam page. */
+/* The legal links, the college footer and the cookie notice. Never rendered on the exam page. */
 
 const LINKS = [
   ["/privacy", "privacy"],
@@ -125,7 +125,7 @@ export function CookieNotice() {
   );
 }
 
-/** One-line purpose note with a privacy link, on every form that collects personal data (ТЗ 12 §3). */
+/** One-line purpose note with a privacy link, on every form that collects personal data. */
 export function PurposeNote({ text }: { text?: string }) {
   const { t } = useTranslation();
   return (

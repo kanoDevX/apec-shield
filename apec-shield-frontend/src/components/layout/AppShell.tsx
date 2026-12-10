@@ -19,7 +19,7 @@ type Props = {
   user: { name: string; roleLabel: string };
   onSignOut: () => void;
   onLanguageChange?: (lang: Language) => void;
-  /** Extra controls in the top bar (notifications bell, prompt 11). */
+  /** Extra controls in the top bar (notifications bell). */
   topBarExtra?: ReactNode;
   children: ReactNode;
 };

@@ -13,7 +13,7 @@ export const LOCALE_TAGS: Record<Language, string> = { en: "en-GB", ru: "ru-RU",
 
 /**
  * Core texts (common, auth, student, exam, errors) load per language as a small chunk: only the user's language is
- * fetched at start-up (prompt 08 budget), before the first render, and the test's language is fetched on the pre-exam
+ * Fetched at start-up (budget), before the first render, and the test's language is fetched on the pre-exam
  * page, so the exam itself never waits for a translation. `admin`, `teacher` and `ai` are registered by
  * `features/{admin,teacher,ai}/locales.ts` inside their own chunks.
  */
@@ -37,7 +37,7 @@ export async function ensureLanguage(lang: Language): Promise<void> {
   registerLanguage(lang, (await LOADERS[lang]()).default);
 }
 
-/** Language source order (prompt 02 §1): profile (applied after login) → stored choice → `en`. */
+/** Language source order: profile (applied after login) → stored choice → `en`. */
 export function initI18n(lang: Language = getStoredLanguage() ?? "en") {
   if (i18n.isInitialized) return i18n;
   void i18n.use(initReactI18next).init({

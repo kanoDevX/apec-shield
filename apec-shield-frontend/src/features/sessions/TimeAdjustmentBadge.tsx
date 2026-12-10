@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 
 import { timeBadge } from "./api";
 
-/** "+50 % time" badge for results and term tables (icon + text, ТЗ 10 §4). */
+/** "+50 % time" badge for results and term tables (icon + text). */
 export function TimeAdjustmentBadge({ multiplier, extraMinutes }: { multiplier: number; extraMinutes: number }) {
   const { t } = useTranslation("sessions");
   const badge = timeBadge(multiplier, extraMinutes);

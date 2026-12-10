@@ -10,7 +10,7 @@ import { describeError } from "@/lib/errors";
 
 import { type StudentModuleGrades, useMyGrades } from "./api";
 
-/** `/student/grades` (ТЗ 11 §1): one card per module with the published items and the final grade. */
+/** `/student/grades`: one card per module with the published items and the final grade. */
 export function StudentGradesPage() {
   const { t } = useTranslation("records");
   const grades = useMyGrades();

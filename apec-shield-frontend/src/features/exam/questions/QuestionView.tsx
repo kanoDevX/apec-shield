@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
 import { sanitizeRichText } from "@/lib/sanitize";
 
 /**
- * Student-facing rendering of one question (shared by the teacher preview and the exam page, prompt 06).
+ * Student-facing rendering of one question (shared by the teacher preview and the exam page).
  * It knows nothing about correct answers: the caller passes display data and receives the answer.
  */
 

@@ -5,7 +5,7 @@ using ApecShield.IntegrationTests.Infrastructure;
 
 namespace ApecShield.IntegrationTests.Exam;
 
-/// <summary>BE12 F10: practice tests — no violations, unlimited attempts, instant feedback, outside the gradebook.</summary>
+/// <summary>practice tests — no violations, unlimited attempts, instant feedback, outside the gradebook.</summary>
 public sealed class PracticeTestTests(ExamApiFixture fixture) : IClassFixture<ExamApiFixture>
 {
     private Task<Guid> PracticeAsync(Guid studentId) => fixture.SeedTestAsync([studentId], configure: s => s with

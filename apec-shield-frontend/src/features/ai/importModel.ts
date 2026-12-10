@@ -12,7 +12,7 @@ import type { AnswerSource, DraftQuestion } from "./api";
 
 export type Confidence = "High" | "Medium" | "Low";
 
-/** High ≥ 0.85, Low < 0.6 (ТЗ 05). */
+/** High ≥ 0.85, Low < 0.6. */
 export function confidenceLevel(value: number): Confidence {
   if (value >= 0.85) return "High";
   if (value < 0.6) return "Low";

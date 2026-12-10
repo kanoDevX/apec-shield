@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fails when user-facing text promises more than the platform does (backend prompt 16 §8, docs/UX_COPY_RULES.md).
+"""Fails when user-facing text promises more than the platform does (docs/UX_COPY_RULES.md).
 
 Scans .resx, locale/template JSON, Markdown legal templates and email/PDF text resources for the phrases in
 tools/banned-phrases.txt (case-insensitive substring). Exit code 0 = clean, 1 = match found.

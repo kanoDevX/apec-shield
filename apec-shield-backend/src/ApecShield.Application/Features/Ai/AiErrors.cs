@@ -16,8 +16,7 @@ public static class AiErrors
     public const string RequestRejected = "AI_REQUEST_REJECTED";
     public const string JobTimedOut = "AI_JOB_TIMEOUT";
     public const string JobFailed = "AI_JOB_FAILED";
-
-    // BE15
+    // AI assist features
     public const string QuotaInsufficient = "AI_QUOTA_INSUFFICIENT";
     public const string TargetNotFound = "AI_TARGET_NOT_FOUND";
     public const string QuestionNotFound = "AI_QUESTION_NOT_FOUND";

@@ -4,7 +4,7 @@ import kk from "@/locales/kk/bank.json";
 import ru from "@/locales/ru/bank.json";
 import { i18n } from "@/lib/i18n";
 
-/** The `bank` namespace ships with the bank and builder chunks only (ТЗ 09). */
+/** The `bank` namespace ships with the bank and builder chunks only. */
 export const bankResources = { en, ru, kk } as const;
 
 for (const [lang, bundle] of Object.entries(bankResources)) {

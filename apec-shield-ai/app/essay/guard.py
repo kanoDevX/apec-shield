@@ -1,4 +1,4 @@
-"""Second-layer protection of essay text before it leaves the service (AI prompt 07 §2).
+"""Second-layer protection of essay text before it leaves the service.
 
 - `scrub`: the API already removed names and contacts; this layer removes what can still slip through — URLs,
   e-mail addresses, 12-digit IINs and phone numbers — and replaces them with neutral markers.

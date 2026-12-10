@@ -5,7 +5,7 @@ using SkiaSharp;
 
 namespace ApecShield.IntegrationTests.Content;
 
-/// <summary>Modules, tests, questions and images (backend prompt 04 acceptance criteria).</summary>
+/// <summary>Modules, tests, questions and images.</summary>
 public sealed class ContentApiTests(ContentApiFixture fixture) : IClassFixture<ContentApiFixture>
 {
     private ApiClient A => fixture.TeacherA;

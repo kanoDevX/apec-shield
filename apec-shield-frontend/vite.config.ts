@@ -8,7 +8,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 
 /**
  * Writes `build-report/chunks.json` (outside the served folder): which source modules ended up in which chunk.
- * `scripts/check-build.mjs` uses it for the role-separation and bundle-budget checks (prompt 08).
+ * `scripts/check-build.mjs` uses it for the role-separation and bundle-budget checks.
  */
 function chunkReport(): Plugin {
   return {

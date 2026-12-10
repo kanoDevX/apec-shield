@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Attempts;
 
 /// <summary>
-/// One student's attempt at a test. All transitions of the state machine in PROJECT_SPEC §6.4 are
+/// One student's attempt at a test. All transitions of the state machine are
 /// explicit methods; an illegal transition throws <see cref="DomainException"/> with code
 /// <c>ATTEMPT_INVALID_TRANSITION</c>.
 /// </summary>
@@ -78,10 +78,10 @@ public sealed class Attempt : Entity, IAuditable
     /// <summary>Set when a terminating violation ended the attempt; survives later restores (red badge).</summary>
     public bool CheatingSuspected { get; private set; }
 
-    /// <summary>An attempt at a Practice test (F10): no violations, never graded into statistics or the gradebook.</summary>
+    /// <summary>An attempt at a Practice test: no violations, never graded into statistics or the gradebook.</summary>
     public bool IsPractice { get; private set; }
 
-    /// <summary>The classroom session the attempt was started through (F07).</summary>
+    /// <summary>The classroom session the attempt was started through.</summary>
     public Guid? ExamSessionId { get; private set; }
 
     /// <summary>
@@ -90,7 +90,7 @@ public sealed class Attempt : Entity, IAuditable
     /// </summary>
     public bool AwaitingEntry { get; private set; }
 
-    /// <summary>Accommodation applied at start (1 = none), for results and exports (F09).</summary>
+    /// <summary>Accommodation applied at start (1 = none), for results and exports.</summary>
     public decimal TimeMultiplier { get; private set; } = 1m;
 
     public int AccommodationMinutes { get; private set; }
@@ -223,7 +223,7 @@ public sealed class Attempt : Entity, IAuditable
     }
 
     // ----------------------------------------------------------------------------------------
-    // Pause (Phase 2, F07): timer frozen, no violations while paused
+    // Pause (Phase 2): timer frozen, no violations while paused
     // ----------------------------------------------------------------------------------------
 
     public void Pause(DateTimeOffset now)

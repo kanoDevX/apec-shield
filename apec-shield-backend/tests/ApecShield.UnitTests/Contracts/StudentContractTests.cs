@@ -4,7 +4,7 @@ using ApecShield.Application.Features.Exam;
 namespace ApecShield.UnitTests.Contracts;
 
 /// <summary>
-/// Student-facing DTOs must never carry anything that reveals the correct answer (spec §10 #06).
+/// Student-facing DTOs must never carry anything that reveals the correct answer.
 /// Every public type in <c>Features.Exam</c> is inspected, including nested property types.
 /// </summary>
 public sealed class StudentContractTests
@@ -14,7 +14,7 @@ public sealed class StudentContractTests
 
     /// <summary>
     /// Names that match a forbidden word but are allowed: anti-cheat settings shown before the start, and the instant
-    /// feedback of a practice question (F10), sent only for practice attempts and only once that answer is final
+    /// Feedback of a practice question, sent only for practice attempts and only once that answer is final
     /// (<c>PracticeTestTests.Answers_GetInstantFeedback_AndAreFinal</c>; exams never get it —
     /// <c>ExamSessionApiTests.Pause_FreezesTheCountdownAndBlocksAnswers_ResumeRestoresIt</c>).
     /// </summary>

@@ -1,4 +1,4 @@
-"""AI prompt 07 §2: essay assist — PII never leaves, injections are flagged and not rewarded, points stay in range."""
+"""Essay assist — PII never leaves, injections are flagged and not rewarded, points stay in range."""
 
 from __future__ import annotations
 

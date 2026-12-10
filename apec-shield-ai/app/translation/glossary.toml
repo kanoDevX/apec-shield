@@ -1,4 +1,4 @@
-# Petroleum engineering terminology for translations (AI prompt 06 §2). One [[term]] per concept, en/ru/kk.
+# Petroleum engineering terminology for translations. One [[term]] per concept, en/ru/kk.
 # The prompt requires the target term whenever the source term occurs; afterwards a missing target term gives the
 # warning GLOSSARY_TERM_MISSING. Matching is by word stems, so inflected forms (пористости, ерітіндісін) count.
 # Teachers can extend this file; keep the Kazakh terms in Cyrillic and use the forms of the college's curriculum.

@@ -1,7 +1,7 @@
 namespace ApecShield.Application.Features.Compliance;
 
 /// <summary>
-/// Every cookie the API sets and every key the web app keeps in the browser (spec §14 #04, #05). The cookie policy page and
+/// Every cookie the API sets and every key the web app keeps in the browser. The cookie policy page and
 /// <c>GET /api/v1/legal/cookies/registry</c> are generated from this list, and the integration tests fail when a response
 /// sets a cookie that is not listed here. All cookies are strictly necessary, so the site shows an information notice and
 /// no consent banner: adding any other category needs an opt-in banner first (<see cref="CookieCategory"/>).

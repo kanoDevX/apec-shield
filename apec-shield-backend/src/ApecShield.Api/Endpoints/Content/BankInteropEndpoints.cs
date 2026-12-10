@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http.Features;
 namespace ApecShield.Api.Endpoints.Content;
 
 /// <summary>
-/// Question import (preview report, then confirmed import in one transaction) and export (BE10 §4). The file field is
+/// Question import (preview report, then confirmed import in one transaction) and export. The file field is
 /// <c>file</c>; <c>format</c> is one of <c>ApecJson</c>, <c>MoodleXml</c>, <c>Gift</c>, <c>Aiken</c>, <c>Qti21</c>.
 /// </summary>
 internal static class BankInteropEndpoints
@@ -80,7 +80,7 @@ internal static class BankInteropEndpoints
         if (parsed == QuestionFormat.Qti21
             && !await http.RequestServices.GetRequiredService<IFeatureFlagService>().IsEnabledAsync(FeatureNames.QtiImport, ct))
         {
-            return Error.Forbidden(FeatureNames.DisabledCode); // F17: QTI import switched off
+            return Error.Forbidden(FeatureNames.DisabledCode); // QTI import switched off
         }
 
         if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } sizeFeature)

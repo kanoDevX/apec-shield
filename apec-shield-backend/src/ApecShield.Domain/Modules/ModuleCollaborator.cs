@@ -2,7 +2,7 @@ using ApecShield.Domain.Common;
 
 namespace ApecShield.Domain.Modules;
 
-/// <summary>A teacher who works on another teacher's module with a role (F15). Managed by the owner only.</summary>
+/// <summary>A teacher who works on another teacher's module with a role. Managed by the owner only.</summary>
 public sealed class ModuleCollaborator : Entity, IAuditable
 {
     private ModuleCollaborator()

@@ -8,9 +8,9 @@ using ApecShield.Domain.Compliance;
 namespace ApecShield.Api.Endpoints.Admin;
 
 /// <summary>
-/// <c>/admin/settings</c>, <c>/admin/features</c> (F17, audited with old and new values), <c>/admin/legal</c> (see
+/// <c>/admin/settings</c>, <c>/admin/features</c> (audited with old and new values), <c>/admin/legal</c> (see
 /// <see cref="AdminComplianceEndpoints"/>) and
-/// <c>/admin/data-requests</c> (F19).
+/// <c>/admin/data-requests</c>.
 /// </summary>
 internal static class AdminPlatformEndpoints
 {

@@ -1,6 +1,6 @@
 namespace ApecShield.Domain.Sessions;
 
-/// <summary>Where a late joiner's time is counted from (F07).</summary>
+/// <summary>Where a late joiner's time is counted from.</summary>
 public enum LateJoinTimeMode
 {
     /// <summary>Everyone ends at the same time: the duration counts from the session start.</summary>

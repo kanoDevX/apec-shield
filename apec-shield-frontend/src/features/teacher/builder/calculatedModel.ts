@@ -2,7 +2,7 @@ import type { CalculatedDefinition, CalculatedVariable } from "@/features/bank/a
 
 import type { AnswerKey } from "../api";
 
-/* Calculated questions (BE11): the answer key edited as a typed definition. Pure helpers, unit-tested. */
+/* Calculated questions: the answer key edited as a typed definition. Pure helpers, unit-tested. */
 
 export const CALC_FUNCTIONS = [
   "sqrt",
@@ -150,7 +150,7 @@ export function insertAt(value: string, snippet: string, start: number, end = st
 
 export type CalcTemplateId = "hydrostatic" | "darcy" | "porosity" | "mudWeight";
 
-/** Petroleum templates (ТЗ 09). Texts are localised (`bank:calc.templateText.*`). */
+/** Petroleum templates. Texts are localised (`bank:calc.templateText.*`). */
 export const CALC_TEMPLATES: Record<CalcTemplateId, CalculatedDefinition> = {
   hydrostatic: {
     variables: [

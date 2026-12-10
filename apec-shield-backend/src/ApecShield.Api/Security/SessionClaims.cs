@@ -32,7 +32,7 @@ internal static class SessionClaims
 
     /// <summary>
     /// A full session: no limited scope, and staff (Admin/Teacher) have verified the second factor.
-    /// MFA is mandatory for staff (spec §10 #08).
+    /// MFA is mandatory for staff.
     /// </summary>
     public static bool IsFullSession(this ClaimsPrincipal principal)
     {

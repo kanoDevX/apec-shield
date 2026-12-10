@@ -1,7 +1,7 @@
 # UX copy rules (truthful wording)
 
 Applies to every text the platform shows or sends: UI strings, e-mails, PDFs, legal templates, error messages
-(PROJECT_SPEC §14 #09 #11 #12). CI runs `tools/banned_phrases.py` over `.resx`, locale/template JSON and Markdown
+. CI runs `tools/banned_phrases.py` over `.resx`, locale/template JSON and Markdown
 resources and fails on any phrase in `tools/banned-phrases.txt`.
 
 ## Rules

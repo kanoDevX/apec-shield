@@ -34,7 +34,7 @@ internal sealed partial class ExamPushes(IExamNotifier notifier, IMonitorNotifie
             return Task.CompletedTask;
         });
 
-    /// <summary>The attempt was paused or resumed with its classroom session (F07).</summary>
+    /// <summary>The attempt was paused or resumed with its classroom session.</summary>
     public void SessionPaused(Attempt attempt, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(attempt);

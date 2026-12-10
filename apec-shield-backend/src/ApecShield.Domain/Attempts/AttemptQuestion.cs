@@ -37,7 +37,7 @@ public sealed class AttemptQuestion
     /// <summary>Calculated question: the expected answer for <see cref="VariablesJson"/>. Server-side only.</summary>
     public double? ExpectedValue { get; internal init; }
 
-    /// <summary>Per-question time limit: set when the question is first served (F06); later answers are refused.</summary>
+    /// <summary>Per-question time limit: set when the question is first served; later answers are refused.</summary>
     public DateTimeOffset? QuestionDeadlineAt { get; private set; }
 
     [PersonalData(Purpose = "Assessment: the student's answer", Retention = "official record of the college: not deleted automatically")]

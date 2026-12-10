@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Appeals;
 
 /// <summary>
-/// The period in which a student may appeal (F13): <c>AppealWindowDays</c> days from the moment the review became
+/// The period in which a student may appeal: <c>AppealWindowDays</c> days from the moment the review became
 /// visible to them, i.e. the later of the attempt's end and the end of the test window. 0 days disables appeals.
 /// </summary>
 public static class AppealWindow

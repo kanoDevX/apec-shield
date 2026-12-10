@@ -3,7 +3,7 @@ using ApecShield.Domain.Common;
 namespace ApecShield.Domain.Accommodations;
 
 /// <summary>
-/// A student's standing accommodation (F09), set by Admin: more time on every Exam and Quiz, as a multiplier and/or
+/// A student's standing accommodation, set by Admin: more time on every Exam and Quiz, as a multiplier and/or
 /// extra minutes. Teachers see the effect; the note is for Admin only.
 /// </summary>
 public sealed class StudentAccommodation

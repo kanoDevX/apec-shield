@@ -2,7 +2,7 @@ using ApecShield.Application.Common.Results;
 
 namespace ApecShield.Application.Features.Networks;
 
-/// <summary>Named networks: managed by Admin, listed for teachers who restrict tests to them (F08).</summary>
+/// <summary>Named networks: managed by Admin, listed for teachers who restrict tests to them.</summary>
 public interface INetworkService
 {
     Task<IReadOnlyList<NetworkDto>> ListAsync(CancellationToken cancellationToken);

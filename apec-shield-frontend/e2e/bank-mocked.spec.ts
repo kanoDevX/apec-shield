@@ -1,7 +1,7 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 /**
- * ТЗ 09 screens against a mocked API (no accounts or seeded data needed): the question bank, draw rules with
+ * Screens against a mocked API (no accounts or seeded data needed): the question bank, draw rules with
  * pool sizes, the calculated editor's error position and preview, and "AI flags off → no AI buttons, no AI chunk".
  *   E2E_BASE_URL=http://localhost:5173 npx playwright test bank-mocked --project=chromium
  * Screenshots go to build-report/ (git-ignored).

@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace ApecShield.Infrastructure.Options;
 
 /// <summary>
-/// Outgoing mail (F16). Section <c>Smtp</c>; e-mail stays off while <see cref="Host"/> is empty. The password comes from
+/// Outgoing mail. Section <c>Smtp</c>; e-mail stays off while <see cref="Host"/> is empty. The password comes from
 /// user secrets or the environment (<c>Smtp__Password</c>), never from a committed file.
 /// </summary>
 public sealed class SmtpOptions
