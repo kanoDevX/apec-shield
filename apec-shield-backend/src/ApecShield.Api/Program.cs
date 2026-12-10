@@ -93,7 +93,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// Service-to-service calls (the HMAC-signed AI callback) are never redirected: a 307 would drop the result. Browsers
+// still get HTTPS; in production TLS ends at the reverse proxy.
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/api/v1/internal", StringComparison.OrdinalIgnoreCase),
+    branch => branch.UseHttpsRedirection());
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseApecRequestLogging();
 app.UseReadinessOnlyFromLoopback();
