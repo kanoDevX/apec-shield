@@ -35,12 +35,12 @@ internal sealed partial class ExamPushes(IExamNotifier notifier, IMonitorNotifie
         });
 
     /// <summary>The attempt was paused or resumed with its classroom session.</summary>
-    public void SessionPaused(Attempt attempt, DateTimeOffset now)
+    public void SessionPaused(Attempt attempt, DateTimeOffset now, string? reason = null)
     {
         ArgumentNullException.ThrowIfNull(attempt);
         var paused = attempt.Status == AttemptStatus.Paused;
         var (id, deadline, remaining) = (attempt.Id, attempt.DeadlineAt, attempt.RemainingSeconds(now));
-        _pending.Add(ct => notifier.SessionPausedAsync(id, paused, deadline, remaining, ct));
+        _pending.Add(ct => notifier.SessionPausedAsync(id, paused, deadline, remaining, paused ? reason : null, ct));
     }
 
     public void LobbyChanged(Guid testId, LobbyChangedMessage message) =>

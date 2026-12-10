@@ -451,6 +451,10 @@
     "VIOLATION_DURATION_INVALID": "Бұзушылық ұзақтығы қате.",
     "VIOLATION_TYPE_UNKNOWN": "Бұзушылық түрі белгісіз.",
     "VISIT_ALREADY_CLOSED": "Бұл келу жабылған.",
-    "VISIT_DURATION_INVALID": "Келу ұзақтығы қате."
+    "VISIT_DURATION_INVALID": "Келу ұзақтығы қате.",
+    "EMAIL_NOT_CONFIGURED": "Серверде пошта сервері бапталмаған.",
+    "EMAIL_NO_ADDRESS": "Тіркелгіңізде эл. пошта мекенжайы жоқ.",
+    "EMAIL_SEND_FAILED": "Пошта сервері хатты қабылдамады. SMTP баптауларын тексеріңіз.",
+    "PAUSE_REASON_TOO_LONG": "Себебі 200 таңбадан аспауы керек."
   }
 }

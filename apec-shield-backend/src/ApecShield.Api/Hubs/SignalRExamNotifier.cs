@@ -22,8 +22,8 @@ internal sealed class SignalRExamNotifier(IHubContext<ExamHub, IExamClient> hub)
     public Task QuestionExpiredAsync(Guid attemptId, int position, CancellationToken cancellationToken) =>
         hub.Clients.Group(ExamHub.GroupFor(attemptId)).QuestionExpired(new QuestionExpiredMessage(attemptId, position));
 
-    public Task SessionPausedAsync(Guid attemptId, bool paused, DateTimeOffset deadlineAt, int remainingSeconds,
+    public Task SessionPausedAsync(Guid attemptId, bool paused, DateTimeOffset deadlineAt, int remainingSeconds, string? reason,
         CancellationToken cancellationToken) =>
         hub.Clients.Group(ExamHub.GroupFor(attemptId))
-            .SessionPaused(new SessionPausedMessage(attemptId, paused, deadlineAt, remainingSeconds));
+            .SessionPaused(new SessionPausedMessage(attemptId, paused, deadlineAt, remainingSeconds, reason));
 }

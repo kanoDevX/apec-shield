@@ -451,6 +451,10 @@
     "VIOLATION_DURATION_INVALID": "The violation duration is invalid.",
     "VIOLATION_TYPE_UNKNOWN": "Unknown violation type.",
     "VISIT_ALREADY_CLOSED": "This visit is already closed.",
-    "VISIT_DURATION_INVALID": "The visit duration is invalid."
+    "VISIT_DURATION_INVALID": "The visit duration is invalid.",
+    "EMAIL_NOT_CONFIGURED": "The mail server is not configured on the server.",
+    "EMAIL_NO_ADDRESS": "Your account has no email address.",
+    "EMAIL_SEND_FAILED": "The mail server did not accept the message. Check the SMTP settings.",
+    "PAUSE_REASON_TOO_LONG": "The reason can be up to 200 characters."
   }
 }

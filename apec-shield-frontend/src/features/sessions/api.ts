@@ -147,7 +147,8 @@ export const sessionsApi = {
   pin: (testId: string, id: string) => api<SessionPin>(`${sessionsBase(testId)}/${id}/pin`),
   start: (testId: string, id: string) =>
     api<SessionStartResult>(`${sessionsBase(testId)}/${id}/start`, { method: "POST" }),
-  pause: (testId: string, id: string) => api<ExamSession>(`${sessionsBase(testId)}/${id}/pause`, { method: "POST" }),
+  pause: (testId: string, id: string, reason?: string) =>
+    api<ExamSession>(`${sessionsBase(testId)}/${id}/pause`, { method: "POST", body: reason ? { reason } : undefined }),
   resume: (testId: string, id: string) => api<ExamSession>(`${sessionsBase(testId)}/${id}/resume`, { method: "POST" }),
   close: (testId: string, id: string) => api<ExamSession>(`${sessionsBase(testId)}/${id}/close`, { method: "POST" }),
   kick: (testId: string, id: string, studentId: string) =>

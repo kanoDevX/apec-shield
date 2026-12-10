@@ -70,7 +70,9 @@
       "pauseButton": "Pause all",
       "closeTitle": "Close the session?",
       "closeText": "Nobody can join any more. Running attempts continue until they are submitted or time runs out.",
-      "closeButton": "Close session"
+      "closeButton": "Close session",
+      "pauseReasonLabel": "Reason for students",
+      "pauseReasonHint": "Shown on the students' screens while paused, e.g. “Fire drill”. Up to 200 characters."
     },
     "kickTitle": "Remove from the session?",
     "kickText": "{{name}} leaves the waiting room and cannot join this session again.",

@@ -20,6 +20,9 @@ internal static class AdminPlatformEndpoints
         settings.MapGet("/", async (ISettingsService service, CancellationToken ct) => TypedResults.Ok(await service.ListAsync(ct)));
         settings.MapPut("/{key}", async (string key, UpdateSettingRequest request, ISettingsService service, CancellationToken ct) =>
             (await service.SetAsync(key, request, ct)).ToHttp());
+        settings.MapPost("/email/test", async (IEmailTestService service, CancellationToken ct) =>
+                (await service.SendTestAsync(ct)).ToHttp())
+            .RequireRateLimiting(Security.RateLimiting.Export);
 
         var features = admin.MapGroup("/features").WithTags("Admin settings");
         features.MapGet("/", async (IFeatureFlagService service, CancellationToken ct) => TypedResults.Ok(await service.ListAsync(ct)));

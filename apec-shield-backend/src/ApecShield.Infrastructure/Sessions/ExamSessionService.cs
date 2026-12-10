@@ -108,11 +108,23 @@ internal sealed class ExamSessionService(
             return session is null ? SessionErrors.NotFound : await starter.StartAsync(session, ct);
         }, cancellationToken);
 
-    public Task<Result<ExamSessionDto>> PauseAsync(Guid testId, Guid sessionId, CancellationToken cancellationToken) =>
-        ChangeAsync(testId, sessionId, paused: true, cancellationToken);
+    public const int MaxPauseReasonLength = 200;
+    public const string PauseReasonTooLongCode = "PAUSE_REASON_TOO_LONG";
+
+    public Task<Result<ExamSessionDto>> PauseAsync(Guid testId, Guid sessionId, string? reason, CancellationToken cancellationToken)
+    {
+        var note = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        if (note is { Length: > MaxPauseReasonLength })
+        {
+            return Task.FromResult<Result<ExamSessionDto>>(Error.Validation(PauseReasonTooLongCode,
+                [new FieldError("reason", PauseReasonTooLongCode)]));
+        }
+
+        return ChangeAsync(testId, sessionId, paused: true, note, cancellationToken);
+    }
 
     public Task<Result<ExamSessionDto>> ResumeAsync(Guid testId, Guid sessionId, CancellationToken cancellationToken) =>
-        ChangeAsync(testId, sessionId, paused: false, cancellationToken);
+        ChangeAsync(testId, sessionId, paused: false, reason: null, cancellationToken);
 
     public Task<Result<ExamSessionDto>> CloseAsync(Guid testId, Guid sessionId, CancellationToken cancellationToken) =>
         unitOfWork.RunAsync<Result<ExamSessionDto>>(async ct =>
@@ -154,7 +166,8 @@ internal sealed class ExamSessionService(
             return await views.TeacherAsync(session, ct);
         }, cancellationToken);
 
-    private Task<Result<ExamSessionDto>> ChangeAsync(Guid testId, Guid sessionId, bool paused, CancellationToken cancellationToken) =>
+    private Task<Result<ExamSessionDto>> ChangeAsync(Guid testId, Guid sessionId, bool paused, string? reason,
+        CancellationToken cancellationToken) =>
         unitOfWork.RunAsync<Result<ExamSessionDto>>(async ct =>
         {
             var session = await FindAsync(testId, sessionId, ct, tracked: true);
@@ -191,11 +204,11 @@ internal sealed class ExamSessionService(
 
                 audit.Add(paused ? AuditActions.AttemptPaused : AuditActions.AttemptUnpaused, "Attempt", attempt.Id.ToString(),
                     new { session.Id, attempt.DeadlineAt });
-                pushes.SessionPaused(attempt, now);
+                pushes.SessionPaused(attempt, now, reason);
             }
 
             audit.Add(paused ? AuditActions.SessionPaused : AuditActions.SessionResumed, Entity, session.Id.ToString(),
-                new { session.TestId, attempts = attempts.Count });
+                new { session.TestId, attempts = attempts.Count, reason });
             pushes.SessionChanged(session);
             await db.SaveChangesAsync(ct);
             return await views.TeacherAsync(session, ct);

@@ -156,6 +156,31 @@ public sealed class ExamSessionApiTests(ExamApiFixture fixture) : IClassFixture<
     }
 
     [Fact]
+    public async Task PauseReason_IsAudited_AndLimitedTo200Characters()
+    {
+        var (a, clientA) = await fixture.NewStudentAsync();
+        var (testId, sessionId, teacher) = await SessionAsync([a.Id]);
+        (await JoinAsync(clientA, await PinAsync(teacher, testId, sessionId))).Dispose();
+        (await TeacherAsync(teacher, testId, sessionId, "start")).Dispose();
+        var url = $"/api/v1/tests/{testId}/sessions/{sessionId}/pause";
+
+        using (var tooLong = await teacher.PostAsync(url, new { reason = new string('x', 201) }))
+        {
+            tooLong.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            (await CodeAsync(tooLong)).ShouldBe("PAUSE_REASON_TOO_LONG");
+        }
+
+        using (var paused = await teacher.PostAsync(url, new { reason = "  Fire drill  " }))
+        {
+            paused.StatusCode.ShouldBe(HttpStatusCode.OK, await paused.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        }
+
+        await using var db = fixture.Database.AsSystem();
+        var audit = await db.AuditLogs.SingleAsync(l => l.Action == "SESSION_PAUSED" && l.EntityId == sessionId.ToString(), TestContext.Current.CancellationToken);
+        audit.DetailsJson.ShouldNotBeNull().ShouldContain("\"reason\":\"Fire drill\"");
+    }
+
+    [Fact]
     public async Task Kick_RemovesFromTheLobby_AndLateJoinEndsAtTheCutoff()
     {
         var (a, clientA) = await fixture.NewStudentAsync();

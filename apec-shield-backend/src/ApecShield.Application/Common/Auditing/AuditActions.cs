@@ -144,6 +144,8 @@ public static class AuditActions
     public const string GuardianConsentImported = "GUARDIAN_CONSENT_IMPORTED";
     public const string LoginBlockedGuardianConsent = "LOGIN_BLOCKED_GUARDIAN_CONSENT";
     public const string EmailUnsubscribed = "EMAIL_UNSUBSCRIBED";
+    public const string EmailTestSent = "EMAIL_TEST_SENT";
+    public const string EmailTestFailed = "EMAIL_TEST_FAILED";
     public const string DataRequestCreated = "DATA_REQUEST_CREATED";
     public const string DataRequestProcessed = "DATA_REQUEST_PROCESSED";
     public const string DataRequestRejected = "DATA_REQUEST_REJECTED";

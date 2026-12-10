@@ -451,6 +451,10 @@
     "VIOLATION_DURATION_INVALID": "Неверная длительность нарушения.",
     "VIOLATION_TYPE_UNKNOWN": "Неизвестный тип нарушения.",
     "VISIT_ALREADY_CLOSED": "Этот визит уже закрыт.",
-    "VISIT_DURATION_INVALID": "Неверная длительность визита."
+    "VISIT_DURATION_INVALID": "Неверная длительность визита.",
+    "EMAIL_NOT_CONFIGURED": "Почтовый сервер не настроен на сервере.",
+    "EMAIL_NO_ADDRESS": "У вашей учётной записи нет адреса эл. почты.",
+    "EMAIL_SEND_FAILED": "Почтовый сервер не принял письмо. Проверьте настройки SMTP.",
+    "PAUSE_REASON_TOO_LONG": "Причина — не более 200 символов."
   }
 }

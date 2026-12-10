@@ -194,7 +194,8 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   code / session is needed, the student's own window, duration and attempts left.
 - **Classroom sessions** — teacher: `POST /api/v1/tests/{id}/sessions {room, lateJoinCutoffMinutes 0–60,
   requireSession, lateJoinTimeMode FromSessionStart|FromOwnStart}`, `GET …/sessions[/{sessionId}]`,
-  `GET …/{sessionId}/pin` (6 digits, changes every 30 s), `POST …/{sessionId}/start|pause|resume|close`,
+  `GET …/{sessionId}/pin` (6 digits, changes every 30 s), `POST …/{sessionId}/start|pause|resume|close` (pause takes an optional `{reason}`, ≤ 200 characters,
+  shown to students and audited),
   `DELETE …/{sessionId}/participants/{studentId}` (lobby only). Student: `POST /api/v1/me/sessions/join {pin}`
   (current or previous step; 5 tries/min, 5-minute lock after 10 failures), `GET /api/v1/me/sessions/{id}`, hub
   `/hubs/lobby` (`JoinSession(id)` → `SessionChanged`, `Kicked`). "Start for everyone" creates every lobby attempt in
@@ -297,7 +298,8 @@ The browser never talks to the AI service; the API queues jobs and calls it in t
   `POST …/{id}/read`, `POST …/read-all`, `GET|PUT /api/v1/me/notification-preferences` (in-app on by default except
   `ViolationAlert`; e-mail opt-in).
 - **Settings and feature flags** — Admin: `GET /api/v1/admin/settings`, `PUT …/{key} {value}` (empty value →
-  default), `GET /api/v1/admin/features`, `PUT …/{name} {enabled}`; both audited with before/after
+  default), `POST /api/v1/admin/settings/email/test` (sends a test e-mail to the calling admin; `EMAIL_TEST_SENT` /
+  `EMAIL_TEST_FAILED` audited), `GET /api/v1/admin/features`, `PUT …/{name} {enabled}`; both audited with before/after
   (`SETTING_CHANGED`, `FEATURE_FLAG_CHANGED`). Keys: `College.*` (name, legal name, address, BIN, contacts, logo,
   time zone), `Grading.DefaultScaleId`, `Retention.*`, `Ai.Enabled`, `Ai.DailyQuotaPerTeacher`,
   `Exam.DefaultHeartbeatTimeout`, `Privacy.PolicyVersion`, `Email.Enabled`. Flags (Microsoft.FeatureManagement with a

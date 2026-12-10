@@ -11,6 +11,7 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Avatar, PageHeader } from "@/components/ui/Header";
 import { IconButton } from "@/components/ui/IconButton";
+import { Input } from "@/components/ui/Input";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
 import { useFormatDateTime } from "@/features/shared/hooks";
@@ -37,6 +38,7 @@ export function LobbyPage() {
   const session = useSession(testId, sessionId);
   const test = useTest(testId);
   const [confirm, setConfirm] = useState<Action | null>(null);
+  const [pauseReason, setPauseReason] = useState("");
   const [kick, setKick] = useState<SessionParticipant | null>(null);
 
   if (session.isError) {
@@ -68,7 +70,10 @@ export function LobbyPage() {
           tone: result.skipped.length ? "warning" : "success",
         });
       } else {
-        const next = await sessionsApi[action](testId, sessionId);
+        const next =
+          action === "pause"
+            ? await sessionsApi.pause(testId, sessionId, pauseReason.trim() || undefined)
+            : await sessionsApi[action](testId, sessionId);
         queryClient.setQueryData(sessionKeys.session(testId, sessionId), next);
         toast.show({ title: t(`sessions:lobby.done.${action}`), tone: "success" });
       }
@@ -76,6 +81,7 @@ export function LobbyPage() {
       toast.show({ title: describeError(e).message, tone: "danger" });
     } finally {
       setConfirm(null);
+      setPauseReason("");
     }
   };
 
@@ -162,7 +168,10 @@ export function LobbyPage() {
 
       <ConfirmDialog
         open={confirm !== null && confirm !== "resume"}
-        onClose={() => setConfirm(null)}
+        onClose={() => {
+          setConfirm(null);
+          setPauseReason("");
+        }}
         onConfirm={() => (confirm ? run(confirm) : undefined)}
         tone={confirm === "close" ? "danger" : "primary"}
         title={confirm && confirm !== "resume" ? t(`sessions:lobby.confirm.${confirm}Title`) : ""}
@@ -174,7 +183,18 @@ export function LobbyPage() {
               : ""
         }
         confirmLabel={confirm && confirm !== "resume" ? t(`sessions:lobby.confirm.${confirm}Button`) : ""}
-      />
+      >
+        {confirm === "pause" ? (
+          <Input
+            label={t("sessions:lobby.confirm.pauseReasonLabel")}
+            hint={t("sessions:lobby.confirm.pauseReasonHint")}
+            optional
+            maxLength={200}
+            value={pauseReason}
+            onChange={(e) => setPauseReason(e.target.value)}
+          />
+        ) : null}
+      </ConfirmDialog>
       <ConfirmDialog
         open={!!kick}
         onClose={() => setKick(null)}

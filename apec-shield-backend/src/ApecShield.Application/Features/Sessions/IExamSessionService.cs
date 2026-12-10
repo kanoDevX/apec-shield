@@ -16,7 +16,8 @@ public interface IExamSessionService
     /// <summary>"Start for everyone": one attempt per lobby participant, all with the same start time.</summary>
     Task<Result<SessionStartResultDto>> StartAsync(Guid testId, Guid sessionId, CancellationToken cancellationToken);
 
-    Task<Result<ExamSessionDto>> PauseAsync(Guid testId, Guid sessionId, CancellationToken cancellationToken);
+    /// <summary>Pauses every running attempt. <paramref name="reason"/> (≤ 200 characters) is shown to the students.</summary>
+    Task<Result<ExamSessionDto>> PauseAsync(Guid testId, Guid sessionId, string? reason, CancellationToken cancellationToken);
 
     Task<Result<ExamSessionDto>> ResumeAsync(Guid testId, Guid sessionId, CancellationToken cancellationToken);
 

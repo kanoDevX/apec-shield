@@ -15,7 +15,7 @@ import { newTestRequest } from "@/features/teacher/api";
 import { configureApi } from "@/lib/api";
 import { DEFAULT_EXAM_READING, getExamReading, setExamReading } from "@/lib/preferences";
 
-import { activeParticipants, effectiveMinutes, type ExamSession, pinSecondsLeft, timeBadge } from "./api";
+import { activeParticipants, effectiveMinutes, type ExamSession, pinSecondsLeft, sessionsApi, timeBadge } from "./api";
 import { JoinSessionPage } from "./JoinSessionPage";
 import { applyPreset } from "./KindCards";
 import { practiceBars } from "./PracticeProgress";
@@ -270,4 +270,21 @@ describe("joining a session", () => {
     status = "Running";
     await waitFor(() => expect(screen.getByRole("button", { name: "Begin" })).toBeEnabled(), { timeout: 5000 });
   }, 10_000);
+});
+
+describe("pausing a session", () => {
+  it("sends the optional reason as JSON and no body without one", async () => {
+    const bodies: (string | null)[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit = {}) => {
+        bodies.push(typeof init.body === "string" ? init.body : null);
+        return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
+      }),
+    );
+    await sessionsApi.pause("t1", "s1", "Fire drill");
+    await sessionsApi.pause("t1", "s1");
+    expect(bodies.at(-2)).toBe(JSON.stringify({ reason: "Fire drill" }));
+    expect(bodies.at(-1)).toBeNull();
+  });
 });

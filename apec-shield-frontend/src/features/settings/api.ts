@@ -145,8 +145,11 @@ export const settingsKeys = {
   about: () => ["about"] as const,
 };
 
+export type EmailTestResult = { sentTo: string; sentAt: string };
+
 export const settingsApi = {
   settings: () => api<Setting[]>("/admin/settings"),
+  sendTestEmail: () => api<EmailTestResult>("/admin/settings/email/test", { method: "POST" }),
   saveSetting: (key: string, value: string | null) =>
     api<Setting>(`/admin/settings/${encodeURIComponent(key)}`, { method: "PUT", body: { value } }),
   features: () => api<FeatureFlag[]>("/admin/features"),

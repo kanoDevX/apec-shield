@@ -10,7 +10,14 @@ export type TerminatedMessage = { attemptId: string; reason: AttemptStatus; code
 export type WarningMessage = { attemptId: string; type: ViolationType; warningsLeft: number };
 export type TimeAdjustedMessage = { attemptId: string; deadlineAt: string };
 export type QuestionExpiredMessage = { attemptId: string; position: number };
-export type SessionPausedMessage = { attemptId: string; paused: boolean; deadlineAt: string; remainingSeconds: number };
+export type SessionPausedMessage = {
+  attemptId: string;
+  paused: boolean;
+  deadlineAt: string;
+  remainingSeconds: number;
+  /** The teacher's optional note, only while paused. */
+  reason?: string | null;
+};
 
 export type HubHandlers = {
   onTerminated: (m: TerminatedMessage) => void;

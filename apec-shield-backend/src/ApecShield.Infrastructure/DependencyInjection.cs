@@ -159,6 +159,7 @@ public static class DependencyInjection
         services.AddScoped<INotificationChannel, InAppNotificationChannel>();
         services.AddScoped<INotificationChannel, EmailNotificationChannel>();
         services.TryAddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<IEmailTestService, EmailTestService>();
         services.AddSingleton<UnsubscribeTokens>();
         services.AddScoped<IEmailUnsubscribeService, EmailUnsubscribeService>();
         services.TryAddSingleton<INotificationRealtime, NullNotificationRealtime>();

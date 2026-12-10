@@ -369,6 +369,25 @@ function EmailSection({ settings }: { settings: readonly Setting[] }) {
       <SettingRows settings={settings} keys={SETTING_KEYS.email} />
       <FlagRows names={["EmailNotifications"]} />
       <p className="text-sm text-muted">{t("email.smtpNote")}</p>
+      <EmailTestButton />
+    </div>
+  );
+}
+
+/** Sends a test e-mail to the signed-in admin's own address, to check the SMTP configuration. */
+function EmailTestButton() {
+  const { t } = useTranslation("settings");
+  const toast = useToast();
+  const send = useMutation({
+    mutationFn: settingsApi.sendTestEmail,
+    onSuccess: (r) => toast.show({ title: t("email.testSent", { to: r.sentTo }), tone: "success" }),
+    onError: (e) => toast.show({ title: describeError(e).message, tone: "danger" }),
+  });
+  return (
+    <div>
+      <Button variant="secondary" loading={send.isPending} onClick={() => send.mutate()}>
+        {t("email.testButton")}
+      </Button>
     </div>
   );
 }

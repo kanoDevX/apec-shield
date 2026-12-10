@@ -26,6 +26,19 @@ public sealed class SettingsAndFeatureTests(ExamApiFixture fixture) : IClassFixt
     }
 
     [Fact]
+    public async Task EmailTest_IsAdminOnly_AndReportsMissingSmtpConfiguration()
+    {
+        using (var teacher = await (await fixture.TeacherAsync()).PostAsync("/api/v1/admin/settings/email/test"))
+        {
+            teacher.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        }
+
+        using var response = await (await fixture.AdminAsync()).PostAsync("/api/v1/admin/settings/email/test");
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict, await response.Content.ReadAsStringAsync(Ct));
+        (await ApiClient.JsonAsync(response)).GetProperty("code").GetString().ShouldBe(IEmailTestService.NotConfiguredCode);
+    }
+
+    [Fact]
     public async Task DisabledFeature_Answers403FeatureDisabled_AndTheChangeIsAudited()
     {
         var (student, _) = await fixture.NewStudentAsync();

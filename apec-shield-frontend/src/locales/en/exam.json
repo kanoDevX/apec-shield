@@ -69,7 +69,8 @@
     "connectionTitle": "Connection lost — reconnecting…",
     "connectionText": "Your answers are kept. Do not close or reload this page.",
     "hiddenTitle": "The test page is not visible",
-    "hiddenText": "Questions are hidden while the page is not on screen."
+    "hiddenText": "Questions are hidden while the page is not on screen.",
+    "pausedNote": "Teacher's note"
   },
   "ended": {
     "title": "The test has ended",

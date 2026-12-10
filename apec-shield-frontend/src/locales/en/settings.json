@@ -144,7 +144,9 @@
     "binInvalid": "The BIN has exactly 12 digits."
   },
   "email": {
-    "smtpNote": "The mail server is set in the server configuration. A test email from here is not available yet."
+    "smtpNote": "The mail server is set in the server configuration. Send a test email to your own address to check it.",
+    "testButton": "Send test email",
+    "testSent": "Test email sent to {{to}}"
   },
   "ai": {
     "privacy": "Answers are sent to the AI without names or logins.",

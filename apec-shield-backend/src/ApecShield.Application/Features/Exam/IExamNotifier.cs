@@ -16,7 +16,10 @@ public interface IExamNotifier
     /// <summary>The per-question time of <paramref name="position"/> ran out: the client moves on.</summary>
     Task QuestionExpiredAsync(Guid attemptId, int position, CancellationToken cancellationToken);
 
-    /// <summary>The classroom session was paused or resumed: hide or show the questions and resync the timer.</summary>
-    Task SessionPausedAsync(Guid attemptId, bool paused, DateTimeOffset deadlineAt, int remainingSeconds,
+    /// <summary>
+    /// The classroom session was paused or resumed: hide or show the questions and resync the timer. <paramref name="reason"/>
+    /// is the teacher's optional note shown to students while paused.
+    /// </summary>
+    Task SessionPausedAsync(Guid attemptId, bool paused, DateTimeOffset deadlineAt, int remainingSeconds, string? reason,
         CancellationToken cancellationToken);
 }

@@ -112,6 +112,7 @@ export function ExamPage() {
   const [answers, setAnswers] = useState<Record<number, ViewAnswer | null>>({});
   const [answered, setAnswered] = useState<Set<number>>(new Set());
   const [paused, setPaused] = useState(false);
+  const [pauseReason, setPauseReason] = useState<string | null>(null);
   const [warning, setWarning] = useState<{ type: ViolationType; warningsLeft: number } | null>(null);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [hubGeneration, setHubGeneration] = useState(0);
@@ -225,6 +226,7 @@ export function ExamPage() {
       },
       onSessionPaused: (m) => {
         setPaused(m.paused);
+        setPauseReason(m.paused ? (m.reason ?? null) : null);
         setDeadline(Date.parse(m.deadlineAt));
       },
       onClosed: () => {
@@ -389,7 +391,7 @@ export function ExamPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="relative min-w-0 flex-1">
           {blocker ? (
-            <Blocker kind={blocker} />
+            <Blocker kind={blocker} pauseReason={pauseReason} />
           ) : (
             <div
               data-question
@@ -532,7 +534,13 @@ export function ExamPage() {
   );
 }
 
-function Blocker({ kind }: { kind: "fullscreen" | "hidden" | "paused" | "connection" }) {
+function Blocker({
+  kind,
+  pauseReason,
+}: {
+  kind: "fullscreen" | "hidden" | "paused" | "connection";
+  pauseReason?: string | null;
+}) {
   const { t } = useTranslation("exam");
   const [error, setError] = useState(false);
   if (kind === "fullscreen") {
@@ -562,6 +570,7 @@ function Blocker({ kind }: { kind: "fullscreen" | "hidden" | "paused" | "connect
         icon={<PauseCircle className="size-10 text-warning" aria-hidden="true" />}
         title={t("blocked.pausedTitle")}
         text={t("blocked.pausedText")}
+        note={pauseReason ? `${t("blocked.pausedNote")}: ${pauseReason}` : undefined}
       />
     );
   }
@@ -587,11 +596,13 @@ function CenteredMessage({
   icon,
   title,
   text,
+  note,
   action,
 }: {
   icon: React.ReactNode;
   title: string;
   text: string;
+  note?: string | undefined;
   action?: React.ReactNode;
 }) {
   return (
@@ -602,6 +613,7 @@ function CenteredMessage({
       {icon}
       <h2 className="text-lg font-semibold text-fg">{title}</h2>
       <p className="text-sm leading-relaxed text-muted">{text}</p>
+      {note ? <p className="text-sm font-medium text-fg">{note}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );

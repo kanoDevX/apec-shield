@@ -45,8 +45,25 @@ internal static class SessionEndpoints
             (await service.PinAsync(id, sessionId, ct)).ToHttp()).Needs(ModulePermission.Monitor);
         sessions.MapPost("/{sessionId:guid}/start", async (Guid id, Guid sessionId, IExamSessionService service, CancellationToken ct) =>
             (await service.StartAsync(id, sessionId, ct)).ToHttp());
-        sessions.MapPost("/{sessionId:guid}/pause", async (Guid id, Guid sessionId, IExamSessionService service, CancellationToken ct) =>
-            (await service.PauseAsync(id, sessionId, ct)).ToHttp());
+        // The body is optional (older clients send none), so it is read by hand: a declared body would demand a JSON content type.
+        sessions.MapPost("/{sessionId:guid}/pause", async (Guid id, Guid sessionId, HttpRequest http, IExamSessionService service,
+            CancellationToken ct) =>
+        {
+            PauseSessionRequest? request = null;
+            if (http.HasJsonContentType())
+            {
+                try
+                {
+                    request = await http.ReadFromJsonAsync<PauseSessionRequest>(ct);
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Malformed JSON body.");
+                }
+            }
+
+            return (await service.PauseAsync(id, sessionId, request?.Reason, ct)).ToHttp();
+        }).WithDescription("Optional JSON body: { \"reason\": string (≤ 200 characters) }, shown to the students while paused.");
         sessions.MapPost("/{sessionId:guid}/resume", async (Guid id, Guid sessionId, IExamSessionService service, CancellationToken ct) =>
             (await service.ResumeAsync(id, sessionId, ct)).ToHttp());
         sessions.MapPost("/{sessionId:guid}/close", async (Guid id, Guid sessionId, IExamSessionService service, CancellationToken ct) =>
