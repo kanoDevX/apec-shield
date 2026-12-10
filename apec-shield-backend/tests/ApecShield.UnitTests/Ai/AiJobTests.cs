@@ -34,6 +34,23 @@ public sealed class AiJobTests
     }
 
     [Fact]
+    public void FailedPreparation_CountsAsAnAttempt_ThenFailsWithItsOwnCode()
+    {
+        var job = AiJob.QueueAttemptAnalysis(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), automatic: true, ContentLanguage.Ru, Now);
+        for (var attempt = 1; attempt < AiJob.MaxDispatchAttempts; attempt++)
+        {
+            job.PreparationFailed(BaseDelay, Now).ShouldBeTrue();
+            job.Status.ShouldBe(AiJobStatus.Queued);
+            job.NextDispatchAt.ShouldBe(Now + (BaseDelay * Math.Pow(2, attempt - 1)));
+        }
+
+        job.PreparationFailed(BaseDelay, Now).ShouldBeFalse();
+        job.Status.ShouldBe(AiJobStatus.Failed);
+        job.ErrorCode.ShouldBe(AiJob.PreparationFailedCode);
+        Should.Throw<DomainException>(() => job.PreparationFailed(BaseDelay, Now)).Code.ShouldBe("AI_JOB_NOT_QUEUED");
+    }
+
+    [Fact]
     public void FinishedJobs_CannotChangeAgain()
     {
         var job = AiJob.QueueCohortAnalysis(Guid.NewGuid(), Guid.NewGuid(), automatic: false, ContentLanguage.En, Now);

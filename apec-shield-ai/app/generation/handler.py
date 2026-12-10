@@ -32,6 +32,7 @@ from app.importer.document import DocumentModel
 from app.importer.draft import Candidate, finalize
 from app.importer.extract import extract_document
 from app.importer.llm_extract import normalise, similarity
+from app.importer.ocr import LECTURE_PROMPT, replace_page_text, transcribe_page
 from app.jobs.contracts import Difficulty, DifficultyMix, GenerationMeta, QuestionType
 from app.jobs.isolation import run_isolated
 from app.jobs.model import ErrorCode, Job, JobError, JobOutcome
@@ -291,10 +292,13 @@ class QuestionGenerationHandler:
         return await self.process(document, meta)
 
     async def process(self, document: DocumentModel, meta: GenerationMeta) -> JobOutcome:
+        ocr_model = await self._transcribe_scans(document, meta)
         passages = segment(document)
         source = "\n".join(p.text for p in passages)
         if usable_characters(source) < MIN_USABLE_CHARS:
-            raise JobError(ErrorCode.SOURCE_TOO_SHORT)
+            # Pictures that were not read (no vision model, or pictures inside slides) explain the missing text.
+            unread = bool(document.images) or "IMAGE_REFERENCED_NOT_IMPORTED" in document.warnings
+            raise JobError(ErrorCode.SOURCE_SCANNED if unread else ErrorCode.SOURCE_TOO_SHORT)
         types = [t for t in dict.fromkeys(meta.types) if t in GENERATABLE] or [QuestionType.SINGLE_CHOICE]
         slots = slots_for(meta.count, types, meta.difficulty_mix)
         plan, model = await self._plan(passages, meta)
@@ -323,9 +327,25 @@ class QuestionGenerationHandler:
             "detectedLanguage": meta.language,
             "stats": {"pages": document.page_count, "characters": document.characters, "questionsFound": len(questions), "chunks": len(batches)},
         }
+        if "SCANNED_PDF_OCR_USED" in document.warnings:
+            warnings.append("SCANNED_PDF_OCR_USED")
         if warnings:
             result["warnings"] = warnings
-        return JobOutcome(result, generator_model or model)
+        return JobOutcome(result, generator_model or model or ocr_model)
+
+    async def _transcribe_scans(self, document: DocumentModel, meta: GenerationMeta) -> str | None:
+        """Reads scanned pages (rendered as images by the extractor, at most 10) with a vision model."""
+        if not document.images or not self._settings.openrouter_vision_models:
+            return None
+        model: str | None = None
+        for image in document.images:
+            text, used = await transcribe_page(self._llm, "question-generation-ocr", LECTURE_PROMPT, image)
+            model = model or used
+            replace_page_text(document, image.page, text)
+        log.info("generation.ocr", job_id=str(meta.job_id), pages=len(document.images))
+        document.images = []
+        document.warn("SCANNED_PDF_OCR_USED")
+        return model
 
     async def _plan(self, passages: list[Passage], meta: GenerationMeta) -> tuple[Plan | None, str | None]:
         if len(passages) == 1:

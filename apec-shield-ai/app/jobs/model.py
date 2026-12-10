@@ -31,6 +31,7 @@ class ErrorCode(StrEnum):
     TIMEOUT = "TIMEOUT"
     INTERNAL = "INTERNAL"
     SOURCE_TOO_SHORT = "SOURCE_TOO_SHORT"
+    SOURCE_SCANNED = "SOURCE_SCANNED"
     FORMULA_MISMATCH = "FORMULA_MISMATCH"
     NO_QUESTIONS_GENERATED = "NO_QUESTIONS_GENERATED"
     TRANSLATION_FAILED = "TRANSLATION_FAILED"
@@ -49,6 +50,7 @@ ERROR_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.TIMEOUT: "The job took too long.",
     ErrorCode.INTERNAL: "The job failed.",
     ErrorCode.SOURCE_TOO_SHORT: "The lecture material has too little text to generate questions from.",
+    ErrorCode.SOURCE_SCANNED: "The lecture material is mostly images (a scan or pictures) whose text could not be read.",
     ErrorCode.FORMULA_MISMATCH: "No formula reproducing the original answer was found.",
     ErrorCode.NO_QUESTIONS_GENERATED: "No question passed the checks.",
     ErrorCode.TRANSLATION_FAILED: "No question could be translated safely.",

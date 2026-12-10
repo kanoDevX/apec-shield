@@ -7,7 +7,6 @@ removed in `finally`, whatever happens. Nothing from the document is ever logged
 
 from __future__ import annotations
 
-import base64
 import os
 import shutil
 import tempfile
@@ -17,7 +16,7 @@ from typing import Any
 
 from app.config import Settings
 from app.importer.detect import FileKind, detect_kind
-from app.importer.document import Block, DocumentModel
+from app.importer.document import DocumentModel
 from app.importer.draft import Candidate, detect_language, finalize
 from app.importer.extract import extract_document
 from app.importer.hints import Hints, parse_hints
@@ -25,7 +24,6 @@ from app.importer.llm_extract import (
     MAX_LLM_CALLS,
     Chunk,
     LlmExtraction,
-    OcrPage,
     build_messages,
     cross_check,
     hints_summary,
@@ -35,6 +33,7 @@ from app.importer.llm_extract import (
     ordering_from_hint,
     to_candidate,
 )
+from app.importer.ocr import IMPORT_PROMPT, replace_page_text, transcribe_page
 from app.importer.tabular import map_tabular
 from app.jobs.contracts import ImportMeta
 from app.jobs.isolation import run_isolated
@@ -42,17 +41,12 @@ from app.jobs.model import ErrorCode, Job, JobError, JobOutcome
 from app.llm.client import LlmClient
 from app.llm.errors import LlmError
 from app.llm.limits import Priority
-from app.llm.prompts import system_message
 from app.logging import get_logger
 
 log = get_logger("importer")
 
 TASK = "question-import"
-OCR_PROMPT = (
-    "Transcribe all text on this page image exactly as written, line by line, keeping numbering, option letters and "
-    "answer markers (*, +, bold shown as **text**). Do not translate, summarise or answer anything. "
-    'Return JSON {"text": "..."}.'
-)
+OCR_PROMPT = IMPORT_PROMPT
 COUNT_TOLERANCE = 0.95
 
 
@@ -146,19 +140,10 @@ class QuestionImportHandler:
             if run.exhausted:
                 run.warn("TRUNCATED_INPUT")
                 break
-            url = "data:image/png;base64," + base64.b64encode(image.png).decode()
-            messages: list[dict[str, Any]] = [
-                system_message(OCR_PROMPT),
-                {"role": "user", "content": [{"type": "text", "text": "Page image:"}, {"type": "image_url", "image_url": {"url": url}}]},
-            ]
             run.calls += 1
-            result = await self._llm.complete_json(
-                "question-import-ocr", messages, OcrPage, vision=True, max_tokens=8192, priority=Priority.INTERACTIVE
-            )
-            run.model = run.model or result.model_used
-            page = next((p for p in document.pages if p.number == image.page), None)
-            if page is not None:
-                page.blocks = [Block(line) for line in result.data.text.split("\n")]
+            text, model = await transcribe_page(self._llm, "question-import-ocr", OCR_PROMPT, image)
+            run.model = run.model or model
+            replace_page_text(document, image.page, text)
         document.images = []
         if kind == FileKind.PDF:
             document.warn("SCANNED_PDF_OCR_USED")

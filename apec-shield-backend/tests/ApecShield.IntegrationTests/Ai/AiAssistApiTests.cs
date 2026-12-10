@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using ApecShield.Application.Features.Settings;
+using ApecShield.Domain.Ai;
 using ApecShield.Domain.Questions;
 using ApecShield.Domain.Questions.Keys;
 using ApecShield.Domain.Tests;
@@ -63,6 +64,52 @@ public sealed partial class AiAssistApiTests(ExamApiFixture fixture) : IClassFix
 
         await using var db = fixture.Database.AsSystem();
         (await db.AiJobs.CountAsync(j => j.TestId == testId, Ct)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Generation_WithoutTopicHint_IsDispatched()
+    {
+        fixture.AiService.Reset();
+        using var form = GenerationForm(TestDocuments.Docx(), await fixture.SeedDraftTestAsync(), 5);
+        using var accepted = await (await fixture.TeacherAsync()).PostContentAsync("/api/v1/ai/generate-questions", form);
+        accepted.StatusCode.ShouldBe(HttpStatusCode.Accepted, await accepted.Content.ReadAsStringAsync(Ct));
+        var jobId = (await ApiClient.JsonAsync(accepted)).GetProperty("jobId").GetGuid();
+
+        (await fixture.AiJobs.DispatchAsync(jobId, Ct)).ShouldBeTrue();
+        fixture.AiService.Requests.Single().BodyText.ShouldNotContain("topicHint\":\"");
+    }
+
+    [Fact]
+    public async Task JobThatCannotBePrepared_FailsAfterTheLastAttempt_InsteadOfStayingQueued()
+    {
+        fixture.AiService.Reset();
+        using var form = GenerationForm(TestDocuments.Docx(), await fixture.SeedDraftTestAsync(), 5);
+        using var accepted = await (await fixture.TeacherAsync()).PostContentAsync("/api/v1/ai/generate-questions", form);
+        var jobId = (await ApiClient.JsonAsync(accepted)).GetProperty("jobId").GetGuid();
+        await using (var db = fixture.Database.AsSystem())
+        {
+            await db.AiJobs.Where(j => j.Id == jobId).ExecuteUpdateAsync(s => s.SetProperty(j => j.ParametersJson, "{\"count\":"), Ct);
+        }
+
+        for (var attempt = 1; attempt <= AiJob.MaxDispatchAttempts; attempt++)
+        {
+            (await fixture.AiJobs.DispatchAsync(jobId, Ct)).ShouldBeFalse();
+            await using var db = fixture.Database.AsSystem();
+            var job = await db.AiJobs.AsNoTracking().SingleAsync(j => j.Id == jobId, Ct);
+            job.DispatchAttempts.ShouldBe(attempt);
+            if (attempt < AiJob.MaxDispatchAttempts)
+            {
+                job.Status.ShouldBe(AiJobStatus.Queued);
+                fixture.Time.SetUtcNow(job.NextDispatchAt!.Value);
+            }
+            else
+            {
+                job.Status.ShouldBe(AiJobStatus.Failed);
+                job.ErrorCode.ShouldBe(AiJob.PreparationFailedCode);
+            }
+        }
+
+        fixture.AiService.Requests.ShouldBeEmpty("nothing is sent for a job that cannot be prepared");
     }
 
     [Fact]

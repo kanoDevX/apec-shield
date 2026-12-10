@@ -31,7 +31,18 @@ internal sealed partial class AiJobDispatcher(
             return false;
         }
 
-        var prepared = await loader.PrepareAsync(job, cancellationToken);
+        PreparedAiRequest? prepared;
+        try
+        {
+            prepared = await loader.PrepareAsync(job, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogPreparationFailed(logger, ex, job.Id, job.DispatchAttempts + 1);
+            await PreparationFailedAsync(jobId, cancellationToken);
+            return false;
+        }
+
         if (prepared is null)
         {
             job.Fail(AiErrors.InputMissing, time.GetUtcNow());
@@ -72,6 +83,27 @@ internal sealed partial class AiJobDispatcher(
         return false;
     }
 
+    /// <summary>Counts the failed preparation on a fresh copy of the job; fails it after the last attempt.</summary>
+    private async Task PreparationFailedAsync(Guid jobId, CancellationToken cancellationToken)
+    {
+        db.ChangeTracker.Clear();
+        var job = await db.AiJobs.SingleAsync(j => j.Id == jobId, cancellationToken);
+        var now = time.GetUtcNow();
+        if (!job.IsDueForDispatch(now))
+        {
+            return;
+        }
+
+        if (job.PreparationFailed(TimeSpan.FromSeconds(options.Value.DispatchRetryBaseSeconds), now))
+        {
+            await TrySaveAsync(cancellationToken);
+        }
+        else
+        {
+            await FinishAsync(job, cancellationToken);
+        }
+    }
+
     private async Task FinishAsync(AiJob job, CancellationToken cancellationToken)
     {
         LogFailed(logger, job.Id, job.ErrorCode);
@@ -98,6 +130,9 @@ internal sealed partial class AiJobDispatcher(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "AI job {JobId} not dispatched (try {Attempt}); next try at {NextAt}")]
     private static partial void LogRetry(ILogger logger, Guid jobId, int attempt, DateTimeOffset? nextAt);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "AI job {JobId} could not be prepared (try {Attempt})")]
+    private static partial void LogPreparationFailed(ILogger logger, Exception exception, Guid jobId, int attempt);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "AI job {JobId} failed with {ErrorCode}")]
     private static partial void LogFailed(ILogger logger, Guid jobId, string? errorCode);

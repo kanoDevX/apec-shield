@@ -11,6 +11,7 @@ public sealed class AiJob : Entity
 {
     public const int MaxDispatchAttempts = 5;
     public const string ServiceUnavailableCode = "AI_SERVICE_UNAVAILABLE";
+    public const string PreparationFailedCode = "AI_JOB_PREPARATION_FAILED";
 
     private AiJob()
     {
@@ -173,6 +174,26 @@ public sealed class AiJob : Entity
         RequestJson = null;
         Status = AiJobStatus.Completed;
         CompletedAt = now;
+    }
+
+    /// <summary>
+    /// The request could not be built (an unexpected error before anything was sent). Counts as a dispatch attempt, so a
+    /// job that can never be prepared fails with <see cref="PreparationFailedCode"/> instead of being retried forever.
+    /// </summary>
+    /// <returns><c>true</c> when the job is retried later.</returns>
+    public bool PreparationFailed(TimeSpan baseDelay, DateTimeOffset now)
+    {
+        Guard.That(Status == AiJobStatus.Queued, "AI_JOB_NOT_QUEUED", "The job is not waiting for dispatch.",
+            DomainErrorKind.Conflict);
+        DispatchAttempts++;
+        if (DispatchAttempts >= MaxDispatchAttempts)
+        {
+            Fail(PreparationFailedCode, now);
+            return false;
+        }
+
+        NextDispatchAt = now + (baseDelay * Math.Pow(2, DispatchAttempts - 1));
+        return true;
     }
 
     public void Fail(string errorCode, DateTimeOffset now)

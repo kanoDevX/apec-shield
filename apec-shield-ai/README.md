@@ -107,7 +107,7 @@ Secrets are held as `SecretStr` and never printed.
   When the job finishes, its request and file are released.
 - Results stay in memory for `JOB_TTL_MINUTES` and are then deleted. The API is the system of record.
 - Error codes: `FILE_UNSUPPORTED`, `FILE_TOO_LARGE`, `FILE_CORRUPT`, `FILE_PROTECTED`, `NO_QUESTIONS_FOUND`,
-  `LLM_UNAVAILABLE`, `LLM_QUOTA_EXCEEDED`, `TIMEOUT`, `INTERNAL`, and for AI 06 `SOURCE_TOO_SHORT`,
+  `LLM_UNAVAILABLE`, `LLM_QUOTA_EXCEEDED`, `TIMEOUT`, `INTERNAL`, and for AI 06 `SOURCE_TOO_SHORT`, `SOURCE_SCANNED`,
   `NO_QUESTIONS_GENERATED`, `TRANSLATION_FAILED`, `FORMULA_MISMATCH`, and for AI 07 `ESSAY_GRADING_FAILED`. Error messages are fixed text and never quote the
   input.
 - The file type is detected from its magic bytes and must match the extension.
@@ -133,7 +133,9 @@ All three return drafts that a teacher reviews; nothing is saved to a bank by th
 
 **Question generation** (`QuestionGeneration`, `app/generation/`). The lecture file goes through the same intake as
 the import (magic bytes, isolated parser; images are rejected). Text is cut into passages of 2500–5000 characters
-and scored for how testable they are; under 500 usable characters gives `SOURCE_TOO_SHORT`. The exact difficulty mix
+and scored for how testable they are. Scanned pages (up to 10) are first transcribed by a vision model, one LLM call
+per page; under 500 usable characters gives `SOURCE_SCANNED` when the text sits in unread pictures, otherwise
+`SOURCE_TOO_SHORT`. The exact difficulty mix
 is assigned per slot by largest remainder, in at most ceil(count/10) LLM batches of up to 10 questions.
 Every question then passes:
 

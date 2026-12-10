@@ -455,6 +455,21 @@
     "EMAIL_NOT_CONFIGURED": "The mail server is not configured on the server.",
     "EMAIL_NO_ADDRESS": "Your account has no email address.",
     "EMAIL_SEND_FAILED": "The mail server did not accept the message. Check the SMTP settings.",
-    "PAUSE_REASON_TOO_LONG": "The reason can be up to 200 characters."
+    "PAUSE_REASON_TOO_LONG": "The reason can be up to 200 characters.",
+    "AI_JOB_PREPARATION_FAILED": "The request could not be prepared for the AI service. Try again; if it repeats, tell the administrator.",
+    "FILE_UNSUPPORTED": "This file type is not supported.",
+    "FILE_CORRUPT": "The file could not be read. It may be damaged.",
+    "FILE_PROTECTED": "The file is password-protected or encrypted. Remove the protection and upload it again.",
+    "NO_QUESTIONS_FOUND": "No questions were found in the file.",
+    "LLM_UNAVAILABLE": "The AI models are not responding right now. Try again later.",
+    "LLM_QUOTA_EXCEEDED": "The AI daily limit is used up. Try again tomorrow.",
+    "TIMEOUT": "The AI took too long. Try a shorter file or fewer questions.",
+    "INTERNAL": "The AI service failed to process the request.",
+    "SOURCE_TOO_SHORT": "The material has too little text to write questions from.",
+    "SOURCE_SCANNED": "The material is a scan or pictures, and its text could not be read. Upload a file with selectable text.",
+    "FORMULA_MISMATCH": "No formula reproducing the original answer was found.",
+    "NO_QUESTIONS_GENERATED": "No generated question passed the quality checks. Try other material.",
+    "TRANSLATION_FAILED": "No question could be translated safely.",
+    "ESSAY_GRADING_FAILED": "No essay could be graded."
   }
 }
