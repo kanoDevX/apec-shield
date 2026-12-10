@@ -93,6 +93,22 @@ def make_client(
     return client, fake, sleeps
 
 
+async def test_thinking_models_get_low_reasoning_effort_and_others_no_reasoning_field():
+    thinking = model_entry("t/think:free")
+    thinking["supported_parameters"].append("reasoning")
+    client, fake, _ = make_client(
+        {"t/think:free": [completion(GOOD)], "p/plain:free": [completion(GOOD)]},
+        ["t/think:free"],
+        catalog_entries=[thinking, model_entry("p/plain:free")],
+    )
+    await client.complete_json("test", MESSAGES, Answer)
+    assert fake.requests[0]["reasoning"] == {"effort": "low", "exclude": True}
+
+    plain, fake_plain, _ = make_client({"p/plain:free": [completion(GOOD)]}, ["p/plain:free"])
+    await plain.complete_json("test", MESSAGES, Answer)
+    assert "reasoning" not in fake_plain.requests[0]
+
+
 async def test_fallback_when_first_model_is_rate_limited_reports_second_model():
     limited = httpx.Response(429, headers={"Retry-After": "2"}, json={"error": {"code": 429, "message": "Rate limit exceeded"}})
     client, _fake, sleeps = make_client({"a/one:free": [limited], "b/two:free": [completion(GOOD)]}, ["a/one:free", "b/two:free"])

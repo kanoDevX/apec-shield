@@ -99,6 +99,7 @@ class _Completion:
     content: str
     prompt_tokens: int
     completion_tokens: int
+    finish_reason: str | None = None
 
 
 def _retry_after(headers: httpx.Headers) -> float | None:
@@ -261,11 +262,12 @@ class OpenRouterClient:
     ) -> tuple[_Validated[T], int]:
         info = self.catalog.info(model)
         mode = info.output_mode if info else None
+        reasoning = info is not None and "reasoning" in info.supported_parameters
         json_schema = strict_json_schema(schema)
         conversation = self._with_schema(messages, json_schema, mode)
         attempts = 0
         for repair in (False, True):
-            body = self._body(model, conversation, schema.__name__, json_schema, mode, max_tokens, temperature)
+            body = self._body(model, conversation, schema.__name__, json_schema, mode, max_tokens, temperature, reasoning=reasoning)
             try:
                 completion, used = await self._send_with_retries(task, model, body, priority)
             except _NextModelError as error:
@@ -284,7 +286,15 @@ class OpenRouterClient:
                 )
                 return _Validated(data, completion.prompt_tokens, completion.completion_tokens), attempts
             except _InvalidOutputError as error:
-                log.warning("llm.invalid_output", task=task, model=model, repair=repair, problems=len(error.problems))
+                log.warning(
+                    "llm.invalid_output",
+                    task=task,
+                    model=model,
+                    repair=repair,
+                    problems=len(error.problems),
+                    finish_reason=completion.finish_reason,
+                    completion_tokens=completion.completion_tokens,
+                )
                 conversation = [
                     *conversation,
                     {"role": "assistant", "content": completion.content[:20_000]},
@@ -307,6 +317,8 @@ class OpenRouterClient:
         mode: OutputMode | None,
         max_tokens: int,
         temperature: float,
+        *,
+        reasoning: bool = False,
     ) -> dict[str, Any]:
         provider: dict[str, Any] = {
             "allow_fallbacks": True,
@@ -320,6 +332,10 @@ class OpenRouterClient:
             "stream": False,
             "provider": provider,
         }
+        if reasoning:
+            # Thinking models spend max_tokens on reasoning first; long reasoning cut the JSON off and took minutes.
+            # Low effort keeps the budget for the answer, and the reasoning text is not sent back.
+            body["reasoning"] = {"effort": "low", "exclude": True}
         if mode == OutputMode.JSON_SCHEMA:
             body["response_format"] = {
                 "type": "json_schema",
@@ -429,6 +445,7 @@ class OpenRouterClient:
             content=content if isinstance(content, str) else "",
             prompt_tokens=int(usage.get("prompt_tokens") or 0),
             completion_tokens=int(usage.get("completion_tokens") or 0),
+            finish_reason=choices[0].get("finish_reason") if choices and isinstance(choices[0], dict) else None,
         )
 
 
