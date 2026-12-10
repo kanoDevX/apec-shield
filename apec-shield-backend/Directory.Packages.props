@@ -47,7 +47,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Analyzers">
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.344" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.350" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
   </ItemGroup>
 
