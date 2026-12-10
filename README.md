@@ -84,7 +84,7 @@ Requirements: .NET SDK 10.0.4xx, Node.js 22+, SQL Server 2022 (Express or LocalD
    ```powershell
    cd apec-shield-ai
    uv sync
-   uv run uvicorn --factory app.main:create_app --port 8000
+   uv run uvicorn --factory app.main:create_app --port 8000 --env-file .env
    ```
 
 Each project README has the full configuration reference.

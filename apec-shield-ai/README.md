@@ -23,7 +23,7 @@ limits. Untrusted files are parsed in an isolated process with hard time and siz
 uv sync                      # .venv from uv.lock (Python 3.13)
 uv run pytest                # tests (no live LLM calls)
 # local run: variables as in .env.example (ENVIRONMENT=development enables /docs)
-uv run uvicorn --factory app.main:create_app --port 8000
+uv run uvicorn --factory app.main:create_app --port 8000 --env-file .env
 ```
 
 In production it runs through `deploy/docker-compose.yml`, profile `ai` (`docker compose --profile ai up -d`).
