@@ -38,6 +38,12 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
         ["* /api/{**path}"] = "unknown API routes answer 404 problems",
     };
 
+    /// <summary>Anonymous endpoints that exist only in some builds (not stale when absent).</summary>
+    private static readonly Dictionary<string, string> OptionalAnonymous = new(StringComparer.Ordinal)
+    {
+        ["GET,HEAD {*path:nonfile}"] = "SPA index.html, mapped only when the built web client is in wwwroot",
+    };
+
     /// <summary>Endpoint → named rate-limit policy.</summary>
     private static readonly Dictionary<string, string> RateLimited = new(StringComparer.Ordinal)
     {
@@ -85,7 +91,7 @@ public sealed class EndpointPolicyTests(ApecShieldApiFactory factory) : IClassFi
             var policies = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>()
                 .Where(a => !string.IsNullOrEmpty(a.Policy) || !string.IsNullOrEmpty(a.Roles))
                 .ToList();
-            if (anonymous && !Anonymous.ContainsKey(key))
+            if (anonymous && !Anonymous.ContainsKey(key) && !OptionalAnonymous.ContainsKey(key))
             {
                 offenders.Add($"{key}: anonymous but not on the reviewed list");
             }
