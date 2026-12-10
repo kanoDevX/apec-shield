@@ -69,8 +69,8 @@ internal sealed class AiAssistService(
 
         var teacherLanguage = await TeacherLanguageAsync(cancellationToken);
         var language = request.Language ?? LanguageCodes.FromContentLanguage(target.Value ?? teacherLanguage);
-        var parameters = new GenerationParameters(request.Count, request.Types, request.DifficultyMix, language, request.TopicHint,
-            stored.Value.OriginalFileName, request.BankCategoryId);
+        var parameters = new GenerationParameters(request.Count, request.Types, request.DifficultyMix, language,
+            stored.Value.OriginalFileName, request.TopicHint, request.BankCategoryId);
         var job = AiJob.QueueGeneration(owned.TeacherId, request.TestId, stored.Value.Id,
             JsonSerializer.Serialize(parameters, AiJson.Options), units, teacherLanguage, time.GetUtcNow());
         db.AiJobs.Add(job); // assigns the id the audit record refers to
